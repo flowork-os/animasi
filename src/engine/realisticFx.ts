@@ -294,10 +294,11 @@ export interface SoftParticle {
 
 export interface RealisticVfxSystem {
   group: THREE.Group;
-  emitFlame: (pos: THREE.Vector3, intensity?: number, spread?: number) => void;
+  emitFlame: (pos: THREE.Vector3, intensity?: number, spread?: number, colorHex?: string) => void;
   emitSmoke: (pos: THREE.Vector3, colorHex: string, count?: number, scaleMul?: number, opacity?: number) => void;
-  emitSparks: (pos: THREE.Vector3, count?: number, speedMul?: number) => void;
+  emitSparks: (pos: THREE.Vector3, count?: number, speedMul?: number, colorHex?: string) => void;
   emitMist: (pos: THREE.Vector3, colorHex?: string, count?: number, scaleMul?: number) => void;
+  emitFireExplosion: (pos: THREE.Vector3, scale?: number, sparkCount?: number, colorHex?: string) => void;
   emitExplosionPlume: (pos: THREE.Vector3) => void;
   updateWaterJet: (origin: THREE.Vector3, target: THREE.Vector3, clockSec: number) => void;
   hideWaterJet: () => void;
@@ -354,9 +355,9 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
     };
   };
 
-  for (let i = 0; i < 96; i++) flames.push(makeSpriteItem(flameTex, true, 'flame'));
-  for (let i = 0; i < 128; i++) smokes.push(makeSpriteItem(smokeTex, false, 'smoke'));
-  for (let i = 0; i < 72; i++) sparks.push(makeSpriteItem(sparkTex, true, 'spark'));
+  for (let i = 0; i < 168; i++) flames.push(makeSpriteItem(flameTex, true, 'flame'));
+  for (let i = 0; i < 160; i++) smokes.push(makeSpriteItem(smokeTex, false, 'smoke'));
+  for (let i = 0; i < 128; i++) sparks.push(makeSpriteItem(sparkTex, true, 'spark'));
 
   let flameCursor = 0;
   let smokeCursor = 0;
@@ -401,28 +402,28 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
   jetMistMesh.frustumCulled = false;
   group.add(jetMistMesh);
 
-  const emitFlame = (pos: THREE.Vector3, intensity = 1, spread = 0.85) => {
+  const emitFlame = (pos: THREE.Vector3, intensity = 1, spread = 0.85, colorHex?: string) => {
     const count = Math.max(1, Math.round(2 * intensity));
     for (let i = 0; i < count; i++) {
       const p = flames[flameCursor++ % flames.length];
       p.sprite.position.set(
         pos.x + (Math.random() - 0.5) * spread,
-        pos.y + 0.35 + Math.random() * 0.45,
+        pos.y + 0.28 + Math.random() * 0.42,
         pos.z + (Math.random() - 0.5) * spread,
       );
       p.vel.set(
-        (Math.random() - 0.5) * 1.15,
-        2.8 + Math.random() * 3.4 * intensity,
-        (Math.random() - 0.5) * 1.15,
+        (Math.random() - 0.5) * (1.2 + spread * 0.6),
+        2.8 + Math.random() * 3.6 * intensity,
+        (Math.random() - 0.5) * (1.2 + spread * 0.6),
       );
       p.life = 0;
-      p.maxLife = 0.38 + Math.random() * 0.34;
-      p.startSize = (1.15 + Math.random() * 0.7) * Math.min(1.8, 0.8 + intensity * 0.4);
-      p.endSize = p.startSize * (1.55 + Math.random() * 0.5);
-      p.peakOpacity = Math.min(1, 0.82 + Math.random() * 0.18);
-      p.spinRate = (Math.random() - 0.5) * 2.4;
-      p.gravity = -2.2; // subtle buoyancy upward
-      p.mat.color.set(i === 0 && Math.random() < 0.45 ? '#fff2b2' : '#ff9436');
+      p.maxLife = 0.36 + Math.random() * 0.34;
+      p.startSize = (1.2 + Math.random() * 0.72) * Math.min(2.0, 0.82 + intensity * 0.44);
+      p.endSize = p.startSize * (1.6 + Math.random() * 0.55);
+      p.peakOpacity = Math.min(1, 0.85 + Math.random() * 0.15);
+      p.spinRate = (Math.random() - 0.5) * 2.8;
+      p.gravity = -2.4; // subtle buoyancy upward
+      p.mat.color.set(i === 0 && Math.random() < 0.48 ? '#fff4bd' : colorHex ?? '#ff7b1c');
       p.mat.rotation = Math.random() * Math.PI * 2;
       p.sprite.scale.setScalar(p.startSize);
       p.mat.opacity = p.peakOpacity;
@@ -458,7 +459,7 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
     }
   };
 
-  const emitSparks = (pos: THREE.Vector3, count = 10, speedMul = 1) => {
+  const emitSparks = (pos: THREE.Vector3, count = 10, speedMul = 1, colorHex?: string) => {
     for (let i = 0; i < count; i++) {
       const p = sparks[sparkCursor++ % sparks.length];
       p.sprite.position.set(
@@ -474,15 +475,15 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
         Math.sin(ang) * spd,
       );
       p.life = 0;
-      p.maxLife = 0.35 + Math.random() * 0.35;
-      p.startSize = 0.72 + Math.random() * 0.55;
+      p.maxLife = 0.35 + Math.random() * 0.38;
+      p.startSize = 0.72 + Math.random() * 0.58;
       p.endSize = 0.16;
       p.peakOpacity = 1;
       p.spinRate = 0;
       p.gravity = 22;
-      p.mat.color.set(Math.random() < 0.45 ? '#fff8d6' : '#ffaa3b');
+      p.mat.color.set(Math.random() < 0.42 ? '#fff8d6' : colorHex ?? '#ff7b1c');
       p.mat.rotation = ang;
-      p.sprite.scale.set(p.startSize * 1.4, p.startSize * 0.42, 1);
+      p.sprite.scale.set(p.startSize * 1.45, p.startSize * 0.44, 1);
       p.mat.opacity = 1;
       p.sprite.visible = true;
     }
@@ -517,22 +518,42 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
     }
   };
 
-  const emitExplosionPlume = (pos: THREE.Vector3) => {
-    // Blazing volumetric core fireball + dark rising soot mushroom + fast hot spark shower
-    for (let i = 0; i < 12; i++) {
+  const emitFireExplosion = (pos: THREE.Vector3, scale = 1, sparkCount = 18, colorHex = '#ff5a00') => {
+    const s = Math.max(0.5, Math.min(2.2, scale));
+    const puffs = Math.max(3, Math.round(5 * s));
+    for (let i = 0; i < puffs; i++) {
       emitFlame(
         new THREE.Vector3(
-          pos.x + (Math.random() - 0.5) * 1.8,
-          pos.y + 0.5 + Math.random() * 1.1,
-          pos.z + (Math.random() - 0.5) * 1.8,
+          pos.x + (Math.random() - 0.5) * 1.25 * s,
+          pos.y + 0.25 + Math.random() * 0.65 * s,
+          pos.z + (Math.random() - 0.5) * 1.25 * s,
         ),
-        1.75,
-        1.4,
+        1.15 * s,
+        0.95 * s,
+        colorHex,
       );
     }
-    emitSmoke(new THREE.Vector3(pos.x, pos.y + 1.0, pos.z), '#1f2329', 9, 1.9, 0.78);
-    emitSmoke(new THREE.Vector3(pos.x, pos.y + 2.2, pos.z), '#3b3f46', 7, 1.6, 0.65);
-    emitSparks(new THREE.Vector3(pos.x, pos.y + 1.0, pos.z), 22, 1.35);
+    emitSmoke(new THREE.Vector3(pos.x, pos.y + 0.55, pos.z), '#27272a', Math.max(2, Math.round(4 * s)), 1.15 * s, 0.62);
+    emitSparks(new THREE.Vector3(pos.x, pos.y + 0.45, pos.z), sparkCount, 1.05 + s * 0.22, colorHex);
+  };
+
+  const emitExplosionPlume = (pos: THREE.Vector3) => {
+    // Blazing volumetric core fireball + dark rising soot mushroom + fast hot spark shower
+    for (let i = 0; i < 14; i++) {
+      emitFlame(
+        new THREE.Vector3(
+          pos.x + (Math.random() - 0.5) * 2.1,
+          pos.y + 0.5 + Math.random() * 1.2,
+          pos.z + (Math.random() - 0.5) * 2.1,
+        ),
+        1.85,
+        1.5,
+        i % 3 === 0 ? '#ff3d00' : '#ff7b00',
+      );
+    }
+    emitSmoke(new THREE.Vector3(pos.x, pos.y + 1.0, pos.z), '#1c1917', 9, 2.0, 0.8);
+    emitSmoke(new THREE.Vector3(pos.x, pos.y + 2.3, pos.z), '#3b3734', 7, 1.65, 0.66);
+    emitSparks(new THREE.Vector3(pos.x, pos.y + 1.0, pos.z), 26, 1.4, '#ff9429');
   };
 
   const taperTubeGeometry = (geo: THREE.TubeGeometry, segs: number, radialSegs: number, startMul: number, endMul: number) => {
@@ -669,6 +690,7 @@ export function createRealisticVfxSystem(scene: THREE.Scene): RealisticVfxSystem
     emitSmoke,
     emitSparks,
     emitMist,
+    emitFireExplosion,
     emitExplosionPlume,
     updateWaterJet,
     hideWaterJet,

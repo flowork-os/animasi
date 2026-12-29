@@ -140,6 +140,7 @@ import {
   WEAPON_HOTKEY,
   type WeaponSpec,
 } from '../sim/weapons.ts';
+import { getWeaponFireProfile } from '../sim/weaponVisuals.ts';
 import {
   BATTLE_BARREL_BLAST_RADIUS,
   BATTLE_BOSS_MAX_HP_SCALE,
@@ -3641,10 +3642,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   )
                   .add(new THREE.Vector3(0, -0.06, 0))
               : muzzleVec;
+            const sniperProf = getWeaponFireProfile('sniper_rail');
             curP.audioEngine.playWeaponFire('sniper_rail', { priority: true, distanceScale: 1 });
-            weaponFx.showLaser(beamStart, endPt, '#38bdf8', 0.24, inScopeCam);
-            realisticVfx.emitSparks(endPt, 22, 1.5);
-            realisticVfx.emitFlame(endPt, 1.15, 0.85);
+            weaponFx.showLaser(beamStart, endPt, sniperProf.flameColor, 0.28, inScopeCam);
+            weaponFx.spawnWave(endPt, 6.8, 0.34, sniperProf.waveColor);
+            realisticVfx.emitFlame(beamStart, sniperProf.muzzleFlameIntensity * 0.72, sniperProf.muzzleFlameSpread, sniperProf.flameColor);
+            realisticVfx.emitSparks(endPt, sniperProf.impactSparkCount, 1.55, sniperProf.emberColor);
+            realisticVfx.emitFireExplosion(endPt, sniperProf.impactFlameScale * 0.85, 16, sniperProf.flameColor);
             cameraShake = Math.max(cameraShake, 0.16);
 
             if (hitEntry && hitId) {
@@ -3699,6 +3703,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             return;
           }
 
+          const manualFireProf = getWeaponFireProfile(spec.weaponId);
           curP.audioEngine.playWeaponFire(spec.weaponId, { priority: true, distanceScale: 1 });
           if (isHeroCharacter(entry.meta)) {
             robloxRecoilUntilMap.set(targetId, clockElapsed + 0.28);
@@ -3711,19 +3716,18 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               origin.y + 2.12,
               origin.z + rZ * 0.78 + fZ * 2.1,
             );
-            if (spec.weaponId === 'bazoka_blok' || spec.weaponId === 'heat_missile' || spec.weaponId === 'air_rocket') {
+            realisticVfx.emitFlame(frontPos, manualFireProf.muzzleFlameIntensity, manualFireProf.muzzleFlameSpread, manualFireProf.flameColor);
+            realisticVfx.emitSparks(frontPos, manualFireProf.muzzleSparkCount, 1.05, manualFireProf.emberColor);
+            if (spec.weaponId === 'bazoka_blok' || spec.weaponId === 'heat_missile' || spec.weaponId === 'air_rocket' || spec.weaponId === 'raptor_baja_rocket') {
               const backPos = new THREE.Vector3(
                 origin.x + rX * 0.78 - fX * 1.45,
                 origin.y + 2.08,
                 origin.z + rZ * 0.78 - fZ * 1.45,
               );
-              realisticVfx.emitFlame(frontPos, 1.15, 0.7);
               realisticVfx.emitSmoke(frontPos, '#e2e8f0', 4, 1.1, 0.52);
-              realisticVfx.emitFlame(backPos, 1.0, 0.55);
+              realisticVfx.emitFlame(backPos, 1.15, 0.62, manualFireProf.flameColor);
               realisticVfx.emitSmoke(backPos, '#94a3b8', 6, 1.35, 0.62);
               if (entry.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.34);
-            } else {
-              realisticVfx.emitSparks(frontPos, 8, 0.85);
             }
           }
 
@@ -3747,7 +3751,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               Math.max(0.6, muzzleVec.y - 1.8 + spawnC.dir.y * 18),
               muzzleVec.z + spawnC.dir.z * 18,
             );
+            realisticVfx.emitFlame(muzzleVec, manualFireProf.muzzleFlameIntensity, manualFireProf.muzzleFlameSpread, manualFireProf.flameColor);
+            realisticVfx.emitSparks(muzzleVec, manualFireProf.muzzleSparkCount, 1.0, manualFireProf.emberColor);
             realisticVfx.emitMist(manualWaterJetTarget, '#e0f2fe', 5, 1.35);
+            realisticVfx.emitFlame(manualWaterJetTarget, 0.55, 0.65, manualFireProf.flameColor);
             rigMap.forEach((o, oid) => {
               if (oid === targetId) return;
               const d = o.rig.root.position.distanceTo(manualWaterJetTarget);
@@ -3846,19 +3853,28 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             });
             // Instant crisp launch glint + wind ring so input feels ultra-responsive
             const launchPos = entry.rig.root.position.clone();
-            weaponFx.spawnSlashArc(launchPos, slashYaw, 3.6, spec.color, 0.26, flip, comboStep === 2 ? 0.5 : 0.2);
-            realisticVfx.emitMist(launchPos, spec.color, 6, 1.05);
+            weaponFx.spawnSlashArc(launchPos, slashYaw, 3.8, manualFireProf.flameColor, 0.28, flip, comboStep === 2 ? 0.5 : 0.2);
+            realisticVfx.emitFlame(
+              new THREE.Vector3(launchPos.x + fX * 1.3, launchPos.y + 1.3, launchPos.z + fZ * 1.3),
+              manualFireProf.muzzleFlameIntensity,
+              manualFireProf.muzzleFlameSpread,
+              manualFireProf.flameColor,
+            );
+            realisticVfx.emitMist(launchPos, '#fb923c', 5, 1.05);
             realisticVfx.emitSparks(
               new THREE.Vector3(launchPos.x + fX * 1.4, launchPos.y + 1.35, launchPos.z + fZ * 1.4),
-              12,
-              0.95,
+              manualFireProf.muzzleSparkCount,
+              1.05,
+              manualFireProf.emberColor,
             );
             return;
           }
 
           if (spec.mode === 'radial_wave') {
             const center = new THREE.Vector3(origin.x, origin.y, origin.z);
-            weaponFx.spawnWave(center, spec.blastRadius, spec.ttlSec, spec.color);
+            weaponFx.spawnWave(center, spec.blastRadius, spec.ttlSec, manualFireProf.waveColor);
+            realisticVfx.emitFlame(center, manualFireProf.muzzleFlameIntensity, manualFireProf.muzzleFlameSpread, manualFireProf.flameColor);
+            realisticVfx.emitSparks(center, manualFireProf.muzzleSparkCount, 1.35, manualFireProf.emberColor);
             if (spec.effectKind === 'heal') {
               // Heal self + nearby vehicles!
               damageMap.delete(targetId);
@@ -3878,18 +3894,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   realisticVfx.emitMist(o.rig.root.position, '#6ee7b7', 6, 1.2);
                 }
               });
-              curP.onPlaygroundEvent?.('heal', `${spec.weaponName} AKTIF!`, spec.color);
+              curP.onPlaygroundEvent?.('heal', `${spec.weaponName} AKTIF!`, manualFireProf.waveColor);
               return;
             }
-            if (spec.effectKind === 'fire') {
-              realisticVfx.emitFlame(center, 1.4, 2.5);
-              realisticVfx.emitSmoke(center, '#57534e', 8, 1.7, 0.65);
-            } else if (spec.effectKind === 'electric') {
-              realisticVfx.emitSparks(center, 22, 1.25);
-              realisticVfx.emitMist(center, '#60a5fa', 6, 1.35);
-            } else {
-              realisticVfx.emitMist(center, '#bae6fd', 8, 1.6);
-            }
+            realisticVfx.emitSmoke(center, manualFireProf.smokeColor, 8, 1.7, 0.65);
             if (entry.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.36);
             rigMap.forEach((o, oid) => {
               if (oid === targetId) return;
@@ -3958,10 +3966,15 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   Math.max(0.4, spawnC.pos.y + spawnC.dir.y * 42),
                   spawnC.pos.z + spawnC.dir.z * 42,
                 );
-            weaponFx.showLaser(muzzleVec, endPt, spec.color, 0.3);
-            weaponFx.spawnWave(endPt, 6.2, 0.36, spec.color);
-            realisticVfx.emitSparks(endPt, 24, 1.45);
-            realisticVfx.emitFlame(endPt, 1.15, 0.8);
+            weaponFx.showLaser(muzzleVec, endPt, manualFireProf.flameColor, 0.32);
+            weaponFx.spawnWave(endPt, 6.8, 0.38, manualFireProf.waveColor);
+            realisticVfx.emitFlame(muzzleVec, manualFireProf.muzzleFlameIntensity, manualFireProf.muzzleFlameSpread, manualFireProf.flameColor);
+            realisticVfx.emitFireExplosion(endPt, manualFireProf.impactFlameScale, manualFireProf.impactSparkCount, manualFireProf.flameColor);
+            // Emit fiery sparks along the scorching beam path
+            for (let bStep = 1; bStep <= 3; bStep++) {
+              const midB = muzzleVec.clone().lerp(endPt, bStep / 4);
+              realisticVfx.emitFlame(midB, 0.65, 0.35, manualFireProf.flameColor);
+            }
             if (hit) {
               const target = rigMap.get(hit.id);
               if (target) {
@@ -4014,18 +4027,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             const mPos = new THREE.Vector3(sp.pos.x, sp.pos.y, sp.pos.z);
             const mVel = new THREE.Vector3(sp.vel.x, sp.vel.y, sp.vel.z);
             weaponFx.spawnProjectile(mPos, mVel, spec, targetId, homingTarget?.id ?? null);
-            realisticVfx.emitSparks(mPos, spec.mode === 'dual_projectile' ? 4 : 12, spec.weaponId === 'citizen_blaster' ? 1.25 : 0.75);
-            if (spec.effectKind === 'fire') {
-              realisticVfx.emitFlame(mPos, spec.weaponId === 'lava_breath' ? 1.8 : 0.6, spec.weaponId === 'lava_breath' ? 1.0 : 0.35);
-            }
+            realisticVfx.emitFlame(mPos, manualFireProf.muzzleFlameIntensity, manualFireProf.muzzleFlameSpread, manualFireProf.flameColor);
+            realisticVfx.emitSparks(mPos, manualFireProf.muzzleSparkCount, 0.95, manualFireProf.emberColor);
+            realisticVfx.emitSmoke(mPos, manualFireProf.smokeColor, manualFireProf.isFireball ? 2 : 1, 0.65, 0.42);
           }
           if (spec.weaponId === 'lava_breath') {
             monsterSlamUntilMap.set(targetId, clockElapsed + 0.62);
-            weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 10.5, 0.48, '#ff5500');
+            weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 10.5, 0.48, '#ff4500');
             if (entry.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.32);
           } else if (spec.weaponId === 'citizen_blaster') {
-            weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 6.8, 0.36, '#facc15');
+            weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 6.8, 0.36, '#ff7700');
             if (entry.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.18);
+          } else if (manualFireProf.isFireball) {
+            weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 4.6, 0.32, manualFireProf.waveColor);
+            if (entry.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.16);
           } else if (entry.meta.isMainVehicle) {
             cameraShake = Math.max(cameraShake, spec.damage > 0.35 ? 0.16 : 0.06);
           }
@@ -7028,31 +7043,36 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               origin.z + rZ * sideHandOffset + fZ * spec.muzzleOffsetForward,
             );
 
+            const battleFireProf = getWeaponFireProfile(spec.weaponId);
             if (spec.mode === 'melee_slash') {
-              // No gun muzzle flare for Katana! Crisp sword sparks only.
-              realisticVfx.emitSparks(muzzlePos, shooterId === heroId ? 16 : 10, 1.05);
-            } else if (spec.weaponId === 'bazoka_blok' || spec.weaponId === 'heat_missile' || spec.weaponId === 'air_rocket') {
+              // Blazing fire katana launch burst + hot embers
+              realisticVfx.emitFlame(muzzlePos, shooterId === heroId ? 1.15 : 0.78, 0.85, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, shooterId === heroId ? 18 : 12, 1.15, battleFireProf.emberColor);
+            } else if (spec.weaponId === 'bazoka_blok' || spec.weaponId === 'heat_missile' || spec.weaponId === 'air_rocket' || spec.weaponId === 'raptor_baja_rocket') {
               const backPos = new THREE.Vector3(
                 origin.x + rX * sideHandOffset - fX * 1.4,
                 origin.y + spec.muzzleOffsetY - 0.1,
                 origin.z + rZ * sideHandOffset - fZ * 1.4,
               );
-              realisticVfx.emitFlame(muzzlePos, shooterId === heroId ? 1.35 : 0.9, 0.58);
+              realisticVfx.emitFlame(muzzlePos, shooterId === heroId ? 1.48 : 0.98, 0.65, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, shooterId === heroId ? 16 : 10, 1.1, battleFireProf.emberColor);
               realisticVfx.emitSmoke(backPos, '#94a3b8', 3, 1.0, 0.45);
             } else if (spec.weaponId === 'lava_breath') {
               monsterSlamUntilMap.set(shooterId, clockElapsed + 0.62);
-              realisticVfx.emitFlame(muzzlePos, 2.2, 1.25);
-              realisticVfx.emitSparks(muzzlePos, 20, 1.5);
-              weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 10.5, 0.48, '#ff5500');
+              realisticVfx.emitFlame(muzzlePos, 2.35, 1.35, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, 24, 1.55, battleFireProf.emberColor);
+              weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 10.5, 0.48, '#ff4500');
               if (shooterId === heroId) cameraShake = Math.max(cameraShake, 0.26);
             } else if (spec.weaponId === 'citizen_blaster') {
-              realisticVfx.emitSparks(muzzlePos, 16, 1.25);
-              weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 6.2, 0.34, '#facc15');
+              realisticVfx.emitFlame(muzzlePos, 1.25, 0.78, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, 18, 1.3, battleFireProf.emberColor);
+              weaponFx.spawnWave(new THREE.Vector3(origin.x, origin.y + 0.2, origin.z), 6.2, 0.34, '#ff7700');
             } else if (shooterId === heroId) {
-              realisticVfx.emitFlame(muzzlePos, 0.72, 0.36);
-              realisticVfx.emitSparks(muzzlePos, 8, 0.82);
+              realisticVfx.emitFlame(muzzlePos, battleFireProf.muzzleFlameIntensity, battleFireProf.muzzleFlameSpread, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, battleFireProf.muzzleSparkCount, 0.95, battleFireProf.emberColor);
             } else {
-              realisticVfx.emitSparks(muzzlePos, 5, 0.65);
+              realisticVfx.emitFlame(muzzlePos, battleFireProf.muzzleFlameIntensity * 0.68, battleFireProf.muzzleFlameSpread * 0.85, battleFireProf.flameColor);
+              realisticVfx.emitSparks(muzzlePos, Math.max(6, Math.round(battleFireProf.muzzleSparkCount * 0.55)), 0.78, battleFireProf.emberColor);
             }
             const sfxDist = camera.position.distanceTo(muzzlePos);
             const sfxOpts =
@@ -7088,9 +7108,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     .addScaledVector(aimUnit, Math.min(4.2, aimLen * 0.2))
                     .add(new THREE.Vector3(0, -0.06, 0))
                 : muzzlePos;
-              weaponFx.showLaser(beamOrigin, endPt, spec.color, isSniperShot ? 0.26 : 0.28, isScopeShot);
-              weaponFx.spawnWave(endPt, isSniperShot ? 7.5 : 5.8, 0.34, spec.color);
-              realisticVfx.emitSparks(endPt, isSniperShot ? 20 : 16, isSniperShot ? 1.4 : 1.15);
+              weaponFx.showLaser(beamOrigin, endPt, battleFireProf.flameColor, isSniperShot ? 0.28 : 0.3, isScopeShot);
+              weaponFx.spawnWave(endPt, isSniperShot ? 7.8 : 6.2, 0.36, battleFireProf.waveColor);
+              realisticVfx.emitFireExplosion(endPt, battleFireProf.impactFlameScale * 0.85, isSniperShot ? 22 : 16, battleFireProf.flameColor);
               // Trigger nearby explosive barrel if beam clips close to one
               if (shooterId === heroId || Math.random() < 0.35) {
                 rigMap.forEach((be, bid) => {
@@ -7174,16 +7194,19 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 });
                 ninjaSlashMap.set(shooterId, { startedAt: clockElapsed, duration: 0.32, flip: comboStep === 1 });
                 const launchCenter = new THREE.Vector3(origin.x, origin.y, origin.z);
-                realisticVfx.emitMist(launchCenter, spec.color, 5, 1.0);
-                weaponFx.spawnSlashArc(launchCenter, yaw, 3.2, spec.color, 0.24, comboStep === 1, 0.28);
+                realisticVfx.emitFlame(launchCenter, 1.0, 1.0, battleFireProf.flameColor);
+                realisticVfx.emitMist(launchCenter, '#fb923c', 5, 1.0);
+                weaponFx.spawnSlashArc(launchCenter, yaw, 3.4, battleFireProf.flameColor, 0.26, comboStep === 1, 0.28);
               }
               return;
             }
 
             if (spec.mode === 'radial_wave') {
               const center = new THREE.Vector3(origin.x, origin.y, origin.z);
-              weaponFx.spawnWave(center, spec.blastRadius, spec.ttlSec, spec.color);
-              realisticVfx.emitMist(center, spec.color, 6, 1.25);
+              weaponFx.spawnWave(center, spec.blastRadius, spec.ttlSec, battleFireProf.waveColor);
+              realisticVfx.emitFlame(center, battleFireProf.muzzleFlameIntensity, battleFireProf.muzzleFlameSpread, battleFireProf.flameColor);
+              realisticVfx.emitSparks(center, battleFireProf.muzzleSparkCount, 1.25, battleFireProf.emberColor);
+              realisticVfx.emitMist(center, battleFireProf.emberColor, 6, 1.25);
               if (targetEntry.rig.root.position.distanceTo(center) <= spec.blastRadius + 2) {
                 if (isBattleCombatant(targetEntry.meta)) {
                   const tBag = battleAgentMap.get(targetId);
@@ -7566,22 +7589,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 weaponFx.spawnCrossSlash(
                   impactCenter,
                   move.rotationY,
-                  isFinisher ? 6.2 : 4.9,
-                  slamSpec.color,
-                  isFinisher ? 0.5 : 0.42,
+                  isFinisher ? 6.4 : 5.1,
+                  isFinisher ? '#fef08a' : '#ff4d00',
+                  isFinisher ? 0.52 : 0.44,
                   isFinisher,
                 );
-                weaponFx.spawnWave(center, isFinisher ? 13.5 : 8.5, isFinisher ? 0.52 : 0.4, isFinisher ? '#e0f2fe' : '#38bdf8');
-                realisticVfx.emitSparks(
+                weaponFx.spawnWave(center, isFinisher ? 13.5 : 8.5, isFinisher ? 0.52 : 0.4, isFinisher ? '#ff6a00' : '#ff4500');
+                realisticVfx.emitFireExplosion(
                   new THREE.Vector3(
-                    finalX - Math.sin(move.rotationY) * 2.1,
-                    gy + 1.5,
-                    finalZ - Math.cos(move.rotationY) * 2.1,
+                    finalX - Math.sin(move.rotationY) * 1.9,
+                    gy + 1.0,
+                    finalZ - Math.cos(move.rotationY) * 1.9,
                   ),
+                  isFinisher ? 1.55 : 1.15,
                   isFinisher ? 30 : 20,
-                  isFinisher ? 1.55 : 1.18,
+                  '#ff4d00',
                 );
-                realisticVfx.emitMist(center, isFinisher ? '#e0f2fe' : '#38bdf8', isFinisher ? 8 : 5, isFinisher ? 1.3 : 1.0);
+                realisticVfx.emitMist(center, '#fb923c', isFinisher ? 7 : 4, isFinisher ? 1.25 : 0.95);
                 cur.audioEngine.playWeaponFire('katana_slash', {
                   priority: isHero,
                   distanceScale: isHero ? 1 : Math.max(0.25, 1 - camera.position.distanceTo(center) / 68),
@@ -8686,21 +8710,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   weaponFx.spawnCrossSlash(
                     impactCenter,
                     nextRot,
-                    isFinisher ? 6.2 : 4.8,
-                    spec.color,
-                    isFinisher ? 0.52 : 0.44,
+                    isFinisher ? 6.4 : 5.0,
+                    isFinisher ? '#fef08a' : '#ff4d00',
+                    isFinisher ? 0.54 : 0.46,
                     isFinisher,
                   );
                   weaponFx.spawnWave(
                     new THREE.Vector3(nx, groundAt, nz),
                     isFinisher ? 13 : 8.5,
                     isFinisher ? 0.5 : 0.38,
-                    isFinisher ? '#e0f2fe' : '#38bdf8',
+                    isFinisher ? '#ff6a00' : '#ff4500',
                   );
-                  realisticVfx.emitSparks(
-                    new THREE.Vector3(nx + manualLeap.dirX * 2.0, groundAt + 1.45, nz + manualLeap.dirZ * 2.0),
+                  realisticVfx.emitFireExplosion(
+                    new THREE.Vector3(nx + manualLeap.dirX * 1.9, groundAt + 1.0, nz + manualLeap.dirZ * 1.9),
+                    isFinisher ? 1.55 : 1.15,
                     isFinisher ? 30 : 20,
-                    isFinisher ? 1.5 : 1.15,
+                    '#ff4d00',
                   );
                   cur.audioEngine.playWeaponFire('katana_slash', { priority: true, distanceScale: 1 });
                   cameraShake = Math.max(cameraShake, isFinisher ? 0.38 : 0.25);
@@ -10279,9 +10304,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (d.life <= 0) d.mesh.visible = false;
         }
         realisticVfx.update(dt);
+        weaponFx.updateProjectiles(dt, clockElapsed);
         weaponFx.updateLaserAndWaves(dt);
 
-        // Step active weapon projectiles (ballistic arc, homing lock, smoke trails, vehicle & obstacle impacts!)
+        // Step active weapon projectiles (ballistic arc, homing lock, live fire/ember/smoke trails for ALL weapons!)
         for (const p of weaponFx.projectiles) {
           if (!p.active) continue;
           p.age += dt;
@@ -10303,36 +10329,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           p.vel.set(next.vel.x, next.vel.y, next.vel.z);
           p.mesh.lookAt(next.pos.x + next.vel.x, next.pos.y + next.vel.y, next.pos.z + next.vel.z);
 
-          // Rocket/missile/bazooka/cannon/mortar smoke & exhaust trail
-          if (
-            (p.spec.weaponId === 'heat_missile' ||
-              p.spec.weaponId === 'air_rocket' ||
-              p.spec.weaponId === 'bazoka_blok' ||
-              p.spec.weaponId === 'naval_cannon' ||
-              p.spec.weaponId === 'crate_mortar' ||
-              p.spec.weaponId === 'hay_launcher') &&
-            Math.random() < (p.spec.weaponId === 'bazoka_blok' ? 0.85 : 0.55)
-          ) {
+          // Universal live flame + ember + smoke trail driven by every weapon's fire profile
+          const pProf = getWeaponFireProfile(p.spec.weaponId);
+          if (Math.random() < pProf.trailFlameChance) {
+            realisticVfx.emitFlame(p.mesh.position, pProf.trailFlameIntensity, pProf.isFireball ? 0.62 : 0.3, pProf.flameColor);
+          }
+          if (Math.random() < pProf.trailSmokeChance) {
             realisticVfx.emitSmoke(
               p.mesh.position,
-              p.spec.weaponId === 'hay_launcher' ? '#78716c' : p.spec.weaponId === 'bazoka_blok' ? '#cbd5e1' : '#475569',
+              pProf.smokeColor,
               p.spec.weaponId === 'bazoka_blok' ? 2 : 1,
-              p.spec.weaponId === 'bazoka_blok' ? 0.88 : 0.55,
+              pProf.isFireball ? 0.72 : 0.52,
               0.46,
             );
-            if (
-              p.spec.weaponId === 'heat_missile' ||
-              p.spec.weaponId === 'air_rocket' ||
-              p.spec.weaponId === 'bazoka_blok' ||
-              p.spec.weaponId === 'hay_launcher'
-            ) {
-              realisticVfx.emitFlame(p.mesh.position, p.spec.weaponId === 'bazoka_blok' ? 0.65 : 0.35, 0.25);
-            }
-          } else if (
-            (p.spec.weaponId === 'dual_mg' || p.spec.weaponId === 'twin_plasma' || p.spec.weaponId === 'harpoon_rail') &&
-            Math.random() < 0.28
-          ) {
-            realisticVfx.emitSmoke(p.mesh.position, '#cbd5e1', 1, 0.32, 0.22);
+          }
+          if (Math.random() < pProf.trailEmberChance) {
+            realisticVfx.emitSparks(p.mesh.position, pProf.isFireball ? 3 : 2, 0.55, pProf.emberColor);
           }
 
           // Check ground hit or object hit
@@ -10421,9 +10433,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             p.active = false;
             p.mesh.visible = false;
 
-            if (p.spec.effectKind === 'fire' || p.spec.blastRadius >= 5.5) {
+            if (pProf.heavyExplosion || p.spec.effectKind === 'fire' || p.spec.blastRadius >= 5.0) {
               realisticVfx.emitExplosionPlume(impactPos);
-              weaponFx.spawnWave(impactPos, p.spec.blastRadius * 1.4, 0.55, p.spec.color);
+              weaponFx.spawnWave(impactPos, Math.max(4.8, p.spec.blastRadius * 1.45), 0.56, pProf.waveColor);
               const blastDist = camera.position.distanceTo(impactPos);
               const isHeroProj =
                 p.ownerId === primaryVehicleId || (battleHeroId !== null && p.ownerId === battleHeroId);
@@ -10434,18 +10446,24 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               }
               const sc = scorchPool[scorchIdx++ % scorchPool.length];
               sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
-              sc.mesh.scale.setScalar(hitGroundDirectly ? 1.2 : 1.0);
+              sc.mesh.scale.setScalar(hitGroundDirectly ? 1.25 : 1.0);
               sc.mesh.visible = true;
-              sc.mat.opacity = 0.72;
+              sc.mat.opacity = 0.78;
               sc.life = 16;
               if (hitGroundDirectly || impactPos.y <= gy + 2.5) {
                 applyTerrainCraterAt(impactPos.x, impactPos.z, Math.max(4.5, p.spec.blastRadius * 0.85), 0.55);
               }
             } else {
-              realisticVfx.emitSparks(impactPos, 14, 1.15);
-              realisticVfx.emitSmoke(impactPos, '#64748b', 3, 0.9, 0.45);
+              realisticVfx.emitFireExplosion(impactPos, pProf.impactFlameScale, pProf.impactSparkCount, pProf.flameColor);
+              weaponFx.spawnWave(impactPos, Math.max(3.6, p.spec.blastRadius * 1.25), 0.4, pProf.waveColor);
+              const sc = scorchPool[scorchIdx++ % scorchPool.length];
+              sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
+              sc.mesh.scale.setScalar(0.85);
+              sc.mesh.visible = true;
+              sc.mat.opacity = 0.58;
+              sc.life = 14;
               const crashDist = camera.position.distanceTo(impactPos);
-              if (crashDist < 55) cur.audioEngine.playCrash(0.4 * Math.max(0.15, 1 - crashDist / 60));
+              if (crashDist < 55) cur.audioEngine.playCrash(0.42 * Math.max(0.15, 1 - crashDist / 60));
             }
             blastWorldProps(impactPos, p.spec.blastRadius, Math.max(14, p.spec.knockback));
 
@@ -10800,6 +10818,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         if (clockElapsed < manualWaterJetUntil) {
           anyWaterJetActive = true;
           realisticVfx.updateWaterJet(manualWaterJetOrigin, manualWaterJetTarget, clockElapsed);
+          if (Math.random() < 0.65) {
+            realisticVfx.emitFlame(manualWaterJetOrigin, 0.52, 0.32, '#ff6a00');
+            realisticVfx.emitSparks(manualWaterJetOrigin, 2, 0.72, '#fb923c');
+          }
         }
 
         // Realistic Mud Puddle dirt accumulation + Automatic 3-stage Car Wash (soap -> rinse -> clean & extinguish)
