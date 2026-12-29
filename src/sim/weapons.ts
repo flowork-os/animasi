@@ -26,7 +26,10 @@ export type WeaponArchetype =
   | 'monster_crush'
   | 'lantern_ember'
   | 'aurora_lance'
-  | 'kitsune_orb';
+  | 'kitsune_orb'
+  | 'svj_plasma'
+  | 'amg_mortar'
+  | 'raptor_baja_rocket';
 
 export interface WeaponSpec {
   assetId: string;
@@ -571,6 +574,66 @@ export const VEHICLE_WEAPONS: Record<string, WeaponSpec> = {
     muzzleOffsetForward: 0,
     mode: 'radial_wave',
     effectKind: 'sonic',
+  },
+  supercar_svj: {
+    assetId: 'supercar_svj',
+    vehicleName: 'Aventador SVJ',
+    weaponId: 'svj_plasma',
+    weaponName: 'Twin Plasma V12',
+    shortDesc: 'Tembakan ganda plasma berkecepatan hypercar dari splitter depan.',
+    hotkey: WEAPON_HOTKEY,
+    cooldownSec: 0.28,
+    speed: 112,
+    gravity: 0.8,
+    damage: 0.34,
+    knockback: 18,
+    blastRadius: 3.6,
+    ttlSec: 1.9,
+    color: '#facc15',
+    muzzleOffsetY: 0.56,
+    muzzleOffsetForward: 2.65,
+    mode: 'dual_projectile',
+    effectKind: 'laser',
+  },
+  suv_g63: {
+    assetId: 'suv_g63',
+    vehicleName: 'G-Class 63 AMG',
+    weaponId: 'amg_mortar',
+    weaponName: 'Mortir Bullbar AMG',
+    shortDesc: 'Peluru kejut berat berlapis baja yang mementalkan rintangan di depan.',
+    hotkey: WEAPON_HOTKEY,
+    cooldownSec: 0.72,
+    speed: 74,
+    gravity: 5.5,
+    damage: 0.58,
+    knockback: 32,
+    blastRadius: 6.2,
+    ttlSec: 2.4,
+    color: '#94a3b8',
+    muzzleOffsetY: 1.05,
+    muzzleOffsetForward: 2.6,
+    mode: 'projectile',
+    effectKind: 'kinetic',
+  },
+  pickup_raptor: {
+    assetId: 'pickup_raptor',
+    vehicleName: 'F-150 Raptor R',
+    weaponId: 'raptor_baja_rocket',
+    weaponName: 'Roket Baja Raptor',
+    shortDesc: 'Sepasang roket off-road berpemandu dari rak chase atap untuk menghajar target.',
+    hotkey: WEAPON_HOTKEY,
+    cooldownSec: 0.58,
+    speed: 88,
+    gravity: 1.2,
+    damage: 0.62,
+    knockback: 30,
+    blastRadius: 6.8,
+    ttlSec: 2.8,
+    color: '#f97316',
+    muzzleOffsetY: 1.95,
+    muzzleOffsetForward: 2.5,
+    mode: 'homing',
+    effectKind: 'fire',
   },
 };
 

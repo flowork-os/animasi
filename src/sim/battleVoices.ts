@@ -28,6 +28,9 @@ export type WeaponAudioKind =
   | 'lantern_ember'
   | 'aurora_lance'
   | 'kitsune_orb'
+  | 'svj_plasma'
+  | 'amg_mortar'
+  | 'raptor_baja_rocket'
   | 'energy_bolt';
 
 export interface FormantBand {
@@ -446,6 +449,9 @@ export function getWeaponLayerSpec(kind: WeaponAudioKind): WeaponLayerSpec {
     case 'lantern_ember':
     case 'aurora_lance':
     case 'kitsune_orb':
+    case 'svj_plasma':
+    case 'amg_mortar':
+    case 'raptor_baja_rocket':
     case 'energy_bolt':
       return {
         subStartHz: 220,

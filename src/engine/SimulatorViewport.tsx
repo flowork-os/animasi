@@ -257,6 +257,12 @@ import {
   type VehicleDynState,
 } from '../sim/physics.ts';
 import {
+  createVehicleChassisState,
+  resolveVehicleProfile,
+  stepVehicleChassis,
+  type VehicleChassisState,
+} from '../sim/vehicleDynamics.ts';
+import {
   applyDecalToRig,
   buildSceneObjectRig,
   updateRigColor,
@@ -1660,6 +1666,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       // Object rig map + runtime physics map
       const rigMap = new Map<string, { rig: ModelRig; shadowDisc: THREE.Mesh; meta: SceneObject; customKeyBuilt?: string }>();
       const dynMap = new Map<string, VehicleDynState>();
+      const chassisDynMap = new Map<string, VehicleChassisState>();
+      const getChassisState = (id: string): VehicleChassisState => {
+        let st = chassisDynMap.get(id);
+        if (!st) {
+          st = createVehicleChassisState();
+          chassisDynMap.set(id, st);
+        }
+        return st;
+      };
+      const hashPhaseSeed = (id: string): number => {
+        let h = 0;
+        for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+        return (Math.abs(h) % 97) * 0.13;
+      };
       const brokenSet = new Set<string>();
       const brokenAtMap = new Map<string, number>();
       const stuckTimerMap = new Map<string, number>();
@@ -5060,7 +5080,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 isCharacter: runner.meta.interaction === 'character',
               };
               if (tl.phase !== 'celebrating' && !cur.runSettings.paused) {
-                runner.rig.wheels.forEach((w) => { w.rotation.x -= (spellingLayout!.speedMs * dt) / 0.48; });
+                const spellWheelR = resolveVehicleProfile(runner.meta.assetId).wheelRadius;
+                runner.rig.wheels.forEach((w) => { w.rotation.x -= (spellingLayout!.speedMs * dt) / spellWheelR; });
                 if (clockElapsed - spellingLastTrailDust > 0.14) {
                   spellingLastTrailDust = clockElapsed;
                   const nextCol = spellingLayout.letters[tl.nextLetterIndex]?.color ?? '#facc15';
@@ -5278,9 +5299,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             entry.rig.root.rotation.y = sample.rotationY;
             entry.shadowDisc.position.set(sample.x, sampleWorldGround(cur.terrain, objs, sample.x, sample.z) + 0.04, sample.z);
             const activeSpd = sample.finished && !cur.runSettings.loop ? 0 : cur.runSettings.speed;
-            entry.rig.wheels.forEach((w) => {
-              w.rotation.x -= (activeSpd * dt) / 0.48;
-            });
+            if (entry.meta.interaction === 'vehicle' && entry.meta.assetId !== 'kapal_laut') {
+              const rNorm = sampleTerrainNormal(cur.terrain, sample.x, sample.z);
+              const ch = stepVehicleChassis(getChassisState(id), {
+                assetId: entry.meta.assetId,
+                speed: activeSpd,
+                yaw: sample.rotationY,
+                groundY: gy,
+                normal: rNorm,
+                targetSteer: 0,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll);
+              entry.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= ch.wheelDelta;
+              });
+            } else {
+              const wr = resolveVehicleProfile(entry.meta.assetId).wheelRadius;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= (activeSpd * dt) / wr;
+              });
+            }
             if (isHeroCharacter(entry.meta)) {
               animateRobloxWalkPose(entry.rig, id, activeSpd, false, isNinjaAsset(entry.meta));
               // Auto-fire Bazoka Blok rocket at any alphabet/number/shape block ahead on the RUN track so Roblox NEVER rams it!
@@ -5816,9 +5858,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             entry.rig.root.position.set(step.x, ny, step.z);
             entry.rig.root.rotation.y = step.rotationY;
             entry.shadowDisc.position.set(step.x, groundY + 0.04, step.z);
-            entry.rig.wheels.forEach((w) => {
-              w.rotation.x -= (step.speed * dt) / 0.48;
-            });
+            if (!isAir && !isBoatOnWater && entry.meta.interaction === 'vehicle') {
+              const tNorm = sampleTerrainNormal(cur.terrain, step.x, step.z);
+              const ch = stepVehicleChassis(getChassisState(id), {
+                assetId: entry.meta.assetId,
+                speed: step.speed,
+                yaw: step.rotationY,
+                groundY,
+                normal: tNorm,
+                targetSteer: 0,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll);
+              entry.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= ch.wheelDelta;
+              });
+            } else {
+              const wr = resolveVehicleProfile(entry.meta.assetId).wheelRadius;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= (step.speed * dt) / wr;
+              });
+            }
             prevDyn.position = { x: step.x, y: ny, z: step.z };
             prevDyn.rotationY = step.rotationY;
             prevDyn.speed = step.speed;
@@ -5988,7 +6051,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               be.shadowDisc.visible = be.meta.visible;
               be.rig.root.rotation.x = 0;
               be.rig.root.rotation.z = 0;
-              be.rig.bodyGroup.rotation.z = 0;
+              be.rig.bodyGroup.rotation.set(0, 0, 0);
               be.rig.bodyGroup.position.y = 0;
             }
           });
@@ -7063,11 +7126,27 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               }
               entry.rig.bodyGroup.position.y = Math.abs(Math.cos(stompPhase)) * 0.2;
             } else if (isGank) {
-              entry.rig.wheels.forEach((w) => {
-                w.rotation.x -= move.speed * dt * 2.1;
+              const bNorm = sampleTerrainNormal(cur.terrain, finalX, finalZ);
+              const ch = stepVehicleChassis(getChassisState(id), {
+                assetId: entry.meta.assetId,
+                speed: move.speed,
+                yaw: move.rotationY,
+                groundY: gy,
+                normal: bNorm,
+                targetSteer: move.distToTarget < 28 ? agent.strafeDir * 0.24 : 0,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(id),
               });
-              const targetLean = move.distToTarget < 28 ? agent.strafeDir * -0.18 : 0;
-              entry.rig.bodyGroup.rotation.z += (targetLean - entry.rig.bodyGroup.rotation.z) * Math.min(1, dt * 6);
+              const strafeLean = move.distToTarget < 28 ? agent.strafeDir * -0.14 : 0;
+              entry.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll + strafeLean);
+              entry.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= ch.wheelDelta;
+              });
+              entry.rig.frontSteerPivots.forEach((p) => {
+                p.rotation.y = ch.steerAngle;
+              });
               if (move.speed > 6 && Math.random() < 0.16) {
                 const fwdX = -Math.sin(move.rotationY);
                 const fwdZ = -Math.cos(move.rotationY);
@@ -7080,12 +7159,27 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 );
               }
             } else if (entry.rig.wheels.length > 0) {
-              // Vehicle Battle Mode: spin wheels smoothly & tilt chassis lightly while strafing/accelerating
-              entry.rig.wheels.forEach((w) => {
-                w.rotation.x -= move.speed * dt * 1.45;
+              // Vehicle Battle Mode: terrain-aligned pitch/roll, squat/dive, heave & radius-accurate wheel spin
+              const bNorm = sampleTerrainNormal(cur.terrain, finalX, finalZ);
+              const ch = stepVehicleChassis(getChassisState(id), {
+                assetId: entry.meta.assetId,
+                speed: move.speed,
+                yaw: move.rotationY,
+                groundY: gy,
+                normal: bNorm,
+                targetSteer: move.distToTarget < 28 ? agent.strafeDir * 0.2 : 0,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(id),
               });
-              const targetRoll = move.distToTarget < 28 ? agent.strafeDir * -0.05 : 0;
-              entry.rig.bodyGroup.rotation.z += (targetRoll - entry.rig.bodyGroup.rotation.z) * Math.min(1, dt * 6);
+              entry.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll);
+              entry.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              entry.rig.wheels.forEach((w) => {
+                w.rotation.x -= ch.wheelDelta;
+              });
+              entry.rig.frontSteerPivots.forEach((p) => {
+                p.rotation.y = ch.steerAngle;
+              });
             }
 
             const ds = dynMap.get(id);
@@ -8142,18 +8236,37 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               activeEntry.rig.bodyGroup.rotation.set(activeBasePitch, 0, activeBaseRoll);
             } else if (isVehicle) {
               const norm = sampleTerrainNormal(cur.terrain, nextState.position.x, nextState.position.z);
-              const slopeX = norm.z * 0.25;
-              activeBasePitch = nextState.pitch + slopeX;
-              activeBaseRoll = nextState.roll;
+              const ch = stepVehicleChassis(getChassisState(activeEntry.meta.id), {
+                assetId: activeEntry.meta.assetId,
+                speed: nextState.speed,
+                yaw: nextState.rotationY,
+                groundY: nextState.position.y,
+                normal: norm,
+                targetSteer: nextState.steerAngle,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(activeEntry.meta.id),
+              });
+              activeBasePitch = ch.pitch;
+              activeBaseRoll = ch.roll;
               activeEntry.rig.bodyGroup.rotation.set(activeBasePitch, 0, activeBaseRoll);
+              activeEntry.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              activeEntry.rig.wheels.forEach((w) => {
+                w.rotation.x = -ch.wheelAngle;
+              });
+              activeEntry.rig.frontSteerPivots.forEach((p) => {
+                p.rotation.y = ch.steerAngle;
+              });
             }
 
-            activeEntry.rig.wheels.forEach((w) => {
-              w.rotation.x = -nextState.wheelSpin;
-            });
-            activeEntry.rig.frontSteerPivots.forEach((p) => {
-              p.rotation.y = nextState.steerAngle;
-            });
+            if (!isVehicle || activeEntry.meta.assetId === 'kapal_laut') {
+              activeEntry.rig.wheels.forEach((w) => {
+                w.rotation.x = -nextState.wheelSpin;
+              });
+              activeEntry.rig.frontSteerPivots.forEach((p) => {
+                p.rotation.y = nextState.steerAngle;
+              });
+            }
             activeEntry.shadowDisc.position.set(
               nextState.position.x,
               sampleTerrainHeight(cur.terrain, nextState.position.x, nextState.position.z) + 0.05,
@@ -8510,9 +8623,21 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             tEntry.rig.root.rotation.y = nextT.rotationY;
             tEntry.shadowDisc.position.set(nextT.position.x, gy + 0.04, nextT.position.z);
             const dsP = dynMap.get(parent.meta.id);
-            if (dsP) {
-              tEntry.rig.wheels.forEach((w) => { w.rotation.x = -dsP.wheelSpin; });
-            }
+            const tNorm = sampleTerrainNormal(cur.terrain, nextT.position.x, nextT.position.z);
+            const tCh = stepVehicleChassis(getChassisState(tid), {
+              assetId: tEntry.meta.assetId,
+              speed: dsP ? dsP.speed : 0,
+              yaw: nextT.rotationY,
+              groundY: gy,
+              normal: tNorm,
+              targetSteer: 0,
+              clockSec: clockElapsed,
+              dt,
+              phaseSeed: hashPhaseSeed(tid),
+            });
+            tEntry.rig.bodyGroup.rotation.set(tCh.pitch, 0, tCh.roll);
+            tEntry.rig.bodyGroup.position.y = tCh.bodyOffsetY;
+            tEntry.rig.wheels.forEach((w) => { w.rotation.x = -tCh.wheelAngle; });
             const dsT = dynMap.get(tid);
             if (dsT) {
               dsT.position = { ...nextT.position };

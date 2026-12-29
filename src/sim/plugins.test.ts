@@ -11,9 +11,9 @@ import {
 import { ASSET_CATALOG, MAP_PRESETS } from './catalog.ts';
 import { KIDS_LIVE_PRESETS } from './kidsPresets.ts';
 
-test('src/objects registry auto-discovers all 60 self-contained object plugins', () => {
-  assert.equal(OBJECT_PLUGINS.length, 60);
-  assert.equal(OBJECT_PLUGIN_MAP.size, 60);
+test('src/objects registry auto-discovers all 63 self-contained object plugins', () => {
+  assert.equal(OBJECT_PLUGINS.length, 63);
+  assert.equal(OBJECT_PLUGIN_MAP.size, 63);
   assert.equal(ASSET_CATALOG.length, OBJECT_PLUGINS.length);
 
   const ids = new Set<string>();
@@ -34,6 +34,12 @@ test('src/objects registry auto-discovers all 60 self-contained object plugins',
   assert.ok(OBJECT_PLUGIN_MAP.has('siluman_rubah'));
   assert.ok(OBJECT_PLUGIN_MAP.has('tank_mini'));
   assert.ok(OBJECT_PLUGIN_MAP.has('monster_truck'));
+  for (const id of ['supercar_svj', 'suv_g63', 'pickup_raptor']) {
+    const p = OBJECT_PLUGIN_MAP.get(id);
+    assert.ok(p, `Missing vehicle plugin: ${id}`);
+    assert.equal(p.category, 'kendaraan');
+    assert.equal(p.interaction, 'vehicle');
+  }
 });
 
 test('src/maps registry auto-discovers 21 standard maps and 4 kids live maps', () => {

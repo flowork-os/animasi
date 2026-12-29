@@ -17,7 +17,7 @@ import {
 
 test('every vehicle, tractor, aircraft, ship, roblox avatar, and robot has a distinct unique weapon', () => {
   const entries = getAllWeaponGuideEntries();
-  assert.equal(entries.length, 26);
+  assert.equal(entries.length, 29);
   const ids = new Set(entries.map((e) => e.weaponId));
   const names = new Set(entries.map((e) => e.weaponName));
   assert.equal(ids.size, entries.length, 'Every weaponId must be unique per vehicle');
@@ -43,6 +43,9 @@ test('every vehicle, tractor, aircraft, ship, roblox avatar, and robot has a dis
   assert.equal(getWeaponForAsset('gank_motor').weaponId, 'biker_smg');
   assert.equal(getWeaponForAsset('tank_mini').weaponId, 'tank_cannon');
   assert.equal(getWeaponForAsset('monster_truck').weaponId, 'monster_crush');
+  assert.equal(getWeaponForAsset('supercar_svj').weaponId, 'svj_plasma');
+  assert.equal(getWeaponForAsset('suv_g63').weaponId, 'amg_mortar');
+  assert.equal(getWeaponForAsset('pickup_raptor').weaponId, 'raptor_baja_rocket');
   assert.equal(getWeaponForAsset('unknown_custom_car').weaponId, 'energy_bolt');
 });
 
@@ -94,7 +97,7 @@ test('homing missile and cone targeting lock onto the nearest target ahead', () 
 
 test('universal weapon override works on any host while preserving host muzzle offsets', () => {
   const choices = getAllWeaponChoices();
-  assert.equal(choices.length, 28);
+  assert.equal(choices.length, 31);
   assert.equal(getWeaponById('default'), null);
   assert.equal(getWeaponById('laser_beam')?.weaponId, 'laser_beam');
   assert.equal(getWeaponById('sniper_rail')?.weaponId, 'sniper_rail');
