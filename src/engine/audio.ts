@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { EngineSoundClass } from '../sim/types.ts';
-import { getLetterNoteFreq, getShapeLabel, getShapeNoteFreq, normalizeAlphabetLetter, normalizeShapeKind } from '../sim/pluggable.ts';
+import { getLetterNoteFreq, getShapeDef, getShapeNoteFreq, normalizeAlphabetLetter, normalizeShapeKind } from '../sim/pluggable.ts';
 import { getAnimalEduInfo, getNumberNoteFreq, getNumberWordEn, getNumberWordId, normalizeNumberValue } from '../sim/edu.ts';
 import { GLOBAL_LANGUAGES, getPhonicsInfo, type GlobalLangCode } from '../sim/studioPro.ts';
 import { clampVolumeUnit, computeBufferResumeOffset, computeIndependentBusGains } from '../sim/musicLibrary.ts';
@@ -14,6 +14,17 @@ import {
   normalizeSfxManifest,
   pickRandomIndexAntiRepeat,
 } from '../sim/sfxLibrary.ts';
+import {
+  buildBirthdayGenericFolders,
+  buildColoredVehicleSequence,
+  buildGarageSortSequence,
+  buildQuizPromptSequence,
+  buildRescueActFolders,
+  shouldAllowTtsFallback,
+  toClipLang,
+  type EduSequenceStep,
+  type EduVoiceMode,
+} from '../sim/eduVoiceCatalog.ts';
 import {
   VOCAL_FORMANT_PRESETS,
   computeDuckFactors,
@@ -664,6 +675,52 @@ export class StudioAudioEngine {
       if (this.playAiBuffer(folder, opts)) return true;
     }
     return false;
+  }
+
+  private resolveSfxBuffer(folders: readonly string[]): AudioBuffer | null {
+    for (const folder of folders) {
+      const key = normalizeSfxFolderKey(folder);
+      const pool = this.sfxBuffers.get(key);
+      if (!pool || pool.length === 0) continue;
+      const lastIdx = this.lastSfxIdxByFolder.get(key) ?? -1;
+      const idx = pickRandomIndexAntiRepeat(pool.length, lastIdx);
+      if (idx < 0) continue;
+      this.lastSfxIdxByFolder.set(key, idx);
+      return pool[idx];
+    }
+    return null;
+  }
+
+  private scheduleBufferAt(
+    buf: AudioBuffer,
+    startTime: number,
+    opts?: { gain?: number; echoMix?: number },
+  ): number {
+    if (!this.ctx || !this.masterGain) return 0;
+    const bus = this.sfxGainNode ?? this.masterGain;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = this.ctx.createGain();
+    const target = (opts?.gain ?? 0.96) * this.sfxVol * this.getDuckFactor();
+    gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), startTime);
+    src.connect(gain);
+    gain.connect(bus);
+    const echoSend = (opts?.echoMix ?? 0.08) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.08) : null;
+    src.onended = () => {
+      try {
+        src.disconnect();
+        gain.disconnect();
+        echoSend?.disconnect();
+      } catch {
+        // already disconnected
+      }
+    };
+    try {
+      src.start(startTime);
+    } catch {
+      return 0;
+    }
+    return Number.isFinite(buf.duration) ? buf.duration : 0;
   }
 
   private connectMusicElementToGraph(el: HTMLAudioElement): void {
@@ -1576,23 +1633,141 @@ export class StudioAudioEngine {
   }
 
   private ttsSuppressed = false;
+  private safeRecordNoTts = false;
 
   /** Suppress all TTS announcements (e.g. during Mode Tempur) while keeping weapon & explosion SFX active. */
   public setTtsSuppressed(suppressed: boolean): void {
     this.ttsSuppressed = suppressed;
-    if (suppressed && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (suppressed) {
+      this.cancelActiveTts();
+    }
+  }
+
+  /** Mode Rekam Aman (No-TTS): disables unrecorded browser speechSynthesis fallback & empty ducking pauses. */
+  public setSafeRecordNoTts(enabled: boolean): void {
+    this.safeRecordNoTts = enabled;
+    if (enabled) {
+      this.cancelActiveTts();
+    }
+  }
+
+  private cancelActiveTts(): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
       } catch {
         // ignore speech synthesis cancellation errors
       }
-      this.speechDuckUntil = 0;
-      this.applyMusicDuckVolume();
     }
+    this.speechDuckUntil = 0;
+    this.applyMusicDuckVolume();
   }
 
-  private speakEdu(text: string, lang: 'en' | 'id' = 'en'): void {
-    if (this.ttsSuppressed) return;
+  private canUseTts(mode: EduVoiceMode = 'clip'): boolean {
+    return shouldAllowTtsFallback({
+      mode,
+      ttsSuppressed: this.ttsSuppressed,
+      safeRecordNoTts: this.safeRecordNoTts,
+    });
+  }
+
+  /**
+   * Single entry point for static/hybrid educational cues:
+   * tries public/sfx/edu/ folders first (100% captured in Shorts/YT recordings),
+   * and falls back to browser TTS only when allowed by current mode.
+   */
+  public playEduCue(
+    folders: readonly string[],
+    opts: {
+      fallbackText?: string;
+      lang?: GlobalLangCode;
+      mode?: EduVoiceMode;
+      gain?: number;
+      echoMix?: number;
+    } = {},
+  ): boolean {
+    if (this.muted) return false;
+    if (
+      this.playSfxFromFolders(folders, {
+        gain: opts.gain ?? 0.96,
+        rateMin: 0.98,
+        rateMax: 1.02,
+        echoMix: opts.echoMix ?? 0.08,
+      })
+    ) {
+      this.scheduleSpeechDuck(1100);
+      return true;
+    }
+    if (opts.fallbackText && this.canUseTts(opts.mode ?? 'clip')) {
+      const lang = opts.lang ?? 'en';
+      if (lang === 'en' || lang === 'id') {
+        this.speakEdu(opts.fallbackText, lang);
+      } else {
+        this.playGlobalSpeech(opts.fallbackText, lang);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Sample-accurate Web Audio stitching for modular educational phrases
+   * (e.g. [blue.wav] + [dump_truck.wav] or [find_letter.wav] + [A.wav]).
+   * Falls back cleanly to TTS only if any clip is missing AND TTS is allowed.
+   */
+  public playEduSequence(
+    steps: readonly EduSequenceStep[],
+    opts: {
+      gapMs?: number;
+      fallbackText?: string;
+      lang?: GlobalLangCode;
+      mode?: EduVoiceMode;
+      gain?: number;
+      echoMix?: number;
+    } = {},
+  ): boolean {
+    if (this.muted || steps.length === 0) return false;
+    if (this.ensureContextReady() && this.ctx && this.masterGain) {
+      const resolved: AudioBuffer[] = [];
+      let allFound = true;
+      for (const step of steps) {
+        const buf = this.resolveSfxBuffer(step.folders);
+        if (!buf) {
+          allFound = false;
+          break;
+        }
+        resolved.push(buf);
+      }
+      if (allFound && resolved.length === steps.length) {
+        const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 95) / 1000));
+        let cursor = this.ctx.currentTime + 0.015;
+        let totalSec = 0;
+        for (let i = 0; i < resolved.length; i++) {
+          const dur = this.scheduleBufferAt(resolved[i], cursor, {
+            gain: opts.gain ?? 0.96,
+            echoMix: opts.echoMix ?? 0.08,
+          });
+          cursor += dur + (i < resolved.length - 1 ? gapSec : 0);
+          totalSec += dur + (i < resolved.length - 1 ? gapSec : 0);
+        }
+        this.scheduleSpeechDuck(Math.max(900, Math.round(totalSec * 1000) + 180));
+        return true;
+      }
+    }
+    if (opts.fallbackText && this.canUseTts(opts.mode ?? 'clip')) {
+      const lang = opts.lang ?? 'en';
+      if (lang === 'en' || lang === 'id') {
+        this.speakEdu(opts.fallbackText, lang);
+      } else {
+        this.playGlobalSpeech(opts.fallbackText, lang);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private speakEdu(text: string, lang: 'en' | 'id' = 'en', mode: EduVoiceMode = 'clip'): void {
+    if (!this.canUseTts(mode)) return;
     // Duck music & engine firmly while educational speech plays so English/ID pronunciation stays crystal clear
     const estMs = Math.max(1200, Math.min(3400, 900 + text.length * 85));
     this.scheduleSpeechDuck(estMs);
@@ -1696,12 +1871,12 @@ export class StudioAudioEngine {
       });
       this.playVocalReaction('cheer', { priority: true, distanceScale: 0.72 });
     }
-    this.speakEdu(clean.toLowerCase(), lang);
+    this.speakEdu(clean.toLowerCase(), lang, 'tts-only');
   }
 
   /**
-   * Speaks the English geometric shape name ("Triangle", "Sphere", "Cube", "Star", etc.)
-   * layered with a tuned xylophone chime for global kids education.
+   * Speaks the geometric shape name ("Triangle"/"Segitiga", "Sphere"/"Bola", etc.)
+   * using public/sfx/edu/bentuk_{lang}/{id} first, falling back to TTS if allowed.
    */
   public playShapeVoice(rawShape: string, lang: 'en' | 'id' = 'en'): void {
     if (this.muted) return;
@@ -1709,40 +1884,39 @@ export class StudioAudioEngine {
     if (nowMs - this.lastLetterVoiceAt < 260) return;
     this.lastLetterVoiceAt = nowMs;
 
-    const label = getShapeLabel(rawShape);
+    const shapeDef = getShapeDef(rawShape);
+    const label = lang === 'id' ? shapeDef.labelId : shapeDef.labelEn;
     const shapeId = normalizeShapeKind(rawShape);
     this.playEduChime(getShapeNoteFreq(rawShape));
-    if (
-      this.playSfxFromFolders(
-        [buildShapeSfxKey(shapeId, lang), buildShapeSfxKey(shapeId, 'en')],
-        { gain: 0.96, rateMin: 0.98, rateMax: 1.02, echoMix: 0.08 },
-      )
-    ) {
-      return;
-    }
-    this.speakEdu(label, lang);
+    this.playEduCue([buildShapeSfxKey(shapeId, lang), buildShapeSfxKey(shapeId, 'en')], {
+      fallbackText: label,
+      lang,
+      mode: 'clip',
+    });
   }
 
-  /** Speaks numbers 1–20 ("One".."Twenty" or "Satu".."Dua Puluh") with tuned marimba chime. */
-  public playNumberVoice(rawNum: string | number, lang: 'en' | 'id' = 'en'): void {
+  /** Speaks numbers 1–20 using public/sfx/edu/angka_{lang}/{n} first, then TTS for global langs or missing files. */
+  public playNumberVoice(rawNum: string | number, lang: GlobalLangCode = 'en', opts?: { skipChime?: boolean }): void {
     if (this.muted) return;
     const nowMs = performance.now();
     if (nowMs - this.lastLetterVoiceAt < 260) return;
     this.lastLetterVoiceAt = nowMs;
 
     const n = normalizeNumberValue(rawNum);
-    this.playEduChime(getNumberNoteFreq(n));
-    if (
-      this.playSfxFromFolders([buildNumberSfxKey(n, lang)], {
-        gain: 0.96,
-        rateMin: 0.98,
-        rateMax: 1.02,
-        echoMix: 0.08,
-      })
-    ) {
-      return;
+    if (!opts?.skipChime) {
+      this.playEduChime(getNumberNoteFreq(n));
     }
-    this.speakEdu(lang === 'id' ? getNumberWordId(n) : getNumberWordEn(n), lang);
+    const clipLang = toClipLang(lang);
+    const fallbackWord =
+      lang === 'id'
+        ? getNumberWordId(n)
+        : lang === 'en'
+          ? getNumberWordEn(n)
+          : (GLOBAL_LANGUAGES[lang]?.numberWords[n - 1] ?? getNumberWordEn(n));
+    this.playEduCue(
+      lang === 'en' || lang === 'id' ? [buildNumberSfxKey(n, clipLang)] : [],
+      { fallbackText: fallbackWord, lang, mode: 'clip' },
+    );
   }
 
   /** Plays educational animal chime + folder clip (if present) or Web Audio shriek (100% recorded in Shorts). */
@@ -1768,13 +1942,120 @@ export class StudioAudioEngine {
       return;
     }
     this.playVocalReaction('animal', { priority: true, distanceScale: 0.78 });
-    this.speakEdu(lang === 'id' ? info.voiceLineId : info.voiceLineEn, lang);
+    this.speakEdu(lang === 'id' ? info.voiceLineId : info.voiceLineEn, lang, 'clip');
   }
 
   /** Speaks any short educational phrase (e.g. "Blue Dump Truck!", "Where is the Star?"). */
-  public playPhraseVoice(text: string, lang: 'en' | 'id' = 'en'): void {
+  public playPhraseVoice(text: string, lang: 'en' | 'id' = 'en', mode: EduVoiceMode = 'clip'): void {
     if (this.muted || !text.trim()) return;
-    this.speakEdu(text, lang);
+    this.speakEdu(text, lang, mode);
+  }
+
+  /** Stitched Color Tunnel & Live Focus Card announcement: [color] + [vehicle] (EN) / [vehicle] + [color] (ID). */
+  public playColoredVehicleVoice(
+    assetId: string,
+    colorHex: string,
+    fallbackPhrase: string,
+    lang: GlobalLangCode = 'en',
+  ): void {
+    if (this.muted) return;
+    const steps = buildColoredVehicleSequence(assetId, colorHex, lang);
+    this.playEduSequence(steps, {
+      gapMs: 85,
+      fallbackText: fallbackPhrase,
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /** Stitched Color Sorting Garage announcement: [color] + ["goes to the garage!" / "masuk ke garasi!"]. */
+  public playGarageSortVoice(
+    colorHexOrKey: string,
+    matched: boolean,
+    fallbackPhrase: string,
+    lang: GlobalLangCode = 'en',
+  ): void {
+    if (this.muted) return;
+    const steps = buildGarageSortSequence(colorHexOrKey, matched, lang);
+    this.playEduSequence(steps, {
+      gapMs: 95,
+      fallbackText: fallbackPhrase,
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /** Stitched "Find It!" quiz prompt: [prompt phrase] + [existing letter/number/shape/animal clip]. */
+  public playQuizPromptVoice(
+    kind: 'letter' | 'number' | 'shape' | 'animal',
+    targetLabelOrAssetId: string,
+    fallbackPrompt: string,
+    lang: 'en' | 'id' = 'en',
+  ): void {
+    if (this.muted) return;
+    const steps = buildQuizPromptSequence(kind, targetLabelOrAssetId, lang);
+    this.playEduSequence(steps, {
+      gapMs: 100,
+      fallbackText: fallbackPrompt,
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /** Plays quiz praise clip from edu/pujian_{lang} or falls back to TTS when allowed. */
+  public playQuizPraiseVoice(lang: 'en' | 'id' = 'en'): void {
+    if (this.muted) return;
+    this.playEduCue([`edu/pujian_${lang}`, 'edu/pujian_en'], {
+      fallbackText: lang === 'id' ? 'Hebat! Benar!' : 'Great job!',
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /** Plays Rescue Mode 3-act narration clip or falls back to TTS when allowed. */
+  public playRescueActVoice(
+    actIndex: number,
+    fallbackLine: string,
+    lang: GlobalLangCode = 'en',
+  ): void {
+    if (this.muted) return;
+    const folders = lang === 'en' || lang === 'id' ? buildRescueActFolders(actIndex, lang) : [];
+    this.playEduCue(folders, {
+      fallbackText: fallbackLine,
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /** Plays YouTube Shorts CTA clip from edu/cta_short_{lang} or falls back to TTS when allowed. */
+  public playCtaVoice(fallbackLine: string, lang: GlobalLangCode = 'en'): void {
+    if (this.muted) return;
+    const folders = lang === 'en' || lang === 'id' ? [`edu/cta_short_${lang}`, 'edu/cta_short_en'] : [];
+    this.playEduCue(folders, {
+      fallbackText: fallbackLine,
+      lang,
+      mode: 'clip',
+    });
+  }
+
+  /**
+   * Hybrid Birthday greeting: plays generic recorded clip (`edu/ultah_generik_{lang}`)
+   * if available, and keeps TTS exception for personalized custom names when allowed.
+   */
+  public playBirthdayVoice(bannerText: string, lang: GlobalLangCode = 'en'): void {
+    if (this.muted) return;
+    const folders = lang === 'en' || lang === 'id' ? buildBirthdayGenericFolders(lang) : [];
+    const playedGeneric = this.playSfxFromFolders(folders, {
+      gain: 0.94,
+      rateMin: 0.98,
+      rateMax: 1.02,
+      echoMix: 0.12,
+    });
+    if (playedGeneric) {
+      this.scheduleSpeechDuck(1600);
+      return;
+    }
+    this.playGlobalSpeech(bannerText, lang, 'hybrid');
   }
 
   /** Sparkly rising arpeggio for Color Tunnel / Car Wash repaint events. */
@@ -1835,8 +2116,12 @@ export class StudioAudioEngine {
   }
 
   /** #29 Multi-language global TTS speech with music auto-ducking. */
-  public playGlobalSpeech(text: string, langCode: GlobalLangCode = 'en'): void {
-    if (this.muted || this.ttsSuppressed || !text.trim()) return;
+  public playGlobalSpeech(
+    text: string,
+    langCode: GlobalLangCode = 'en',
+    mode: EduVoiceMode = 'clip',
+  ): void {
+    if (this.muted || !this.canUseTts(mode) || !text.trim()) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       const synth = window.speechSynthesis;

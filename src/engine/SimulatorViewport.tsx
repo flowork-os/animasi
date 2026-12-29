@@ -5086,14 +5086,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             const num = normalizeNumberValue(entry.meta.decalText ?? entry.meta.name);
             const activeLang: GlobalLangCode = cur.globalLang ?? (cur.spelling?.voiceLang === 'id' ? 'id' : 'en');
             cur.audioEngine.playCountPopChime(num);
-            cur.audioEngine.playGlobalSpeech(getGlobalNumberWord(num, activeLang), activeLang);
+            cur.audioEngine.playNumberVoice(num, activeLang, { skipChime: true });
             cur.onNumberHit?.(num, entry.meta.color);
           } else if (triggerEdu && entry.meta.assetId === 'shape_block') {
             const shapeLabel = getShapeLabel(entry.meta.decalText ?? entry.meta.name);
-            cur.audioEngine.playShapeVoice(shapeLabel);
+            const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
+            cur.audioEngine.playShapeVoice(shapeLabel, shapeLang);
             cur.onShapeHit?.(shapeLabel, entry.meta.color);
           } else if (triggerEdu && entry.meta.assetId === 'crate') {
-            cur.audioEngine.playShapeVoice('cube');
+            const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
+            cur.audioEngine.playShapeVoice('cube', shapeLang);
             cur.onShapeHit?.('Cube', entry.meta.color);
           } else if (isHeavy) {
             realisticVfx.emitSparks(entry.rig.root.position, 14, 1.15);
@@ -5137,7 +5139,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           );
           if (actorEntry.meta.isMainVehicle) {
             cur.audioEngine.playTunnelWashChime();
-            cur.audioEngine.playGlobalSpeech(phrase, activeLang);
+            cur.audioEngine.playColoredVehicleVoice(actorEntry.meta.assetId, nextCol.hex, phrase, activeLang);
             cur.onColorWash?.(actorEntry.meta.id, nextCol.hex, phrase);
           }
           triggerPartyEffects(tunnelEntry.rig.root.position, false);
@@ -5169,7 +5171,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             } else {
               cur.audioEngine.playPop();
             }
-            cur.audioEngine.playGlobalSpeech(phrase, activeLang);
+            cur.audioEngine.playGarageSortVoice(colorKey, matched, phrase, activeLang);
             cur.onGarageSort?.(colorKey, matched, phrase);
           }
         };
@@ -5823,7 +5825,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
                 window.setTimeout(() => {
                   propsRef.current.onDriverCta?.(ctaLine);
-                  propsRef.current.audioEngine.playGlobalSpeech(ctaLine, activeLang);
+                  propsRef.current.audioEngine.playCtaVoice(ctaLine, activeLang);
                 }, 1600);
               } else {
                 cur.audioEngine.playWordVoice(spellingLayout.word, spellCfg.voiceLang);
@@ -6102,7 +6104,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     const lastVoice = ballVoiceCooldownMap.get(oid) ?? -99;
                     if (clockElapsed - lastVoice > 1.1) {
                       ballVoiceCooldownMap.set(oid, clockElapsed);
-                      cur.audioEngine.playShapeVoice('sphere');
+                      const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
+                      cur.audioEngine.playShapeVoice('sphere', shapeLang);
                       cur.onShapeHit?.('Sphere', other.meta.color);
                     } else {
                       cur.audioEngine.playBoing();
@@ -9525,7 +9528,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     const lastVoice = ballVoiceCooldownMap.get(oid) ?? -99;
                     if (clockElapsed - lastVoice > 1.1) {
                       ballVoiceCooldownMap.set(oid, clockElapsed);
-                      cur.audioEngine.playShapeVoice('sphere');
+                      const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
+                      cur.audioEngine.playShapeVoice('sphere', shapeLang);
                       cur.onShapeHit?.('Sphere', other.meta.color);
                     } else {
                       cur.audioEngine.playBoing();
@@ -11637,7 +11641,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             const activeLang: GlobalLangCode = cur.globalLang ?? 'en';
             const word = getGlobalNumberWord(stepRes.spawnedNumber, activeLang);
             cur.audioEngine.playCountPopChime(stepRes.spawnedNumber);
-            cur.audioEngine.playGlobalSpeech(word, activeLang);
+            cur.audioEngine.playNumberVoice(stepRes.spawnedNumber, activeLang, { skipChime: true });
             cur.onCountingTick?.(stepRes.spawnedNumber, word);
           }
           if (stepRes.burstNow) {
@@ -11697,7 +11701,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             lastRescueAct = rf.actIndex;
             const activeLang: GlobalLangCode = cur.globalLang ?? 'en';
             const line = GLOBAL_LANGUAGES[activeLang].rescueActs[rf.actIndex];
-            cur.audioEngine.playGlobalSpeech(line, activeLang);
+            cur.audioEngine.playRescueActVoice(rf.actIndex, line, activeLang);
             cur.onRescueActChange?.(rf.actIndex, line);
             if (rf.actIndex === 2) {
               triggerPartyEffects(new THREE.Vector3(rf.strandedPos.x, sGy + 2, rf.strandedPos.z), true);

@@ -417,6 +417,15 @@ export function AudioMusicPanel({
             className="accent-amber-500"
           />
         </label>
+        <label className="flex items-center justify-between gap-2 cursor-pointer" title="Matikan fallback TTS browser agar rekaman Shorts/YT tidak ada jeda ducking kosong">
+          <span>Rekam Aman (No-TTS)</span>
+          <input
+            type="checkbox"
+            checked={Boolean(settings.safeRecordNoTts)}
+            onChange={(e) => onUpdate({ safeRecordNoTts: e.target.checked })}
+            className="accent-emerald-500"
+          />
+        </label>
         <label className="flex items-center justify-between cursor-pointer">
           <span>Auto-Ducking (pelan saat ada suara)</span>
           <input

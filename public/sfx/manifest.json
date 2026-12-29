@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "totalFiles": 13,
+  "totalFiles": 235,
   "folders": {
     "aksi/kaget": [
       "/sfx/aksi/kaget/yelp_02.wav",
@@ -24,6 +24,664 @@
       "/sfx/aksi/teriakan/scream_02.wav",
       "/sfx/aksi/teriakan/scream_03.wav",
       "/sfx/aksi/teriakan/scream_04.wav"
+    ],
+    "edu/angka_en/1": [
+      "/sfx/edu/angka_en/1/angka_en_1.mp3"
+    ],
+    "edu/angka_en/10": [
+      "/sfx/edu/angka_en/10/angka_en_10.mp3"
+    ],
+    "edu/angka_en/11": [
+      "/sfx/edu/angka_en/11/angka_en_11.mp3"
+    ],
+    "edu/angka_en/12": [
+      "/sfx/edu/angka_en/12/angka_en_12.mp3"
+    ],
+    "edu/angka_en/13": [
+      "/sfx/edu/angka_en/13/angka_en_13.mp3"
+    ],
+    "edu/angka_en/14": [
+      "/sfx/edu/angka_en/14/angka_en_14.mp3"
+    ],
+    "edu/angka_en/15": [
+      "/sfx/edu/angka_en/15/angka_en_15.mp3"
+    ],
+    "edu/angka_en/16": [
+      "/sfx/edu/angka_en/16/angka_en_16.mp3"
+    ],
+    "edu/angka_en/17": [
+      "/sfx/edu/angka_en/17/angka_en_17.mp3"
+    ],
+    "edu/angka_en/18": [
+      "/sfx/edu/angka_en/18/angka_en_18.mp3"
+    ],
+    "edu/angka_en/19": [
+      "/sfx/edu/angka_en/19/angka_en_19.mp3"
+    ],
+    "edu/angka_en/2": [
+      "/sfx/edu/angka_en/2/angka_en_2.mp3"
+    ],
+    "edu/angka_en/20": [
+      "/sfx/edu/angka_en/20/angka_en_20.mp3"
+    ],
+    "edu/angka_en/3": [
+      "/sfx/edu/angka_en/3/angka_en_3.mp3"
+    ],
+    "edu/angka_en/4": [
+      "/sfx/edu/angka_en/4/angka_en_4.mp3"
+    ],
+    "edu/angka_en/5": [
+      "/sfx/edu/angka_en/5/angka_en_5.mp3"
+    ],
+    "edu/angka_en/6": [
+      "/sfx/edu/angka_en/6/angka_en_6.mp3"
+    ],
+    "edu/angka_en/7": [
+      "/sfx/edu/angka_en/7/angka_en_7.mp3"
+    ],
+    "edu/angka_en/8": [
+      "/sfx/edu/angka_en/8/angka_en_8.mp3"
+    ],
+    "edu/angka_en/9": [
+      "/sfx/edu/angka_en/9/angka_en_9.mp3"
+    ],
+    "edu/angka_id/1": [
+      "/sfx/edu/angka_id/1/angka_id_1.mp3"
+    ],
+    "edu/angka_id/10": [
+      "/sfx/edu/angka_id/10/angka_id_10.mp3"
+    ],
+    "edu/angka_id/11": [
+      "/sfx/edu/angka_id/11/angka_id_11.mp3"
+    ],
+    "edu/angka_id/12": [
+      "/sfx/edu/angka_id/12/angka_id_12.mp3"
+    ],
+    "edu/angka_id/13": [
+      "/sfx/edu/angka_id/13/angka_id_13.mp3"
+    ],
+    "edu/angka_id/14": [
+      "/sfx/edu/angka_id/14/angka_id_14.mp3"
+    ],
+    "edu/angka_id/15": [
+      "/sfx/edu/angka_id/15/angka_id_15.mp3"
+    ],
+    "edu/angka_id/16": [
+      "/sfx/edu/angka_id/16/angka_id_16.mp3"
+    ],
+    "edu/angka_id/17": [
+      "/sfx/edu/angka_id/17/angka_id_17.mp3"
+    ],
+    "edu/angka_id/18": [
+      "/sfx/edu/angka_id/18/angka_id_18.mp3"
+    ],
+    "edu/angka_id/19": [
+      "/sfx/edu/angka_id/19/angka_id_19.mp3"
+    ],
+    "edu/angka_id/2": [
+      "/sfx/edu/angka_id/2/angka_id_2.mp3"
+    ],
+    "edu/angka_id/20": [
+      "/sfx/edu/angka_id/20/angka_id_20.mp3"
+    ],
+    "edu/angka_id/3": [
+      "/sfx/edu/angka_id/3/angka_id_3.mp3"
+    ],
+    "edu/angka_id/4": [
+      "/sfx/edu/angka_id/4/angka_id_4.mp3"
+    ],
+    "edu/angka_id/5": [
+      "/sfx/edu/angka_id/5/angka_id_5.mp3"
+    ],
+    "edu/angka_id/6": [
+      "/sfx/edu/angka_id/6/angka_id_6.mp3"
+    ],
+    "edu/angka_id/7": [
+      "/sfx/edu/angka_id/7/angka_id_7.mp3"
+    ],
+    "edu/angka_id/8": [
+      "/sfx/edu/angka_id/8/angka_id_8.mp3"
+    ],
+    "edu/angka_id/9": [
+      "/sfx/edu/angka_id/9/angka_id_9.mp3"
+    ],
+    "edu/bentuk_en/cone": [
+      "/sfx/edu/bentuk_en/cone/bentuk_en_cone.mp3"
+    ],
+    "edu/bentuk_en/cube": [
+      "/sfx/edu/bentuk_en/cube/bentuk_en_cube.mp3"
+    ],
+    "edu/bentuk_en/cylinder": [
+      "/sfx/edu/bentuk_en/cylinder/bentuk_en_cylinder.mp3"
+    ],
+    "edu/bentuk_en/diamond": [
+      "/sfx/edu/bentuk_en/diamond/bentuk_en_diamond.mp3"
+    ],
+    "edu/bentuk_en/donut": [
+      "/sfx/edu/bentuk_en/donut/bentuk_en_donut.mp3"
+    ],
+    "edu/bentuk_en/heart": [
+      "/sfx/edu/bentuk_en/heart/bentuk_en_heart.mp3"
+    ],
+    "edu/bentuk_en/pyramid": [
+      "/sfx/edu/bentuk_en/pyramid/bentuk_en_pyramid.mp3"
+    ],
+    "edu/bentuk_en/sphere": [
+      "/sfx/edu/bentuk_en/sphere/bentuk_en_sphere.mp3"
+    ],
+    "edu/bentuk_en/star": [
+      "/sfx/edu/bentuk_en/star/bentuk_en_star.mp3"
+    ],
+    "edu/bentuk_en/triangle": [
+      "/sfx/edu/bentuk_en/triangle/bentuk_en_triangle.mp3"
+    ],
+    "edu/bentuk_id/cone": [
+      "/sfx/edu/bentuk_id/cone/bentuk_id_cone.mp3"
+    ],
+    "edu/bentuk_id/cube": [
+      "/sfx/edu/bentuk_id/cube/bentuk_id_cube.mp3"
+    ],
+    "edu/bentuk_id/cylinder": [
+      "/sfx/edu/bentuk_id/cylinder/bentuk_id_cylinder.mp3"
+    ],
+    "edu/bentuk_id/diamond": [
+      "/sfx/edu/bentuk_id/diamond/bentuk_id_diamond.mp3"
+    ],
+    "edu/bentuk_id/donut": [
+      "/sfx/edu/bentuk_id/donut/bentuk_id_donut.mp3"
+    ],
+    "edu/bentuk_id/heart": [
+      "/sfx/edu/bentuk_id/heart/bentuk_id_heart.mp3"
+    ],
+    "edu/bentuk_id/pyramid": [
+      "/sfx/edu/bentuk_id/pyramid/bentuk_id_pyramid.mp3"
+    ],
+    "edu/bentuk_id/sphere": [
+      "/sfx/edu/bentuk_id/sphere/bentuk_id_sphere.mp3"
+    ],
+    "edu/bentuk_id/star": [
+      "/sfx/edu/bentuk_id/star/bentuk_id_star.mp3"
+    ],
+    "edu/bentuk_id/triangle": [
+      "/sfx/edu/bentuk_id/triangle/bentuk_id_triangle.mp3"
+    ],
+    "edu/cta_short_en": [
+      "/sfx/edu/cta_short_en/cta_short_en_01.mp3"
+    ],
+    "edu/cta_short_id": [
+      "/sfx/edu/cta_short_id/cta_short_id_01.mp3"
+    ],
+    "edu/frasa_en/garage_join": [
+      "/sfx/edu/frasa_en/garage_join/frasa_en_garage_join.mp3"
+    ],
+    "edu/frasa_en/quiz_animal": [
+      "/sfx/edu/frasa_en/quiz_animal/frasa_en_quiz_animal.mp3"
+    ],
+    "edu/frasa_en/quiz_letter": [
+      "/sfx/edu/frasa_en/quiz_letter/frasa_en_quiz_letter.mp3"
+    ],
+    "edu/frasa_en/quiz_number": [
+      "/sfx/edu/frasa_en/quiz_number/frasa_en_quiz_number.mp3"
+    ],
+    "edu/frasa_en/quiz_shape": [
+      "/sfx/edu/frasa_en/quiz_shape/frasa_en_quiz_shape.mp3"
+    ],
+    "edu/frasa_en/rescue_1": [
+      "/sfx/edu/frasa_en/rescue_1/frasa_en_rescue_1.mp3"
+    ],
+    "edu/frasa_en/rescue_2": [
+      "/sfx/edu/frasa_en/rescue_2/frasa_en_rescue_2.mp3"
+    ],
+    "edu/frasa_en/rescue_3": [
+      "/sfx/edu/frasa_en/rescue_3/frasa_en_rescue_3.mp3"
+    ],
+    "edu/frasa_id/garage_join": [
+      "/sfx/edu/frasa_id/garage_join/frasa_id_garage_join.mp3"
+    ],
+    "edu/frasa_id/quiz_animal": [
+      "/sfx/edu/frasa_id/quiz_animal/frasa_id_quiz_animal.mp3"
+    ],
+    "edu/frasa_id/quiz_letter": [
+      "/sfx/edu/frasa_id/quiz_letter/frasa_id_quiz_letter.mp3"
+    ],
+    "edu/frasa_id/quiz_number": [
+      "/sfx/edu/frasa_id/quiz_number/frasa_id_quiz_number.mp3"
+    ],
+    "edu/frasa_id/quiz_shape": [
+      "/sfx/edu/frasa_id/quiz_shape/frasa_id_quiz_shape.mp3"
+    ],
+    "edu/frasa_id/rescue_1": [
+      "/sfx/edu/frasa_id/rescue_1/frasa_id_rescue_1.mp3"
+    ],
+    "edu/frasa_id/rescue_2": [
+      "/sfx/edu/frasa_id/rescue_2/frasa_id_rescue_2.mp3"
+    ],
+    "edu/frasa_id/rescue_3": [
+      "/sfx/edu/frasa_id/rescue_3/frasa_id_rescue_3.mp3"
+    ],
+    "edu/hewan/cow": [
+      "/sfx/edu/hewan/cow/hewan_en_cow.mp3",
+      "/sfx/edu/hewan/cow/hewan_id_cow.mp3"
+    ],
+    "edu/hewan/dog": [
+      "/sfx/edu/hewan/dog/hewan_en_dog.mp3",
+      "/sfx/edu/hewan/dog/hewan_id_dog.mp3"
+    ],
+    "edu/hewan/horse": [
+      "/sfx/edu/hewan/horse/hewan_en_horse.mp3",
+      "/sfx/edu/hewan/horse/hewan_id_horse.mp3"
+    ],
+    "edu/hewan/sheep": [
+      "/sfx/edu/hewan/sheep/hewan_en_sheep.mp3",
+      "/sfx/edu/hewan/sheep/hewan_id_sheep.mp3"
+    ],
+    "edu/huruf_en/A": [
+      "/sfx/edu/huruf_en/A/huruf_en_A.mp3"
+    ],
+    "edu/huruf_en/B": [
+      "/sfx/edu/huruf_en/B/huruf_en_B.mp3"
+    ],
+    "edu/huruf_en/C": [
+      "/sfx/edu/huruf_en/C/huruf_en_C.mp3"
+    ],
+    "edu/huruf_en/D": [
+      "/sfx/edu/huruf_en/D/huruf_en_D.mp3"
+    ],
+    "edu/huruf_en/E": [
+      "/sfx/edu/huruf_en/E/huruf_en_E.mp3"
+    ],
+    "edu/huruf_en/F": [
+      "/sfx/edu/huruf_en/F/huruf_en_F.mp3"
+    ],
+    "edu/huruf_en/G": [
+      "/sfx/edu/huruf_en/G/huruf_en_G.mp3"
+    ],
+    "edu/huruf_en/H": [
+      "/sfx/edu/huruf_en/H/huruf_en_H.mp3"
+    ],
+    "edu/huruf_en/I": [
+      "/sfx/edu/huruf_en/I/huruf_en_I.mp3"
+    ],
+    "edu/huruf_en/J": [
+      "/sfx/edu/huruf_en/J/huruf_en_J.mp3"
+    ],
+    "edu/huruf_en/K": [
+      "/sfx/edu/huruf_en/K/huruf_en_K.mp3"
+    ],
+    "edu/huruf_en/L": [
+      "/sfx/edu/huruf_en/L/huruf_en_L.mp3"
+    ],
+    "edu/huruf_en/M": [
+      "/sfx/edu/huruf_en/M/huruf_en_M.mp3"
+    ],
+    "edu/huruf_en/N": [
+      "/sfx/edu/huruf_en/N/huruf_en_N.mp3"
+    ],
+    "edu/huruf_en/O": [
+      "/sfx/edu/huruf_en/O/huruf_en_O.mp3"
+    ],
+    "edu/huruf_en/P": [
+      "/sfx/edu/huruf_en/P/huruf_en_P.mp3"
+    ],
+    "edu/huruf_en/Q": [
+      "/sfx/edu/huruf_en/Q/huruf_en_Q.mp3"
+    ],
+    "edu/huruf_en/R": [
+      "/sfx/edu/huruf_en/R/huruf_en_R.mp3"
+    ],
+    "edu/huruf_en/S": [
+      "/sfx/edu/huruf_en/S/huruf_en_S.mp3"
+    ],
+    "edu/huruf_en/T": [
+      "/sfx/edu/huruf_en/T/huruf_en_T.mp3"
+    ],
+    "edu/huruf_en/U": [
+      "/sfx/edu/huruf_en/U/huruf_en_U.mp3"
+    ],
+    "edu/huruf_en/V": [
+      "/sfx/edu/huruf_en/V/huruf_en_V.mp3"
+    ],
+    "edu/huruf_en/W": [
+      "/sfx/edu/huruf_en/W/huruf_en_W.mp3"
+    ],
+    "edu/huruf_en/X": [
+      "/sfx/edu/huruf_en/X/huruf_en_X.mp3"
+    ],
+    "edu/huruf_en/Y": [
+      "/sfx/edu/huruf_en/Y/huruf_en_Y.mp3"
+    ],
+    "edu/huruf_en/Z": [
+      "/sfx/edu/huruf_en/Z/huruf_en_Z.mp3"
+    ],
+    "edu/huruf_id/A": [
+      "/sfx/edu/huruf_id/A/huruf_id_A.mp3"
+    ],
+    "edu/huruf_id/B": [
+      "/sfx/edu/huruf_id/B/huruf_id_B.mp3"
+    ],
+    "edu/huruf_id/C": [
+      "/sfx/edu/huruf_id/C/huruf_id_C.mp3"
+    ],
+    "edu/huruf_id/D": [
+      "/sfx/edu/huruf_id/D/huruf_id_D.mp3"
+    ],
+    "edu/huruf_id/E": [
+      "/sfx/edu/huruf_id/E/huruf_id_E.mp3"
+    ],
+    "edu/huruf_id/F": [
+      "/sfx/edu/huruf_id/F/huruf_id_F.mp3"
+    ],
+    "edu/huruf_id/G": [
+      "/sfx/edu/huruf_id/G/huruf_id_G.mp3"
+    ],
+    "edu/huruf_id/H": [
+      "/sfx/edu/huruf_id/H/huruf_id_H.mp3"
+    ],
+    "edu/huruf_id/I": [
+      "/sfx/edu/huruf_id/I/huruf_id_I.mp3"
+    ],
+    "edu/huruf_id/J": [
+      "/sfx/edu/huruf_id/J/huruf_id_J.mp3"
+    ],
+    "edu/huruf_id/K": [
+      "/sfx/edu/huruf_id/K/huruf_id_K.mp3"
+    ],
+    "edu/huruf_id/L": [
+      "/sfx/edu/huruf_id/L/huruf_id_L.mp3"
+    ],
+    "edu/huruf_id/M": [
+      "/sfx/edu/huruf_id/M/huruf_id_M.mp3"
+    ],
+    "edu/huruf_id/N": [
+      "/sfx/edu/huruf_id/N/huruf_id_N.mp3"
+    ],
+    "edu/huruf_id/O": [
+      "/sfx/edu/huruf_id/O/huruf_id_O.mp3"
+    ],
+    "edu/huruf_id/P": [
+      "/sfx/edu/huruf_id/P/huruf_id_P.mp3"
+    ],
+    "edu/huruf_id/Q": [
+      "/sfx/edu/huruf_id/Q/huruf_id_Q.mp3"
+    ],
+    "edu/huruf_id/R": [
+      "/sfx/edu/huruf_id/R/huruf_id_R.mp3"
+    ],
+    "edu/huruf_id/S": [
+      "/sfx/edu/huruf_id/S/huruf_id_S.mp3"
+    ],
+    "edu/huruf_id/T": [
+      "/sfx/edu/huruf_id/T/huruf_id_T.mp3"
+    ],
+    "edu/huruf_id/U": [
+      "/sfx/edu/huruf_id/U/huruf_id_U.mp3"
+    ],
+    "edu/huruf_id/V": [
+      "/sfx/edu/huruf_id/V/huruf_id_V.mp3"
+    ],
+    "edu/huruf_id/W": [
+      "/sfx/edu/huruf_id/W/huruf_id_W.mp3"
+    ],
+    "edu/huruf_id/X": [
+      "/sfx/edu/huruf_id/X/huruf_id_X.mp3"
+    ],
+    "edu/huruf_id/Y": [
+      "/sfx/edu/huruf_id/Y/huruf_id_Y.mp3"
+    ],
+    "edu/huruf_id/Z": [
+      "/sfx/edu/huruf_id/Z/huruf_id_Z.mp3"
+    ],
+    "edu/kendaraan_en/cargo_truck": [
+      "/sfx/edu/kendaraan_en/cargo_truck/kendaraan_en_cargo_truck.mp3"
+    ],
+    "edu/kendaraan_en/citizen": [
+      "/sfx/edu/kendaraan_en/citizen/kendaraan_en_citizen.mp3"
+    ],
+    "edu/kendaraan_en/city_bus": [
+      "/sfx/edu/kendaraan_en/city_bus/kendaraan_en_city_bus.mp3"
+    ],
+    "edu/kendaraan_en/dump_truck": [
+      "/sfx/edu/kendaraan_en/dump_truck/kendaraan_en_dump_truck.mp3"
+    ],
+    "edu/kendaraan_en/farm_tractor": [
+      "/sfx/edu/kendaraan_en/farm_tractor/kendaraan_en_farm_tractor.mp3"
+    ],
+    "edu/kendaraan_en/heavy_tractor": [
+      "/sfx/edu/kendaraan_en/heavy_tractor/kendaraan_en_heavy_tractor.mp3"
+    ],
+    "edu/kendaraan_en/helicopter": [
+      "/sfx/edu/kendaraan_en/helicopter/kendaraan_en_helicopter.mp3"
+    ],
+    "edu/kendaraan_en/light_jet": [
+      "/sfx/edu/kendaraan_en/light_jet/kendaraan_en_light_jet.mp3"
+    ],
+    "edu/kendaraan_en/penjaga_lampion": [
+      "/sfx/edu/kendaraan_en/penjaga_lampion/kendaraan_en_penjaga_lampion.mp3"
+    ],
+    "edu/kendaraan_en/penjelajah_aurora": [
+      "/sfx/edu/kendaraan_en/penjelajah_aurora/kendaraan_en_penjelajah_aurora.mp3"
+    ],
+    "edu/kendaraan_en/pickup_raptor": [
+      "/sfx/edu/kendaraan_en/pickup_raptor/kendaraan_en_pickup_raptor.mp3"
+    ],
+    "edu/kendaraan_en/prop_plane": [
+      "/sfx/edu/kendaraan_en/prop_plane/kendaraan_en_prop_plane.mp3"
+    ],
+    "edu/kendaraan_en/robot_unit": [
+      "/sfx/edu/kendaraan_en/robot_unit/kendaraan_en_robot_unit.mp3"
+    ],
+    "edu/kendaraan_en/satria_bintang": [
+      "/sfx/edu/kendaraan_en/satria_bintang/kendaraan_en_satria_bintang.mp3"
+    ],
+    "edu/kendaraan_en/siluman_rubah": [
+      "/sfx/edu/kendaraan_en/siluman_rubah/kendaraan_en_siluman_rubah.mp3"
+    ],
+    "edu/kendaraan_en/sport_car": [
+      "/sfx/edu/kendaraan_en/sport_car/kendaraan_en_sport_car.mp3"
+    ],
+    "edu/kendaraan_en/supercar_svj": [
+      "/sfx/edu/kendaraan_en/supercar_svj/kendaraan_en_supercar_svj.mp3"
+    ],
+    "edu/kendaraan_en/suv_g63": [
+      "/sfx/edu/kendaraan_en/suv_g63/kendaraan_en_suv_g63.mp3"
+    ],
+    "edu/kendaraan_en/suv_offroad": [
+      "/sfx/edu/kendaraan_en/suv_offroad/kendaraan_en_suv_offroad.mp3"
+    ],
+    "edu/kendaraan_id/cargo_truck": [
+      "/sfx/edu/kendaraan_id/cargo_truck/kendaraan_id_cargo_truck.mp3"
+    ],
+    "edu/kendaraan_id/citizen": [
+      "/sfx/edu/kendaraan_id/citizen/kendaraan_id_citizen.mp3"
+    ],
+    "edu/kendaraan_id/city_bus": [
+      "/sfx/edu/kendaraan_id/city_bus/kendaraan_id_city_bus.mp3"
+    ],
+    "edu/kendaraan_id/dump_truck": [
+      "/sfx/edu/kendaraan_id/dump_truck/kendaraan_id_dump_truck.mp3"
+    ],
+    "edu/kendaraan_id/farm_tractor": [
+      "/sfx/edu/kendaraan_id/farm_tractor/kendaraan_id_farm_tractor.mp3"
+    ],
+    "edu/kendaraan_id/heavy_tractor": [
+      "/sfx/edu/kendaraan_id/heavy_tractor/kendaraan_id_heavy_tractor.mp3"
+    ],
+    "edu/kendaraan_id/helicopter": [
+      "/sfx/edu/kendaraan_id/helicopter/kendaraan_id_helicopter.mp3"
+    ],
+    "edu/kendaraan_id/light_jet": [
+      "/sfx/edu/kendaraan_id/light_jet/kendaraan_id_light_jet.mp3"
+    ],
+    "edu/kendaraan_id/penjaga_lampion": [
+      "/sfx/edu/kendaraan_id/penjaga_lampion/kendaraan_id_penjaga_lampion.mp3"
+    ],
+    "edu/kendaraan_id/penjelajah_aurora": [
+      "/sfx/edu/kendaraan_id/penjelajah_aurora/kendaraan_id_penjelajah_aurora.mp3"
+    ],
+    "edu/kendaraan_id/pickup_raptor": [
+      "/sfx/edu/kendaraan_id/pickup_raptor/kendaraan_id_pickup_raptor.mp3"
+    ],
+    "edu/kendaraan_id/prop_plane": [
+      "/sfx/edu/kendaraan_id/prop_plane/kendaraan_id_prop_plane.mp3"
+    ],
+    "edu/kendaraan_id/robot_unit": [
+      "/sfx/edu/kendaraan_id/robot_unit/kendaraan_id_robot_unit.mp3"
+    ],
+    "edu/kendaraan_id/satria_bintang": [
+      "/sfx/edu/kendaraan_id/satria_bintang/kendaraan_id_satria_bintang.mp3"
+    ],
+    "edu/kendaraan_id/siluman_rubah": [
+      "/sfx/edu/kendaraan_id/siluman_rubah/kendaraan_id_siluman_rubah.mp3"
+    ],
+    "edu/kendaraan_id/sport_car": [
+      "/sfx/edu/kendaraan_id/sport_car/kendaraan_id_sport_car.mp3"
+    ],
+    "edu/kendaraan_id/supercar_svj": [
+      "/sfx/edu/kendaraan_id/supercar_svj/kendaraan_id_supercar_svj.mp3"
+    ],
+    "edu/kendaraan_id/suv_g63": [
+      "/sfx/edu/kendaraan_id/suv_g63/kendaraan_id_suv_g63.mp3"
+    ],
+    "edu/kendaraan_id/suv_offroad": [
+      "/sfx/edu/kendaraan_id/suv_offroad/kendaraan_id_suv_offroad.mp3"
+    ],
+    "edu/phonics_en/A": [
+      "/sfx/edu/phonics_en/A/phonics_en_A.mp3"
+    ],
+    "edu/phonics_en/B": [
+      "/sfx/edu/phonics_en/B/phonics_en_B.mp3"
+    ],
+    "edu/phonics_en/C": [
+      "/sfx/edu/phonics_en/C/phonics_en_C.mp3"
+    ],
+    "edu/phonics_en/D": [
+      "/sfx/edu/phonics_en/D/phonics_en_D.mp3"
+    ],
+    "edu/phonics_en/E": [
+      "/sfx/edu/phonics_en/E/phonics_en_E.mp3"
+    ],
+    "edu/phonics_en/F": [
+      "/sfx/edu/phonics_en/F/phonics_en_F.mp3"
+    ],
+    "edu/phonics_en/G": [
+      "/sfx/edu/phonics_en/G/phonics_en_G.mp3"
+    ],
+    "edu/phonics_en/H": [
+      "/sfx/edu/phonics_en/H/phonics_en_H.mp3"
+    ],
+    "edu/phonics_en/I": [
+      "/sfx/edu/phonics_en/I/phonics_en_I.mp3"
+    ],
+    "edu/phonics_en/J": [
+      "/sfx/edu/phonics_en/J/phonics_en_J.mp3"
+    ],
+    "edu/phonics_en/K": [
+      "/sfx/edu/phonics_en/K/phonics_en_K.mp3"
+    ],
+    "edu/phonics_en/L": [
+      "/sfx/edu/phonics_en/L/phonics_en_L.mp3"
+    ],
+    "edu/phonics_en/M": [
+      "/sfx/edu/phonics_en/M/phonics_en_M.mp3"
+    ],
+    "edu/phonics_en/N": [
+      "/sfx/edu/phonics_en/N/phonics_en_N.mp3"
+    ],
+    "edu/phonics_en/O": [
+      "/sfx/edu/phonics_en/O/phonics_en_O.mp3"
+    ],
+    "edu/phonics_en/P": [
+      "/sfx/edu/phonics_en/P/phonics_en_P.mp3"
+    ],
+    "edu/phonics_en/Q": [
+      "/sfx/edu/phonics_en/Q/phonics_en_Q.mp3"
+    ],
+    "edu/phonics_en/R": [
+      "/sfx/edu/phonics_en/R/phonics_en_R.mp3"
+    ],
+    "edu/phonics_en/S": [
+      "/sfx/edu/phonics_en/S/phonics_en_S.mp3"
+    ],
+    "edu/phonics_en/T": [
+      "/sfx/edu/phonics_en/T/phonics_en_T.mp3"
+    ],
+    "edu/phonics_en/U": [
+      "/sfx/edu/phonics_en/U/phonics_en_U.mp3"
+    ],
+    "edu/phonics_en/V": [
+      "/sfx/edu/phonics_en/V/phonics_en_V.mp3"
+    ],
+    "edu/phonics_en/W": [
+      "/sfx/edu/phonics_en/W/phonics_en_W.mp3"
+    ],
+    "edu/phonics_en/X": [
+      "/sfx/edu/phonics_en/X/phonics_en_X.mp3"
+    ],
+    "edu/phonics_en/Y": [
+      "/sfx/edu/phonics_en/Y/phonics_en_Y.mp3"
+    ],
+    "edu/phonics_en/Z": [
+      "/sfx/edu/phonics_en/Z/phonics_en_Z.mp3"
+    ],
+    "edu/pujian_en": [
+      "/sfx/edu/pujian_en/pujian_en_01.mp3"
+    ],
+    "edu/pujian_id": [
+      "/sfx/edu/pujian_id/pujian_id_01.mp3"
+    ],
+    "edu/ultah_generik_en": [
+      "/sfx/edu/ultah_generik_en/ultah_generik_en_01.mp3"
+    ],
+    "edu/ultah_generik_id": [
+      "/sfx/edu/ultah_generik_id/ultah_generik_id_01.mp3"
+    ],
+    "edu/warna_en/blue": [
+      "/sfx/edu/warna_en/blue/warna_en_blue.mp3"
+    ],
+    "edu/warna_en/cyan": [
+      "/sfx/edu/warna_en/cyan/warna_en_cyan.mp3"
+    ],
+    "edu/warna_en/green": [
+      "/sfx/edu/warna_en/green/warna_en_green.mp3"
+    ],
+    "edu/warna_en/orange": [
+      "/sfx/edu/warna_en/orange/warna_en_orange.mp3"
+    ],
+    "edu/warna_en/pink": [
+      "/sfx/edu/warna_en/pink/warna_en_pink.mp3"
+    ],
+    "edu/warna_en/purple": [
+      "/sfx/edu/warna_en/purple/warna_en_purple.mp3"
+    ],
+    "edu/warna_en/red": [
+      "/sfx/edu/warna_en/red/warna_en_red.mp3"
+    ],
+    "edu/warna_en/yellow": [
+      "/sfx/edu/warna_en/yellow/warna_en_yellow.mp3"
+    ],
+    "edu/warna_id/blue": [
+      "/sfx/edu/warna_id/blue/warna_id_blue.mp3"
+    ],
+    "edu/warna_id/cyan": [
+      "/sfx/edu/warna_id/cyan/warna_id_cyan.mp3"
+    ],
+    "edu/warna_id/green": [
+      "/sfx/edu/warna_id/green/warna_id_green.mp3"
+    ],
+    "edu/warna_id/orange": [
+      "/sfx/edu/warna_id/orange/warna_id_orange.mp3"
+    ],
+    "edu/warna_id/pink": [
+      "/sfx/edu/warna_id/pink/warna_id_pink.mp3"
+    ],
+    "edu/warna_id/purple": [
+      "/sfx/edu/warna_id/purple/warna_id_purple.mp3"
+    ],
+    "edu/warna_id/red": [
+      "/sfx/edu/warna_id/red/warna_id_red.mp3"
+    ],
+    "edu/warna_id/yellow": [
+      "/sfx/edu/warna_id/yellow/warna_id_yellow.mp3"
     ]
   }
 }

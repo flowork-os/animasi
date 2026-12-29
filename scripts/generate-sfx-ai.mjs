@@ -292,10 +292,71 @@ async function generateWithRetry(audioAi, clip) {
   return null;
 }
 
+function parseArgValue(name) {
+  const prefix = `--${name}=`;
+  const hit = process.argv.find((a) => a.startsWith(prefix));
+  return hit ? hit.slice(prefix.length).trim() : null;
+}
+
+async function loadEduClips(groupFilter, langFilter) {
+  const mod = await import('../src/sim/eduVoiceCatalog.ts');
+  const catalog = mod.EDU_VOICE_CATALOG || [];
+  return catalog
+    .filter((entry) => {
+      if (entry.mode === 'tts-only') return false;
+      if (groupFilter && !groupFilter.has(entry.group)) return false;
+      if (langFilter && !langFilter.has(entry.lang)) return false;
+      return true;
+    })
+    .map((entry) => ({
+      id: entry.id,
+      subfolder: entry.folder,
+      voice: entry.voice,
+      lang: entry.bcp47,
+      text: entry.text,
+      style: entry.style,
+    }));
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const skipGen = process.argv.includes('--manifest-only');
-  const audioAi = !skipGen && process.env.GEMINI_API_KEY
+  const dryRun = process.argv.includes('--dry-run');
+  const modeArg = parseArgValue('mode');
+  const groupArg = parseArgValue('group');
+  const langArg = parseArgValue('lang');
+
+  const mode = modeArg || (groupArg ? 'edu' : 'aksi');
+  const groupFilter = groupArg
+    ? new Set(groupArg.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))
+    : null;
+  const langFilter = langArg
+    ? new Set(langArg.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))
+    : null;
+
+  const jobs = [];
+  if (mode === 'aksi' || mode === 'all') {
+    for (const clip of VOCAL_CLIPS) {
+      if (langFilter) {
+        const shortLang = clip.lang.split('-')[0].toLowerCase();
+        if (!langFilter.has(shortLang)) continue;
+      }
+      jobs.push({
+        id: clip.id,
+        subfolder: CATEGORY_FOLDER_MAP[clip.category] || `aksi/${clip.category}`,
+        voice: clip.voice,
+        lang: clip.lang,
+        text: clip.text,
+        style: clip.style,
+      });
+    }
+  }
+  if (mode === 'edu' || mode === 'all') {
+    const eduJobs = await loadEduClips(groupFilter, langFilter);
+    jobs.push(...eduJobs);
+  }
+
+  const audioAi = !skipGen && !dryRun && process.env.GEMINI_API_KEY
     ? new GoogleGenAI({
         apiKey: process.env.GEMINI_API_KEY,
         apiVersion: 'v1beta',
@@ -303,18 +364,27 @@ async function main() {
       })
     : null;
 
-  for (const clip of VOCAL_CLIPS) {
-    const subfolder = CATEGORY_FOLDER_MAP[clip.category] || `aksi/${clip.category}`;
-    const folderDir = path.join(OUT_DIR, subfolder);
-    fs.mkdirSync(folderDir, { recursive: true });
+  let pendingCount = 0;
+  let skippedExisting = 0;
+  let generatedCount = 0;
+
+  for (const clip of jobs) {
+    const folderDir = path.join(OUT_DIR, clip.subfolder);
     const fileName = `${clip.id}.wav`;
     const outPath = path.join(folderDir, fileName);
     const exists = fs.existsSync(outPath) && fs.statSync(outPath).size > 2048;
     if (exists) {
+      skippedExisting += 1;
+      continue;
+    }
+    pendingCount += 1;
+    if (dryRun) {
+      console.log(`[DRY] ${clip.subfolder}/${fileName} (${clip.lang}): "${clip.text}"`);
       continue;
     }
     if (!audioAi) continue;
-    process.stdout.write(`Generating ${subfolder}/${fileName}... `);
+    fs.mkdirSync(folderDir, { recursive: true });
+    process.stdout.write(`Generating ${clip.subfolder}/${fileName}... `);
     try {
       const res = await generateWithRetry(audioAi, clip);
       const b64 = res?.output_audio?.data;
@@ -325,6 +395,7 @@ async function main() {
       const rawBuf = Buffer.from(b64, 'base64');
       const cleanBuf = trimAndNormalizeWav(rawBuf);
       fs.writeFileSync(outPath, cleanBuf);
+      generatedCount += 1;
       console.log(`OK (${Math.round(cleanBuf.length / 1024)} KB)`);
     } catch (err) {
       console.log(`STOP (${err?.status || err?.message})`);
@@ -332,9 +403,14 @@ async function main() {
     }
   }
 
+  if (dryRun) {
+    console.log(`Dry run complete: ${pendingCount} clip(s) queued, ${skippedExisting} already exist.`);
+    return;
+  }
+
   const synced = syncSfx(path.resolve('.'), { ensureFolders: true });
   console.log(
-    `Done! manifest.json v2 ready with ${synced.totalFiles} audio file(s) across ${synced.folderCount} folder(s).`,
+    `Done! generated=${generatedCount}, skippedExisting=${skippedExisting}, pendingWithoutKey=${audioAi ? 0 : pendingCount}. manifest.json v2 ready with ${synced.totalFiles} audio file(s) across ${Object.keys(synced.folders).length} folder(s).`,
   );
 }
 

@@ -470,6 +470,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     loopMusic: true,
     crossfadeSec: 1.5,
     autoPlayMusicOnRecord: true,
+    safeRecordNoTts: false,
   });
 
   // Lifted music playlist state (keeps playing across panel toggles & Live Mode)
@@ -1173,7 +1174,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       liveFocusedObj.color,
       lang,
     );
-    audioEngine.playPhraseVoice(phrase, lang);
+    audioEngine.playColoredVehicleVoice(
+      liveFocusedObj.assetId,
+      liveFocusedObj.color,
+      phrase,
+      lang,
+    );
   }, [liveSettings.active, liveSettings.eduLanguage, liveFocusedObj, audioEngine]);
 
   // Hydrate permanent IndexedDB custom objects & maps on boot
@@ -1375,6 +1381,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     });
     audioEngine.setEngineClass(audioSettings.engineClass);
     audioEngine.setAutoDucking(audioSettings.autoDucking);
+    audioEngine.setSafeRecordNoTts(Boolean(audioSettings.safeRecordNoTts));
     audioEngine.setMusicPlaying(musicPlaying && musicTracks.length > 0);
   }, [audioSettings, audioEngine, musicPlaying, musicTracks.length]);
 
@@ -2106,7 +2113,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         targetColor: next.color,
         lastResult: null,
       });
-      audioEngine.playPhraseVoice(
+      audioEngine.playQuizPromptVoice(
+        next.kind,
+        next.kind === 'animal' ? (objects.find((o) => o.id === next.objectId)?.assetId ?? next.label) : next.label,
         spelling.voiceLang === 'id' ? next.promptId : next.promptEn,
         spelling.voiceLang,
       );
@@ -2139,10 +2148,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         spelling.voiceLang === 'id' ? 'HEBAT! BENAR!' : 'GREAT JOB!',
         '#16a34a',
       );
-      audioEngine.playPhraseVoice(
-        spelling.voiceLang === 'id' ? 'Hebat! Benar!' : 'Great job!',
-        spelling.voiceLang,
-      );
+      audioEngine.playQuizPraiseVoice(spelling.voiceLang);
       setQuiz((q) => ({ ...q, score: nextScore, streak: nextStreak, lastResult: 'correct' }));
       window.setTimeout(() => {
         startNextQuizRound(objectId, nextScore, nextStreak);
@@ -4625,7 +4631,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
             recordKeyframeRef.current?.('birthday', 'on');
             audioEngine.unlock();
             audioEngine.playBirthdaySongChime();
-            audioEngine.playGlobalSpeech(buildBirthdayBanner(next, globalLang), globalLang);
+            audioEngine.playBirthdayVoice(buildBirthdayBanner(next, globalLang), globalLang);
             if (next.autoSpell ?? true) {
               const safeWord = (next.childName || 'ARKA').trim().toUpperCase();
               setSpelling((s) => ({
@@ -4644,7 +4650,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onPlayBirthdaySong={() => {
           audioEngine.unlock();
           audioEngine.playBirthdaySongChime();
-          audioEngine.playGlobalSpeech(buildBirthdayBanner(birthdaySettings, globalLang), globalLang);
+          audioEngine.playBirthdayVoice(buildBirthdayBanner(birthdaySettings, globalLang), globalLang);
         }}
         onStartBirthdayWithSpell={(next) => {
           const safeWord = (next.childName || 'ARKA').trim().toUpperCase();
@@ -4653,7 +4659,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           recordKeyframeRef.current?.('word', safeWord);
           audioEngine.unlock();
           audioEngine.playBirthdaySongChime();
-          audioEngine.playGlobalSpeech(buildBirthdayBanner(next, globalLang), globalLang);
+          audioEngine.playBirthdayVoice(buildBirthdayBanner(next, globalLang), globalLang);
           setSpelling((s) => ({
             ...s,
             active: true,

@@ -10,6 +10,12 @@ const ALPHABET = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i
 const NUMBERS = Array.from({ length: 20 }, (_, i) => String(i + 1));
 const SHAPES = ['triangle', 'pyramid', 'cube', 'sphere', 'cylinder', 'cone', 'diamond', 'star', 'donut', 'heart'];
 const COLORS = ['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'orange', 'cyan'];
+const VEHICLES = [
+  'dump_truck', 'cargo_truck', 'city_bus', 'suv_offroad', 'sport_car', 'supercar_svj', 'suv_g63',
+  'pickup_raptor', 'farm_tractor', 'heavy_tractor', 'prop_plane', 'light_jet', 'helicopter',
+  'robot_unit', 'satria_bintang', 'penjaga_lampion', 'penjelajah_aurora', 'siluman_rubah', 'citizen',
+];
+const FRASA = ['quiz_letter', 'quiz_number', 'quiz_shape', 'quiz_animal', 'garage_join', 'rescue_1', 'rescue_2', 'rescue_3'];
 const ANIMALS = ['cow', 'dog', 'horse', 'sheep'];
 
 export const SFX_DEFAULT_FOLDERS = [
@@ -57,6 +63,10 @@ export const SFX_DEFAULT_FOLDERS = [
   ...SHAPES.map((s) => `edu/bentuk_en/${s}`),
   ...COLORS.map((c) => `edu/warna_id/${c}`),
   ...COLORS.map((c) => `edu/warna_en/${c}`),
+  ...VEHICLES.map((v) => `edu/kendaraan_id/${v}`),
+  ...VEHICLES.map((v) => `edu/kendaraan_en/${v}`),
+  ...FRASA.map((f) => `edu/frasa_id/${f}`),
+  ...FRASA.map((f) => `edu/frasa_en/${f}`),
   ...ANIMALS.map((a) => `edu/hewan/${a}`),
   'edu/pujian_id',
   'edu/pujian_en',
@@ -66,6 +76,8 @@ export const SFX_DEFAULT_FOLDERS = [
   'edu/cta_short_en',
   'edu/ultah_id',
   'edu/ultah_en',
+  'edu/ultah_generik_id',
+  'edu/ultah_generik_en',
 ];
 
 function isAudioFile(name) {

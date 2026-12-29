@@ -37,7 +37,40 @@ export const SFX_COLOR_KEYS = [
 
 export const SFX_ANIMAL_KEYS = ['cow', 'dog', 'horse', 'sheep'] as const;
 
-/** Canonical folder tree matching LISTVOICE.md (1 jenis = 1 folder). */
+export const SFX_VEHICLE_KEYS = [
+  'dump_truck',
+  'cargo_truck',
+  'city_bus',
+  'suv_offroad',
+  'sport_car',
+  'supercar_svj',
+  'suv_g63',
+  'pickup_raptor',
+  'farm_tractor',
+  'heavy_tractor',
+  'prop_plane',
+  'light_jet',
+  'helicopter',
+  'robot_unit',
+  'satria_bintang',
+  'penjaga_lampion',
+  'penjelajah_aurora',
+  'siluman_rubah',
+  'citizen',
+] as const;
+
+export const SFX_FRASA_KEYS = [
+  'quiz_letter',
+  'quiz_number',
+  'quiz_shape',
+  'quiz_animal',
+  'garage_join',
+  'rescue_1',
+  'rescue_2',
+  'rescue_3',
+] as const;
+
+/** Canonical folder tree matching LISTVOICE.md & ROADMAP.md (1 jenis = 1 folder). */
 export const ALL_SFX_FOLDERS: string[] = [
   // Aksi, Tempur & Roblox
   'aksi/teriakan',
@@ -90,6 +123,10 @@ export const ALL_SFX_FOLDERS: string[] = [
   ...SFX_SHAPE_KEYS.map((s) => `edu/bentuk_en/${s}`),
   ...SFX_COLOR_KEYS.map((c) => `edu/warna_id/${c}`),
   ...SFX_COLOR_KEYS.map((c) => `edu/warna_en/${c}`),
+  ...SFX_VEHICLE_KEYS.map((v) => `edu/kendaraan_id/${v}`),
+  ...SFX_VEHICLE_KEYS.map((v) => `edu/kendaraan_en/${v}`),
+  ...SFX_FRASA_KEYS.map((f) => `edu/frasa_id/${f}`),
+  ...SFX_FRASA_KEYS.map((f) => `edu/frasa_en/${f}`),
   ...SFX_ANIMAL_KEYS.map((a) => `edu/hewan/${a}`),
   'edu/pujian_id',
   'edu/pujian_en',
@@ -99,6 +136,8 @@ export const ALL_SFX_FOLDERS: string[] = [
   'edu/cta_short_en',
   'edu/ultah_id',
   'edu/ultah_en',
+  'edu/ultah_generik_id',
+  'edu/ultah_generik_en',
 ];
 
 export interface SfxManifest {
@@ -223,3 +262,14 @@ export function buildAnimalSfxKey(animalId: string): string {
   const clean = animalId.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   return `edu/hewan/${clean}`;
 }
+
+export function buildVehicleSfxKey(vehicleId: string, lang: 'en' | 'id'): string {
+  const clean = vehicleId.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  return `edu/kendaraan_${lang}/${clean}`;
+}
+
+export function buildFrasaSfxKey(frasaKey: string, lang: 'en' | 'id'): string {
+  const clean = frasaKey.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  return `edu/frasa_${lang}/${clean}`;
+}
+

@@ -200,6 +200,8 @@ export interface AudioSettings {
   loopMusic: boolean;
   crossfadeSec: number;
   autoPlayMusicOnRecord?: boolean;
+  /** Mode Rekam Aman (No-TTS): matikan fallback speechSynthesis agar rekaman video bersih tanpa jeda ducking kosong. */
+  safeRecordNoTts?: boolean;
 }
 
 export interface RunSettings {

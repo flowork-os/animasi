@@ -11,7 +11,7 @@
 - **Unit Test:** **24** file `*.test.ts` (`node:test` + `tsx`)
 - **Framework:** React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + `lucide-react`
 - **3D & Asset:** Three.js (`^0.188.0`), `GLTFLoader`, `OBJLoader`, `FBXLoader`, `JSZip`, procedural `CanvasTexture`, `RealisticVfxSystem`, `WeaponVisualSystem`
-- **Audio:** Web Audio API multi-layer (`sub + noise + drive + echo`) + **13 file WAV AI Gemini (`public/sfx/`)** + Web Speech API (`speechSynthesis`, *sedang dimigrasikan ke folder audio agar ikut terekam*) + *auto-ducking* non-crushing
+- **Audio:** Web Audio API multi-layer (`sub + noise + drive + echo`) + **235 file audio (`13` WAV aksi + `222` MP3 edukasi Neural TTS di `public/sfx/edu/` dengan *audio stitching*)** + Web Speech API (`speechSynthesis`, khusus pengecualian dinamis seperti eja kata utuh & nama ulang tahun kustom) + *auto-ducking* non-crushing + mode **Rekam Aman (No-TTS)**
 - **PWA:** `vite-plugin-pwa` (Workbox *autoUpdate*, ikon maskable, Apple Touch Icon, banner offline)
 - **Penyimpanan Lokal:** `localStorage` & `IndexedDB` (belum ada database cloud / backend)
 - **Komunikasi Antar Tab:** `BroadcastChannel` untuk `#operator` (belum ada WebSocket lintas perangkat)
@@ -335,3 +335,7 @@ Ini fitur/kapabilitas yang **terverifikasi belum ada** di kode saat ini:
 - **Auto-Cut & Highlight Reel (`HighlightReelModal.tsx`, `highlightReel.ts`):** Merekam event aksi live (KO, ledakan, boss summon, parry, tabrakan keras), otomatis memilih 3 momen paling seru tanpa tumpang tindih, dan mengekspor chapter YouTube siap upload.
 - **Auto-Title, Deskripsi & Hashtag Pack:** Setiap selesai rekam & auto-download Shorts/YT, otomatis ikut mengunduh file `*-youtube-pack.txt` berisi judul viral, deskripsi, tag, dan hashtag sesuai mode (`Battle`, `Police Chase`, `Kids`, `Birthday`, atau `Playground`).
 - **Mode *VS Thumbnail* 1 Klik (`ThumbnailStudioModal.tsx`):** Tombol **`VS Split`** (layout diagonal biru vs merah + sambaran petir emas + emblem **`VS`** + tangkap frame kiri/kanan terpisah + nama kubu & judul otomatis).
+
+### E. Dipindahkan dari `ROADMAP.md` Lama (Belum Dieksekusi)
+- [ ] **Deploy Static ke Cloudflare Pages**: Publikasi langsung dari repo GitHub (`npm run build` → `dist/`) dengan HTTPS gratis, domain kustom, dan auto-deploy lintas OS tanpa server backend.
+
