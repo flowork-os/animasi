@@ -426,8 +426,42 @@ export function isSolidObstacle(
     obj.assetId === 'pine_tree' ||
     obj.assetId === 'rock_cluster' ||
     obj.assetId === 'barrier' ||
-    obj.assetId === 'street_lamp'
+    obj.assetId === 'street_lamp' ||
+    obj.assetId === 'counting_tower' ||
+    obj.assetId === 'birthday_cake'
   );
+}
+
+/** Heavy solid structures that deal heavier crunch/shake on collision or launch slower */
+export function isHeavyStructure(assetId: string): boolean {
+  return (
+    assetId === 'house' ||
+    assetId === 'barn' ||
+    assetId === 'rock_cluster' ||
+    assetId === 'counting_tower' ||
+    assetId === 'birthday_cake'
+  );
+}
+
+/** True for any object that weapon projectiles and blasts should physically hit and affect */
+export function isWeaponHittable(
+  obj: Pick<SceneObject, 'assetId' | 'interaction'>,
+): boolean {
+  if (
+    obj.interaction === 'vehicle' ||
+    obj.interaction === 'aircraft' ||
+    obj.interaction === 'trailer' ||
+    obj.interaction === 'character' ||
+    obj.interaction === 'animal' ||
+    obj.interaction === 'destructible' ||
+    obj.interaction === 'dynamic'
+  ) {
+    return true;
+  }
+  if (obj.assetId === 'domino_block' || obj.assetId === 'hot_air_balloon') {
+    return true;
+  }
+  return isSolidObstacle(obj);
 }
 
 export function computeVehicleDent(damage: number): {

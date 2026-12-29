@@ -43,9 +43,11 @@ import {
   computeVehicleDent,
   getRecordDimensions,
   getShapeLabel,
+  isHeavyStructure,
   isObjectStuckOrOutOfBounds,
   isSolidObstacle,
   isTreeAsset,
+  isWeaponHittable,
   normalizeAlphabetLetter,
   normalizeShapeKind,
   pickAutoCameraShot,
@@ -251,9 +253,12 @@ import {
   sampleTerrainHeight,
   sampleTerrainNormal,
   sampleWaypointPath,
+  CHARACTER_JUMP_IMPULSE,
   stepAircraftKinematics,
+  stepGroundJump,
   stepTrailerHitch,
   stepVehicleKinematics,
+  VEHICLE_JUMP_IMPULSE,
   type VehicleDynState,
 } from '../sim/physics.ts';
 import {
@@ -295,6 +300,18 @@ import {
   type StudioAudioEngine,
 } from './audio.ts';
 import { createNeonPlanksRig } from './neonPlanks.ts';
+import {
+  carveTerrainCrater,
+  computeBorderTreeData,
+  createWorldPropSmash,
+  getBorderTreePose,
+  NEON_PLANK_COLLIDER,
+  stepWorldPropSmash,
+  testObbCirclePush,
+  testObbProjectileHit,
+  type BorderTreeData,
+  type WorldPropSmashState,
+} from '../sim/worldColliders.ts';
 
 export interface SimulatorViewportHandle {
   focusObject: (id: string) => void;
@@ -668,32 +685,65 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       );
       const dummy = new THREE.Object3D();
       const tint = new THREE.Color();
-      const layoutPerimeterTrees = (t: TerrainState) => {
-        for (let i = 0; i < borderTreeCount; i++) {
-          const ang = (i / borderTreeCount) * Math.PI * 2 + ((i % 3) - 1) * 0.035;
-          const dist = t.size * 0.43 + ((i * 19) % Math.max(10, Math.round(t.size * 0.045)));
-          const tx = Math.cos(ang) * dist;
-          const tz = Math.sin(ang) * dist;
-          const gy = sampleTerrainHeight(t, tx, tz);
-          const sc = 0.95 + ((i * 7) % 10) * 0.06;
-          dummy.position.set(tx, gy + 1.5 * sc, tz);
-          dummy.scale.set(sc, sc, sc);
-          dummy.rotation.y = ang * 1.7;
-          dummy.updateMatrix();
-          borderTrunks.setMatrixAt(i, dummy.matrix);
+      const _treeQuat = new THREE.Quaternion();
+      const _treeTiltQuat = new THREE.Quaternion();
+      const _treeYawQuat = new THREE.Quaternion();
+      const _treeAxis = new THREE.Vector3();
+      const _treeUp = new THREE.Vector3(0, 1, 0);
+      const _treeOffset = new THREE.Vector3();
+      let borderTrees: BorderTreeData[] = [];
+      let borderTreeDirty = false;
+      const applyBorderTreeInstance = (tree: BorderTreeData, nowSec: number) => {
+        const pose = getBorderTreePose(tree, nowSec);
+        const effScale = tree.scale * pose.scale;
+        _treeYawQuat.setFromAxisAngle(_treeUp, tree.rotY);
+        if (pose.tiltRad > 0.001) {
+          _treeAxis.set(tree.axisX, 0, tree.axisZ).normalize();
+          _treeTiltQuat.setFromAxisAngle(_treeAxis, pose.tiltRad);
+          _treeQuat.multiplyQuaternions(_treeTiltQuat, _treeYawQuat);
+        } else {
+          _treeQuat.copy(_treeYawQuat);
+        }
+        // Trunk centered at local +1.5 * effScale
+        _treeOffset.set(0, 1.5 * effScale, 0).applyQuaternion(_treeQuat);
+        dummy.position.set(tree.x + _treeOffset.x, tree.y + _treeOffset.y, tree.z + _treeOffset.z);
+        dummy.quaternion.copy(_treeQuat);
+        dummy.scale.set(effScale, effScale, effScale);
+        dummy.updateMatrix();
+        borderTrunks.setMatrixAt(tree.index, dummy.matrix);
 
-          dummy.position.set(tx, gy + 4.4 * sc, tz);
-          dummy.updateMatrix();
-          borderCrowns.setMatrixAt(i, dummy.matrix);
+        // Crown centered at local +4.4 * effScale
+        _treeOffset.set(0, 4.4 * effScale, 0).applyQuaternion(_treeQuat);
+        dummy.position.set(tree.x + _treeOffset.x, tree.y + _treeOffset.y, tree.z + _treeOffset.z);
+        dummy.quaternion.copy(_treeQuat);
+        dummy.scale.set(effScale, effScale, effScale);
+        dummy.updateMatrix();
+        borderCrowns.setMatrixAt(tree.index, dummy.matrix);
+        borderTreeDirty = true;
+      };
+      const layoutPerimeterTrees = (t: TerrainState) => {
+        borderTrees = computeBorderTreeData(borderTreeCount, t.size, (px, pz) => sampleTerrainHeight(t, px, pz));
+        for (let i = 0; i < borderTrees.length; i++) {
+          applyBorderTreeInstance(borderTrees[i], 0);
           tint.setHSL(0.29 + ((i % 5) - 2) * 0.015, 0.38, 0.28 + ((i % 4) * 0.03));
           borderCrowns.setColorAt(i, tint);
         }
         borderTrunks.instanceMatrix.needsUpdate = true;
         borderCrowns.instanceMatrix.needsUpdate = true;
         if (borderCrowns.instanceColor) borderCrowns.instanceColor.needsUpdate = true;
+        borderTreeDirty = false;
       };
       layoutPerimeterTrees(initT);
       scene.add(borderTrunks, borderCrowns);
+
+      // Base height/paint snapshots so explosive terrain craters cap cleanly and reset on demand
+      let terrainBaseHeights: number[] = initT.heights.slice();
+      let terrainBasePaint: number[] = initT.paint.slice();
+      let lastTerrainPresetKey = `${initT.presetId}:${initT.size}:${initT.res}`;
+
+      // Smash state for hardcoded world props: floworkos.com plank, SUBSCRIBE plank, counting tower, birthday cake
+      const worldBillboardSmash = new Map<'domain' | 'cta', WorldPropSmashState>();
+      const studioPropSmash = new Map<'counting_tower' | 'birthday_cake', WorldPropSmashState>();
 
       // Soft contact shadow decal texture
       const contactShadowTex = createContactShadowTexture();
@@ -2579,6 +2629,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
       // Keyboard state
       const keys = new Set<string>();
+      let pendingSpaceJump = false;
       const onKeyDown = (e: KeyboardEvent) => {
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -2587,6 +2638,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (propsRef.current.mode === 'play') e.preventDefault();
         }
         if (propsRef.current.mode === 'play') {
+          if (e.code === 'Space' && !e.repeat) pendingSpaceJump = true;
           if (e.code === 'KeyF') sceneApiRef.current?.enterOrExitVehicle();
           if (e.code === 'KeyC') {
             const active = activeControlId ? rigMap.get(activeControlId)?.meta : undefined;
@@ -2607,6 +2659,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       };
       const clearInputs = () => {
         keys.clear();
+        pendingSpaceJump = false;
         propsRef.current.audioEngine.setHorn(false);
       };
       window.addEventListener('keydown', onKeyDown);
@@ -2748,11 +2801,27 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           (borderCrowns.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderCrownColor);
         }
 
+        const nextPresetKey = `${t.presetId}:${t.size}:${t.res}`;
+        if (nextPresetKey !== lastTerrainPresetKey || sizeChanged || resChanged) {
+          lastTerrainPresetKey = nextPresetKey;
+          terrainBaseHeights = t.heights.slice();
+          terrainBasePaint = t.paint.slice();
+          worldBillboardSmash.clear();
+          studioPropSmash.clear();
+          neonPlanks.domainPlank.visible = true;
+          neonPlanks.ctaPlank.visible = true;
+          neonPlanks.domainPlank.rotation.set(0, 0, 0);
+          neonPlanks.ctaPlank.rotation.set(0, 0, 0);
+          layoutPerimeterTrees(t);
+        }
+
         // Always ground both mandatory neon planks solidly above terrain & water/lava on every map
-        neonPlanks.updatePlacement(t.size, (px, pz) => {
-          const gy = sampleTerrainHeight(t, px, pz);
-          return effWater !== null ? Math.max(effWater + 0.4, gy) : gy;
-        });
+        if (!worldBillboardSmash.has('domain') && !worldBillboardSmash.has('cta')) {
+          neonPlanks.updatePlacement(t.size, (px, pz) => {
+            const gy = sampleTerrainHeight(t, px, pz);
+            return effWater !== null ? Math.max(effWater + 0.4, gy) : gy;
+          });
+        }
       };
 
       // Sync visual lighting / atmosphere
@@ -3375,6 +3444,39 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           scorchPool.forEach((s) => { s.life = 0; s.mesh.visible = false; });
           skidPool.forEach((s) => { s.life = 0; s.mesh.visible = false; });
           debrisPool.forEach((d) => { d.life = 0; d.mesh.visible = false; });
+          // Restore perimeter trees, neon billboards, studio props, and cratered terrain
+          for (const bt of borderTrees) {
+            if (bt.hitAt !== null) {
+              bt.hitAt = null;
+              bt.regrowBurstDone = false;
+              applyBorderTreeInstance(bt, 0);
+            }
+          }
+          if (borderTreeDirty) {
+            borderTrunks.instanceMatrix.needsUpdate = true;
+            borderCrowns.instanceMatrix.needsUpdate = true;
+            borderTreeDirty = false;
+          }
+          worldBillboardSmash.clear();
+          studioPropSmash.clear();
+          neonPlanks.domainPlank.visible = true;
+          neonPlanks.ctaPlank.visible = true;
+          const resetCur = propsRef.current;
+          const resetEffWater =
+            resetCur.terrain.customMapWaterLevel !== undefined
+              ? resetCur.terrain.customMapWaterLevel
+              : getPreset(resetCur.terrain.presetId).waterLevel;
+          neonPlanks.updatePlacement(resetCur.terrain.size, (px, pz) => {
+            const gy = sampleTerrainHeight(resetCur.terrain, px, pz);
+            return resetEffWater !== null ? Math.max(resetEffWater + 0.4, gy) : gy;
+          });
+          if (terrainBaseHeights.length === resetCur.terrain.heights.length) {
+            for (let i = 0; i < terrainBaseHeights.length; i++) {
+              resetCur.terrain.heights[i] = terrainBaseHeights[i];
+              resetCur.terrain.paint[i] = terrainBasePaint[i];
+            }
+            syncTerrain(resetCur.terrain);
+          }
           rigMap.forEach((e) => {
             e.rig.root.visible = e.meta.visible;
             e.rig.bodyGroup.scale.set(1, 1, 1);
@@ -3382,7 +3484,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             updateRigColor(e.rig, e.meta.color);
             e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
           });
-          propsRef.current.onToast('Semua objek hancur, pohon tumbang, dan api kendaraan dipulihkan.');
+          propsRef.current.onToast('Semua objek hancur, pohon batasan, plang, dan kawah tanah dipulihkan.');
         },
         resetRunVehicles: () => {
           runDistMap.clear();
@@ -4638,6 +4740,238 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cur.audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
         };
 
+        // Helper: trigger topple on instanced perimeter tree ("pohon batasan")
+        const triggerBorderTreeTopple = (tree: BorderTreeData, nx: number, nz: number, impactSpd: number) => {
+          if (tree.hitAt !== null) return;
+          const len = Math.hypot(nx, nz) || 1;
+          const ux = nx / len;
+          const uz = nz / len;
+          tree.hitAt = clockElapsed;
+          tree.axisX = uz;
+          tree.axisZ = -ux;
+          tree.regrowBurstDone = false;
+          spawnBurst(new THREE.Vector3(tree.x, tree.y + 3.2 * tree.scale, tree.z), '#4ade80', 14);
+          realisticVfx.emitSmoke(new THREE.Vector3(tree.x, tree.y + 0.5, tree.z), '#7c5f42', 4, 1.0, 0.45);
+          cur.audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
+        };
+
+        // Helper: trigger smash/launch on neon billboards (floworkos.com / SUBSCRIBE)
+        const triggerWorldBillboardSmash = (key: 'domain' | 'cta', nx: number, nz: number, impactSpd: number) => {
+          if (worldBillboardSmash.has(key)) return;
+          const plankObj = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
+          const accentColor = key === 'domain' ? (cur.brandingSettings?.domainGlowColor || '#00f0ff') : '#ff2bd6';
+          worldBillboardSmash.set(
+            key,
+            createWorldPropSmash(
+              { x: plankObj.position.x, y: plankObj.position.y, z: plankObj.position.z },
+              plankObj.rotation.y,
+              nx,
+              nz,
+              impactSpd,
+              clockElapsed,
+              true,
+            ),
+          );
+          const center = new THREE.Vector3(plankObj.position.x, plankObj.position.y + 5.2, plankObj.position.z);
+          spawnBurst(center, accentColor, 26);
+          realisticVfx.emitSparks(center, 26, 1.6);
+          realisticVfx.emitExplosionPlume(center);
+          weaponFx.spawnWave(new THREE.Vector3(plankObj.position.x, plankObj.position.y + 0.4, plankObj.position.z), 12, 0.55, accentColor);
+          cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
+        };
+
+        // Helper: trigger smash/launch on studio mode props (countingTowerGroup / birthdayGroup)
+        const triggerStudioPropSmash = (key: 'counting_tower' | 'birthday_cake', nx: number, nz: number, impactSpd: number) => {
+          if (studioPropSmash.has(key)) return;
+          const grp = key === 'counting_tower' ? countingTowerGroup : birthdayGroup;
+          if (!grp.visible) return;
+          studioPropSmash.set(
+            key,
+            createWorldPropSmash(
+              { x: grp.position.x, y: grp.position.y, z: grp.position.z },
+              grp.rotation.y,
+              nx,
+              nz,
+              impactSpd,
+              clockElapsed,
+              true,
+            ),
+          );
+          const col = key === 'counting_tower' ? '#38bdf8' : '#f472b6';
+          spawnBurst(new THREE.Vector3(grp.position.x, grp.position.y + 3.0, grp.position.z), col, 22);
+          realisticVfx.emitSparks(grp.position, 18, 1.3);
+          cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.45, impactSpd / 16)));
+        };
+
+        // Helper: carve visible capped crater + scorched soil directly into tanah (terrain)
+        const applyTerrainCraterAt = (x: number, z: number, radius: number, depth: number) => {
+          if (customMapGroup) return;
+          const cr = carveTerrainCrater(cur.terrain, terrainBaseHeights, x, z, radius, depth, 2.6, 2);
+          if (!cr.changed) return;
+          const geo = terrainMesh.geometry as THREE.PlaneGeometry;
+          const posAttr = geo.attributes.position as THREE.BufferAttribute;
+          let colAttr = geo.attributes.color as THREE.BufferAttribute | undefined;
+          const baseCol = new THREE.Color(cur.terrain.groundTint || getPreset(cur.terrain.presetId).groundTint);
+          const soilCol = new THREE.Color('#4b3d30');
+          const res = cur.terrain.res;
+          const padMinX = Math.max(0, cr.minGx - 1);
+          const padMaxX = Math.min(res - 1, cr.maxGx + 1);
+          const padMinZ = Math.max(0, cr.minGz - 1);
+          const padMaxZ = Math.min(res - 1, cr.maxGz + 1);
+          for (let gz = padMinZ; gz <= padMaxZ; gz++) {
+            for (let gx = padMinX; gx <= padMaxX; gx++) {
+              const idx = gz * res + gx;
+              const h = cur.terrain.heights[idx] ?? 0;
+              posAttr.setY(idx, h);
+              if (colAttr) {
+                const pCode = cur.terrain.paint[idx] ?? 0;
+                const src = pCode === 2 ? soilCol : pCode === 0 ? baseCol : (PAINT_COLORS[pCode] ?? baseCol);
+                const shade = Math.max(0.76, Math.min(1.12, 0.96 + h * 0.015));
+                colAttr.setXYZ(idx, src.r * shade, src.g * shade, src.b * shade);
+              }
+            }
+          }
+          posAttr.needsUpdate = true;
+          if (colAttr) colAttr.needsUpdate = true;
+          geo.computeVertexNormals();
+        };
+
+        // Helper: unified solid collision + destruction check against ALL non-rigMap world props
+        const collideActorWithWorldProps = (
+          pos: { x: number; y: number; z: number },
+          actorRadius: number,
+          impactSpd: number,
+          isRoblox: boolean,
+          onPush: (dx: number, dz: number) => void,
+          onHitHeavy: (isBillboardOrTower: boolean) => void,
+        ) => {
+          // 1) Perimeter instanced trees ("pohon batasan")
+          if (borderTrunks.visible) {
+            for (let i = 0; i < borderTrees.length; i++) {
+              const bt = borderTrees[i];
+              if (bt.hitAt !== null) continue;
+              const hit = computeCirclePush(pos, actorRadius, bt, bt.radius);
+              if (!hit.colliding) continue;
+              if (isRoblox || impactSpd > 1.2) {
+                triggerBorderTreeTopple(bt, hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
+                if (!isRoblox) {
+                  onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
+                  onHitHeavy(false);
+                }
+              } else {
+                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
+                onHitHeavy(false);
+              }
+            }
+          }
+          // 2) Neon billboards: floworkos.com & PLEASE LIKE, COMMENT & SUBSCRIBE
+          for (const key of ['domain', 'cta'] as const) {
+            if (worldBillboardSmash.has(key)) continue;
+            const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
+            if (!plank.visible) continue;
+            if (pos.y > plank.position.y + NEON_PLANK_COLLIDER.boardMaxY + 0.2) continue;
+            const hit = testObbCirclePush(
+              pos,
+              actorRadius,
+              plank.position,
+              plank.rotation.y,
+              NEON_PLANK_COLLIDER.halfW,
+              NEON_PLANK_COLLIDER.halfD,
+            );
+            if (!hit.colliding) continue;
+            if (isRoblox || impactSpd > 2.0) {
+              triggerWorldBillboardSmash(key, hit.nx, hit.nz, isRoblox ? 20 : impactSpd);
+              if (!isRoblox) {
+                onPush(-hit.nx * (hit.overlap + 0.1), -hit.nz * (hit.overlap + 0.1));
+                onHitHeavy(true);
+              }
+            } else {
+              onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+              onHitHeavy(false);
+            }
+          }
+          // 3) Hardcoded Studio Props (Counting Tower, Birthday Cake, Rescue Trucks)
+          if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
+            const hit = computeCirclePush(pos, actorRadius, countingTowerGroup.position, 2.5);
+            if (hit.colliding) {
+              if (isRoblox || impactSpd > 2.0) {
+                triggerStudioPropSmash('counting_tower', hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
+                if (!isRoblox) {
+                  onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+                  onHitHeavy(true);
+                }
+              } else {
+                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
+              }
+            }
+          }
+          if (birthdayGroup.visible && !studioPropSmash.has('birthday_cake')) {
+            const hit = computeCirclePush(pos, actorRadius, birthdayGroup.position, 3.8);
+            if (hit.colliding) {
+              if (isRoblox || impactSpd > 2.0) {
+                triggerStudioPropSmash('birthday_cake', hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
+                if (!isRoblox) {
+                  onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+                  onHitHeavy(true);
+                }
+              } else {
+                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
+              }
+            }
+          }
+          if (rescueGroup.visible) {
+            for (const rr of [strandedRig, rescuerRig]) {
+              const hit = computeCirclePush(pos, actorRadius, rr.root.position, 2.1);
+              if (hit.colliding) {
+                onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+                onHitHeavy(false);
+              }
+            }
+          }
+        };
+
+        // Helper: apply blast destruction to ALL non-rigMap world props (boundary trees, billboards, studio props)
+        const blastWorldProps = (origin: { x: number; y: number; z: number }, radius: number, impactSpd: number) => {
+          if (borderTrunks.visible) {
+            for (let i = 0; i < borderTrees.length; i++) {
+              const bt = borderTrees[i];
+              if (bt.hitAt !== null) continue;
+              const d = Math.hypot(bt.x - origin.x, bt.z - origin.z);
+              if (d <= radius + bt.radius) {
+                triggerBorderTreeTopple(bt, bt.x - origin.x, bt.z - origin.z, impactSpd);
+              }
+            }
+          }
+          for (const key of ['domain', 'cta'] as const) {
+            if (worldBillboardSmash.has(key)) continue;
+            const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
+            if (!plank.visible) continue;
+            const hit = testObbCirclePush(
+              origin,
+              radius,
+              plank.position,
+              plank.rotation.y,
+              NEON_PLANK_COLLIDER.halfW,
+              NEON_PLANK_COLLIDER.halfD,
+            );
+            if (hit.colliding) {
+              triggerWorldBillboardSmash(key, -hit.nx, -hit.nz, impactSpd);
+            }
+          }
+          if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
+            const d = Math.hypot(countingTowerGroup.position.x - origin.x, countingTowerGroup.position.z - origin.z);
+            if (d <= radius + 2.5) {
+              triggerStudioPropSmash('counting_tower', countingTowerGroup.position.x - origin.x, countingTowerGroup.position.z - origin.z, impactSpd);
+            }
+          }
+          if (birthdayGroup.visible && !studioPropSmash.has('birthday_cake')) {
+            const d = Math.hypot(birthdayGroup.position.x - origin.x, birthdayGroup.position.z - origin.z);
+            if (d <= radius + 3.8) {
+              triggerStudioPropSmash('birthday_cake', birthdayGroup.position.x - origin.x, birthdayGroup.position.z - origin.z, impactSpd);
+            }
+          }
+        };
+
         // Helper: launch ANY hit destructible or solid obstacle flying & tumbling outward before respawning
         const triggerSmashLaunch = (
           oid: string,
@@ -5667,11 +6001,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * 0.72 * other.meta.scale,
                 );
                 if (hit.colliding) {
-                  const isHeavy = other.meta.assetId === 'house' || other.meta.assetId === 'barn' || other.meta.assetId === 'rock_cluster';
+                  const isHeavy = isHeavyStructure(other.meta.assetId);
                   triggerSmashLaunch(oid, hit.nx, hit.nz, cur.runSettings.speed, isHeavy, Boolean(actor.meta.isMainVehicle));
                 }
               }
             });
+            collideActorWithWorldProps(
+              actor.rig.root.position,
+              aRad,
+              cur.runSettings.speed,
+              isHeroCharacter(actor.meta),
+              (dx, dz) => {
+                actor.rig.root.position.x += dx;
+                actor.rig.root.position.z += dz;
+              },
+              () => {},
+            );
           });
         }
 
@@ -6037,13 +6382,76 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             prevDyn.speed = step.speed;
             dynMap.set(id, prevDyn);
 
-            // Dynamic traffic also hits playground objects & balls
+            // Dynamic traffic also hits playground objects, balls, destructibles, trees & ALL solid obstacles
+            const tRad = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z) * 0.74 * entry.meta.scale;
             rigMap.forEach((other, oid) => {
               if (oid === id || brokenSet.has(oid) || smashFlyMap.has(oid) || !other.rig.root.visible) return;
               if (other.meta.assetId === 'trampoline' || other.meta.assetId === 'domino_block' || other.meta.assetId === 'swing_gate' || other.meta.assetId === 'foam_car_wash' || other.meta.assetId === 'wobble_bridge') {
                 handlePlaygroundInteraction(entry, other, step.speed);
+                return;
+              }
+              if (isTreeAsset(other.meta.assetId)) {
+                if (treeToppleMap.has(oid)) return;
+                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, 1.05 * other.meta.scale);
+                if (hit.colliding) {
+                  triggerTreeTopple(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)));
+                  prevDyn.speed *= 0.65;
+                  entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.08);
+                  entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.08);
+                  prevDyn.position.x = entry.rig.root.position.x;
+                  prevDyn.position.z = entry.rig.root.position.z;
+                }
+              } else if (other.meta.interaction === 'destructible') {
+                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale);
+                if (hit.colliding) {
+                  triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(9, Math.abs(step.speed)), false, false);
+                }
+              } else if (other.meta.interaction === 'dynamic') {
+                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, other.meta.halfExtents.x * other.meta.scale);
+                if (hit.colliding) {
+                  const imp = Math.max(9, Math.abs(step.speed) * 1.6);
+                  ballVelMap.set(oid, { vx: hit.nx * imp, vy: 6.8, vz: hit.nz * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
+                  other.rig.root.position.x += hit.nx * (hit.overlap + 0.12);
+                  other.rig.root.position.z += hit.nz * (hit.overlap + 0.12);
+                }
+              } else if (isSolidObstacle(other.meta) || (other.meta.interaction === 'trailer' && other.meta.hitchedToId !== id)) {
+                const obsRad =
+                  other.meta.assetId === 'street_lamp'
+                    ? 0.65 * other.meta.scale
+                    : Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * 0.78 * other.meta.scale;
+                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, obsRad);
+                if (hit.colliding) {
+                  const isHeavy = isHeavyStructure(other.meta.assetId);
+                  entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.1);
+                  entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.1);
+                  prevDyn.position.x = entry.rig.root.position.x;
+                  prevDyn.position.z = entry.rig.root.position.z;
+                  if (Math.abs(step.speed) > 2.2) {
+                    triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)), isHeavy, false);
+                    prevDyn.speed *= isHeavy ? -0.35 : 0.72;
+                  } else {
+                    prevDyn.speed *= -0.4;
+                  }
+                  trafficAgentMap.delete(id);
+                }
               }
             });
+            collideActorWithWorldProps(
+              entry.rig.root.position,
+              tRad,
+              Math.abs(prevDyn.speed),
+              false,
+              (dx, dz) => {
+                entry.rig.root.position.x += dx;
+                entry.rig.root.position.z += dz;
+                prevDyn.position.x = entry.rig.root.position.x;
+                prevDyn.position.z = entry.rig.root.position.z;
+              },
+              (isHeavy) => {
+                prevDyn.speed *= isHeavy ? -0.35 : 0.68;
+                trafficAgentMap.delete(id);
+              },
+            );
           });
 
           // All-Pairs Vehicle-to-Vehicle Collisions -> bounce, sparks, crunch, fire, explosions!
@@ -7569,6 +7977,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 cameraShake = Math.max(cameraShake, 0.45);
                 const dCam = camera.position.distanceTo(imp);
                 if (dCam < 95) cur.audioEngine.playExplosion(0.75, { priority: false, distanceScale: Math.max(0.15, 1 - dCam / 100) });
+                const mSc = scorchPool[scorchIdx++ % scorchPool.length];
+                mSc.mesh.position.set(s.x, s.groundY + 0.06, s.z);
+                mSc.mesh.scale.setScalar(1.4);
+                mSc.mesh.visible = true;
+                mSc.mat.opacity = 0.78;
+                mSc.life = 18;
+                applyTerrainCraterAt(s.x, s.z, Math.max(5.5, s.radius * 0.9), 0.75);
+                blastWorldProps(imp, s.radius + 2.5, 22);
                 rigMap.forEach((o, oid) => {
                   if (!o.rig.root.visible) return;
                   const dist = o.rig.root.position.distanceTo(imp);
@@ -7585,6 +8001,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                         recordBattleKo(o.meta, oid, heroId ?? '', 'METEOR', o.rig.root.position, false);
                       }
                     }
+                  } else if (isTreeAsset(o.meta.assetId)) {
+                    triggerTreeTopple(oid, o.rig.root.position.x - s.x, o.rig.root.position.z - s.z, 22);
+                  } else if (o.meta.interaction === 'destructible' || isSolidObstacle(o.meta)) {
+                    triggerSmashLaunch(oid, o.rig.root.position.x - s.x, o.rig.root.position.z - s.z, 22, isHeavyStructure(o.meta.assetId), false);
                   }
                 });
               }
@@ -8198,7 +8618,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           const kSteer =
             (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) -
             (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0);
-          const kBrake = keys.has('Space') && !isAircraft;
+          const kBrake = false;
           const kAscend =
             (keys.has('Space') || keys.has('PageUp') ? 1 : 0) -
             (keys.has('ShiftLeft') ||
@@ -8308,22 +8728,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                         o.rig.root.position.z += (dz / len) * (isFinisher ? 6.4 : 4.4);
                         realisticVfx.emitSparks(o.rig.root.position, 16, 1.1);
                         cur.audioEngine.playVocalReaction(Math.random() < 0.6 ? 'yelp' : 'scream', { distanceScale: 0.75 });
-                      } else if (o.meta.interaction === 'destructible' && !brokenSet.has(oid)) {
-                        brokenSet.add(oid);
-                        brokenAtMap.set(oid, clockElapsed);
-                        brokenHomeMap.set(oid, {
-                          x: o.rig.root.position.x,
-                          y: o.rig.root.position.y,
-                          z: o.rig.root.position.z,
-                          rotY: o.rig.root.rotation.y,
-                          scale: o.meta.scale,
+                      } else if (o.meta.interaction === 'animal') {
+                        const kick = isFinisher ? 15 : 11;
+                        knockbackMap.set(oid, {
+                          vx: (dx / len) * kick,
+                          vy: 10.5,
+                          vz: (dz / len) * kick,
+                          yOff: 0,
+                          spinX: 7.5,
+                          spinZ: 4.5,
+                          recoverAt: clockElapsed + 2.2,
+                          cooldownUntil: clockElapsed + 2.8,
                         });
-                        o.rig.root.visible = false;
-                        o.shadowDisc.visible = false;
-                        spawnBurst(o.rig.root.position, o.meta.color, 12);
+                        realisticVfx.emitSparks(o.rig.root.position, 14, 1.0);
+                      } else if (o.meta.interaction === 'dynamic') {
+                        ballVelMap.set(oid, { vx: (dx / len) * 18, vy: 8.5, vz: (dz / len) * 18, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
+                        spawnBurst(o.rig.root.position, o.meta.color, 8);
+                      } else if (isTreeAsset(o.meta.assetId)) {
+                        triggerTreeTopple(oid, dx / len, dz / len, isFinisher ? 22 : 16);
+                      } else if (o.meta.interaction === 'destructible' || o.meta.assetId === 'domino_block' || isSolidObstacle(o.meta)) {
+                        triggerSmashLaunch(oid, dx / len, dz / len, isFinisher ? 22 : 16, isHeavyStructure(o.meta.assetId), true);
                       }
                     }
                   });
+                  blastWorldProps({ x: nx, y: groundAt, z: nz }, hitReach, isFinisher ? 22 : 16);
                 }
                 if (jFrame.phase === 'recover' && !manualLeap.landingDone) {
                   manualLeap.landingDone = true;
@@ -8332,19 +8760,37 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 }
               }
               const ny = sampleWorldGround(cur.terrain, objs, nx, nz);
-              activeEntry.shadowDisc.scale.setScalar(manualLeapY > 0.2 ? Math.max(0.42, 1 - manualLeapY * 0.085) : 1);
+              const wantCharJump = (pendingSpaceJump || keys.has('Space')) && manualLeapY <= 0.01;
+              pendingSpaceJump = false;
+              const charJump = stepGroundJump(
+                Math.max(ny, ds.position.y - (manualLeapY > 0 ? manualLeapY : 0)),
+                ny,
+                ds.verticalVel,
+                wantCharJump,
+                dt,
+                CHARACTER_JUMP_IMPULSE,
+              );
+              if (charJump.justJumped) {
+                cur.audioEngine.playBoing();
+                realisticVfx.emitSmoke(new THREE.Vector3(nx, ny + 0.2, nz), '#cbd5e1', 4, 0.8, 0.35);
+              } else if (charJump.justLanded) {
+                realisticVfx.emitSmoke(new THREE.Vector3(nx, ny + 0.2, nz), '#cbd5e1', 5, 0.95, 0.38);
+              }
+              const totalCharAir = charJump.heightAboveGround + manualLeapY;
+              activeEntry.shadowDisc.scale.setScalar(totalCharAir > 0.15 ? Math.max(0.42, 1 - totalCharAir * 0.085) : 1);
               nextState = {
                 ...ds,
-                position: { x: nx, y: ny + manualLeapY, z: nz },
+                position: { x: nx, y: charJump.y + manualLeapY, z: nz },
                 rotationY: nextRot,
                 speed: charSpeed,
+                verticalVel: charJump.verticalVel,
               };
               if (isHeroCharacter(activeEntry.meta)) {
                 animateRobloxWalkPose(
                   activeEntry.rig,
                   activeEntry.meta.id,
                   Math.abs(charSpeed),
-                  false,
+                  totalCharAir > 0.25,
                   isNinjaAsset(activeEntry.meta),
                 );
               } else {
@@ -8360,10 +8806,42 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 activeEntry.meta.assetId === 'kapal_laut' &&
                 waterMesh.visible &&
                 nyRaw < activeBiomeWaterBaseY;
-              nextState.position.y = isBoatOnWater
-                ? activeBiomeWaterBaseY - 0.12 + Math.sin(clockElapsed * 2.4) * 0.15
-                : nyRaw;
-              if (activeEntry.meta.assetId === 'kapal_laut' && Math.abs(nextState.speed) > 0.8 && clockElapsed - boatWakeTickAt > 0.09) {
+              const targetGroundY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : nyRaw;
+              const wantVehJump = pendingSpaceJump || keys.has('Space');
+              pendingSpaceJump = false;
+              const vehJump = stepGroundJump(
+                ds.position.y,
+                targetGroundY,
+                ds.verticalVel,
+                wantVehJump,
+                dt,
+                VEHICLE_JUMP_IMPULSE,
+              );
+              nextState.position.y = vehJump.y;
+              nextState.verticalVel = vehJump.verticalVel;
+              if (vehJump.justJumped) {
+                cur.audioEngine.playBoing();
+                realisticVfx.emitSmoke(
+                  new THREE.Vector3(nextState.position.x, targetGroundY + 0.28, nextState.position.z),
+                  isBoatOnWater ? '#e0f2fe' : '#cbd5e1',
+                  6,
+                  1.05,
+                  0.4,
+                );
+              } else if (vehJump.justLanded) {
+                realisticVfx.emitSmoke(
+                  new THREE.Vector3(nextState.position.x, targetGroundY + 0.28, nextState.position.z),
+                  isBoatOnWater ? '#e0f2fe' : '#cbd5e1',
+                  8,
+                  1.25,
+                  0.45,
+                );
+                cameraShake = Math.max(cameraShake, 0.16);
+              }
+              activeEntry.shadowDisc.scale.setScalar(
+                vehJump.heightAboveGround > 0.15 ? Math.max(0.42, 1 - vehJump.heightAboveGround * 0.085) : 1,
+              );
+              if (activeEntry.meta.assetId === 'kapal_laut' && Math.abs(nextState.speed) > 0.8 && vehJump.grounded && clockElapsed - boatWakeTickAt > 0.09) {
                 boatWakeTickAt = clockElapsed;
                 const sternX = nextState.position.x + Math.sin(nextState.rotationY) * 3.85;
                 const sternZ = nextState.position.z + Math.cos(nextState.rotationY) * 3.85;
@@ -8372,7 +8850,15 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
 
             dynMap.set(activeEntry.meta.id, nextState);
-            activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+            const boatWaveBob =
+              activeEntry.meta.assetId === 'kapal_laut' && waterMesh.visible && nextState.verticalVel === 0
+                ? Math.sin(clockElapsed * 2.4) * 0.12
+                : 0;
+            activeEntry.rig.root.position.set(
+              nextState.position.x,
+              nextState.position.y + boatWaveBob,
+              nextState.position.z,
+            );
             activeEntry.rig.root.rotation.y = nextState.rotationY;
 
             // Body suspension pitch/roll + terrain slope (or gentle wave bob for boat)
@@ -8573,37 +9059,59 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   other.rig.root.position,
                   1.05 * other.meta.scale,
                 );
-                if (hit.colliding && (isRoblox || Math.abs(nextState.speed) > 1.2)) {
-                  const impactSpd = isRoblox ? 18 : Math.abs(nextState.speed);
-                  if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
-                  triggerTreeTopple(oid, hit.nx, hit.nz, impactSpd);
-                  if (shouldTriggerCameraShake([activeEntry.meta.id], primaryVehicleId)) {
-                    cameraShake = Math.min(0.65, (impactSpd / 20) * (isRoblox ? 0.25 : 0.5));
-                  }
-                  if (!isRoblox) {
-                    nextState.speed *= 0.72;
-                    if (isVehicle) {
-                      applyVehicleFireDamage(activeEntry.meta.id, Math.min(0.16, (impactSpd / 38) * 0.16));
+                if (hit.colliding) {
+                  if (isRoblox || Math.abs(nextState.speed) > 1.2) {
+                    const impactSpd = isRoblox ? 18 : Math.abs(nextState.speed);
+                    if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
+                    triggerTreeTopple(oid, hit.nx, hit.nz, impactSpd);
+                    if (shouldTriggerCameraShake([activeEntry.meta.id], primaryVehicleId)) {
+                      cameraShake = Math.min(0.65, (impactSpd / 20) * (isRoblox ? 0.25 : 0.5));
                     }
+                    if (!isRoblox) {
+                      nextState.position.x -= hit.nx * (hit.overlap + 0.06);
+                      nextState.position.z -= hit.nz * (hit.overlap + 0.06);
+                      nextState.speed *= 0.72;
+                      dynMap.set(activeEntry.meta.id, nextState);
+                      activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                      if (isVehicle) {
+                        applyVehicleFireDamage(activeEntry.meta.id, Math.min(0.16, (impactSpd / 38) * 0.16));
+                      }
+                    }
+                  } else {
+                    nextState.position.x -= hit.nx * (hit.overlap + 0.06);
+                    nextState.position.z -= hit.nz * (hit.overlap + 0.06);
+                    nextState.speed *= 0.25;
+                    dynMap.set(activeEntry.meta.id, nextState);
+                    activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
                   }
                 }
               } else if (other.meta.interaction === 'destructible') {
+                // Allow cleanly jumping over low crates/cones/blocks
+                if (nextState.position.y > other.rig.root.position.y + other.meta.halfExtents.y * 2 * other.meta.scale + 0.15) return;
                 const hit = computeCirclePush(
                   nextState.position,
                   punchReach,
                   other.rig.root.position,
                   Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale,
                 );
-                if (hit.colliding && (isRoblox || Math.abs(nextState.speed) > 1.2)) {
-                  if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
-                  triggerSmashLaunch(
-                    oid,
-                    hit.nx,
-                    hit.nz,
-                    isRoblox ? 18 : Math.abs(nextState.speed),
-                    false,
-                    shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId),
-                  );
+                if (hit.colliding) {
+                  if (isRoblox || Math.abs(nextState.speed) > 1.2) {
+                    if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
+                    triggerSmashLaunch(
+                      oid,
+                      hit.nx,
+                      hit.nz,
+                      isRoblox ? 18 : Math.abs(nextState.speed),
+                      false,
+                      shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId),
+                    );
+                  } else {
+                    nextState.position.x -= hit.nx * (hit.overlap + 0.05);
+                    nextState.position.z -= hit.nz * (hit.overlap + 0.05);
+                    nextState.speed *= 0.25;
+                    dynMap.set(activeEntry.meta.id, nextState);
+                    activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                  }
                 }
               } else if (other.meta.interaction === 'dynamic') {
                 const hit = computeCirclePush(
@@ -8645,42 +9153,51 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   other.rig.root.position,
                   Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale,
                 );
-                if (hit.colliding && (isRoblox || Math.abs(nextState.speed) > 1.0)) {
-                  if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
-                  const kick = Math.max(10, (isRoblox ? 13 : Math.abs(nextState.speed)) * 1.55);
-                  knockbackMap.set(oid, {
-                    vx: hit.nx * kick,
-                    vy: 10.6,
-                    vz: hit.nz * kick,
-                    yOff: 0,
-                    spinX: (Math.random() > 0.5 ? 1 : -1) * 8.4,
-                    spinZ: (Math.random() - 0.5) * 6.8,
-                    recoverAt: clockElapsed + 2.4,
-                    cooldownUntil: clockElapsed + 3.2,
-                  });
-                  spawnBurst(other.rig.root.position, '#fef08a', 12);
-                  if (shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId)) {
-                    if (other.meta.interaction === 'animal') {
-                      const aniInfo = getAnimalEduInfo(other.meta.assetId);
-                      if (aniInfo) {
-                        cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
-                        cur.onAnimalHit?.(other.meta.assetId);
+                if (hit.colliding) {
+                  if (isRoblox || Math.abs(nextState.speed) > 1.0) {
+                    if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
+                    const kick = Math.max(10, (isRoblox ? 13 : Math.abs(nextState.speed)) * 1.55);
+                    knockbackMap.set(oid, {
+                      vx: hit.nx * kick,
+                      vy: 10.6,
+                      vz: hit.nz * kick,
+                      yOff: 0,
+                      spinX: (Math.random() > 0.5 ? 1 : -1) * 8.4,
+                      spinZ: (Math.random() - 0.5) * 6.8,
+                      recoverAt: clockElapsed + 2.4,
+                      cooldownUntil: clockElapsed + 3.2,
+                    });
+                    spawnBurst(other.rig.root.position, '#fef08a', 12);
+                    if (shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId)) {
+                      if (other.meta.interaction === 'animal') {
+                        const aniInfo = getAnimalEduInfo(other.meta.assetId);
+                        if (aniInfo) {
+                          cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
+                          cur.onAnimalHit?.(other.meta.assetId);
+                        } else {
+                          cur.audioEngine.playCartoonScream('animal');
+                        }
+                        if (cur.quizTargetId && oid === cur.quizTargetId) {
+                          cur.audioEngine.playQuizSuccessFanfare();
+                          triggerPartyEffects(other.rig.root.position, true);
+                          cur.onQuizHit?.(oid);
+                        }
                       } else {
-                        cur.audioEngine.playCartoonScream('animal');
+                        cur.audioEngine.playCartoonScream('human');
                       }
-                      if (cur.quizTargetId && oid === cur.quizTargetId) {
-                        cur.audioEngine.playQuizSuccessFanfare();
-                        triggerPartyEffects(other.rig.root.position, true);
-                        cur.onQuizHit?.(oid);
-                      }
-                    } else {
-                      cur.audioEngine.playCartoonScream('human');
                     }
+                  } else {
+                    nextState.position.x -= hit.nx * (hit.overlap + 0.05);
+                    nextState.position.z -= hit.nz * (hit.overlap + 0.05);
+                    dynMap.set(activeEntry.meta.id, nextState);
+                    activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
                   }
                 }
               } else if (
                 !isAircraft &&
-                (isSolidObstacle(other.meta) || (other.meta.interaction === 'vehicle' && other.meta.id !== activeEntry.meta.id))
+                (isSolidObstacle(other.meta) ||
+                  (other.meta.interaction === 'vehicle' && other.meta.id !== activeEntry.meta.id) ||
+                  (other.meta.interaction === 'trailer' && other.meta.hitchedToId !== activeEntry.meta.id))
               ) {
                 const obsRad =
                   other.meta.assetId === 'street_lamp'
@@ -8740,37 +9257,72 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     }
                     dynMap.set(activeEntry.meta.id, nextState);
                     activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
-                  } else if (isRoblox || impactSpd > 2.0) {
-                    // Anything solid (house, barn, rock, barrier, street lamp) SHATTERS & FLIES away!
-                    const isHeavy = other.meta.assetId === 'house' || other.meta.assetId === 'barn' || other.meta.assetId === 'rock_cluster';
-                    if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
-                    triggerSmashLaunch(
-                      oid,
-                      hit.nx,
-                      hit.nz,
-                      impactSpd,
-                      isHeavy,
-                      shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId),
-                    );
-                    if (shouldTriggerCameraShake([activeEntry.meta.id], primaryVehicleId)) {
-                      cameraShake = Math.min(0.95, (impactSpd / 18) * (isHeavy ? 0.85 : 0.45) * (isRoblox ? 0.35 : 1));
-                    }
-                    if (!isRoblox && isHeavy) {
-                      nextState.speed *= 0.45;
-                      if (isVehicle) {
-                        applyVehicleFireDamage(activeEntry.meta.id, Math.min(0.32, (impactSpd / 32) * 0.28));
-                      }
-                    }
                   } else {
-                    nextState.position.x -= hit.nx * (hit.overlap + 0.06);
-                    nextState.position.z -= hit.nz * (hit.overlap + 0.06);
-                    nextState.speed *= 0.25;
-                    dynMap.set(activeEntry.meta.id, nextState);
-                    activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                    if (isSolidObstacle(other.meta) && nextState.position.y > other.rig.root.position.y + other.meta.halfExtents.y * 2 * other.meta.scale + 0.15) {
+                      return;
+                    }
+                    if (isRoblox || impactSpd > 2.0) {
+                      // Anything solid (house, barn, rock, barrier, street lamp, counting tower, birthday cake, trailer) SHATTERS & FLIES away!
+                      const isHeavy = isHeavyStructure(other.meta.assetId);
+                      if (isRoblox) triggerRobloxPunch(other.rig.root.position, oid);
+                      triggerSmashLaunch(
+                        oid,
+                        hit.nx,
+                        hit.nz,
+                        impactSpd,
+                        isHeavy,
+                        shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId),
+                      );
+                      if (shouldTriggerCameraShake([activeEntry.meta.id], primaryVehicleId)) {
+                        cameraShake = Math.min(0.95, (impactSpd / 18) * (isHeavy ? 0.85 : 0.45) * (isRoblox ? 0.35 : 1));
+                      }
+                      if (!isRoblox && isHeavy) {
+                        nextState.position.x -= hit.nx * (hit.overlap + 0.08);
+                        nextState.position.z -= hit.nz * (hit.overlap + 0.08);
+                        nextState.speed *= 0.45;
+                        dynMap.set(activeEntry.meta.id, nextState);
+                        activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                        if (isVehicle) {
+                          applyVehicleFireDamage(activeEntry.meta.id, Math.min(0.32, (impactSpd / 32) * 0.28));
+                        }
+                      }
+                    } else {
+                      nextState.position.x -= hit.nx * (hit.overlap + 0.06);
+                      nextState.position.z -= hit.nz * (hit.overlap + 0.06);
+                      nextState.speed *= 0.25;
+                      dynMap.set(activeEntry.meta.id, nextState);
+                      activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                    }
                   }
                 }
               }
             });
+            // Collide player with ALL hardcoded world props (pohon batasan, floworkos.com, SUBSCRIBE, counting tower, birthday cake, rescue rigs)
+            if (!isAircraft) {
+              collideActorWithWorldProps(
+                nextState.position,
+                punchReach,
+                Math.abs(nextState.speed),
+                isRoblox,
+                (dx, dz) => {
+                  nextState.position.x += dx;
+                  nextState.position.z += dz;
+                  dynMap.set(activeEntry.meta.id, nextState);
+                  activeEntry.rig.root.position.set(nextState.position.x, nextState.position.y, nextState.position.z);
+                },
+                (isHeavy) => {
+                  const impSpd = Math.abs(nextState.speed);
+                  if (shouldTriggerCameraShake([activeEntry.meta.id], primaryVehicleId)) {
+                    cameraShake = Math.min(0.95, Math.max(cameraShake, (impSpd / 18) * (isHeavy ? 0.85 : 0.45)));
+                  }
+                  nextState.speed *= isHeavy ? 0.42 : 0.68;
+                  if (isVehicle && impSpd > 2.5) {
+                    applyVehicleFireDamage(activeEntry.meta.id, Math.min(0.28, (impSpd / 32) * 0.24));
+                  }
+                  dynMap.set(activeEntry.meta.id, nextState);
+                },
+              );
+            }
           }
 
           // Update hitched trailers
@@ -9346,6 +9898,73 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           entry.rig.bodyGroup.rotation.set(info.axisX * st.tiltRad, 0, info.axisZ * st.tiltRad);
         });
 
+        // Animate toppling & regrowing instanced perimeter trees ("pohon batasan")
+        for (let i = 0; i < borderTrees.length; i++) {
+          const bt = borderTrees[i];
+          if (bt.hitAt === null) continue;
+          const pose = getBorderTreePose(bt, clockElapsed);
+          if (pose.phase === 'standing') {
+            bt.hitAt = null;
+            bt.regrowBurstDone = false;
+            applyBorderTreeInstance(bt, clockElapsed);
+          } else {
+            if (pose.phase === 'regrowing' && !bt.regrowBurstDone) {
+              bt.regrowBurstDone = true;
+              spawnBurst(new THREE.Vector3(bt.x, bt.y + 1.5, bt.z), '#4ade80', 8);
+            }
+            applyBorderTreeInstance(bt, clockElapsed);
+          }
+        }
+        if (borderTreeDirty) {
+          borderTrunks.instanceMatrix.needsUpdate = true;
+          borderCrowns.instanceMatrix.needsUpdate = true;
+          borderTreeDirty = false;
+        }
+
+        // Animate flying/tumbling/respawning neon billboards (floworkos.com & SUBSCRIBE)
+        for (const key of ['domain', 'cta'] as const) {
+          const ws = worldBillboardSmash.get(key);
+          if (!ws) continue;
+          const plankObj = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
+          const gy = sampleWorldGround(cur.terrain, objs, ws.x, ws.z);
+          const status = stepWorldPropSmash(ws, dt, gy, boundsHalf, clockElapsed);
+          if (status === 'flying') {
+            plankObj.position.set(ws.x, ws.y, ws.z);
+            plankObj.rotation.set(ws.rotX, ws.rotY, ws.rotZ);
+          } else if (status === 'hidden') {
+            if (plankObj.visible) {
+              spawnBurst(new THREE.Vector3(ws.x, ws.y + 3.0, ws.z), key === 'domain' ? '#00f0ff' : '#ff2bd6', 16);
+              plankObj.visible = false;
+            }
+          } else if (status === 'respawned') {
+            plankObj.position.set(ws.homeX, ws.homeY, ws.homeZ);
+            plankObj.rotation.set(0, ws.homeRotY, 0);
+            plankObj.visible = true;
+            spawnBurst(new THREE.Vector3(ws.homeX, ws.homeY + 4.5, ws.homeZ), '#fef08a', 14);
+            worldBillboardSmash.delete(key);
+          }
+        }
+
+        // Animate flying/tumbling/respawning hardcoded studio props (countingTowerGroup & birthdayGroup)
+        for (const key of ['counting_tower', 'birthday_cake'] as const) {
+          const ws = studioPropSmash.get(key);
+          if (!ws) continue;
+          const grp = key === 'counting_tower' ? countingTowerGroup : birthdayGroup;
+          const gy = sampleWorldGround(cur.terrain, objs, ws.x, ws.z);
+          const status = stepWorldPropSmash(ws, dt, gy, boundsHalf, clockElapsed);
+          if (status === 'flying') {
+            grp.position.set(ws.x, ws.y, ws.z);
+            grp.rotation.set(ws.rotX, ws.rotY, ws.rotZ);
+          } else if (status === 'hidden') {
+            grp.visible = false;
+          } else if (status === 'respawned') {
+            grp.position.set(ws.homeX, ws.homeY, ws.homeZ);
+            grp.rotation.set(0, ws.homeRotY, 0);
+            grp.visible = key === 'counting_tower' ? Boolean(cur.countingDropActive) : Boolean(cur.birthdaySettings?.active);
+            studioPropSmash.delete(key);
+          }
+        }
+
         // Update Physics Playground objects (Wobble Bridge, Swing Gate, Trampoline, Foam Car Wash, Domino Chain)
         actorAirHopMap.forEach((hop, aid) => {
           const entry = rigMap.get(aid);
@@ -9721,31 +10340,83 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           let hitObjId: string | null = null;
           rigMap.forEach((o, oid) => {
             if (hitObjId || oid === p.ownerId || brokenSet.has(oid) || smashFlyMap.has(oid)) return;
-            const hitable =
-              o.meta.interaction === 'vehicle' ||
-              o.meta.interaction === 'aircraft' ||
-              o.meta.interaction === 'character' ||
-              o.meta.interaction === 'destructible' ||
-              isTreeAsset(o.meta.assetId) ||
-              o.meta.assetId === 'house' ||
-              o.meta.assetId === 'barn' ||
-              o.meta.assetId === 'rock_cluster';
-            if (!hitable) return;
+            if (!isWeaponHittable(o.meta)) return;
             const dx = o.rig.root.position.x - next.pos.x;
-            const dy = o.rig.root.position.y + 1.2 - next.pos.y;
+            const dy = o.rig.root.position.y + Math.max(1.0, o.meta.halfExtents.y * o.meta.scale) - next.pos.y;
             const dz = o.rig.root.position.z - next.pos.z;
             const rad =
-              o.meta.interaction === 'destructible'
-                ? 2.2
-                : o.meta.interaction === 'vehicle' || o.meta.interaction === 'aircraft'
-                  ? 3.2
-                  : 4.2;
+              o.meta.assetId === 'street_lamp'
+                ? 1.5
+                : o.meta.interaction === 'destructible' || o.meta.interaction === 'dynamic'
+                  ? Math.max(2.2, Math.max(o.meta.halfExtents.x, o.meta.halfExtents.z) * o.meta.scale * 1.1)
+                  : o.meta.interaction === 'vehicle' || o.meta.interaction === 'aircraft' || o.meta.interaction === 'trailer'
+                    ? 3.2
+                    : Math.max(2.6, Math.max(o.meta.halfExtents.x, o.meta.halfExtents.z) * o.meta.scale * 1.05);
             if (Math.hypot(dx, dy, dz) < rad) {
               hitObjId = oid;
             }
           });
 
-          if (hitObjId || next.pos.y <= gy + 0.35) {
+          // Also check projectile hits against perimeter trees, neon billboards (floworkos.com / SUBSCRIBE) & studio props
+          let hitWorldProp = false;
+          if (!hitObjId && borderTrunks.visible) {
+            for (let i = 0; i < borderTrees.length; i++) {
+              const bt = borderTrees[i];
+              if (bt.hitAt !== null) continue;
+              if (
+                next.pos.y >= bt.y - 0.5 &&
+                next.pos.y <= bt.y + bt.height + 0.8 &&
+                Math.hypot(next.pos.x - bt.x, next.pos.z - bt.z) <= Math.max(2.1, bt.radius * 1.45)
+              ) {
+                hitWorldProp = true;
+                triggerBorderTreeTopple(bt, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
+                break;
+              }
+            }
+          }
+          if (!hitObjId && !hitWorldProp) {
+            for (const key of ['domain', 'cta'] as const) {
+              if (worldBillboardSmash.has(key)) continue;
+              const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
+              if (!plank.visible) continue;
+              if (
+                testObbProjectileHit(
+                  next.pos,
+                  plank.position,
+                  plank.rotation.y,
+                  NEON_PLANK_COLLIDER.halfW,
+                  NEON_PLANK_COLLIDER.halfD,
+                  NEON_PLANK_COLLIDER.boardMaxY,
+                )
+              ) {
+                hitWorldProp = true;
+                triggerWorldBillboardSmash(key, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(18, p.spec.knockback));
+                break;
+              }
+            }
+          }
+          if (!hitObjId && !hitWorldProp) {
+            if (
+              countingTowerGroup.visible &&
+              !studioPropSmash.has('counting_tower') &&
+              next.pos.y <= countingTowerGroup.position.y + 13 &&
+              Math.hypot(next.pos.x - countingTowerGroup.position.x, next.pos.z - countingTowerGroup.position.z) <= 2.9
+            ) {
+              hitWorldProp = true;
+              triggerStudioPropSmash('counting_tower', next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
+            } else if (
+              birthdayGroup.visible &&
+              !studioPropSmash.has('birthday_cake') &&
+              next.pos.y <= birthdayGroup.position.y + 8 &&
+              Math.hypot(next.pos.x - birthdayGroup.position.x, next.pos.z - birthdayGroup.position.z) <= 4.1
+            ) {
+              hitWorldProp = true;
+              triggerStudioPropSmash('birthday_cake', next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
+            }
+          }
+
+          if (hitObjId || hitWorldProp || next.pos.y <= gy + 0.35) {
+            const hitGroundDirectly = !hitObjId && !hitWorldProp && next.pos.y <= gy + 0.35;
             const impactPos = p.mesh.position.clone();
             p.active = false;
             p.mesh.visible = false;
@@ -9761,13 +10432,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               } else if (blastDist < 72) {
                 cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: Math.max(0.1, 1 - blastDist / 76) });
               }
-              if (hitObjId) {
-                const sc = scorchPool[scorchIdx++ % scorchPool.length];
-                sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
-                sc.mesh.scale.setScalar(1.0);
-                sc.mesh.visible = true;
-                sc.mat.opacity = 0.7;
-                sc.life = 14;
+              const sc = scorchPool[scorchIdx++ % scorchPool.length];
+              sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
+              sc.mesh.scale.setScalar(hitGroundDirectly ? 1.2 : 1.0);
+              sc.mesh.visible = true;
+              sc.mat.opacity = 0.72;
+              sc.life = 16;
+              if (hitGroundDirectly || impactPos.y <= gy + 2.5) {
+                applyTerrainCraterAt(impactPos.x, impactPos.z, Math.max(4.5, p.spec.blastRadius * 0.85), 0.55);
               }
             } else {
               realisticVfx.emitSparks(impactPos, 14, 1.15);
@@ -9775,6 +10447,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               const crashDist = camera.position.distanceTo(impactPos);
               if (crashDist < 55) cur.audioEngine.playCrash(0.4 * Math.max(0.15, 1 - crashDist / 60));
             }
+            blastWorldProps(impactPos, p.spec.blastRadius, Math.max(14, p.spec.knockback));
 
             // Apply blast radius damage & knockback
             rigMap.forEach((o, oid) => {
@@ -9940,15 +10613,45 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   const dx = o.rig.root.position.x - impactPos.x;
                   const dz = o.rig.root.position.z - impactPos.z;
                   triggerTreeTopple(oid, dx, dz, Math.max(14, p.spec.knockback));
-                } else if (o.meta.interaction === 'destructible' || o.meta.assetId === 'house' || o.meta.assetId === 'barn' || o.meta.assetId === 'rock_cluster') {
+                } else if (o.meta.interaction === 'dynamic') {
+                  const dx = o.rig.root.position.x - impactPos.x;
+                  const dz = o.rig.root.position.z - impactPos.z;
+                  const len = Math.hypot(dx, dz) || 1;
+                  const imp = Math.max(14, p.spec.knockback * 1.3);
+                  ballVelMap.set(oid, { vx: (dx / len) * imp, vy: 8.5, vz: (dz / len) * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
+                  spawnBurst(o.rig.root.position, o.meta.color, 8);
+                  cur.audioEngine.playBoing();
+                } else if (o.meta.interaction === 'character' || o.meta.interaction === 'animal') {
+                  const dx = o.rig.root.position.x - impactPos.x;
+                  const dz = o.rig.root.position.z - impactPos.z;
+                  const len = Math.hypot(dx, dz) || 1;
+                  const kick = Math.max(12, p.spec.knockback);
+                  knockbackMap.set(oid, {
+                    vx: (dx / len) * kick,
+                    vy: 10.2,
+                    vz: (dz / len) * kick,
+                    yOff: 0,
+                    spinX: (Math.random() > 0.5 ? 1 : -1) * 7.8,
+                    spinZ: (Math.random() - 0.5) * 6.2,
+                    recoverAt: clockElapsed + 2.2,
+                    cooldownUntil: clockElapsed + 2.9,
+                  });
+                  spawnBurst(o.rig.root.position, '#fef08a', 10);
+                } else if (
+                  o.meta.interaction === 'destructible' ||
+                  o.meta.interaction === 'trailer' ||
+                  o.meta.assetId === 'domino_block' ||
+                  o.meta.assetId === 'hot_air_balloon' ||
+                  isSolidObstacle(o.meta)
+                ) {
                   const dx = o.rig.root.position.x - impactPos.x;
                   const dz = o.rig.root.position.z - impactPos.z;
                   triggerSmashLaunch(
                     oid,
                     dx,
                     dz,
-                    Math.max(10, p.spec.knockback),
-                    o.meta.assetId === 'house' || o.meta.assetId === 'barn',
+                    Math.max(12, p.spec.knockback),
+                    isHeavyStructure(o.meta.assetId),
                     shouldTriggerEduTts(p.ownerId, primaryVehicleId),
                   );
                 }
@@ -10530,10 +11233,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             b.mesh.visible = false;
           });
         }
-        countingTowerGroup.visible = wantCount;
-        if (wantCount) {
+        countingTowerGroup.visible = wantCount && !(studioPropSmash.get('counting_tower')?.hidden);
+        if (wantCount && !studioPropSmash.has('counting_tower')) {
           const gyT = sampleWorldGround(cur.terrain, objs, 10, 6);
           countingTowerGroup.position.set(10, gyT, 6);
+          countingTowerGroup.rotation.set(0, 0, 0);
           const stepRes = stepCountingDrop(countingState, dt);
           countingState = stepRes.next;
           if (stepRes.spawnedNumber) {
@@ -10637,8 +11341,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         // #33 Birthday Mode (Giant 3-tier cake + live 3D name plaque + bobbing balloons)
         const showBday = Boolean(cur.birthdaySettings?.active);
-        birthdayGroup.visible = showBday;
-        if (showBday && cur.birthdaySettings) {
+        birthdayGroup.visible = showBday && !(studioPropSmash.get('birthday_cake')?.hidden);
+        if (showBday && cur.birthdaySettings && !studioPropSmash.has('birthday_cake')) {
           const bName = cur.birthdaySettings.childName || 'ARKA';
           const bMsg = cur.birthdaySettings.cakeMessage || 'HAPPY BIRTHDAY';
           const bCol = cur.birthdaySettings.vehicleColor || '#f472b6';
@@ -10677,6 +11381,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
           const bGy = sampleWorldGround(cur.terrain, objs, bx, bz);
           birthdayGroup.position.set(bx, bGy, bz);
+          birthdayGroup.rotation.set(0, 0, 0);
           cakeRig.root.rotation.y += 0.25 * dt;
           // Keep topper plaque facing directly toward camera horizontally so custom birthday text is ALWAYS crisp & front-on!
           const toCamX = camera.position.x - birthdayGroup.position.x;

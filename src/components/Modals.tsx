@@ -71,7 +71,7 @@ export function InfoHelpModal({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">WASD / Panah</kbd> Kemudi / Terbang</div>
             <div><kbd className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 font-mono-num text-amber-200 font-bold">{WEAPON_HOTKEY}</kbd> <strong className="text-amber-200">Tembak Senjata Kendaraan</strong></div>
-            <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">Space</kbd> Rem / Naik (Pesawat)</div>
+            <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">Space</kbd> Lompat / Naik (Pesawat)</div>
             <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">Shift / Ctrl / C / Q</kbd> Turun (Pesawat) · C Trailer</div>
             <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">F</kbd> Masuk / Keluar Kendaraan</div>
             <div><kbd className="px-1.5 py-0.5 rounded bg-slate-800 font-mono-num text-amber-300">B</kbd> Klakson</div>

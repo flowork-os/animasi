@@ -11,8 +11,10 @@ import {
   sampleTerrainHeight,
   sampleWaypointPath,
   stepAircraftKinematics,
+  stepGroundJump,
   stepTrailerHitch,
   stepVehicleKinematics,
+  VEHICLE_JUMP_IMPULSE,
 } from './physics.ts';
 import { createSceneObjectFromCatalog } from './catalog.ts';
 
@@ -180,4 +182,35 @@ test('computeCirclePush detects overlap and returns push normal', () => {
 
   const miss = computeCirclePush({ x: 0, y: 0, z: 0 }, 1, { x: 5, y: 0, z: 0 }, 1);
   assert.equal(miss.colliding, false);
+});
+
+test('stepGroundJump launches, peaks, lands cleanly, and respects raised ground', () => {
+  const start = stepGroundJump(0, 0, 0, true, 0.04, VEHICLE_JUMP_IMPULSE);
+  assert.equal(start.justJumped, true);
+  assert.equal(start.justLanded, false);
+  assert.equal(start.grounded, false);
+  assert.ok(start.y > 0.2);
+
+  // Mid-air second press must NOT double-jump
+  let cur = start;
+  let peakY = cur.y;
+  let landed = false;
+  for (let i = 0; i < 60; i++) {
+    cur = stepGroundJump(cur.y, 0, cur.verticalVel, true, 0.04, VEHICLE_JUMP_IMPULSE);
+    if (cur.y > peakY) peakY = cur.y;
+    if (cur.justLanded) {
+      landed = true;
+      break;
+    }
+  }
+  assert.ok(peakY > 1.8 && peakY < 3.2, `Expected jump peak around ~2.2m, got ${peakY}`);
+  assert.equal(landed, true);
+  assert.equal(cur.y, 0);
+  assert.equal(cur.verticalVel, 0);
+  assert.equal(cur.grounded, true);
+
+  // Grounded actor smoothly snaps onto elevated ramp/bridge
+  const elevated = stepGroundJump(0, 2.5, 0, false, 0.04);
+  assert.equal(elevated.y, 2.5);
+  assert.equal(elevated.grounded, true);
 });

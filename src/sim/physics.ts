@@ -357,6 +357,67 @@ export function stepVehicleKinematics(
   };
 }
 
+export const GROUND_JUMP_GRAVITY = 28;
+export const VEHICLE_JUMP_IMPULSE = 11.2;
+export const CHARACTER_JUMP_IMPULSE = 12.0;
+
+export interface GroundJumpResult {
+  y: number;
+  verticalVel: number;
+  grounded: boolean;
+  justJumped: boolean;
+  justLanded: boolean;
+  heightAboveGround: number;
+}
+
+/** Pure vertical jump physics for ground vehicles and characters (Space key) */
+export function stepGroundJump(
+  currentY: number,
+  groundY: number,
+  verticalVel: number,
+  wantJump: boolean,
+  dt: number,
+  jumpImpulse = VEHICLE_JUMP_IMPULSE,
+  gravity = GROUND_JUMP_GRAVITY,
+): GroundJumpResult {
+  const safeDt = Math.min(0.05, Math.max(0, dt));
+  const wasAirborne = currentY > groundY + 0.08 || verticalVel > 0.05;
+  let y = Math.max(groundY, currentY);
+  let vy = verticalVel;
+  let justJumped = false;
+  let justLanded = false;
+
+  if (!wasAirborne && wantJump) {
+    vy = jumpImpulse;
+    justJumped = true;
+  }
+
+  if (justJumped || wasAirborne) {
+    y += vy * safeDt;
+    vy -= gravity * safeDt;
+    if (y <= groundY) {
+      y = groundY;
+      vy = 0;
+      if (wasAirborne && !justJumped) {
+        justLanded = true;
+      }
+    }
+  } else {
+    y = groundY;
+    vy = 0;
+  }
+
+  const heightAboveGround = Math.max(0, y - groundY);
+  return {
+    y,
+    verticalVel: vy,
+    grounded: heightAboveGround <= 0.02 && vy <= 0,
+    justJumped,
+    justLanded,
+    heightAboveGround,
+  };
+}
+
 /** Step aircraft / helicopter flight kinematics */
 export function stepAircraftKinematics(
   state: VehicleDynState,

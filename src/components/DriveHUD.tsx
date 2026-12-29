@@ -540,7 +540,7 @@ export function DriveHUD({
           <div className="text-[11px] font-medium text-slate-200 px-2.5 py-1 rounded-md bg-[#0d131c]/88 border border-slate-500/25 shadow-md whitespace-nowrap">
             {telemetry.isAircraft
               ? 'WASD Terbang · E Senjata · Space Naik · Shift/Ctrl/C/Q Turun · V Hover · F Keluar'
-              : 'WASD Kemudi · E Senjata · Space Rem · B Klakson · K Lampu · R Perbaiki · C Trailer · F Keluar'}
+              : 'WASD Kemudi · E Senjata · Space Lompat · B Klakson · K Lampu · R Perbaiki · C Trailer · F Keluar'}
           </div>
         </div>
       )}

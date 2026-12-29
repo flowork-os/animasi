@@ -16,9 +16,11 @@ import {
   getRecordDimensions,
   getShapeLabel,
   getShapeNoteFreq,
+  isHeavyStructure,
   isObjectStuckOrOutOfBounds,
   isSolidObstacle,
   isTreeAsset,
+  isWeaponHittable,
   normalizeAlphabetLetter,
   normalizeShapeKind,
   pickAutoCameraShot,
@@ -292,6 +294,8 @@ test('solid obstacle filter, car dent deformation, and bounce physics behave rea
   assert.equal(isSolidObstacle({ assetId: 'rock_cluster', interaction: 'static' }), true);
   assert.equal(isSolidObstacle({ assetId: 'barrier', interaction: 'static' }), true);
   assert.equal(isSolidObstacle({ assetId: 'street_lamp', interaction: 'static' }), true);
+  assert.equal(isSolidObstacle({ assetId: 'counting_tower', interaction: 'decor' }), true);
+  assert.equal(isSolidObstacle({ assetId: 'birthday_cake', interaction: 'decor' }), true);
   assert.equal(isSolidObstacle({ assetId: 'crate', interaction: 'destructible' }), false);
   assert.equal(isSolidObstacle({ assetId: 'physics_ball', interaction: 'dynamic' }), false);
   assert.equal(isSolidObstacle({ assetId: 'citizen', interaction: 'character' }), false);
@@ -299,6 +303,51 @@ test('solid obstacle filter, car dent deformation, and bounce physics behave rea
   assert.equal(isSolidObstacle({ assetId: 'road_strip', interaction: 'static' }), false);
   assert.equal(isSolidObstacle({ assetId: 'ramp', interaction: 'surface' }), false);
   assert.equal(isSolidObstacle({ assetId: 'ring_gate', interaction: 'decor' }), false);
+
+  assert.equal(isHeavyStructure('house'), true);
+  assert.equal(isHeavyStructure('barn'), true);
+  assert.equal(isHeavyStructure('rock_cluster'), true);
+  assert.equal(isHeavyStructure('counting_tower'), true);
+  assert.equal(isHeavyStructure('birthday_cake'), true);
+  assert.equal(isHeavyStructure('barrier'), false);
+  assert.equal(isHeavyStructure('street_lamp'), false);
+
+  // Weapons hit all solid objects, props, characters, animals, trees, balloons, dominoes & trailers
+  for (const obj of [
+    { assetId: 'house', interaction: 'static' as const },
+    { assetId: 'barn', interaction: 'static' as const },
+    { assetId: 'rock_cluster', interaction: 'static' as const },
+    { assetId: 'barrier', interaction: 'static' as const },
+    { assetId: 'street_lamp', interaction: 'static' as const },
+    { assetId: 'counting_tower', interaction: 'decor' as const },
+    { assetId: 'birthday_cake', interaction: 'decor' as const },
+    { assetId: 'domino_block', interaction: 'decor' as const },
+    { assetId: 'hot_air_balloon', interaction: 'decor' as const },
+    { assetId: 'oak_tree', interaction: 'decor' as const },
+    { assetId: 'pine_tree', interaction: 'decor' as const },
+    { assetId: 'crate', interaction: 'destructible' as const },
+    { assetId: 'physics_ball', interaction: 'dynamic' as const },
+    { assetId: 'cow', interaction: 'animal' as const },
+    { assetId: 'citizen', interaction: 'character' as const },
+    { assetId: 'cargo_trailer', interaction: 'trailer' as const },
+    { assetId: 'sport_car', interaction: 'vehicle' as const },
+    { assetId: 'helicopter', interaction: 'aircraft' as const },
+  ]) {
+    assert.equal(isWeaponHittable(obj), true, `Expected ${obj.assetId} to be weapon-hittable`);
+  }
+  // Driveable surfaces & pass-through arches are excluded from blocking bullets
+  for (const obj of [
+    { assetId: 'road_strip', interaction: 'surface' as const },
+    { assetId: 'ramp', interaction: 'surface' as const },
+    { assetId: 'bridge', interaction: 'surface' as const },
+    { assetId: 'ring_gate', interaction: 'decor' as const },
+    { assetId: 'color_tunnel', interaction: 'decor' as const },
+    { assetId: 'color_garage', interaction: 'decor' as const },
+    { assetId: 'foam_car_wash', interaction: 'decor' as const },
+    { assetId: 'mud_puddle', interaction: 'decor' as const },
+  ]) {
+    assert.equal(isWeaponHittable(obj), false, `Expected ${obj.assetId} to remain pass-through`);
+  }
 
   const fresh = computeVehicleDent(0);
   const dented = computeVehicleDent(1.0);
