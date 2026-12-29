@@ -38,6 +38,8 @@ interface SpellingPanelProps {
   tourActors?: SceneObject[];
   /** Focused section when rendered inside separate Automatic sub-mode tabs. Defaults to 'all'. */
   section?: EduPanelSection;
+  /** When true, hides the actor picker because the parent panel displays the shared selector. */
+  hideActorPicker?: boolean;
   onUpdate: (patch: Partial<SpellingSettings>) => void;
   onStartSpelling: () => void;
   onStopSpelling: () => void;
@@ -57,6 +59,7 @@ export function SpellingControls({
   quiz,
   tourActors = [],
   section = 'all',
+  hideActorPicker = false,
   onUpdate,
   onStartSpelling,
   onStopSpelling,
@@ -101,7 +104,7 @@ export function SpellingControls({
   );
 
   const renderActorPicker = (label = 'Objek Utama (Eja / A→Z / Shape)') =>
-    hasActors ? (
+    !hideActorPicker && hasActors ? (
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[9px]">
           <span className="font-bold uppercase tracking-wider text-amber-300">{label}</span>

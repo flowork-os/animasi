@@ -8,20 +8,23 @@ import {
   Gamepad2,
   GripHorizontal,
   HelpCircle,
+  MapPin,
   Pause,
   Play,
   RotateCcw,
   Route,
   Shapes,
+  Shuffle,
   Sparkles,
   Square,
   Swords,
   Trash2,
   Type,
   Undo2,
+  Video,
 } from 'lucide-react';
 import type { QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
-import type { BattleSettings, BattleZoneId } from '../sim/battle.ts';
+import { BATTLE_ZONES, type BattleSettings, type BattleZoneId } from '../sim/battle.ts';
 import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls, BattleRecordControls } from './BattlePanel.tsx';
@@ -30,6 +33,14 @@ export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
 export type AutoSubMode = 'battle' | 'track' | 'shorts' | 'spell' | 'az' | 'shapes' | 'quiz';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
+export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
+
+const AUTO_VIEW_OPTIONS: Array<{ id: AutoViewMode; label: string; title: string }> = [
+  { id: 'wide', label: 'Luas', title: 'Kamera panorama luas mengelilingi aksi' },
+  { id: 'top', label: 'Peta', title: 'Kamera dari atas melihat seluruh peta' },
+  { id: 'follow', label: 'Ikuti', title: 'Kamera mengikuti objek utama dari dekat (default)' },
+  { id: 'zone', label: 'Zone', title: 'Fokus & pilih zona arena (Pojok / Samping / Tengah / Acak)' },
+];
 
 const MODE_STORAGE_KEY = 'flow_studio_mode_hierarchy_v1';
 
@@ -186,6 +197,9 @@ interface RunPanelProps {
   onMovePos: (p: { x: number; y: number }) => void;
   onUpdate: (patch: Partial<RunSettings>) => void;
   onStartFreePlay?: () => void;
+  onStartTrackRun?: () => void;
+  autoView?: AutoViewMode;
+  onChangeAutoView?: (view: AutoViewMode) => void;
   onChangeTargetWeapon?: (weaponId: string) => void;
   onUndoPoint: () => void;
   onClearTrack: () => void;
@@ -244,6 +258,9 @@ export function RunPanel({
   onMovePos,
   onUpdate,
   onStartFreePlay,
+  onStartTrackRun,
+  autoView = 'follow',
+  onChangeAutoView,
   onChangeTargetWeapon,
   onUndoPoint,
   onClearTrack,
@@ -585,14 +602,158 @@ export function RunPanel({
       </div>
 
       {!collapsed && (
-        <div className="p-2.5 space-y-2.5 max-h-[calc(100vh-330px)] overflow-y-auto studio-scroll">
+        <div className="p-2.5 space-y-2.5 max-h-[calc(100vh-345px)] overflow-y-auto studio-scroll">
+          {/* Shared Mode View strip mandatory on EVERY Automatic sub-mode (default: Ikuti) */}
+          {mainMode === 'auto' && onChangeAutoView && (
+            <div className="space-y-1.5 rounded-lg bg-slate-950/65 border border-sky-500/30 p-1.5">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-sky-300 px-0.5">
+                <span className="flex items-center gap-1">
+                  <Video className="w-3 h-3" />
+                  <span>Mode View</span>
+                </span>
+                <span className="text-slate-300">
+                  {AUTO_VIEW_OPTIONS.find((v) => v.id === autoView)?.label ?? 'Ikuti'}
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label="Mode View Automatic"
+                className="grid grid-cols-4 gap-1"
+              >
+                {AUTO_VIEW_OPTIONS.map((opt) => {
+                  const selected = autoView === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={selected}
+                      title={opt.title}
+                      onClick={() => onChangeAutoView(opt.id)}
+                      className={`py-1 rounded text-[9.5px] font-bold border cursor-pointer transition-colors ${
+                        selected
+                          ? opt.id === 'zone'
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-300'
+                            : 'bg-sky-500 text-slate-950 border-sky-300'
+                          : 'bg-slate-900/85 text-slate-300 border-slate-700/60 hover:bg-slate-800 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {autoView === 'zone' && battle && onBattleUpdate && (
+                <div className="flex items-center gap-1 pt-0.5">
+                  <div className="relative flex-1 min-w-0">
+                    <MapPin className="w-2.5 h-2.5 text-emerald-300 absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <select
+                      aria-label="Zona Arena Automatic"
+                      value={battle.arenaZone ?? 'random'}
+                      onChange={(e) => {
+                        const nextZone = e.target.value as BattleZoneId;
+                        onBattleUpdate({ arenaZone: nextZone });
+                        if (battle.active && onShuffleZone) onShuffleZone(nextZone);
+                      }}
+                      className="w-full pl-5 pr-1.5 py-1 rounded bg-slate-900/90 border border-emerald-500/40 text-[9.5px] font-bold text-emerald-100 focus:outline-none focus:border-emerald-400 cursor-pointer"
+                    >
+                      <option value="random">Acak Zona (Anti-Duplikat YT)</option>
+                      {BATTLE_ZONES.map((z) => (
+                        <option key={z.id} value={z.id}>
+                          {z.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {onShuffleZone && (
+                    <button
+                      type="button"
+                      title="Pindah ke pojok / samping / tengah map lain"
+                      onClick={() => onShuffleZone('random')}
+                      className="shrink-0 flex items-center gap-1 px-1.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[9px] font-bold text-emerald-100 cursor-pointer"
+                    >
+                      <Shuffle className="w-2.5 h-2.5" />
+                      <span>Acak</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Focused mode hint */}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">
             {currentMeta.hint}
           </p>
 
-          {/* Active primary target badge (for Main, Tempur, Jalur) */}
-          {(activeTab === 'play' || activeTab === 'battle' || activeTab === 'track') && (
+          {/* Shared Objek Utama picker for EVERY Automatic sub-mode EXCEPT Tempur (pick vehicle/tractor/aircraft or character) */}
+          {mainMode === 'auto' &&
+            activeTab !== 'battle' &&
+            spelling &&
+            onSpellingUpdate &&
+            tourActors &&
+            tourActors.length > 0 && (() => {
+              const selectableVehicles = tourActors.filter((o) => o.interaction === 'vehicle');
+              const selectableAircraft = tourActors.filter((o) => o.interaction === 'aircraft');
+              const selectableCharacters = tourActors.filter((o) => o.interaction === 'character');
+              if (
+                selectableVehicles.length === 0 &&
+                selectableAircraft.length === 0 &&
+                selectableCharacters.length === 0
+              ) {
+                return null;
+              }
+              const hasCurrentActor = Boolean(
+                spelling.tourActorId && tourActors.some((o) => o.id === spelling.tourActorId),
+              );
+              return (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[9px]">
+                    <span className="font-bold uppercase tracking-wider text-amber-300">
+                      Objek Utama (Mobil / Karakter)
+                    </span>
+                  </div>
+                  <select
+                    value={hasCurrentActor ? (spelling.tourActorId ?? '') : ''}
+                    onChange={(e) => onSpellingUpdate({ tourActorId: e.target.value || null })}
+                    aria-label="Pilih Objek Utama Mode Automatic"
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
+                  >
+                    <option value="">Otomatis (Default Map)</option>
+                    {selectableVehicles.length > 0 && (
+                      <optgroup label="Kendaraan & Traktor">
+                        {selectableVehicles.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}{o.isParked ? ' (Parkir)' : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {selectableAircraft.length > 0 && (
+                      <optgroup label="Pesawat & Helikopter">
+                        {selectableAircraft.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}{o.isParked ? ' (Parkir)' : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {selectableCharacters.length > 0 && (
+                      <optgroup label="Karakter">
+                        {selectableCharacters.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                </div>
+              );
+            })()}
+
+          {/* Active primary target badge (for Manual Bebas & Tempur only; Automatic non-Tempur already shows picker above) */}
+          {(activeTab === 'play' || activeTab === 'battle') && (
             <div className="space-y-0.5 text-[11px] text-slate-300">
               <div className="truncate">
                 Utama: <span className="font-semibold text-emerald-300">{targetName ?? 'Karakter Utama'}</span>
@@ -676,6 +837,7 @@ export function RunPanel({
                   onChangeRecordAspect={onChangeRecordAspect}
                   onOpenAudioPanel={onOpenAudioPanel}
                   lockedControlMode={mainMode}
+                  hideCameraStrip={mainMode === 'auto'}
                   onOpenShortsTab={() => selectSubMode('auto', 'shorts')}
                 />
               )}
@@ -700,6 +862,7 @@ export function RunPanel({
                 quiz={quiz}
                 tourActors={tourActors}
                 section={activeTab}
+                hideActorPicker={mainMode === 'auto'}
                 onUpdate={onSpellingUpdate}
                 onStartSpelling={onStartSpelling}
                 onStopSpelling={onStopSpelling}
@@ -755,7 +918,13 @@ export function RunPanel({
               <div className="grid grid-cols-3 gap-1">
                 <button
                   type="button"
-                  onClick={() => onUpdate({ active: !run.active, paused: false, drawingTrack: false })}
+                  onClick={() => {
+                    if (!run.active && onStartTrackRun) {
+                      onStartTrackRun();
+                    } else {
+                      onUpdate({ active: !run.active, paused: false, drawingTrack: false });
+                    }
+                  }}
                   className={`flex items-center justify-center gap-1 py-1.5 rounded text-xs font-bold cursor-pointer transition-colors ${
                     run.active
                       ? 'bg-red-500 hover:bg-red-400 text-white'

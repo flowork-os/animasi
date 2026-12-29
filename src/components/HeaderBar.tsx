@@ -1,6 +1,5 @@
 import {
   Info,
-  Play,
   Radio,
   RotateCcw,
   Save,
@@ -161,33 +160,23 @@ export function HeaderBar({
           </>
         )}
 
-        <div className="w-px h-5 bg-slate-600/40 mx-0.5" />
-        <button
-          type="button"
-          data-start="true"
-          onClick={(e) => {
-            e.currentTarget.blur();
-            onToggleMode();
-          }}
-          aria-label={mode === 'editor' ? 'Mulai Simulasi' : 'Kembali ke Editor'}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold tracking-wide transition-colors whitespace-nowrap cursor-pointer ${
-            mode === 'editor'
-              ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-              : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-          }`}
-        >
-          {mode === 'editor' ? (
-            <>
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Mulai</span>
-            </>
-          ) : (
-            <>
+        {mode === 'play' && (
+          <>
+            <div className="w-px h-5 bg-slate-600/40 mx-0.5" />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleMode();
+              }}
+              aria-label="Kembali ke Editor"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold tracking-wide transition-colors whitespace-nowrap cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950"
+            >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Editor</span>
-            </>
-          )}
-        </button>
+            </button>
+          </>
+        )}
       </div>
     </header>
   );

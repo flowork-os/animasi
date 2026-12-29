@@ -97,7 +97,7 @@ import {
 import { applyVehicleRole } from './sim/traffic.ts';
 import { HeaderBar } from './components/HeaderBar.tsx';
 import { TopRightControls } from './components/TopRightControls.tsx';
-import { RunPanel } from './components/RunPanel.tsx';
+import { RunPanel, type AutoViewMode } from './components/RunPanel.tsx';
 import { EditorDock } from './components/EditorDock.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
 import { DriveHUD } from './components/DriveHUD.tsx';
@@ -1087,6 +1087,28 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   // Play mode states
   const [cameraMode, setCameraMode] = useState<CameraMode>('follow');
+  const [autoView, setAutoView] = useState<AutoViewMode>(() => {
+    try {
+      const raw = localStorage.getItem('flow_studio_auto_view_v1');
+      if (raw === 'wide' || raw === 'top' || raw === 'follow' || raw === 'zone') return raw;
+    } catch {
+      // ignore storage errors
+    }
+    return 'follow';
+  });
+  const handleChangeAutoView = useCallback((view: AutoViewMode) => {
+    setAutoView(view);
+    try {
+      localStorage.setItem('flow_studio_auto_view_v1', view);
+    } catch {
+      // ignore storage errors
+    }
+    const nextCameraMode: CameraMode =
+      view === 'top' ? 'top' : view === 'follow' ? 'follow' : 'cinematic';
+    const nextBattleCam = view === 'top' ? 'top' : view === 'follow' ? 'follow' : 'wide';
+    setCameraMode(nextCameraMode);
+    setBattleSettings((b) => ({ ...b, cameraPreset: nextBattleCam, sniperMode: false }));
+  }, []);
   const [lightMode, setLightMode] = useState<LightMode>('low');
   const [turnSignal, setTurnSignal] = useState<TurnSignal>('none');
   const [hoverActive, setHoverActive] = useState(false);
@@ -2095,7 +2117,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       setSpelling((s) => ({ ...s, active: false, tourActorId: tourRunner.id }));
       setSpellingHud(null);
       setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, loop: true }));
-      setCameraMode('follow');
+      setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
       setMode('play');
       showToast(
         kind === 'az'
@@ -2104,7 +2126,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         3200,
       );
     },
-    [trackTargetObj, objects, spelling.tourActorId, audioEngine, showToast],
+    [trackTargetObj, objects, spelling.tourActorId, autoView, audioEngine, showToast],
   );
 
   // #13 "Find It!" Mini-Game Quiz
@@ -2150,9 +2172,10 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     setSpelling((s) => ({ ...s, active: false }));
     setSpellingHud(null);
     startNextQuizRound(null, 0, 0);
+    setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
     setMode('play');
     showToast('Kuis "Find It!" dimulai! Tabrak objek yang disorot cahaya kuning.');
-  }, [quiz.active, audioEngine, startNextQuizRound, showToast]);
+  }, [quiz.active, autoView, audioEngine, startNextQuizRound, showToast]);
 
   const handleQuizHit = useCallback(
     (objectId: string) => {
@@ -4315,6 +4338,20 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
               ...(patch.drawingTrack === true ? { loop: true } : {}),
             }))
           }
+          autoView={autoView}
+          onChangeAutoView={handleChangeAutoView}
+          onStartTrackRun={() => {
+            audioEngine.unlock();
+            setBattleSettings((b) => ({ ...b, active: false }));
+            setBattleHud(null);
+            setSpelling((s) => ({ ...s, active: false }));
+            setSpellingHud(null);
+            setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
+            setBrush((b) => ({ ...b, tool: 'none' }));
+            setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false }));
+            setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
+            setMode('play');
+          }}
           onStartFreePlay={() => {
             audioEngine.unlock();
             setBattleSettings((b) => ({ ...b, active: false }));
@@ -4365,6 +4402,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
             setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
             setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
             setBrush((b) => ({ ...b, tool: 'none' }));
+            setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
             setSpelling((s) => ({ ...s, rawInput: safe.safeRaw, active: true, wordIndex: 0 }));
             setMode('play');
           }}

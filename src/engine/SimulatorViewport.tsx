@@ -9932,7 +9932,25 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           _right.set(Math.cos(fry), 0, -Math.sin(fry));
           const posSmooth = 1 - Math.exp(-3.8 * dt);
           const lookSmooth = 1 - Math.exp(-6.0 * dt);
-          if (isShortFrame) {
+          if (cur.cameraMode === 'top') {
+            const mapSz = Math.max(180, cur.terrain.size);
+            const topH = isShortFrame ? Math.max(85, mapSz * 0.4) : Math.max(135, mapSz * 0.65);
+            const tx = isShortFrame ? fp.x : fp.x * 0.25;
+            const tz = isShortFrame ? fp.z : fp.z * 0.25;
+            _camDesired.set(tx, Math.max(topH, fp.y + 42), tz + (isShortFrame ? 14 : mapSz * 0.08));
+            _lookTarget.set(tx, isShortFrame ? fp.y : 0, tz);
+          } else if (cur.cameraMode === 'cinematic') {
+            const mapSz = Math.max(180, cur.terrain.size);
+            const wideDist = isShortFrame ? 26 : Math.max(32, mapSz * 0.15);
+            const wideH = isShortFrame ? 14 : Math.max(19, mapSz * 0.095);
+            const orbit = clockElapsed * 0.24;
+            _camDesired.set(
+              fp.x + Math.sin(orbit) * wideDist,
+              Math.max(wideH, fp.y + wideH * 0.7),
+              fp.z + Math.cos(orbit) * wideDist,
+            );
+            _lookTarget.set(fp.x, fp.y + 1.8, fp.z);
+          } else if (isShortFrame) {
             // Precision dead-center 9:16 vertical Shorts framing: zero horizontal drift, generous sky room for fireworks & top overlays!
             if (spellingZoomFactor > 0.01) {
               const zoomDist = THREE.MathUtils.lerp(17.5, 11.8, spellingZoomFactor);

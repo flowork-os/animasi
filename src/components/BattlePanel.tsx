@@ -44,6 +44,8 @@ interface BattleControlsProps {
   onOpenShortsTab?: () => void;
   /** When set by the parent Main Mode switcher (Manual/Automatic), hides the duplicate Auto/Manual toggle. */
   lockedControlMode?: 'auto' | 'manual';
+  /** When true, hides duplicate Zone & Luas/Peta/Ikuti camera buttons because the parent Automatic Mode View bar owns them. */
+  hideCameraStrip?: boolean;
 }
 
 /**
@@ -353,6 +355,7 @@ export function BattleControls({
   onOpenAudioPanel: _onOpenAudioPanel,
   onOpenShortsTab,
   lockedControlMode,
+  hideCameraStrip = false,
 }: BattleControlsProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const activeCam: BattleCameraPreset = battle.cameraPreset ?? 'wide';
@@ -383,40 +386,42 @@ export function BattleControls({
         </div>
       ) : (
         <div className="space-y-1.5">
-          {/* Zona Arena Selector (anti-duplicate YouTube locations: pojok, samping, tengah, acak) */}
-          <div className="flex items-center gap-1">
-            <div className="relative flex-1 min-w-0">
-              <MapPin className="w-2.5 h-2.5 text-emerald-300 absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                aria-label="Zona Arena Tempur"
-                value={battle.arenaZone ?? 'random'}
-                onChange={(e) => {
-                  const nextZone = e.target.value as BattleZoneId;
-                  onUpdate({ arenaZone: nextZone });
-                  if (battle.active && onShuffleZone) onShuffleZone(nextZone);
-                }}
-                className="w-full pl-5 pr-1.5 py-1 rounded bg-slate-900/90 border border-emerald-500/40 text-[9.5px] font-bold text-emerald-100 focus:outline-none focus:border-emerald-400 cursor-pointer"
-              >
-                <option value="random">Acak Zona (Anti-Duplikat YT)</option>
-                {BATTLE_ZONES.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.label}
-                  </option>
-                ))}
-              </select>
+          {/* Zona Arena Selector (hidden when parent Automatic Mode View bar owns Zone selection) */}
+          {!hideCameraStrip && (
+            <div className="flex items-center gap-1">
+              <div className="relative flex-1 min-w-0">
+                <MapPin className="w-2.5 h-2.5 text-emerald-300 absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  aria-label="Zona Arena Tempur"
+                  value={battle.arenaZone ?? 'random'}
+                  onChange={(e) => {
+                    const nextZone = e.target.value as BattleZoneId;
+                    onUpdate({ arenaZone: nextZone });
+                    if (battle.active && onShuffleZone) onShuffleZone(nextZone);
+                  }}
+                  className="w-full pl-5 pr-1.5 py-1 rounded bg-slate-900/90 border border-emerald-500/40 text-[9.5px] font-bold text-emerald-100 focus:outline-none focus:border-emerald-400 cursor-pointer"
+                >
+                  <option value="random">Acak Zona (Anti-Duplikat YT)</option>
+                  {BATTLE_ZONES.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {onShuffleZone && (
+                <button
+                  type="button"
+                  title="Pindah ke pojok / samping / tengah map lain"
+                  onClick={() => onShuffleZone('random')}
+                  className="shrink-0 flex items-center gap-1 px-1.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[9px] font-bold text-emerald-100 cursor-pointer"
+                >
+                  <Shuffle className="w-2.5 h-2.5" />
+                  <span>Acak</span>
+                </button>
+              )}
             </div>
-            {onShuffleZone && (
-              <button
-                type="button"
-                title="Pindah ke pojok / samping / tengah map lain"
-                onClick={() => onShuffleZone('random')}
-                className="shrink-0 flex items-center gap-1 px-1.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[9px] font-bold text-emerald-100 cursor-pointer"
-              >
-                <Shuffle className="w-2.5 h-2.5" />
-                <span>Acak</span>
-              </button>
-            )}
-          </div>
+          )}
 
           {/* Custom gamer username + top HUD toggle (saved in localStorage) */}
           <div className="flex items-center gap-1">
@@ -713,31 +718,33 @@ export function BattleControls({
                 className="accent-sky-400 w-3.5 h-3.5 cursor-pointer"
               />
             </label>
-            <div className="grid grid-cols-4 gap-1">
-              {CAMERA_PRESETS.map((p) => {
-                const selected = activeCam === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    title={p.title}
-                    onClick={() =>
-                      onUpdate({
-                        cameraPreset: p.id,
-                        ...(p.id === 'sniper' ? { sniperMode: true } : {}),
-                      })
-                    }
-                    className={`py-1 rounded text-[9px] font-bold cursor-pointer transition-colors border ${
-                      selected
-                        ? 'bg-sky-500/30 border-sky-400/70 text-sky-100'
-                        : 'bg-slate-900/80 border-slate-700/60 text-slate-300 hover:bg-slate-800'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
+            {!hideCameraStrip && (
+              <div className="grid grid-cols-4 gap-1">
+                {CAMERA_PRESETS.map((p) => {
+                  const selected = activeCam === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      title={p.title}
+                      onClick={() =>
+                        onUpdate({
+                          cameraPreset: p.id,
+                          ...(p.id === 'sniper' ? { sniperMode: true } : {}),
+                        })
+                      }
+                      className={`py-1 rounded text-[9px] font-bold cursor-pointer transition-colors border ${
+                        selected
+                          ? 'bg-sky-500/30 border-sky-400/70 text-sky-100'
+                          : 'bg-slate-900/80 border-slate-700/60 text-slate-300 hover:bg-slate-800'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-1">
