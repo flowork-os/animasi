@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=FLOW-ANIMATION
+Comment=One-Click Studio Peta 3D, Edukasi & Battle Desktop
+Exec=bash -c 'target="$1"; case "$target" in file://*) target="$(node -p "decodeURIComponent(new URL(process.argv[1]).pathname)" "$target")";; esac; dir="$(dirname "$target")"; cd "$dir" && chmod +x start-linux.sh launchers/install-linux-desktop.sh && ./start-linux.sh; echo ""; read -rp "Tekan Enter untuk menutup..." _' _ %k
+Icon=applications-games
+Terminal=true
+Categories=AudioVideo;Graphics;Game;Education;
+StartupNotify=true

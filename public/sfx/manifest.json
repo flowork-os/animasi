@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "totalFiles": 13,
+  "folders": {
+    "aksi/kaget": [
+      "/sfx/aksi/kaget/yelp_02.wav",
+      "/sfx/aksi/kaget/yelp_03.wav"
+    ],
+    "aksi/marah": [
+      "/sfx/aksi/marah/rage_01.wav",
+      "/sfx/aksi/marah/rage_02.wav",
+      "/sfx/aksi/marah/rage_03.wav"
+    ],
+    "aksi/mengeluh": [
+      "/sfx/aksi/mengeluh/groan_01.wav",
+      "/sfx/aksi/mengeluh/groan_02.wav",
+      "/sfx/aksi/mengeluh/groan_03.wav"
+    ],
+    "aksi/sorak": [
+      "/sfx/aksi/sorak/cheer_01.wav"
+    ],
+    "aksi/teriakan": [
+      "/sfx/aksi/teriakan/scream_01.wav",
+      "/sfx/aksi/teriakan/scream_02.wav",
+      "/sfx/aksi/teriakan/scream_03.wav",
+      "/sfx/aksi/teriakan/scream_04.wav"
+    ]
+  }
+}
