@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Clapperboard,
   Crosshair,
   Eye,
   Gamepad2,
@@ -31,11 +30,11 @@ import { ASSET_CATALOG, MAP_PRESETS } from '../sim/catalog.ts';
 import { formatActorDisplayName } from '../sim/actorModes.ts';
 import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
-import { BattleControls, BattleRecordControls } from './BattlePanel.tsx';
+import { BattleControls } from './BattlePanel.tsx';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'shorts' | 'spell' | 'az' | 'shapes' | 'quiz';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -110,14 +109,6 @@ const AUTO_ACTION_SUB_TABS: Array<{
     activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
     hint: 'Gambar jalur titik di tanah lalu jalankan animasi RUN otomatis.',
   },
-  {
-    id: 'shorts',
-    label: 'Shorts',
-    title: 'Shorts Viral 1-Klik & Rekam Otomatis',
-    icon: Clapperboard,
-    activeClass: 'bg-violet-500/25 text-violet-100 border-violet-400/80',
-    hint: 'Preset konten 1-klik, Highlight Reel & pengaturan rekam otomatis.',
-  },
 ];
 
 const AUTO_EDU_SUB_TABS: Array<{
@@ -158,7 +149,7 @@ const AUTO_EDU_SUB_TABS: Array<{
     title: 'Kuis Interaktif Find It!',
     icon: HelpCircle,
     activeClass: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/80',
-    hint: 'Map otomatis bersih — hanya menampilkan objek kuis edukasi & objek utama.',
+    hint: 'Map otomatis bersih — objek utama berjalan sendiri mencari target kuis yang disorot.',
   },
 ];
 
@@ -251,10 +242,14 @@ interface RunPanelProps {
   onOpenHighlightReel?: () => void;
   onModeChange?: (main: StudioMainMode, sub: StudioSubMode) => void;
   currentMapPresetId?: MapPresetId;
+  mapSelection?: 'random' | MapPresetId;
+  onSelectMap?: (choice: 'random' | MapPresetId) => void;
   onLoadPreset?: (id: MapPresetId) => void;
   battleHeroId?: string | null;
+  battleHeroSelection?: 'random' | string;
   onSelectBattleHero?: (id: string) => void;
   onSpawnBattleHero?: (assetId: string) => void;
+  onResetBattleHeroRandom?: () => void;
 }
 
 export function RunPanel({
@@ -318,10 +313,14 @@ export function RunPanel({
   onOpenHighlightReel,
   onModeChange,
   currentMapPresetId,
+  mapSelection = 'random',
+  onSelectMap,
   onLoadPreset,
   battleHeroId,
+  battleHeroSelection = 'random',
   onSelectBattleHero,
   onSpawnBattleHero,
+  onResetBattleHeroRandom,
 }: RunPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [modeState, setModeState] = useState<SavedModeState>(loadSavedModeState);
@@ -448,20 +447,32 @@ export function RunPanel({
     ) : null;
 
   const renderMapPicker = () =>
-    onLoadPreset ? (
+    onSelectMap || onLoadPreset ? (
       <div className="space-y-1">
         <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-sky-300">
           <MapIcon className="w-3 h-3" />
           <span>Peta</span>
+          {mapSelection === 'random' && currentMapPresetId && (
+            <span className="ml-auto text-[8.5px] font-medium normal-case text-slate-400 truncate max-w-[140px]">
+              ({MAP_PRESETS.find((p) => p.id === currentMapPresetId)?.name ?? currentMapPresetId})
+            </span>
+          )}
         </div>
         <select
-          value={currentMapPresetId ?? ''}
+          value={mapSelection === 'random' ? 'random' : (currentMapPresetId ?? mapSelection)}
           onChange={(e) => {
-            if (e.target.value) onLoadPreset(e.target.value as MapPresetId);
+            const val = e.target.value;
+            if (!val) return;
+            if (onSelectMap) {
+              onSelectMap(val === 'random' ? 'random' : (val as MapPresetId));
+            } else if (val !== 'random') {
+              onLoadPreset?.(val as MapPresetId);
+            }
           }}
           aria-label="Pilih Peta"
           className="w-full px-2 py-1.5 rounded bg-slate-900 border border-sky-400/45 text-[10.5px] font-semibold text-slate-100 focus:outline-none focus:border-sky-300 cursor-pointer"
         >
+          <option value="random">Acak (Random)</option>
           {MAP_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -475,19 +486,32 @@ export function RunPanel({
     const sceneChars = (tourActors ?? []).filter((o) => o.interaction === 'character');
     const catalogChars = ASSET_CATALOG.filter((item) => item.category === 'karakter');
     const currentVal =
-      battleHeroId && sceneChars.some((o) => o.id === battleHeroId) ? battleHeroId : '';
+      battleHeroSelection === 'random'
+        ? 'random'
+        : battleHeroId && sceneChars.some((o) => o.id === battleHeroId)
+          ? battleHeroId
+          : 'random';
     if (!onSelectBattleHero && !onSpawnBattleHero) return null;
+    const activeHeroObj = battleHeroId ? sceneChars.find((o) => o.id === battleHeroId) : null;
     return (
       <div className="space-y-1">
         <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
           <UserRound className="w-3 h-3" />
           <span>Pilih Karakter Utama</span>
+          {currentVal === 'random' && activeHeroObj && (
+            <span className="ml-auto text-[8.5px] font-medium normal-case text-slate-400 truncate max-w-[110px]">
+              ({formatActorDisplayName(activeHeroObj)})
+            </span>
+          )}
         </div>
         <select
           value={currentVal}
           onChange={(e) => {
             const val = e.target.value;
-            if (!val) return;
+            if (!val || val === 'random') {
+              onResetBattleHeroRandom?.();
+              return;
+            }
             if (val.startsWith('spawn:')) {
               onSpawnBattleHero?.(val.slice('spawn:'.length));
             } else {
@@ -497,9 +521,7 @@ export function RunPanel({
           aria-label="Pilih Karakter Utama Mode Tempur"
           className="w-full px-2 py-1.5 rounded bg-slate-900 border border-emerald-400/45 text-[10.5px] font-semibold text-slate-100 focus:outline-none focus:border-emerald-300 cursor-pointer"
         >
-          {!currentVal && (
-            <option value="">-- Pilih Karakter Hero --</option>
-          )}
+          <option value="random">Acak (Random)</option>
           {catalogChars.length > 0 && onSpawnBattleHero && (
             <optgroup label="Tambah Karakter Baru">
               {catalogChars.map((item) => (
@@ -645,7 +667,7 @@ export function RunPanel({
           </div>
         ) : (
           <div role="tablist" aria-label="Pilih Sub Mode" className="space-y-1">
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-2 gap-1">
               {AUTO_ACTION_SUB_TABS.map(({ id, label, title, icon: Icon, activeClass }) => {
                 const isActive = activeTab === id;
                 return (
@@ -820,7 +842,7 @@ export function RunPanel({
                     aria-label="Pilih Objek Utama Mode Automatic"
                     className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
                   >
-                    <option value="">Otomatis (Default Map)</option>
+                    <option value="">Acak (Random)</option>
                     {selectableVehicles.length > 0 && (
                       <optgroup label="Kendaraan & Traktor">
                         {selectableVehicles.map((o) => (
@@ -940,7 +962,6 @@ export function RunPanel({
                   onOpenAudioPanel={onOpenAudioPanel}
                   lockedControlMode={mainMode}
                   hideCameraStrip={mainMode === 'auto'}
-                  onOpenShortsTab={() => selectSubMode('auto', 'shorts')}
                 />
               )}
             </div>
@@ -1084,91 +1105,6 @@ export function RunPanel({
               </label>
 
               {renderTrafficToggle()}
-            </div>
-          )}
-
-          {/* TAB 5: SHORTS VIRAL & REKAM OTOMATIS */}
-          {activeTab === 'shorts' && (
-            <div className="space-y-2.5">
-              {(onStartObstacleChallenge || onStartPoliceChase || onStartEliminationRace || onStartConvoyEscape || onStartMeleeDuel) && (
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                    Shorts Viral (1 Klik)
-                  </div>
-                  <div className="grid grid-cols-2 gap-1">
-                    {onStartObstacleChallenge && (
-                      <button
-                        type="button"
-                        onClick={onStartObstacleChallenge}
-                        className="py-1.5 px-1.5 rounded bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-[10px] font-extrabold cursor-pointer transition-colors"
-                      >
-                        100 Rintangan
-                      </button>
-                    )}
-                    {onStartPoliceChase && (
-                      <button
-                        type="button"
-                        onClick={onStartPoliceChase}
-                        className="py-1.5 px-1.5 rounded bg-gradient-to-r from-sky-500 to-rose-500 hover:from-sky-400 hover:to-rose-400 text-white text-[10px] font-extrabold cursor-pointer transition-colors"
-                      >
-                        Police Chase
-                      </button>
-                    )}
-                    {onStartEliminationRace && (
-                      <button
-                        type="button"
-                        onClick={onStartEliminationRace}
-                        className="py-1.5 px-1.5 rounded bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white text-[10px] font-extrabold cursor-pointer transition-colors"
-                      >
-                        Elimination
-                      </button>
-                    )}
-                    {onStartConvoyEscape && (
-                      <button
-                        type="button"
-                        onClick={onStartConvoyEscape}
-                        className="py-1.5 px-1.5 rounded bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white text-[10px] font-extrabold cursor-pointer transition-colors"
-                      >
-                        Convoy Escape
-                      </button>
-                    )}
-                    {onStartMeleeDuel && (
-                      <button
-                        type="button"
-                        onClick={onStartMeleeDuel}
-                        className="col-span-2 py-1.5 px-1.5 rounded bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white text-[10px] font-extrabold cursor-pointer transition-colors"
-                      >
-                        Melee Duel (Ninja vs Roblox)
-                      </button>
-                    )}
-                  </div>
-                  {onOpenHighlightReel && (
-                    <button
-                      type="button"
-                      onClick={onOpenHighlightReel}
-                      className="w-full py-1.5 px-2 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-[10px] font-extrabold cursor-pointer transition-colors"
-                    >
-                      Auto-Cut Highlight Reel
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {battle && onBattleUpdate && (
-                <BattleRecordControls
-                  battle={battle}
-                  onUpdate={onBattleUpdate}
-                  onOneClickShort={onOneClickShort}
-                  onStartBatchShorts={onStartBatchBattleShorts}
-                  onStopBatchShorts={onStopBatchBattleShorts}
-                  batchStatus={battleBatchStatus}
-                  recordResolution={recordResolution}
-                  onChangeRecordResolution={onChangeRecordResolution}
-                  recordAspect={recordAspect}
-                  onChangeRecordAspect={onChangeRecordAspect}
-                  onOpenAudioPanel={onOpenAudioPanel}
-                />
-              )}
             </div>
           )}
         </div>

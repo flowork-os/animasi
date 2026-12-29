@@ -35,6 +35,27 @@ import {
   type WeaponAudioKind,
 } from '../sim/battleVoices.ts';
 
+/**
+ * Formats an alphabet letter for clear TTS pronunciation (uppercase A–Z prevents
+ * English TTS from reading lowercase "a" as the article "uh").
+ */
+export function formatLetterTtsText(rawLetter: string): string {
+  return normalizeAlphabetLetter(rawLetter);
+}
+
+/**
+ * Formats a completed word in Title Case so TTS reads it naturally as a whole word
+ * (e.g. "ARKA" -> "Arka") instead of spelling out uppercase letters as an acronym.
+ */
+export function formatWordTtsText(rawWord: string): string {
+  const cleaned = rawWord.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  return cleaned
+    .split(' ')
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''))
+    .join(' ');
+}
+
 export class StudioAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -542,14 +563,25 @@ export class StudioAudioEngine {
         const ctx = this.ctx;
         if (!ctx) return 0;
         const nextBuffers = new Map<string, AudioBuffer[]>();
-        const tasks: { folderKey: string; url: string }[] = [];
+        const tasks: { folderKey: string; url: string; priority: number }[] = [];
         for (const [folderKey, urls] of Object.entries(manifest.folders)) {
+          const priority =
+            folderKey.startsWith('edu/huruf_') ||
+            folderKey.startsWith('edu/pujian_') ||
+            folderKey.startsWith('edu/bentuk_') ||
+            folderKey === 'aksi/sorak'
+              ? 0
+              : folderKey.startsWith('edu/')
+                ? 1
+                : 2;
           for (const url of urls) {
-            tasks.push({ folderKey, url });
+            tasks.push({ folderKey, url, priority });
           }
         }
+        // Load letter, word praise, and shape clips FIRST so Eja Kata / A→Z / Shape Tour have voice almost immediately
+        tasks.sort((a, b) => a.priority - b.priority);
         let cursor = 0;
-        const workerCount = Math.min(6, tasks.length);
+        const workerCount = Math.min(8, tasks.length);
         const workers = Array.from({ length: workerCount }, async () => {
           while (true) {
             const idx = cursor++;
@@ -566,6 +598,15 @@ export class StudioAudioEngine {
                 list.push(buf);
               } else {
                 nextBuffers.set(folderKey, [buf]);
+              }
+              // Expose newly decoded clips live so the first letter hit never misses during initial load
+              if (!forceRescan && this.ctx === ctx) {
+                const liveList = this.sfxBuffers.get(folderKey);
+                if (liveList) {
+                  liveList.push(buf);
+                } else {
+                  this.sfxBuffers.set(folderKey, [buf]);
+                }
               }
             } catch {
               // Skip unreadable clip cleanly
@@ -619,7 +660,7 @@ export class StudioAudioEngine {
 
   private playAiBuffer(
     category: string,
-    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean },
+    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean; isEduVoice?: boolean },
   ): boolean {
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return false;
     const key = normalizeSfxFolderKey(category);
@@ -644,8 +685,12 @@ export class StudioAudioEngine {
     gain.connect(bus);
     const echoSend = (opts?.echoMix ?? 0.18) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.18) : null;
     const trackVocal = Boolean(opts?.isVocal);
+    const trackEdu = Boolean(opts?.isEduVoice);
     if (trackVocal) {
       this.activeVocalVoices += 1;
+    }
+    if (trackEdu) {
+      this.activeEduVoiceNodes.add(src);
     }
     let released = false;
     const releaseVoice = () => {
@@ -653,6 +698,9 @@ export class StudioAudioEngine {
       released = true;
       if (trackVocal) {
         this.activeVocalVoices = Math.max(0, this.activeVocalVoices - 1);
+      }
+      if (trackEdu) {
+        this.activeEduVoiceNodes.delete(src);
       }
       try {
         src.disconnect();
@@ -679,7 +727,7 @@ export class StudioAudioEngine {
 
   private playSfxFromFolders(
     folders: readonly string[],
-    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean },
+    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean; isEduVoice?: boolean },
   ): boolean {
     for (const folder of folders) {
       if (this.playAiBuffer(folder, opts)) return true;
@@ -716,7 +764,9 @@ export class StudioAudioEngine {
     src.connect(gain);
     gain.connect(bus);
     const echoSend = (opts?.echoMix ?? 0.08) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.08) : null;
+    this.activeEduVoiceNodes.add(src);
     src.onended = () => {
+      this.activeEduVoiceNodes.delete(src);
       try {
         src.disconnect();
         gain.disconnect();
@@ -728,6 +778,7 @@ export class StudioAudioEngine {
     try {
       src.start(startTime);
     } catch {
+      this.activeEduVoiceNodes.delete(src);
       return 0;
     }
     return Number.isFinite(buf.duration) ? buf.duration : 0;
@@ -1437,6 +1488,7 @@ export class StudioAudioEngine {
     kind: VocalReactionKind | 'blast',
     opts?: { priority?: boolean; distanceScale?: number; seed?: number },
   ): void {
+    if (this.vocalReactionsSuppressed) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
@@ -1596,11 +1648,11 @@ export class StudioAudioEngine {
     this.playVocalReaction(kind === 'animal' ? 'animal' : 'scream', { priority: true });
   }
 
-  private playEduChime(freq: number): void {
-    if (!this.started || !this.ctx || !this.masterGain) return;
+  private playEduChime(freq: number, gainScale = 1): void {
+    if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const bus = this.sfxGainNode ?? this.masterGain;
-    const vol = 0.34 * this.sfxVol * this.getChimeDuckFactor();
+    const vol = 0.34 * gainScale * this.sfxVol * this.getChimeDuckFactor();
 
     // Rich 3-layer marimba/bell chime (cuts clearly through music & records huge in Shorts!)
     const osc = this.ctx.createOscillator();
@@ -1643,7 +1695,30 @@ export class StudioAudioEngine {
   }
 
   private ttsSuppressed = false;
+  private vocalReactionsSuppressed = false;
   private safeRecordNoTts = false;
+  private ttsSpeakSeq = 0;
+  private lastQuizPraiseAt = 0;
+  private activeEduVoiceNodes = new Set<AudioBufferSourceNode>();
+
+  /** Stops any currently playing/queued educational voice clip and cancels active TTS. */
+  public stopEduVoice(): void {
+    this.cancelActiveTts();
+    for (const node of Array.from(this.activeEduVoiceNodes)) {
+      this.activeEduVoiceNodes.delete(node);
+      try {
+        node.stop();
+        node.disconnect();
+      } catch {
+        // already stopped
+      }
+    }
+  }
+
+  /** Mute scream/yelp/rage/groan/cheer vocal reactions so educational voice stays clean. */
+  public setVocalReactionsSuppressed(suppressed: boolean): void {
+    this.vocalReactionsSuppressed = suppressed;
+  }
 
   /** Suppress all TTS announcements (e.g. during Mode Tempur) while keeping weapon & explosion SFX active. */
   public setTtsSuppressed(suppressed: boolean): void {
@@ -1662,6 +1737,7 @@ export class StudioAudioEngine {
   }
 
   private cancelActiveTts(): void {
+    this.ttsSpeakSeq += 1;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -1703,6 +1779,7 @@ export class StudioAudioEngine {
         rateMin: 0.98,
         rateMax: 1.02,
         echoMix: opts.echoMix ?? 0.08,
+        isEduVoice: true,
       })
     ) {
       this.scheduleSpeechDuck(1100);
@@ -1776,90 +1853,119 @@ export class StudioAudioEngine {
     return false;
   }
 
-  private speakEdu(text: string, lang: 'en' | 'id' = 'en', mode: EduVoiceMode = 'clip'): void {
-    if (!this.canUseTts(mode)) return;
+  private speakEdu(
+    text: string,
+    lang: 'en' | 'id' = 'en',
+    mode: EduVoiceMode = 'clip',
+    opts?: { rate?: number; pitch?: number; minDuckMs?: number; allowEvenIfNoTts?: boolean },
+  ): void {
+    if (this.ttsSuppressed) return;
+    if (!opts?.allowEvenIfNoTts && !this.canUseTts(mode)) return;
     // Duck music & engine firmly while educational speech plays so English/ID pronunciation stays crystal clear
-    const estMs = Math.max(1200, Math.min(3400, 900 + text.length * 85));
+    const estMs = Math.max(opts?.minDuckMs ?? 1350, Math.min(3800, 1000 + text.length * 110));
     this.scheduleSpeechDuck(estMs);
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const seq = ++this.ttsSpeakSeq;
+    const dispatchSpeak = () => {
+      if (this.muted || this.ttsSuppressed || seq !== this.ttsSpeakSeq) return;
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.paused) {
+          synth.resume();
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = synth.getVoices();
+        const preferNatural = (pool: SpeechSynthesisVoice[]) =>
+          pool.find((v) => /google|natural|neural|samantha|microsoft/i.test(v.name)) ?? pool[0];
+        if (lang === 'id') {
+          const idVoices = voices.filter((v) => /^id\b/i.test(v.lang));
+          const idVoice = preferNatural(idVoices);
+          if (idVoice) {
+            utter.voice = idVoice;
+            utter.lang = idVoice.lang;
+          } else {
+            utter.lang = 'id-ID';
+          }
+        } else {
+          const enUsVoices = voices.filter((v) => /^en-US\b/i.test(v.lang));
+          const enVoices = enUsVoices.length > 0 ? enUsVoices : voices.filter((v) => /^en\b/i.test(v.lang));
+          const enVoice = preferNatural(enVoices);
+          if (enVoice) {
+            utter.voice = enVoice;
+            utter.lang = enVoice.lang;
+          } else {
+            utter.lang = 'en-US';
+          }
+        }
+        utter.volume = Math.max(0, Math.min(1, this.masterVol * Math.max(0.85, this.sfxVol)));
+        utter.rate = opts?.rate ?? (text.length > 1 ? 0.85 : 0.78);
+        utter.pitch = opts?.pitch ?? 1.04;
+        utter.onend = () => {
+          if (seq === this.ttsSpeakSeq) {
+            this.speechDuckUntil = 0;
+            this.applyMusicDuckVolume();
+          }
+        };
+        utter.onerror = () => {
+          if (seq === this.ttsSpeakSeq) {
+            this.speechDuckUntil = 0;
+            this.applyMusicDuckVolume();
+          }
+        };
+        synth.speak(utter);
+      } catch {
+        // Ignore TTS failure in headless/restricted browsers; chime already played
+      }
+    };
     try {
       const synth = window.speechSynthesis;
-      synth.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = synth.getVoices();
-      if (lang === 'id') {
-        const idVoice = voices.find((v) => /^id\b/i.test(v.lang));
-        if (idVoice) {
-          utter.voice = idVoice;
-          utter.lang = idVoice.lang;
-        } else {
-          utter.lang = 'id-ID';
-        }
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+        window.setTimeout(dispatchSpeak, 35);
       } else {
-        const enUsVoice = voices.find((v) => /^en-US\b/i.test(v.lang));
-        const enVoice = enUsVoice ?? voices.find((v) => /^en\b/i.test(v.lang));
-        if (enVoice) {
-          utter.voice = enVoice;
-          utter.lang = enVoice.lang;
-        } else {
-          utter.lang = 'en-US';
-        }
+        dispatchSpeak();
       }
-      utter.volume = Math.max(0, Math.min(1, this.masterVol * Math.max(0.7, this.sfxVol) * 1.1));
-      utter.rate = text.length > 1 ? 0.92 : 0.94;
-      utter.pitch = 1.1;
-      utter.onend = () => {
-        this.speechDuckUntil = 0;
-        this.applyMusicDuckVolume();
-      };
-      utter.onerror = () => {
-        this.speechDuckUntil = 0;
-        this.applyMusicDuckVolume();
-      };
-      synth.speak(utter);
     } catch {
-      // Ignore TTS failure in headless/restricted browsers; chime already played
+      dispatchSpeak();
     }
   }
 
   /**
-   * Speaks the exact hit alphabet letter (A–Z) in EN (default) or ID
-   * layered with a cheerful xylophone chime note so it always sounds lively even without TTS voices.
+   * Speaks the exact hit alphabet letter (A–Z) via TTS (EN or ID) with clear, unhurried
+   * articulation instead of clipped short MP3 letter samples, over a gentle chime accent.
    */
   public playLetterVoice(rawLetter: string, lang: 'en' | 'id' = 'en'): void {
     if (this.muted) return;
     const nowMs = performance.now();
-    if (nowMs - this.lastLetterVoiceAt < 260) return;
+    if (nowMs - this.lastLetterVoiceAt < 300) return;
     this.lastLetterVoiceAt = nowMs;
 
-    const letter = normalizeAlphabetLetter(rawLetter);
-    this.playEduChime(getLetterNoteFreq(letter));
-    if (
-      this.playSfxFromFolders([buildLetterSfxKey(letter, lang)], {
-        gain: 0.96,
-        rateMin: 0.98,
-        rateMax: 1.02,
-        echoMix: 0.08,
-      })
-    ) {
-      return;
-    }
-    this.speakEdu(letter, lang);
+    this.ensureContextReady();
+    const spokenLetter = formatLetterTtsText(rawLetter);
+    this.playEduChime(getLetterNoteFreq(spokenLetter), 0.45);
+    this.speakEdu(spokenLetter, lang, 'tts-only', {
+      rate: 0.78,
+      pitch: 1.04,
+      minDuckMs: 1350,
+      allowEvenIfNoTts: true,
+    });
   }
 
   /**
-   * Plays a joyful rising fanfare chime and speaks the complete spelled word (e.g. "ARKA!").
+   * Plays a gentle rising fanfare chime and clearly speaks the complete spelled word via TTS
+   * (e.g. "Arka", "Budi") without overlapping shout/praise clips.
    */
   public playWordVoice(word: string, lang: 'en' | 'id' = 'en'): void {
     if (this.muted) return;
-    const clean = word.trim().toUpperCase();
-    if (!clean) return;
-    if (this.started && this.ctx && this.masterGain) {
+    const spokenWord = formatWordTtsText(word);
+    if (!spokenWord) return;
+    const ready = this.ensureContextReady();
+    if (ready && this.ctx && this.masterGain) {
       const bus = this.sfxGainNode ?? this.masterGain;
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((f, idx) => {
         if (!this.ctx || !this.masterGain) return;
-        const t = this.ctx.currentTime + idx * 0.085;
+        const t = this.ctx.currentTime + idx * 0.08;
         const osc = this.ctx.createOscillator();
         const over = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -1868,20 +1974,42 @@ export class StudioAudioEngine {
         over.type = 'sine';
         over.frequency.setValueAtTime(f * 2, t);
         gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.28 * this.sfxVol * this.getChimeDuckFactor(), t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+        gain.gain.linearRampToValueAtTime(0.16 * this.sfxVol * this.getChimeDuckFactor(), t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
         osc.connect(gain);
         over.connect(gain);
         gain.connect(bus);
-        this.sendEcho(gain, 0.3);
+        this.sendEcho(gain, 0.22);
         osc.start(t);
         over.start(t);
-        osc.stop(t + 0.55);
-        over.stop(t + 0.55);
+        osc.stop(t + 0.5);
+        over.stop(t + 0.5);
       });
-      this.playVocalReaction('cheer', { priority: true, distanceScale: 0.72 });
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => {
+          this.speakEdu(spokenWord, lang, 'tts-only', {
+            rate: 0.84,
+            pitch: 1.04,
+            minDuckMs: 1800,
+            allowEvenIfNoTts: true,
+          });
+        }, 120);
+      } else {
+        this.speakEdu(spokenWord, lang, 'tts-only', {
+          rate: 0.84,
+          pitch: 1.04,
+          minDuckMs: 1800,
+          allowEvenIfNoTts: true,
+        });
+      }
+      return;
     }
-    this.speakEdu(clean.toLowerCase(), lang, 'tts-only');
+    this.speakEdu(spokenWord, lang, 'tts-only', {
+      rate: 0.84,
+      pitch: 1.04,
+      minDuckMs: 1800,
+      allowEvenIfNoTts: true,
+    });
   }
 
   /**
@@ -2003,6 +2131,7 @@ export class StudioAudioEngine {
     lang: 'en' | 'id' = 'en',
   ): void {
     if (this.muted) return;
+    this.stopEduVoice();
     const steps = buildQuizPromptSequence(kind, targetLabelOrAssetId, lang);
     this.playEduSequence(steps, {
       gapMs: 100,
@@ -2015,6 +2144,10 @@ export class StudioAudioEngine {
   /** Plays quiz praise clip from edu/pujian_{lang} or falls back to TTS when allowed. */
   public playQuizPraiseVoice(lang: 'en' | 'id' = 'en'): void {
     if (this.muted) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastQuizPraiseAt < 900) return;
+    this.lastQuizPraiseAt = nowMs;
+    this.stopEduVoice();
     this.playEduCue([`edu/pujian_${lang}`, 'edu/pujian_en'], {
       fallbackText: lang === 'id' ? 'Hebat! Benar!' : 'Great job!',
       lang,
@@ -2095,11 +2228,12 @@ export class StudioAudioEngine {
   }
 
   /** Cheerful celebratory fanfare when viewer/driver finds the Quiz target. */
-  public playQuizSuccessFanfare(): void {
+  public playQuizSuccessFanfare(opts?: { skipPraise?: boolean }): void {
     if (!this.started || !this.ctx || !this.masterGain || this.muted) return;
     const now = this.ctx.currentTime;
     const bus = this.sfxGainNode ?? this.masterGain;
     const freqs = [587.33, 739.99, 880, 1174.66];
+    const peakGain = opts?.skipPraise ? 0.16 : 0.28;
     freqs.forEach((f, i) => {
       if (!this.ctx || !this.masterGain) return;
       const osc = this.ctx.createOscillator();
@@ -2109,7 +2243,7 @@ export class StudioAudioEngine {
       osc.frequency.setValueAtTime(f, now + i * 0.07);
       over.type = 'sine';
       over.frequency.setValueAtTime(f * 2, now + i * 0.07);
-      gain.gain.setValueAtTime(0.28 * this.sfxVol * this.getChimeDuckFactor(), now + i * 0.07);
+      gain.gain.setValueAtTime(peakGain * this.sfxVol * this.getChimeDuckFactor(), now + i * 0.07);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.5);
       osc.connect(gain);
       over.connect(gain);
@@ -2120,7 +2254,8 @@ export class StudioAudioEngine {
       osc.stop(now + i * 0.07 + 0.52);
       over.stop(now + i * 0.07 + 0.52);
     });
-    if (!this.playSfxFromFolders(['edu/pujian_id', 'edu/pujian_en'], { gain: 0.9, echoMix: 0.14 })) {
+    if (opts?.skipPraise) return;
+    if (!this.playSfxFromFolders(['edu/pujian_id', 'edu/pujian_en'], { gain: 0.9, echoMix: 0.14, isEduVoice: true })) {
       this.playVocalReaction('cheer', { priority: true, distanceScale: 0.78 });
     }
   }

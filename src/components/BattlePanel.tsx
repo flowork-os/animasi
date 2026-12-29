@@ -41,7 +41,6 @@ interface BattleControlsProps {
   recordAspect?: BattleRecordAspect;
   onChangeRecordAspect?: (aspect: BattleRecordAspect) => void;
   onOpenAudioPanel?: () => void;
-  onOpenShortsTab?: () => void;
   /** When set by the parent Main Mode switcher (Manual/Automatic), hides the duplicate Auto/Manual toggle. */
   lockedControlMode?: 'auto' | 'manual';
   /** When true, hides duplicate Zone & Luas/Peta/Ikuti camera buttons because the parent Automatic Mode View bar owns them. */
@@ -49,8 +48,7 @@ interface BattleControlsProps {
 }
 
 /**
- * Reusable Auto-Record & Batch 5× controls displayed exclusively inside the "Shorts" tab
- * so Mode Tempur stays focused and free from duplicate recorder widgets.
+ * Reusable Auto-Record & Batch 5× controls rendered directly inside Mode Tempur.
  */
 export function BattleRecordControls({
   battle,
@@ -352,8 +350,7 @@ export function BattleControls({
   onChangeRecordResolution,
   recordAspect,
   onChangeRecordAspect,
-  onOpenAudioPanel: _onOpenAudioPanel,
-  onOpenShortsTab,
+  onOpenAudioPanel,
   lockedControlMode,
   hideCameraStrip = false,
 }: BattleControlsProps) {
@@ -452,8 +449,6 @@ export function BattleControls({
               <span>HUD</span>
             </label>
           </div>
-
-          {/* Recorder settings moved to Shorts tab to keep Mode Tempur focused */}
 
           {/* Mode Duel selector: FFA / Team War / Boss / Chase / Derby / Zone */}
           <div className="grid grid-cols-3 gap-1">
@@ -847,15 +842,19 @@ export function BattleControls({
             <span>{battle.active ? 'Stop Tempur' : 'Mulai Tempur'}</span>
           </button>
 
-          {onOpenShortsTab && (
-            <button
-              type="button"
-              onClick={onOpenShortsTab}
-              className="w-full py-1 rounded text-[9px] font-semibold text-violet-300 hover:text-violet-200 hover:bg-violet-500/10 cursor-pointer transition-colors"
-            >
-              Atur Rekam 9:16 / 16:9 &amp; Batch 5× di tab Shorts →
-            </button>
-          )}
+          <BattleRecordControls
+            battle={battle}
+            onUpdate={onUpdate}
+            onOneClickShort={onOneClickShort}
+            onStartBatchShorts={onStartBatchShorts}
+            onStopBatchShorts={onStopBatchShorts}
+            batchStatus={batchStatus}
+            recordResolution={recordResolution}
+            onChangeRecordResolution={onChangeRecordResolution}
+            recordAspect={recordAspect}
+            onChangeRecordAspect={onChangeRecordAspect}
+            onOpenAudioPanel={onOpenAudioPanel}
+          />
         </div>
       )}
     </div>

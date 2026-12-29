@@ -118,3 +118,35 @@ test('word playlists, audio presets, and eco GPU config are properly defined', (
   assert.ok(eco.maxParticles < high.maxParticles);
   assert.ok(eco.bubbleCount < high.bubbleCount);
 });
+
+test('stepQuizAutoSeek steers smoothly toward target, never overshoots, and reports arrived inside hitRadius', async () => {
+  const { stepQuizAutoSeek } = await import('./edu.ts');
+  const stepFar = stepQuizAutoSeek({
+    runnerX: 0,
+    runnerZ: 0,
+    runnerYaw: 0,
+    targetX: 20,
+    targetZ: -20,
+    hitRadius: 3.0,
+    cruiseSpeed: 12,
+    dt: 0.1,
+    clockSec: 0,
+  });
+  assert.equal(stepFar.arrived, false);
+  assert.ok(stepFar.speed > 0 && stepFar.speed <= 12);
+  assert.ok(Math.hypot(20 - stepFar.x, -20 - stepFar.z) < Math.hypot(20, -20));
+
+  const stepHit = stepQuizAutoSeek({
+    runnerX: 18,
+    runnerZ: -19,
+    runnerYaw: 0,
+    targetX: 20,
+    targetZ: -20,
+    hitRadius: 3.0,
+    cruiseSpeed: 12,
+    dt: 0.1,
+    clockSec: 1.0,
+  });
+  assert.equal(stepHit.arrived, true);
+  assert.equal(stepHit.speed, 0);
+});

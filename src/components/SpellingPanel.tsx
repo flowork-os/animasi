@@ -116,7 +116,7 @@ export function SpellingControls({
           aria-label="Pilih Objek Utama untuk Eja Kata, Auto A-Z, dan Shape Tour"
           className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
         >
-          <option value="">Otomatis (Default Map)</option>
+          <option value="">Acak (Random)</option>
           {selectableVehicles.length > 0 && (
             <optgroup label="Kendaraan & Traktor">
               {selectableVehicles.map((o) => (

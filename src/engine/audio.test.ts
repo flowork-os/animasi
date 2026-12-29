@@ -122,3 +122,14 @@ test('resolveActiveEngineAudio keeps engine active in Spelling, Auto-Track RUN, 
   assert.equal(man.soundClass, 'sedan');
   assert.equal(man.speedAbs, 9);
 });
+
+test('formatLetterTtsText and formatWordTtsText format Eja Kata and A-Z utterances for clear TTS', async () => {
+  const { formatLetterTtsText, formatWordTtsText } = await import('./audio.ts');
+  assert.equal(formatLetterTtsText('a'), 'A');
+  assert.equal(formatLetterTtsText('z'), 'Z');
+  assert.equal(formatLetterTtsText('Huruf B'), 'B');
+  assert.equal(formatWordTtsText('ARKA'), 'Arka');
+  assert.equal(formatWordTtsText('budi'), 'Budi');
+  assert.equal(formatWordTtsText('  SHANON  '), 'Shanon');
+  assert.equal(formatWordTtsText('  '), '');
+});

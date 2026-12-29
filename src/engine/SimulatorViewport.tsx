@@ -60,6 +60,7 @@ import {
   normalizeNumberValue,
   pickRandomTunnelColor,
   pickSpellingCameraShot,
+  stepQuizAutoSeek,
 } from '../sim/edu.ts';
 import {
   GLOBAL_LANGUAGES,
@@ -1941,6 +1942,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const ballVoiceCooldownMap = new Map<string, number>();
       const waypointSpriteTexCache = new Map<string, THREE.CanvasTexture>();
       let prevRunActive = propsRef.current.runSettings.active;
+      let quizHitSentForId: string | null = null;
 
       // Dedicated clutter-free Word Spelling Track state ("ARKA,CAVA,SHANON,BUDI")
       const spellingGroup = new THREE.Group();
@@ -3350,12 +3352,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       // Expose imperative API
       sceneApiRef.current = {
         focusObject: (id: string) => {
+          if (objectsSyncRef.current.dirty) {
+            objectsSyncRef.current.dirty = false;
+            syncObjects(propsRef.current.objects, propsRef.current.selectedId);
+          }
           const entry = rigMap.get(id);
           if (!entry) return;
           const p = entry.rig.root.position;
-          controls.target.set(p.x, p.y + 1.2, p.z);
-          camera.position.set(p.x + 11, p.y + 7, p.z + 13);
+          const yaw = entry.rig.root.rotation.y || 0;
+          const radius = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z, 1.2) * (entry.meta.scale || 1);
+          const isChar = entry.meta.interaction === 'character';
+          const dist = isChar
+            ? Math.max(5.5, Math.min(9.5, radius * 4.4))
+            : Math.max(7.2, Math.min(18, radius * 3.1));
+          const heightOffset = isChar ? 2.4 : Math.max(3.2, radius * 1.15);
+          const targetY = p.y + (isChar ? 1.45 : Math.max(1.0, radius * 0.4));
+          // 3/4 front-right angle so the character/vehicle face is clearly framed
+          const camYaw = yaw + 0.52;
+          controls.target.set(p.x, targetY, p.z);
+          camera.position.set(
+            p.x - Math.sin(camYaw) * dist,
+            p.y + heightOffset,
+            p.z - Math.cos(camYaw) * dist,
+          );
           controls.update();
+          renderer.render(scene, camera);
         },
         resetCamera: () => {
           controls.target.set(0, 1.5, -2);
@@ -5128,14 +5149,28 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             entry.meta.color,
             isHeavy ? 20 : 14,
           );
-          if (triggerEdu && entry.meta.assetId === 'letter_block') {
+          const isQuizTargetHit = Boolean(triggerEdu && cur.quizTargetId && oid === cur.quizTargetId);
+          if (isQuizTargetHit) {
+            cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
+            triggerPartyEffects(entry.rig.root.position, true);
+            cur.onQuizHit?.(oid);
+          } else if (triggerEdu && cur.quizTargetId) {
+            cur.audioEngine.playPop();
+          } else if (triggerEdu && entry.meta.assetId === 'letter_block') {
             const letter = normalizeAlphabetLetter(entry.meta.decalText ?? entry.meta.name);
+            const activeVoiceLang = cur.spelling?.voiceLang ?? 'en';
             if (cur.phonicsMode) {
-              cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? cur.spelling?.voiceLang ?? 'en');
+              cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? activeVoiceLang);
             } else {
-              cur.audioEngine.playLetterVoice(letter, cur.spelling?.voiceLang ?? 'en');
+              cur.audioEngine.playLetterVoice(letter, activeVoiceLang);
             }
             cur.onLetterHit?.(letter, entry.meta.color);
+            if (letter === 'Z' && cur.runSettings.active && !cur.spelling?.active) {
+              triggerPartyEffects(entry.rig.root.position, true);
+              window.setTimeout(() => {
+                propsRef.current.audioEngine.playQuizSuccessFanfare();
+              }, 1000);
+            }
           } else if (triggerEdu && entry.meta.assetId === 'number_block') {
             const num = normalizeNumberValue(entry.meta.decalText ?? entry.meta.name);
             const activeLang: GlobalLangCode = cur.globalLang ?? (cur.spelling?.voiceLang === 'id' ? 'id' : 'en');
@@ -5160,12 +5195,6 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           } else if (triggerEdu) {
             cur.audioEngine.playPop();
-          }
-          // Check "Find It!" Quiz hit only when the main object hits the target
-          if (triggerEdu && cur.quizTargetId && oid === cur.quizTargetId) {
-            cur.audioEngine.playQuizSuccessFanfare();
-            triggerPartyEffects(entry.rig.root.position, true);
-            cur.onQuizHit?.(oid);
           }
         };
 
@@ -5932,9 +5961,169 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         }
         prevRunActive = cur.runSettings.active;
 
-        // Autonomous RUN waypoint driving (paused cleanly while dedicated Word Spelling Track runs)
+        // Automatic "Find It!" quiz seeker: drives/walks/flies the active runner straight to the highlighted target
+        const quizTargetObjId = cur.quizTargetId ?? null;
+        const quizAutoActiveNow = Boolean(
+          cur.mode === 'play' &&
+          quizTargetObjId &&
+          !spellingActiveNow &&
+          !cur.battleSettings?.active &&
+          !cur.runSettings.paused,
+        );
+        if (!quizTargetObjId) {
+          quizHitSentForId = null;
+        }
+        if (quizAutoActiveNow && quizTargetObjId) {
+          const tourObj = resolveTourMainActor(cur.objects, cur.spelling?.tourActorId);
+          const runnerId =
+            (tourObj && rigMap.has(tourObj.id) ? tourObj.id : null) ??
+            (activeControlId && rigMap.has(activeControlId) ? activeControlId : null);
+          const runner = runnerId ? rigMap.get(runnerId) : undefined;
+          const targetEntry = rigMap.get(quizTargetObjId);
+          if (runner && targetEntry) {
+            activeControlId = runner.meta.id;
+            const waitingForNext = quizHitSentForId === quizTargetObjId;
+            const rRad = Math.max(runner.meta.halfExtents.x, runner.meta.halfExtents.z, 1.0) * runner.meta.scale;
+            const tRad = Math.max(targetEntry.meta.halfExtents.x, targetEntry.meta.halfExtents.z, 1.0) * targetEntry.meta.scale;
+            const hitRadius = rRad + tRad + 1.1;
+            const cruiseSpeed = Math.max(10, Math.min(20, cur.runSettings.speed || 13));
+            const step = stepQuizAutoSeek({
+              runnerX: runner.rig.root.position.x,
+              runnerZ: runner.rig.root.position.z,
+              runnerYaw: runner.rig.root.rotation.y,
+              targetX: targetEntry.rig.root.position.x,
+              targetZ: targetEntry.rig.root.position.z,
+              hitRadius,
+              cruiseSpeed: waitingForNext ? 0 : cruiseSpeed,
+              dt,
+              clockSec: clockElapsed,
+            });
+            const nextX = waitingForNext
+              ? runner.rig.root.position.x
+              : Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, step.x));
+            const nextZ = waitingForNext
+              ? runner.rig.root.position.z
+              : Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, step.z));
+            const baseGy = sampleWorldGround(cur.terrain, objs, nextX, nextZ);
+            const runElev = resolveActorSurfaceY({
+              assetId: runner.meta.assetId,
+              interaction: runner.meta.interaction,
+              baseGroundY: baseGy,
+              basePosY: runner.meta.position.y,
+              waterVisible: waterMesh.visible,
+              waterBaseY: activeBiomeWaterBaseY,
+              clockSec: clockElapsed,
+              phaseSeed: hashPhaseSeed(runner.meta.id),
+              mode: 'play',
+            });
+            const gy = runElev.y;
+            const activeSpd = waitingForNext ? 0 : step.speed;
+            runner.rig.root.position.set(nextX, gy, nextZ);
+            runner.rig.root.rotation.y = waitingForNext ? runner.rig.root.rotation.y : step.yaw;
+            runner.shadowDisc.position.set(nextX, baseGy + 0.04, nextZ);
+            const prevDyn = dynMap.get(runner.meta.id);
+            dynMap.set(runner.meta.id, {
+              position: { x: nextX, y: gy, z: nextZ },
+              rotationY: runner.rig.root.rotation.y,
+              speed: activeSpd,
+              steerAngle: 0,
+              wheelSpin: (prevDyn?.wheelSpin ?? 0) + activeSpd * dt,
+              pitch: 0,
+              roll: 0,
+              verticalVel: 0,
+            });
+            if (activeSpd > 0.1) {
+              autoRunEngineMovers.push({
+                soundClass: runner.meta.soundClass ?? 'sedan',
+                speedAbs: activeSpd,
+                maxSpeed: Math.max(5, runner.meta.maxSpeed || cruiseSpeed),
+                isCharacter: runner.meta.interaction === 'character',
+              });
+            }
+            if (runElev.isAirborne) {
+              const am = computeAircraftMotion({
+                assetId: runner.meta.assetId,
+                speed: activeSpd,
+                basePitch: 0,
+                baseRoll: 0,
+                isFlown: true,
+                altitudeAboveGround: gy - baseGy,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(runner.meta.id),
+              });
+              runner.rig.propellers.forEach((pr, idx) => {
+                const rate = idx === 0 ? am.mainPropRate : am.tailPropRate || am.mainPropRate;
+                if (runner.meta.assetId === 'helicopter' && idx === 0) {
+                  pr.rotation.y += dt * rate;
+                } else {
+                  pr.rotation.z += dt * rate;
+                }
+              });
+              runner.rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
+              runner.rig.bodyGroup.position.y = am.hoverOffsetY;
+            } else if (runner.meta.assetId === 'kapal_laut') {
+              const bm = computeBoatMotion({
+                speed: activeSpd,
+                basePitch: 0,
+                baseRoll: 0,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(runner.meta.id),
+              });
+              runner.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+              runner.rig.bodyGroup.position.y = bm.heaveY;
+            } else if (runner.meta.interaction === 'vehicle') {
+              const rNorm = sampleTerrainNormal(cur.terrain, nextX, nextZ);
+              const ch = stepVehicleChassis(getChassisState(runner.meta.id), {
+                assetId: runner.meta.assetId,
+                speed: activeSpd,
+                yaw: runner.rig.root.rotation.y,
+                groundY: gy,
+                normal: rNorm,
+                targetSteer: 0,
+                clockSec: clockElapsed,
+                dt,
+                phaseSeed: hashPhaseSeed(runner.meta.id),
+              });
+              runner.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll);
+              runner.rig.bodyGroup.position.y = ch.bodyOffsetY;
+              runner.rig.wheels.forEach((w) => {
+                w.rotation.x -= ch.wheelDelta;
+              });
+            }
+            if (isHeroCharacter(runner.meta)) {
+              animateRobloxWalkPose(runner.rig, runner.meta.id, activeSpd, false, isNinjaAsset(runner.meta));
+            }
+            if (step.arrived && quizHitSentForId !== quizTargetObjId) {
+              quizHitSentForId = quizTargetObjId;
+              if (targetEntry.meta.interaction === 'destructible') {
+                triggerSmashLaunch(quizTargetObjId, step.dirX, step.dirZ, Math.max(16, cruiseSpeed), false, true);
+              } else if (targetEntry.meta.interaction === 'animal') {
+                knockbackMap.set(quizTargetObjId, {
+                  vx: step.dirX * 10,
+                  vy: 9.5,
+                  vz: step.dirZ * 10,
+                  yOff: 0,
+                  spinX: 6.5,
+                  spinZ: 4.5,
+                  recoverAt: clockElapsed + 2.2,
+                  cooldownUntil: clockElapsed + 3.0,
+                });
+                spawnBurst(targetEntry.rig.root.position, '#fef08a', 14);
+                cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
+                triggerPartyEffects(targetEntry.rig.root.position, true);
+                cur.onQuizHit?.(quizTargetObjId);
+              } else {
+                cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
+                triggerPartyEffects(targetEntry.rig.root.position, true);
+                cur.onQuizHit?.(quizTargetObjId);
+              }
+            }
+          }
+        }
+
+        // Autonomous RUN waypoint driving (paused cleanly while dedicated Word Spelling Track or Quiz Auto-Seek runs)
         const otherVehiclesMovePref = cur.runSettings.autoTraffic ?? true;
-        if (!spellingActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+        if (!spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
           rigMap.forEach((entry, id) => {
             if (entry.meta.waypoints.length < 2) return;
             const isChosenTourActor = Boolean(cur.spelling?.tourActorId && id === cur.spelling.tourActorId);
@@ -6043,7 +6232,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   if (bazSpec.mode === 'melee_slash') {
                     ninjaSlashMap.set(id, { startedAt: clockElapsed, duration: 0.34, flip: Math.random() < 0.5 });
                     weaponFx.spawnCrossSlash(chosen.pos, sample.rotationY, 4.4, '#ff4d00', 0.38, false);
-                    triggerSmashLaunch(chosen.oid, fX, fZ, Math.max(18, activeSpd * 1.4), false, Boolean(entry.meta.isMainVehicle));
+                    const isEntryEduActor = Boolean(
+                      entry.meta.isMainVehicle || (cur.spelling?.tourActorId && entry.meta.id === cur.spelling.tourActorId),
+                    );
+                    triggerSmashLaunch(chosen.oid, fX, fZ, Math.max(18, activeSpd * 1.4), false, isEntryEduActor);
                     cur.audioEngine.playWeaponFire(bazSpec.weaponId);
                   } else {
                     robloxRecoilUntilMap.set(id, clockElapsed + 0.3);
@@ -6142,7 +6334,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     weaponFx.spawnWave(bPt, 8.2, 0.5, '#ef4444');
                     cur.audioEngine.playExplosion(0.58);
                   }
-                  triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(18, cur.runSettings.speed), false, Boolean(actor.meta.isMainVehicle));
+                  const isActorEdu = Boolean(
+                    actor.meta.isMainVehicle || (cur.spelling?.tourActorId && actor.meta.id === cur.spelling.tourActorId),
+                  );
+                  triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(18, cur.runSettings.speed), false, isActorEdu);
                 }
               } else if (other.meta.interaction === 'dynamic') {
                 const hit = computeCirclePush(
@@ -6163,7 +6358,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   other.rig.root.position.x += hit.nx * hit.overlap;
                   other.rig.root.position.z += hit.nz * hit.overlap;
                   spawnBurst(other.rig.root.position, other.meta.color, 8);
-                  if (actor.meta.isMainVehicle) {
+                  if (
+                    actor.meta.isMainVehicle ||
+                    (cur.spelling?.tourActorId && actor.meta.id === cur.spelling.tourActorId)
+                  ) {
                     const lastVoice = ballVoiceCooldownMap.get(oid) ?? -99;
                     if (clockElapsed - lastVoice > 1.1) {
                       ballVoiceCooldownMap.set(oid, clockElapsed);
@@ -6197,19 +6395,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     cooldownUntil: clockElapsed + 3.2,
                   });
                   spawnBurst(other.rig.root.position, '#fef08a', 10);
-                  if (actor.meta.isMainVehicle) {
+                  if (
+                    actor.meta.isMainVehicle ||
+                    (cur.spelling?.tourActorId && actor.meta.id === cur.spelling.tourActorId)
+                  ) {
                     if (other.meta.interaction === 'animal') {
-                      const aniInfo = getAnimalEduInfo(other.meta.assetId);
-                      if (aniInfo) {
-                        cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
-                        cur.onAnimalHit?.(other.meta.assetId);
-                      } else {
-                        cur.audioEngine.playCartoonScream('animal');
-                      }
                       if (cur.quizTargetId && oid === cur.quizTargetId) {
-                        cur.audioEngine.playQuizSuccessFanfare();
+                        cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
                         triggerPartyEffects(other.rig.root.position, true);
                         cur.onQuizHit?.(oid);
+                      } else {
+                        const aniInfo = getAnimalEduInfo(other.meta.assetId);
+                        if (aniInfo) {
+                          cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
+                          cur.onAnimalHit?.(other.meta.assetId);
+                        } else {
+                          cur.audioEngine.playCartoonScream('animal');
+                        }
                       }
                     } else {
                       cur.audioEngine.playCartoonScream('human');
@@ -6225,7 +6427,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 );
                 if (hit.colliding) {
                   const isHeavy = isHeavyStructure(other.meta.assetId);
-                  triggerSmashLaunch(oid, hit.nx, hit.nz, cur.runSettings.speed, isHeavy, Boolean(actor.meta.isMainVehicle));
+                  const isActorEdu = Boolean(
+                    actor.meta.isMainVehicle || (cur.spelling?.tourActorId && actor.meta.id === cur.spelling.tourActorId),
+                  );
+                  triggerSmashLaunch(oid, hit.nx, hit.nz, cur.runSettings.speed, isHeavy, isActorEdu);
                 }
               }
             });
@@ -9100,7 +9305,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         const manualBattleActive = Boolean(battleActiveNow && battleCfg?.manualControl);
         const heroBattleRespawning =
           manualBattleActive && activeEntry ? battleAgentMap.get(activeEntry.meta.id)?.respawnAt !== null : false;
-        if (!spellingActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
+        if (!spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
           const isAircraft = activeEntry.meta.interaction === 'aircraft';
           const isCharacter = activeEntry.meta.interaction === 'character';
           const isVehicle = activeEntry.meta.interaction === 'vehicle';
@@ -9695,17 +9900,18 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     spawnBurst(other.rig.root.position, '#fef08a', 12);
                     if (shouldTriggerEduTts(activeEntry.meta.id, primaryVehicleId)) {
                       if (other.meta.interaction === 'animal') {
-                        const aniInfo = getAnimalEduInfo(other.meta.assetId);
-                        if (aniInfo) {
-                          cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
-                          cur.onAnimalHit?.(other.meta.assetId);
-                        } else {
-                          cur.audioEngine.playCartoonScream('animal');
-                        }
                         if (cur.quizTargetId && oid === cur.quizTargetId) {
-                          cur.audioEngine.playQuizSuccessFanfare();
+                          cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
                           triggerPartyEffects(other.rig.root.position, true);
                           cur.onQuizHit?.(oid);
+                        } else {
+                          const aniInfo = getAnimalEduInfo(other.meta.assetId);
+                          if (aniInfo) {
+                            cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
+                            cur.onAnimalHit?.(other.meta.assetId);
+                          } else {
+                            cur.audioEngine.playCartoonScream('animal');
+                          }
                         }
                       } else {
                         cur.audioEngine.playCartoonScream('human');

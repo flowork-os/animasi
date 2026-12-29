@@ -5,6 +5,7 @@ import {
   createSceneObjectFromCatalog,
   DEFAULT_VISUAL_SETTINGS,
   getPreset,
+  MAP_PRESETS,
   TIME_OF_DAY_PRESETS,
 } from './sim/catalog.ts';
 import {
@@ -317,6 +318,64 @@ function findClearSpawnPos(
   return { x: -16, z: 12 };
 }
 
+type RandomModeKey = 'free' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'battle';
+
+function pickRandomPresetId(
+  excludeId?: MapPresetId,
+  requireMode?: RandomModeKey,
+): MapPresetId {
+  let candidates = MAP_PRESETS.map((p) => p.id);
+  if (requireMode === 'shapes' || requireMode === 'az' || requireMode === 'quiz' || requireMode === 'battle' || requireMode === 'spell') {
+    const modeMatches = candidates.filter((id) => {
+      if (requireMode === 'spell') {
+        return id !== 'laut' && id !== 'udara';
+      }
+      if (requireMode === 'battle') {
+        if (id === 'laut' || id === 'udara') return false;
+        return buildPresetObjects(id).some((o) => o.interaction === 'character');
+      }
+      const objs = buildPresetObjects(id);
+      if (requireMode === 'shapes') {
+        return objs.filter((o) => o.assetId === 'shape_block').length >= 2;
+      }
+      if (requireMode === 'az') {
+        return objs.filter((o) => o.assetId === 'letter_block').length >= 2;
+      }
+      return objs.some(
+        (o) =>
+          o.assetId === 'letter_block' ||
+          o.assetId === 'number_block' ||
+          o.assetId === 'shape_block' ||
+          o.interaction === 'animal',
+      );
+    });
+    if (modeMatches.length > 0) candidates = modeMatches;
+  }
+  const pool =
+    candidates.length > 1 && excludeId
+      ? candidates.filter((id) => id !== excludeId)
+      : candidates;
+  return pool[Math.floor(Math.random() * pool.length)] ?? MAP_PRESETS[0].id;
+}
+
+function pickRandomEligibleActor(
+  list: SceneObject[],
+  kind: 'any' | 'character',
+): SceneObject | null {
+  const pool =
+    kind === 'character'
+      ? list.filter((o) => o.interaction === 'character' && o.visible !== false)
+      : list.filter(
+          (o) =>
+            (o.interaction === 'vehicle' ||
+              o.interaction === 'aircraft' ||
+              o.interaction === 'character') &&
+            o.visible !== false,
+        );
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)] ?? null;
+}
+
 export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const viewportRef = useRef<SimulatorViewportHandle | null>(null);
   const audioEngine = useMemo(() => new StudioAudioEngine(), []);
@@ -445,11 +504,20 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       }
       return { ...saved, objects: objs };
     }
+    const initialPresetId = pickRandomPresetId();
+    const initialPreset = getPreset(initialPresetId);
+    const initialVisual = initialPreset.defaultTimeOfDay
+      ? {
+          ...DEFAULT_VISUAL_SETTINGS,
+          timeOfDay: initialPreset.defaultTimeOfDay,
+          ...TIME_OF_DAY_PRESETS[initialPreset.defaultTimeOfDay],
+        }
+      : DEFAULT_VISUAL_SETTINGS;
     return {
-      name: 'Padang Rumput',
-      terrain: createTerrainForPreset('padang'),
-      visual: DEFAULT_VISUAL_SETTINGS,
-      objects: buildPresetObjects('padang'),
+      name: initialPreset.name,
+      terrain: createTerrainForPreset(initialPresetId),
+      visual: initialVisual,
+      objects: buildPresetObjects(initialPresetId),
       runSpeed: 12,
     };
   }, []);
@@ -575,6 +643,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     voiceLang: 'en',
     wordIndex: 0,
   });
+  const [mapSelection, setMapSelection] = useState<'random' | MapPresetId>('random');
+  const [tourActorSelection, setTourActorSelection] = useState<'random' | string>('random');
+  const [battleHeroSelection, setBattleHeroSelection] = useState<'random' | string>('random');
   const [spellingHud, setSpellingHud] = useState<SpellingHudState | null>(null);
   const [battleSettings, setBattleSettings] = useState<BattleSettings>(() => {
     try {
@@ -728,6 +799,29 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   });
   const studioMainMode = studioModeState.main;
   const studioSubMode = studioModeState.sub;
+
+  const quizNextTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!quiz.active && quizNextTimerRef.current !== null) {
+      window.clearTimeout(quizNextTimerRef.current);
+      quizNextTimerRef.current = null;
+      audioEngine.stopEduVoice();
+    }
+  }, [quiz.active, audioEngine]);
+
+  useEffect(() => {
+    const isEduFocusMode =
+      mode === 'play' &&
+      (spelling.active ||
+        quiz.active ||
+        (runSettings.active && (studioSubMode === 'az' || studioSubMode === 'shapes')));
+    audioEngine.setVocalReactionsSuppressed(isEduFocusMode);
+    return () => {
+      audioEngine.setVocalReactionsSuppressed(false);
+    };
+  }, [audioEngine, mode, spelling.active, quiz.active, runSettings.active, studioSubMode]);
+
   const [visibility, setVisibility] = useState<PanelVisibility>(DEFAULT_VISIBILITY);
   const [uiHidden, setUiHidden] = useState(false);
 
@@ -1760,11 +1854,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     [objects, terrain, visual, runSettings.speed, showToast],
   );
 
-  const handleLoadPreset = useCallback(
-    (id: MapPresetId) => {
+  const applyLoadedPreset = useCallback(
+    (id: MapPresetId, silent = false) => {
       const preset = getPreset(id);
-      setTerrain(createTerrainForPreset(id));
-      setObjects(buildPresetObjects(id));
+      const nextTerrain = createTerrainForPreset(id);
+      const nextObjects = buildPresetObjects(id);
+      setTerrain(nextTerrain);
+      setObjects(nextObjects);
       if (preset.defaultTimeOfDay) {
         const tod = preset.defaultTimeOfDay;
         setVisual((v) => ({ ...v, timeOfDay: tod, ...TIME_OF_DAY_PRESETS[tod] }));
@@ -1774,9 +1870,102 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
       terrainUndoRef.current = [];
       setUndoCount(0);
-      showToast(`Peta "${preset.name}" dimuat.`);
+      if (!silent) {
+        showToast(`Peta "${preset.name}" dimuat.`);
+      }
+      return { preset, nextTerrain, nextObjects };
     },
     [showToast],
+  );
+
+  const handleLoadPreset = useCallback(
+    (id: MapPresetId) => {
+      setMapSelection(id);
+      applyLoadedPreset(id);
+    },
+    [applyLoadedPreset],
+  );
+
+  const handleSelectMap = useCallback(
+    (choice: 'random' | MapPresetId) => {
+      setMapSelection(choice);
+      if (choice === 'random') {
+        const picked = pickRandomPresetId(terrain.presetId);
+        const { preset } = applyLoadedPreset(picked, true);
+        showToast(`Peta Acak: "${preset.name}"`);
+      } else {
+        applyLoadedPreset(choice);
+      }
+    },
+    [applyLoadedPreset, terrain.presetId, showToast],
+  );
+
+  const prepareRandomMapAndActor = useCallback(
+    (subMode: RandomModeKey) => {
+      let nextTerrain = terrain;
+      let nextObjects = objects;
+      let mapChanged = false;
+      const modeNeedsCheck =
+        (subMode === 'shapes' && nextObjects.filter((o) => o.assetId === 'shape_block').length < 2) ||
+        (subMode === 'az' && nextObjects.filter((o) => o.assetId === 'letter_block').length < 2) ||
+        (subMode === 'quiz' &&
+          !nextObjects.some(
+            (o) =>
+              o.assetId === 'letter_block' ||
+              o.assetId === 'number_block' ||
+              o.assetId === 'shape_block' ||
+              o.interaction === 'animal',
+          )) ||
+        (subMode === 'battle' && !nextObjects.some((o) => o.interaction === 'character'));
+
+      if (mapSelection === 'random' && (mapChanged || modeNeedsCheck || subMode === 'free' || subMode === 'track' || subMode === 'spell' || subMode === 'battle' || subMode === 'az' || subMode === 'shapes' || subMode === 'quiz')) {
+        const pickedId = pickRandomPresetId(terrain.presetId, subMode);
+        const loaded = applyLoadedPreset(pickedId, true);
+        nextTerrain = loaded.nextTerrain;
+        nextObjects = loaded.nextObjects;
+        mapChanged = true;
+      }
+
+      const actorKind = subMode === 'battle' ? 'character' : 'any';
+      const activeSelection = subMode === 'battle' ? battleHeroSelection : tourActorSelection;
+      let pickedActor: SceneObject | null = null;
+      if (activeSelection === 'random') {
+        pickedActor =
+          pickRandomEligibleActor(nextObjects, actorKind) ??
+          pickFallbackMainActor(nextObjects);
+      } else {
+        pickedActor = nextObjects.find((o) => o.id === activeSelection) ?? null;
+        if (!pickedActor) {
+          pickedActor =
+            pickRandomEligibleActor(nextObjects, actorKind) ??
+            pickFallbackMainActor(nextObjects);
+        }
+      }
+
+      if (pickedActor) {
+        if (subMode === 'battle') {
+          if (pickedActor.interaction === 'character') {
+            nextObjects = applyVehicleRole(nextObjects, pickedActor.id, 'primary');
+            setObjects(nextObjects);
+          }
+        } else {
+          setSpelling((s) => ({ ...s, tourActorId: pickedActor!.id }));
+          if (isPrimaryRoleEligible(pickedActor)) {
+            nextObjects = applyVehicleRole(nextObjects, pickedActor.id, 'primary');
+            setObjects(nextObjects);
+          }
+        }
+        setSelectedId(pickedActor.id);
+        const focusId = pickedActor.id;
+        window.setTimeout(() => {
+          viewportRef.current?.switchActiveVehicle(focusId);
+          viewportRef.current?.focusObject(focusId);
+        }, mapChanged ? 160 : 60);
+      }
+
+      return { nextTerrain, nextObjects, pickedActor, mapChanged };
+    },
+    [terrain, objects, mapSelection, battleHeroSelection, tourActorSelection, applyLoadedPreset],
   );
 
   const handleLoadSavedMap = useCallback(
@@ -1793,8 +1982,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   );
 
   const handleResetMap = useCallback(() => {
-    handleLoadPreset(terrain.presetId);
-  }, [handleLoadPreset, terrain.presetId]);
+    applyLoadedPreset(terrain.presetId);
+  }, [applyLoadedPreset, terrain.presetId]);
 
   const handleResetLayout = useCallback(() => {
     setVisibility(DEFAULT_VISIBILITY);
@@ -1813,8 +2002,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         return;
       }
       setObjects((prev) => applyVehicleRole(prev, id, role));
+      if (role === 'primary') {
+        setSelectedId(id);
+        window.setTimeout(() => {
+          viewportRef.current?.switchActiveVehicle(id);
+          viewportRef.current?.focusObject(id);
+        }, 60);
+      }
       showToast(
-        `${target?.name ?? 'Karakter'} dijadikan ${role === 'primary' ? 'Objek Utama' : 'Objek Ke-2'}.`,
+        `${target ? formatActorDisplayName(target) : 'Karakter'} dijadikan ${role === 'primary' ? 'Objek Utama' : 'Objek Ke-2'}.`,
       );
     },
     [objects, showToast],
@@ -2120,16 +2316,20 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     showToast('Lintasan dihapus.');
   }, [trackTargetObj, showToast]);
 
-  // #10 & #11 1-Click Auto Route A→Z and Auto Shape Tour (honors chosen vehicle/aircraft/character)
+  // #10 & #11 1-Click Auto Route A→Z and Auto Shape Tour (honors chosen or random vehicle/aircraft/character)
   const handleStartAutoTour = useCallback(
     (kind: 'az' | 'shapes') => {
-      const tourRunner = resolveTourMainActor(objects, spelling.tourActorId) ?? trackTargetObj;
+      audioEngine.unlock();
+      const { nextObjects, pickedActor } = prepareRandomMapAndActor(kind);
+      const tourRunner =
+        pickedActor ??
+        resolveTourMainActor(nextObjects, tourActorSelection === 'random' ? null : spelling.tourActorId) ??
+        pickFallbackMainActor(nextObjects);
       if (!tourRunner) {
         showToast('Tambahkan kendaraan terlebih dahulu.');
         return;
       }
-      audioEngine.unlock();
-      const res = buildAutoTourWaypoints(objects, kind, {
+      const res = buildAutoTourWaypoints(nextObjects, kind, {
         x: tourRunner.position.x,
         z: tourRunner.position.z,
       });
@@ -2137,8 +2337,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         showToast(kind === 'az' ? 'Balok huruf A–Z tidak cukup di peta ini.' : 'Bentuk 3D tidak cukup di peta ini.');
         return;
       }
-      setObjects((prev) =>
-        prev.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)),
+      setObjects(
+        nextObjects.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)),
       );
       setBattleSettings((b) => ({ ...b, active: false }));
       setBattleHud(null);
@@ -2151,21 +2351,30 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       setMode('play');
       showToast(
         kind === 'az'
-          ? `Auto Route A→Z (${tourRunner.name}): ${res.visitedLabels.length} huruf!`
-          : `Auto Shape Tour (${tourRunner.name}): ${res.visitedLabels.length} bentuk 3D!`,
+          ? `Auto Route A→Z (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} huruf!`
+          : `Auto Shape Tour (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} bentuk 3D!`,
         3200,
       );
     },
-    [trackTargetObj, objects, spelling.tourActorId, autoView, audioEngine, showToast],
+    [prepareRandomMapAndActor, tourActorSelection, spelling.tourActorId, autoView, audioEngine, showToast],
   );
 
   // #13 "Find It!" Mini-Game Quiz
   const startNextQuizRound = useCallback(
-    (excludeId?: string | null, prevScore = 0, prevStreak = 0) => {
-      const anchor = trackTargetObj
-        ? { x: trackTargetObj.position.x, z: trackTargetObj.position.z }
-        : { x: 0, z: 0 };
-      const next = pickQuizTarget(objects, excludeId, anchor);
+    (
+      excludeId?: string | null,
+      prevScore = 0,
+      prevStreak = 0,
+      overrideObjects?: SceneObject[],
+      overrideAnchor?: { x: number; z: number },
+    ) => {
+      const sourceObjs = overrideObjects ?? objects;
+      const anchor =
+        overrideAnchor ??
+        (trackTargetObj
+          ? { x: trackTargetObj.position.x, z: trackTargetObj.position.z }
+          : { x: 0, z: 0 });
+      const next = pickQuizTarget(sourceObjs, excludeId, anchor);
       if (!next) {
         showToast('Tidak ada objek edukasi untuk kuis di peta ini.');
         return;
@@ -2184,7 +2393,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       });
       audioEngine.playQuizPromptVoice(
         next.kind,
-        next.kind === 'animal' ? (objects.find((o) => o.id === next.objectId)?.assetId ?? next.label) : next.label,
+        next.kind === 'animal' ? (sourceObjs.find((o) => o.id === next.objectId)?.assetId ?? next.label) : next.label,
         spelling.voiceLang === 'id' ? next.promptId : next.promptEn,
         spelling.voiceLang,
       );
@@ -2194,18 +2403,30 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   const handleToggleQuiz = useCallback(() => {
     audioEngine.unlock();
+    if (quizNextTimerRef.current !== null) {
+      window.clearTimeout(quizNextTimerRef.current);
+      quizNextTimerRef.current = null;
+    }
     if (quiz.active) {
+      audioEngine.stopEduVoice();
       setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
       showToast('Kuis "Find It!" dihentikan.');
       return;
     }
-    setSpelling((s) => ({ ...s, active: false }));
+    const { nextObjects, pickedActor } = prepareRandomMapAndActor('quiz');
+    setBattleSettings((b) => ({ ...b, active: false }));
+    setBattleHud(null);
+    setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
+    setSpelling((s) => ({ ...s, active: false, ...(pickedActor ? { tourActorId: pickedActor.id } : {}) }));
     setSpellingHud(null);
-    startNextQuizRound(null, 0, 0);
+    const anchor = pickedActor
+      ? { x: pickedActor.position.x, z: pickedActor.position.z }
+      : { x: 0, z: 0 };
+    startNextQuizRound(null, 0, 0, nextObjects, anchor);
     setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
     setMode('play');
-    showToast('Kuis "Find It!" dimulai! Tabrak objek yang disorot cahaya kuning.');
-  }, [quiz.active, autoView, audioEngine, startNextQuizRound, showToast]);
+    showToast('Kuis "Find It!" dimulai! Objek utama berjalan otomatis mencari target.');
+  }, [quiz.active, autoView, audioEngine, prepareRandomMapAndActor, startNextQuizRound, showToast]);
 
   const handleQuizHit = useCallback(
     (objectId: string) => {
@@ -2220,9 +2441,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       );
       audioEngine.playQuizPraiseVoice(spelling.voiceLang);
       setQuiz((q) => ({ ...q, score: nextScore, streak: nextStreak, lastResult: 'correct' }));
-      window.setTimeout(() => {
+      if (quizNextTimerRef.current !== null) {
+        window.clearTimeout(quizNextTimerRef.current);
+      }
+      quizNextTimerRef.current = window.setTimeout(() => {
+        quizNextTimerRef.current = null;
         startNextQuizRound(objectId, nextScore, nextStreak);
-      }, 1450);
+      }, 2200);
     },
     [quiz.active, quiz.targetObjectId, quiz.score, quiz.streak, spelling.voiceLang, showEduPopup, audioEngine, startNextQuizRound],
   );
@@ -2314,6 +2539,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     (id: string) => {
       const target = objects.find((o) => o.id === id);
       if (!target) return;
+      setBattleHeroSelection(target.id);
       setObjects((prev) => applyVehicleRole(prev, target.id, 'primary'));
       setSelectedId(target.id);
       window.setTimeout(() => {
@@ -2336,6 +2562,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         isMainVehicle: true,
         isSecondaryVehicle: false,
       };
+      setBattleHeroSelection(hero.id);
       setObjects((prev) => applyVehicleRole([...prev, hero], hero.id, 'primary'));
       setSelectedId(hero.id);
       window.setTimeout(() => {
@@ -2346,6 +2573,22 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     },
     [objects, terrain, showToast],
   );
+
+  const handleResetBattleHeroRandom = useCallback(() => {
+    setBattleHeroSelection('random');
+    const rand = pickRandomEligibleActor(objects, 'character');
+    if (rand) {
+      setObjects((prev) => applyVehicleRole(prev, rand.id, 'primary'));
+      setSelectedId(rand.id);
+      window.setTimeout(() => {
+        viewportRef.current?.switchActiveVehicle(rand.id);
+        viewportRef.current?.focusObject(rand.id);
+      }, 60);
+      showToast(`Hero Utama Acak: ${formatActorDisplayName(rand)}`);
+    } else {
+      showToast('Hero Utama: Acak (Random)');
+    }
+  }, [objects, showToast]);
 
   const handleSpawnRivalRoblox = useCallback(() => {
     const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.assetId === 'roblox_avatar');
@@ -2430,11 +2673,17 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   }, [objects, terrain, battleSettings.wideSpread, gankCountInScene, showToast]);
 
   const buildArenaCoverObjects = useCallback(
-    (anchor: { x: number; z: number }, arenaLimit: number, seed: number): SceneObject[] => {
+    (
+      anchor: { x: number; z: number },
+      arenaLimit: number,
+      seed: number,
+      overrideTerrain?: TerrainState,
+    ): SceneObject[] => {
+      const targetTerrain = overrideTerrain ?? terrain;
       const specs = computeArenaCoverLayout(anchor, arenaLimit, seed);
       const props: SceneObject[] = [];
       specs.forEach((sp, i) => {
-        const gy = sampleTerrainHeight(terrain, sp.x, sp.z);
+        const gy = sampleTerrainHeight(targetTerrain, sp.x, sp.z);
         const created = createSceneObjectFromCatalog(
           sp.kind === 'barrier' ? 'barrier' : 'crate',
           { x: sp.x, y: gy, z: sp.z },
@@ -2472,7 +2721,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       weatherEffect?: SceneThemeEffect;
     }) => {
       audioEngine.unlock();
-      const hero = objects.find((o) => o.isMainVehicle && canBeBattleHero(o));
+      const prepared = prepareRandomMapAndActor('battle');
+      const effTerrain = prepared.nextTerrain;
+      const effObjects = prepared.nextObjects;
+      const hero =
+        (prepared.pickedActor && canBeBattleHero(prepared.pickedActor) ? prepared.pickedActor : null) ??
+        effObjects.find((o) => o.isMainVehicle && canBeBattleHero(o)) ??
+        effObjects.find((o) => canBeBattleHero(o));
       if (!hero) {
         showToast('Pilih kendaraan atau karakter (Roblox/Ninja) sebagai Utama terlebih dahulu.');
         return;
@@ -2489,7 +2744,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       const effWaveMode = overrideCfg?.waveMode ?? Boolean(battleSettings.waveMode);
       const effWaveNum = overrideCfg?.waveNumber ?? 1;
       const effSpawnCover = overrideCfg?.spawnCoverProps ?? battleSettings.spawnCoverProps !== false;
-      const arenaLimit = computeBattleArenaLimit(terrain.size, battleSettings.wideSpread);
+      const arenaLimit = computeBattleArenaLimit(effTerrain.size, battleSettings.wideSpread);
       const chosenZone = resolveBattleZone(
         overrideCfg?.zoneId ?? battleSettings.arenaZone ?? 'random',
         lastBattleZoneRef.current,
@@ -2497,12 +2752,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       lastBattleZoneRef.current = chosenZone.id;
       const zoneSeed = Date.now() * 0.001 + Math.random() * 17;
       const zoneAnchor = computeBattleZoneAnchor(chosenZone.id, arenaLimit, zoneSeed);
-      const heroGy = sampleTerrainHeight(terrain, zoneAnchor.x, zoneAnchor.z);
+      const heroGy = sampleTerrainHeight(effTerrain, zoneAnchor.x, zoneAnchor.z);
       const heroNextPos = { x: zoneAnchor.x, y: heroGy, z: zoneAnchor.z };
       const takenPts: Array<{ x: number; z: number }> = [{ x: zoneAnchor.x, z: zoneAnchor.z }];
 
       // Remove previous battle cover/props & temporary boss/ally spawns for clean reset
-      const keptObjects = objects.filter(
+      const keptObjects = effObjects.filter(
         (o) =>
           !o.isBattleProp &&
           !o.isBoss &&
@@ -2567,7 +2822,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           const sp = respreadSpots[i];
           if (sp) {
             updatesById.set(o.id, {
-              position: { x: sp.x, y: sampleTerrainHeight(terrain, sp.x, sp.z), z: sp.z },
+              position: { x: sp.x, y: sampleTerrainHeight(effTerrain, sp.x, sp.z), z: sp.z },
               battleTeam: 'enemy',
             });
             takenPts.push({ x: sp.x, z: sp.z });
@@ -2592,7 +2847,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           existingPoints: takenPts,
         });
         allySpots.forEach((sp, idx) => {
-          const gy = sampleTerrainHeight(terrain, sp.x, sp.z);
+          const gy = sampleTerrainHeight(effTerrain, sp.x, sp.z);
           const created = createSceneObjectFromCatalog('roblox_avatar', { x: sp.x, y: gy, z: sp.z });
           if (created) {
             spawned.push({
@@ -2618,7 +2873,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           existingPoints: takenPts,
         });
         spots.forEach((sp, idx) => {
-          const gy = sampleTerrainHeight(terrain, sp.x, sp.z);
+          const gy = sampleTerrainHeight(effTerrain, sp.x, sp.z);
           const created = createSceneObjectFromCatalog('roblox_avatar', { x: sp.x, y: gy, z: sp.z });
           if (created) {
             spawned.push({
@@ -2643,7 +2898,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           existingPoints: takenPts,
         });
         spots.forEach((sp, idx) => {
-          const gy = sampleTerrainHeight(terrain, sp.x, sp.z);
+          const gy = sampleTerrainHeight(effTerrain, sp.x, sp.z);
           const created = createSceneObjectFromCatalog('monster_titan', { x: sp.x, y: gy, z: sp.z });
           if (created) {
             spawned.push({
@@ -2668,7 +2923,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           existingPoints: takenPts,
         });
         spots.forEach((sp, idx) => {
-          const gy = sampleTerrainHeight(terrain, sp.x, sp.z);
+          const gy = sampleTerrainHeight(effTerrain, sp.x, sp.z);
           const created = createSceneObjectFromCatalog('gank_motor', { x: sp.x, y: gy, z: sp.z });
           if (created) {
             spawned.push({
@@ -2695,7 +2950,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         });
         const bSp = bSpots[0];
         if (bSp) {
-          const gy = sampleTerrainHeight(terrain, bSp.x, bSp.z);
+          const gy = sampleTerrainHeight(effTerrain, bSp.x, bSp.z);
           const created = createSceneObjectFromCatalog('monster_titan', { x: bSp.x, y: gy, z: bSp.z });
           if (created) {
             spawned.push({
@@ -2714,7 +2969,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       }
 
       if (effSpawnCover) {
-        spawned.push(...buildArenaCoverObjects(zoneAnchor, arenaLimit, zoneSeed));
+        spawned.push(...buildArenaCoverObjects(zoneAnchor, arenaLimit, zoneSeed, effTerrain));
       }
 
       setObjects([
@@ -2749,7 +3004,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       viewportRef.current?.switchActiveVehicle(hero.id);
       setMode('play');
     },
-    [audioEngine, objects, battleSettings, terrain, buildArenaCoverObjects, showToast],
+    [audioEngine, prepareRandomMapAndActor, battleSettings, buildArenaCoverObjects, showToast],
   );
   launchBattleSessionRef.current = launchBattleSession;
 
@@ -4412,6 +4667,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onChangeAutoView={handleChangeAutoView}
           onStartTrackRun={() => {
             audioEngine.unlock();
+            prepareRandomMapAndActor('track');
             setBattleSettings((b) => ({ ...b, active: false }));
             setBattleHud(null);
             setSpelling((s) => ({ ...s, active: false }));
@@ -4424,6 +4680,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           }}
           onStartFreePlay={() => {
             audioEngine.unlock();
+            prepareRandomMapAndActor('free');
             setBattleSettings((b) => ({ ...b, active: false }));
             setBattleHud(null);
             setSpelling((s) => ({ ...s, active: false }));
@@ -4442,20 +4699,46 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onUndoPoint={handleUndoTrackPoint}
           onClearTrack={handleClearTrack}
           onResetRunVehicles={() => viewportRef.current?.resetRunVehicles()}
-          spelling={spelling}
+          spelling={
+            tourActorSelection === 'random'
+              ? { ...spelling, tourActorId: null }
+              : spelling
+          }
           playlists={wordPlaylists}
           quiz={quiz}
           tourActors={objects}
           onSpellingUpdate={(patch) => {
-            setSpelling((s) => ({ ...s, ...patch }));
             if ('tourActorId' in patch) {
-              const chosen = patch.tourActorId ? objects.find((o) => o.id === patch.tourActorId) : null;
-              if (chosen) {
-                showToast(`Utama Eja/A-Z/Shape: ${chosen.name}`);
+              if (patch.tourActorId) {
+                const chosen = objects.find((o) => o.id === patch.tourActorId) ?? null;
+                setTourActorSelection(patch.tourActorId);
+                setSpelling((s) => ({ ...s, ...patch }));
+                if (chosen) {
+                  setSelectedId(chosen.id);
+                  window.setTimeout(() => {
+                    viewportRef.current?.switchActiveVehicle(chosen.id);
+                    viewportRef.current?.focusObject(chosen.id);
+                  }, 60);
+                  showToast(`Utama: ${formatActorDisplayName(chosen)}`);
+                }
               } else {
-                showToast('Utama Eja/A-Z/Shape: Otomatis (Default Map)');
+                setTourActorSelection('random');
+                const rand = pickRandomEligibleActor(objects, 'any');
+                setSpelling((s) => ({ ...s, ...patch, tourActorId: rand?.id ?? null }));
+                if (rand) {
+                  setSelectedId(rand.id);
+                  window.setTimeout(() => {
+                    viewportRef.current?.switchActiveVehicle(rand.id);
+                    viewportRef.current?.focusObject(rand.id);
+                  }, 60);
+                  showToast(`Utama Acak: ${formatActorDisplayName(rand)}`);
+                } else {
+                  showToast('Utama: Acak (Random)');
+                }
               }
+              return;
             }
+            setSpelling((s) => ({ ...s, ...patch }));
           }}
           onStartSpelling={() => {
             audioEngine.unlock();
@@ -4467,13 +4750,20 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
               showToast('Masukkan minimal 1 kata aman untuk dieja.');
               return;
             }
+            const { pickedActor } = prepareRandomMapAndActor('spell');
             setBattleSettings((b) => ({ ...b, active: false }));
             setBattleHud(null);
             setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
             setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
             setBrush((b) => ({ ...b, tool: 'none' }));
             setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
-            setSpelling((s) => ({ ...s, rawInput: safe.safeRaw, active: true, wordIndex: 0 }));
+            setSpelling((s) => ({
+              ...s,
+              rawInput: safe.safeRaw,
+              active: true,
+              wordIndex: 0,
+              ...(pickedActor ? { tourActorId: pickedActor.id } : {}),
+            }));
             setMode('play');
           }}
           onStopSpelling={() => {
@@ -4516,10 +4806,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onOpenHighlightReel={() => setHighlightReelOpen(true)}
           onModeChange={(main, sub) => setStudioModeState({ main, sub })}
           currentMapPresetId={terrain.presetId}
+          mapSelection={mapSelection}
+          onSelectMap={handleSelectMap}
           onLoadPreset={handleLoadPreset}
           battleHeroId={mainRobloxObj?.id ?? null}
+          battleHeroSelection={battleHeroSelection}
           onSelectBattleHero={handleSelectBattleHero}
           onSpawnBattleHero={handleSpawnBattleHero}
+          onResetBattleHeroRandom={handleResetBattleHeroRandom}
         />
       )}
 

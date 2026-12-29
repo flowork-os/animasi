@@ -669,3 +669,66 @@ export function getEcoConfig(ecoEnabled: boolean, quality: QualityLevel): EcoRen
     bubbleCount: 22,
   };
 }
+
+export interface QuizSeekStep {
+  x: number;
+  z: number;
+  yaw: number;
+  speed: number;
+  arrived: boolean;
+  dirX: number;
+  dirZ: number;
+}
+
+/**
+ * Pure steering step for automatic "Find It!" quiz mode:
+ * smoothly rotates the runner toward the highlighted target, adds a playful
+ * search weave when far away, locks straight on when close, and never overshoots.
+ */
+export function stepQuizAutoSeek(params: {
+  runnerX: number;
+  runnerZ: number;
+  runnerYaw: number;
+  targetX: number;
+  targetZ: number;
+  hitRadius: number;
+  cruiseSpeed: number;
+  dt: number;
+  clockSec: number;
+}): QuizSeekStep {
+  const { runnerX, runnerZ, runnerYaw, targetX, targetZ, hitRadius, cruiseSpeed, dt, clockSec } = params;
+  const dx = targetX - runnerX;
+  const dz = targetZ - runnerZ;
+  const dist = Math.hypot(dx, dz);
+  const safeDist = Math.max(0.0001, dist);
+  const dirX = dx / safeDist;
+  const dirZ = dz / safeDist;
+
+  if (dist <= hitRadius) {
+    return { x: runnerX, z: runnerZ, yaw: runnerYaw, speed: 0, arrived: true, dirX, dirZ };
+  }
+
+  const weaveAmp = dist > 14 ? 0.24 : 0;
+  const baseYaw = Math.atan2(-dx, -dz);
+  const desiredYaw = baseYaw + Math.sin(clockSec * 1.6) * weaveAmp;
+  const deltaYaw = Math.atan2(Math.sin(desiredYaw - runnerYaw), Math.cos(desiredYaw - runnerYaw));
+  const nextYaw = runnerYaw + deltaYaw * Math.min(1, dt * 4.5);
+
+  const moveSpd = Math.min(cruiseSpeed, Math.max(5.5, dist * 1.6));
+  const stepDist = Math.min(dist, moveSpd * dt);
+  const fwdX = -Math.sin(nextYaw);
+  const fwdZ = -Math.cos(nextYaw);
+  const nextX = runnerX + fwdX * stepDist;
+  const nextZ = runnerZ + fwdZ * stepDist;
+  const nextDist = Math.hypot(targetX - nextX, targetZ - nextZ);
+
+  return {
+    x: nextX,
+    z: nextZ,
+    yaw: nextYaw,
+    speed: moveSpd,
+    arrived: nextDist <= hitRadius * 1.02,
+    dirX,
+    dirZ,
+  };
+}
