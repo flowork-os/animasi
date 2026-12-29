@@ -105,7 +105,6 @@ import {
   type StudioMainMode,
   type StudioSubMode,
 } from './components/RunPanel.tsx';
-import { EditorDock } from './components/EditorDock.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
 import { DriveHUD } from './components/DriveHUD.tsx';
 import {
@@ -270,7 +269,7 @@ const DEFAULT_TELEMETRY: HudTelemetry = {
 
 const DEFAULT_VISIBILITY: PanelVisibility = {
   header: true,
-  dock: true,
+  dock: false,
   inspector: true,
   hud: true,
   controls: true,
@@ -4852,62 +4851,6 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         />
       )}
 
-      {/* Editor Bottom Dock (hidden in Automatic mode for a clean workspace) */}
-      {!hideAllUiForLive && visibility.dock && mode === 'editor' && studioMainMode !== 'auto' && (
-        <EditorDock
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          terrain={terrain}
-          objects={objects}
-          selectedId={selectedId}
-          savedMaps={savedMaps}
-          storageBytes={storageBytes}
-          visual={visual}
-          brush={brush}
-          onLoadPreset={handleLoadPreset}
-          onLoadSavedMap={handleLoadSavedMap}
-          onDeleteSavedMap={(id) => {
-            setSavedMaps(deleteSavedMap(id));
-            setStorageBytes(estimateStorageUsageBytes());
-          }}
-          onDuplicateSavedMap={(id) => {
-            setSavedMaps(duplicateSavedMap(id));
-            setStorageBytes(estimateStorageUsageBytes());
-          }}
-          onSpawnAsset={handleSpawnAsset}
-          onSetVehicleRole={handleSetVehicleRole}
-          onUploadCustomModel={handleUploadCustomModel}
-          onSelectObject={setSelectedId}
-          onFocusObject={(id) => viewportRef.current?.focusObject(id)}
-          onToggleObjVisible={(id) =>
-            setObjects((prev) =>
-              prev.map((o) => (o.id === id ? { ...o, visible: !o.visible } : o)),
-            )
-          }
-          onDuplicateObj={handleDuplicateObj}
-          onDeleteObj={handleDeleteObj}
-          onUpdateVisual={(patch) => setVisual((v) => ({ ...v, ...patch }))}
-          onSetTimeOfDay={handleSetTimeOfDay}
-          onUpdateBrush={(patch) => setBrush((b) => ({ ...b, ...patch }))}
-          onChangeGroundTint={(hex) => setTerrain((t) => ({ ...t, groundTint: hex }))}
-          onExportBackup={handleExportBackup}
-          onImportBackup={handleImportBackup}
-          onUndoTerrain={handleUndoTerrain}
-          onResizeTerrain={handleResizeTerrain}
-          canUndoTerrain={undoCount > 0}
-          libraryItems={libraryItems}
-          libraryBytes={libraryBytes}
-          onSpawnLibraryItem={handleSpawnLibraryItem}
-          onApplyLibraryMap={handleApplyLibraryMap}
-          onExportLibraryZip={handleExportLibraryZip}
-          onUpdateLibraryItem={handleUpdateLibraryItem}
-          onDeleteLibraryItem={handleDeleteLibraryItem}
-          onClearCustomMap={() => {
-            setTerrain((t) => ({ ...t, customMapKey: undefined, customMapName: undefined, customMapWaterLevel: undefined }));
-            showToast('Map kustom dilepas, kembali ke terrain bawaan.');
-          }}
-        />
-      )}
 
       {/* Play Mode HUD (hidden cleanly during Mode Tempur and Shorts recording) */}
       {!hideAllUiForLive && !isRecordingVideo && !battleSettings.active && visibility.hud && mode === 'play' && (

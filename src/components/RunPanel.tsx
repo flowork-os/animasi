@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Crosshair,
   Eye,
@@ -637,92 +639,78 @@ export function RunPanel({
         </div>
 
         {/* Tier 2: Sub-modes for the active Main Mode */}
-        {mainMode === 'manual' ? (
-          <div
-            role="tablist"
-            aria-label="Pilih Sub Mode"
-            className="grid grid-cols-2 gap-1"
-          >
-            {MANUAL_SUB_TABS.map(({ id, label, title, icon: Icon, activeClass }) => {
-              const isActive = activeTab === id;
-              return (
-                <button
-                  key={`manual-${id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  title={title}
-                  onClick={() => selectSubMode('manual', id)}
-                  className={`flex flex-row items-center justify-center gap-1.5 py-1.5 px-2 rounded-md border text-[10px] font-bold cursor-pointer transition-colors ${
-                    isActive
-                      ? activeClass
-                      : 'bg-slate-900/65 text-slate-400 border-slate-700/45 hover:bg-slate-800 hover:text-slate-100'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="leading-none truncate">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div role="tablist" aria-label="Pilih Sub Mode" className="space-y-1">
-            <div className="grid grid-cols-2 gap-1">
-              {AUTO_ACTION_SUB_TABS.map(({ id, label, title, icon: Icon, activeClass }) => {
-                const isActive = activeTab === id;
-                return (
-                  <button
-                    key={`auto-${id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    title={title}
-                    onClick={() => selectSubMode('auto', id)}
-                    className={`flex flex-row items-center justify-center gap-1 py-1.5 px-1 rounded-md border text-[9.5px] font-bold cursor-pointer transition-colors ${
-                      isActive
-                        ? activeClass
-                        : 'bg-slate-900/65 text-slate-400 border-slate-700/45 hover:bg-slate-800 hover:text-slate-100'
-                    }`}
-                  >
-                    <Icon className="w-3 h-3 shrink-0" />
-                    <span className="leading-none truncate">{label}</span>
-                  </button>
-                );
-              })}
+        {(() => {
+          const ActiveIcon = currentMeta.icon;
+          const curIdx = Math.max(0, activeSubList.findIndex((t) => t.id === activeTab));
+          const cycleSubMode = (delta: -1 | 1) => {
+            const nextIdx = (curIdx + delta + activeSubList.length) % activeSubList.length;
+            selectSubMode(mainMode, activeSubList[nextIdx].id);
+          };
+          return (
+            <div className="flex items-center gap-1">
+              <div
+                className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-md border ${currentMeta.activeClass}`}
+                title={currentMeta.title}
+                aria-hidden="true"
+              >
+                <ActiveIcon className="w-3.5 h-3.5" />
+              </div>
+              <select
+                aria-label="Pilih Sub Mode"
+                value={activeTab}
+                onChange={(e) => selectSubMode(mainMode, e.target.value as StudioSubMode)}
+                className="flex-1 min-w-0 h-7 px-2 rounded-md bg-slate-900/90 border border-slate-700/70 text-[11px] font-bold text-slate-100 cursor-pointer focus:outline-none focus:border-amber-400"
+              >
+                {mainMode === 'manual' ? (
+                  MANUAL_SUB_TABS.map(({ id, label }) => (
+                    <option key={`manual-${id}`} value={id}>
+                      {label}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <optgroup label="Aksi">
+                      {AUTO_ACTION_SUB_TABS.map(({ id, label }) => (
+                        <option key={`auto-${id}`} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Edukasi">
+                      {AUTO_EDU_SUB_TABS.map(({ id, label }) => (
+                        <option key={`auto-${id}`} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </>
+                )}
+              </select>
+              <button
+                type="button"
+                aria-label="Mode Sebelumnya"
+                title="Mode Sebelumnya"
+                onClick={() => cycleSubMode(-1)}
+                className="shrink-0 w-6 h-7 flex items-center justify-center rounded-md bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Mode Berikutnya"
+                title="Mode Berikutnya"
+                onClick={() => cycleSubMode(1)}
+                className="shrink-0 w-6 h-7 flex items-center justify-center rounded-md bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <div className="grid grid-cols-4 gap-1">
-              {AUTO_EDU_SUB_TABS.map(({ id, label, title, icon: Icon, activeClass }) => {
-                const isActive = activeTab === id;
-                return (
-                  <button
-                    key={`auto-${id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    title={title}
-                    onClick={() => selectSubMode('auto', id)}
-                    className={`flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-md border text-[9px] font-bold cursor-pointer transition-colors ${
-                      isActive
-                        ? activeClass
-                        : 'bg-slate-900/65 text-slate-400 border-slate-700/45 hover:bg-slate-800 hover:text-slate-100'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="leading-none truncate max-w-full">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {!collapsed && (
-        <div
-          className={`p-2.5 space-y-2.5 overflow-y-auto studio-scroll ${
-            mainMode === 'auto' ? 'max-h-[calc(100vh-240px)]' : 'max-h-[calc(100vh-345px)]'
-          }`}
-        >
+        <div className="p-2.5 space-y-2.5 overflow-y-auto studio-scroll max-h-[calc(100vh-195px)]">
           {/* Shared Mode View strip mandatory on EVERY Automatic sub-mode (default: Ikuti) */}
           {mainMode === 'auto' && onChangeAutoView && (
             <div className="space-y-1.5 rounded-lg bg-slate-950/65 border border-sky-500/30 p-1.5">

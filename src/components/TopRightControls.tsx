@@ -259,7 +259,6 @@ export function TopRightControls({
             {(
               [
                 ['header', 'Header Utama'],
-                ['dock', 'Menu Bawah (Dock)'],
                 ['inspector', 'Inspector Objek'],
                 ['runPanel', 'Panel RUN Lintasan'],
                 ['hud', 'HUD Kendaraan'],
