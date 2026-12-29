@@ -70,7 +70,7 @@ const pantaiPesawatMap: KidsMapPlugin = {
     return {
       name: 'Pesawat & Balon Udara',
       terrain,
-      objects: enrichKidsPreset(objs, terrain, 30, 18),
+      objects: enrichKidsPreset(objs, terrain, 30, 18, -0.35),
       visual: { ...DEFAULT_MAP_VISUAL, exposure: 1.18, saturation: 1.24, fogDistance: 480 },
       runSpeed: 18,
     };

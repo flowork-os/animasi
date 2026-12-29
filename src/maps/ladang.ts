@@ -65,7 +65,10 @@ const ladangMap: StandardMapPlugin = {
       spawnObj('pine_tree', { x: 28, y: 0, z: 12 }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 47, { x: 0, z: -14, rotationY: 0 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 47, { x: 0, z: -14, rotationY: 0 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+    });
   },
 };
 

@@ -100,7 +100,10 @@ const lautMap: StandardMapPlugin = {
       spawnObj('rock_cluster', { x: -30, y: 0, z: 4 }, { scale: 1.4 }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 137, { x: 0, z: -16, rotationY: 0 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 137, { x: 0, z: -16, rotationY: 0 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+    });
   },
 };
 

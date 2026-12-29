@@ -15,10 +15,11 @@ import {
   resolveCharacterAnimKind,
   resolveTourMainActor,
   shouldAutoTrafficMoveActor,
+  stepActorAirHop,
 } from './actorModes.ts';
 import { OBJECT_PLUGIN_MAP } from '../objects/registry.ts';
 import { KIDS_MAP_PLUGINS, STANDARD_MAP_PLUGINS } from '../maps/registry.ts';
-import { createTerrainForPreset } from './physics.ts';
+import { createTerrainForPreset, sampleTerrainHeight } from './physics.ts';
 import { canBeBattleHero, pickBattleTarget, type BattleTargetCandidate, DEFAULT_BATTLE_SETTINGS } from './battle.ts';
 import { getWeaponForAsset } from './weapons.ts';
 import { buildConvoyEscapeLayout } from './challengeModes.ts';
@@ -254,6 +255,7 @@ test('parked scattered vehicles stay stationary under autoTraffic and exist acro
   );
 
   for (const m of STANDARD_MAP_PLUGINS) {
+    const terrain = createTerrainForPreset(m.id);
     const objs = m.buildObjects();
     const present = new Set(objs.map((o) => o.assetId));
     for (const vid of PARKABLE_VEHICLE_ASSET_IDS) {
@@ -265,6 +267,33 @@ test('parked scattered vehicles stay stationary under autoTraffic and exist acro
       assert.equal(p.waypoints.length, 0);
       assert.equal(p.isMainVehicle, false);
     }
+    const parkedGround = parked.filter(
+      (o) => o.interaction === 'vehicle' && o.assetId !== 'kapal_laut',
+    );
+    const nearSpawnParked = parkedGround.filter((o) => Math.hypot(o.position.x, o.position.z) < 40);
+    assert.ok(
+      nearSpawnParked.length >= 3,
+      `Standard map ${m.id} should have >=3 parked ground vehicles near spawn (got ${nearSpawnParked.length})`,
+    );
+    if (m.preset.waterLevel !== null) {
+      for (const p of parkedGround) {
+        const gy = sampleTerrainHeight(terrain, p.position.x, p.position.z);
+        assert.ok(
+          gy >= m.preset.waterLevel,
+          `Standard map ${m.id} parked vehicle ${p.id} is in water (gy=${gy.toFixed(2)}, water=${m.preset.waterLevel})`,
+        );
+        assert.ok(
+          Math.abs(p.position.y - gy) < 1.25,
+          `Standard map ${m.id} parked vehicle ${p.id} y=${p.position.y} drifted from terrain gy=${gy.toFixed(2)}`,
+        );
+      }
+    }
+    if (m.id === 'udara') {
+      for (const p of parkedGround) {
+        const gy = sampleTerrainHeight(terrain, p.position.x, p.position.z);
+        assert.ok(gy >= -0.3, `udara parked vehicle ${p.id} fell off cloud plateau (gy=${gy.toFixed(2)})`);
+      }
+    }
   }
 
   for (const k of KIDS_MAP_PLUGINS) {
@@ -273,7 +302,65 @@ test('parked scattered vehicles stay stationary under autoTraffic and exist acro
     for (const vid of PARKABLE_VEHICLE_ASSET_IDS) {
       assert.ok(present.has(vid), `Kids map ${k.id} missing parked/active vehicle ${vid}`);
     }
+    const parkedGround = built.objects.filter(
+      (o) => o.isParked && o.interaction === 'vehicle' && o.assetId !== 'kapal_laut',
+    );
+    const nearSpawnParked = parkedGround.filter((o) => Math.hypot(o.position.x, o.position.z) < 42);
+    assert.ok(
+      nearSpawnParked.length >= 3,
+      `Kids map ${k.id} should have >=3 parked ground vehicles near spawn (got ${nearSpawnParked.length})`,
+    );
+    const stdMeta = STANDARD_MAP_PLUGINS.find((m) => m.id === k.terrainPreset)?.preset;
+    if (stdMeta && stdMeta.waterLevel !== null) {
+      for (const p of parkedGround) {
+        const gy = sampleTerrainHeight(built.terrain, p.position.x, p.position.z);
+        assert.ok(
+          gy >= stdMeta.waterLevel,
+          `Kids map ${k.id} parked vehicle ${p.id} is in water (gy=${gy.toFixed(2)}, water=${stdMeta.waterLevel})`,
+        );
+      }
+    }
+  }
+
+  // Extra check: pelabuhan_kontainer quay edges must keep every parked ground vehicle dry on bilinear mesh
+  const port = STANDARD_MAP_PLUGINS.find((m) => m.id === 'pelabuhan_kontainer')!;
+  const portTerrain = createTerrainForPreset('pelabuhan_kontainer');
+  const portObjs = port.buildObjects();
+  for (const p of portObjs.filter((o) => o.isParked && o.interaction === 'vehicle' && o.assetId !== 'kapal_laut')) {
+    const gy = sampleTerrainHeight(portTerrain, p.position.x, p.position.z);
+    assert.ok(
+      gy >= (port.preset.waterLevel ?? -0.6) + 0.3,
+      `pelabuhan_kontainer parked vehicle ${p.id} dipped too close to water (gy=${gy.toFixed(2)})`,
+    );
   }
 });
+
+test('stepActorAirHop bounces naturally and always lands strictly at groundY (no floating drift)', () => {
+  for (const init of [
+    { vy: 15.5, yOff: 0.15 }, // trampoline
+    { vy: 8.6, yOff: 0.2 },   // explosion
+  ]) {
+    let hop: { vy: number; yOff: number } | null = { ...init };
+    let maxOff = 0;
+    let landed = false;
+    let frames = 0;
+    while (hop && frames < 400) {
+      const step = stepActorAirHop(hop, 1 / 60);
+      assert.ok(step.yOff >= 0, 'hop yOff must never go below ground');
+      assert.ok(step.yOff < 8, `hop yOff unexpectedly rocketed too high (${step.yOff.toFixed(2)})`);
+      maxOff = Math.max(maxOff, step.yOff);
+      hop = step.nextHop;
+      if (step.landed) {
+        assert.equal(step.yOff, 0);
+        assert.equal(step.nextHop, null);
+        landed = true;
+      }
+      frames += 1;
+    }
+    assert.ok(maxOff > 1.0, 'hop should visibly rise off the ground');
+    assert.ok(landed, 'hop must settle back to ground within 400 frames');
+  }
+});
+
 
 

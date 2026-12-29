@@ -466,3 +466,41 @@ export function filterCleanAutoModeObjects<
 
   return changed ? result : objects;
 }
+
+export interface ActorAirHopState {
+  vy: number;
+  yOff: number;
+}
+
+/**
+ * Integrates vertical trampoline / explosion bounce offset relative to groundY.
+ * Always returns absolute yOff (>= 0) so callers set `root.position.y = groundY + yOff`
+ * instead of accumulating `+= hop.yOff` each frame.
+ */
+export function stepActorAirHop(
+  hop: ActorAirHopState,
+  dt: number,
+): { nextHop: ActorAirHopState | null; yOff: number; landed: boolean; bounceSquash: number | null } {
+  const safeDt = Math.max(0, Math.min(0.05, dt));
+  let vy = hop.vy - 30 * safeDt;
+  let yOff = hop.yOff + vy * safeDt;
+  let bounceSquash: number | null = null;
+
+  if (yOff <= 0) {
+    yOff = 0;
+    if (Math.abs(vy) > 6.5) {
+      vy = -vy * 0.34;
+      bounceSquash = 0.38;
+    } else {
+      return { nextHop: null, yOff: 0, landed: true, bounceSquash: null };
+    }
+  }
+
+  return {
+    nextHop: { vy, yOff },
+    yOff,
+    landed: false,
+    bounceSquash,
+  };
+}
+

@@ -58,7 +58,7 @@ const saljuMap: StandardMapPlugin = {
           { x: -16, y: 0, z: 16 },
         ],
       }),
-      spawnObj('dump_truck', { x: 14, y: 0, z: -8 }, {
+      spawnObj('dump_truck', { x: 9, y: 0, z: 2 }, {
         id: 'salju_plow',
         name: 'Truk Salju',
         color: '#f59e0b',
@@ -87,7 +87,10 @@ const saljuMap: StandardMapPlugin = {
       spawnObj('ring_gate', { x: 0, y: 12, z: -24 }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 257, { x: 0, z: -14, rotationY: 0 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 257, { x: 0, z: -14, rotationY: 0 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+    });
   },
 };
 

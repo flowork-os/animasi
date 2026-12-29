@@ -210,6 +210,7 @@ import {
   resolveActorSurfaceY,
   resolveTourMainActor,
   shouldAutoTrafficMoveActor,
+  stepActorAirHop,
 } from '../sim/actorModes.ts';
 import {
   createLivingWanderState,
@@ -2859,11 +2860,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         const nextPresetKey = `${t.presetId}:${t.size}:${t.res}`;
         if (nextPresetKey !== lastTerrainPresetKey || sizeChanged || resChanged) {
+          const presetChanged = lastTerrainPresetKey !== '' && nextPresetKey !== lastTerrainPresetKey;
           lastTerrainPresetKey = nextPresetKey;
           terrainBaseHeights = t.heights.slice();
           terrainBasePaint = t.paint.slice();
           worldBillboardSmash.clear();
           studioPropSmash.clear();
+          if (presetChanged) {
+            dynMap.clear();
+            trafficAgentMap.clear();
+            runDistMap.clear();
+            actorAirHopMap.clear();
+            smashFlyMap.clear();
+            knockbackMap.clear();
+            ballVelMap.clear();
+            fireStateMap.clear();
+            damageMap.clear();
+            squashMap.clear();
+            battleSmoothYMap.clear();
+            battleRepelVelMap.clear();
+            activeControlId = null;
+            driverCharacterId = null;
+            boardedVehicleId = null;
+            objectsSyncRef.current.dirty = true;
+          }
           neonPlanks.domainPlank.visible = true;
           neonPlanks.ctaPlank.visible = true;
           neonPlanks.domainPlank.rotation.set(0, 0, 0);
@@ -3095,15 +3115,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             (propsRef.current.mode === 'play' || Boolean(propsRef.current.battleSettings?.active)) &&
             dynMap.has(obj.id);
           if (!preserveDyn) {
-            const groundY =
-              obj.assetId === 'hot_air_balloon' || obj.assetId === 'ring_gate'
-                ? obj.position.y
-                : Math.max(obj.position.y, sampleTerrainHeight(terrain, obj.position.x, obj.position.z));
+            actorAirHopMap.delete(obj.id);
+            knockbackMap.delete(obj.id);
+            const terrainY = sampleTerrainHeight(terrain, obj.position.x, obj.position.z);
+            const isBoatOnWater =
+              obj.assetId === 'kapal_laut' &&
+              waterMesh.visible &&
+              terrainY < activeBiomeWaterBaseY;
+            const isAerialKeepY =
+              obj.assetId === 'hot_air_balloon' ||
+              obj.assetId === 'ring_gate' ||
+              (obj.interaction === 'aircraft' && !obj.isParked && obj.position.y > terrainY + 0.5);
+            const isStackOrSurface =
+              obj.interaction === 'surface' || obj.assetId === 'crate';
+            const groundY = isAerialKeepY
+              ? obj.position.y
+              : isBoatOnWater
+                ? activeBiomeWaterBaseY - 0.12
+                : isStackOrSurface
+                  ? Math.max(obj.position.y, terrainY)
+                  : terrainY;
             entry.rig.root.position.set(obj.position.x, groundY, obj.position.z);
             entry.rig.root.rotation.y = obj.rotationY;
             entry.shadowDisc.position.set(
               obj.position.x,
-              sampleTerrainHeight(terrain, obj.position.x, obj.position.z) + 0.04,
+              (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : terrainY) + 0.04,
               obj.position.z,
             );
             dynMap.set(obj.id, {
@@ -3352,6 +3388,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       // Expose imperative API
       sceneApiRef.current = {
         focusObject: (id: string) => {
+          if (terrainSyncRef.current.dirty) {
+            terrainSyncRef.current.dirty = false;
+            syncTerrain(propsRef.current.terrain);
+            syncVisual(propsRef.current.visual, propsRef.current.terrain.presetId);
+            rebuildTracks(propsRef.current.objects, propsRef.current.selectedId);
+          }
+          if (visualSyncRef.current.dirty) {
+            visualSyncRef.current.dirty = false;
+            syncVisual(propsRef.current.visual, propsRef.current.terrain.presetId);
+          }
           if (objectsSyncRef.current.dirty) {
             objectsSyncRef.current.dirty = false;
             syncObjects(propsRef.current.objects, propsRef.current.selectedId);
@@ -3448,13 +3494,21 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         snapAllObjectsToGround: () => {
           const t = propsRef.current.terrain;
           const all = propsRef.current.objects;
+          actorAirHopMap.clear();
           rigMap.forEach((entry, id) => {
             if (entry.meta.assetId === 'hot_air_balloon' || entry.meta.assetId === 'ring_gate') return;
             const gy = sampleWorldGround(t, all, entry.rig.root.position.x, entry.rig.root.position.z);
-            entry.rig.root.position.y = gy;
-            entry.shadowDisc.position.set(entry.rig.root.position.x, gy + 0.04, entry.rig.root.position.z);
+            if (entry.meta.interaction === 'aircraft' && !entry.meta.isParked && entry.rig.root.position.y > gy + 0.5) return;
+            const isBoatOnWater =
+              entry.meta.assetId === 'kapal_laut' &&
+              waterMesh.visible &&
+              gy < activeBiomeWaterBaseY;
+            const targetY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : gy;
+            entry.rig.root.position.y = targetY;
+            entry.shadowDisc.position.set(entry.rig.root.position.x, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : gy) + 0.04, entry.rig.root.position.z);
+            entry.shadowDisc.scale.setScalar(entry.meta.scale);
             const ds = dynMap.get(id);
-            if (ds) ds.position.y = gy;
+            if (ds) ds.position.y = targetY;
           });
         },
         resetDestructibles: () => {
@@ -6819,13 +6873,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               entry.meta.assetId === 'kapal_laut' &&
               waterMesh.visible &&
               groundY < activeBiomeWaterBaseY;
-            const hop = actorAirHopMap.get(id);
-            const yOff = hop ? hop.yOff : 0;
             const ny = isAir
               ? Math.max(groundY + 11, entry.meta.position.y + Math.sin(clockElapsed * 0.7 + id.length) * 1.6)
               : isBoatOnWater
                 ? activeBiomeWaterBaseY - 0.12 + Math.sin(clockElapsed * 2.3 + id.length) * 0.14
-                : groundY + yOff;
+                : groundY;
 
             entry.rig.root.position.set(step.x, ny, step.z);
             entry.rig.root.rotation.y = step.rotationY;
@@ -7099,9 +7151,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               }
             }
 
-            const hop = actorAirHopMap.get(id);
-            const yOff = hop ? hop.yOff : 0;
-            entry.rig.root.position.set(finalX, finalY + yOff, finalZ);
+            entry.rig.root.position.set(finalX, finalY, finalZ);
             entry.rig.root.rotation.y = step.rotationY;
             entry.shadowDisc.position.set(finalX, finalY + 0.04, finalZ);
 
@@ -7130,7 +7180,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
 
             const prevDyn = dynMap.get(id) ?? {
-              position: { x: finalX, y: finalY + yOff, z: finalZ },
+              position: { x: finalX, y: finalY, z: finalZ },
               rotationY: step.rotationY,
               speed: step.speed,
               steerAngle: 0,
@@ -7139,7 +7189,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               roll: 0,
               verticalVel: 0,
             };
-            prevDyn.position = { x: finalX, y: finalY + yOff, z: finalZ };
+            prevDyn.position = { x: finalX, y: finalY, z: finalZ };
             prevDyn.rotationY = step.rotationY;
             prevDyn.speed = step.speed;
             dynMap.set(id, prevDyn);
@@ -10727,23 +10777,39 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Update Physics Playground objects (Wobble Bridge, Swing Gate, Trampoline, Foam Car Wash, Domino Chain)
         actorAirHopMap.forEach((hop, aid) => {
           const entry = rigMap.get(aid);
-          if (!entry) {
+          if (!entry || entry.meta.interaction === 'aircraft') {
             actorAirHopMap.delete(aid);
             return;
           }
-          hop.vy -= 30 * dt;
-          hop.yOff += hop.vy * dt;
-          if (hop.yOff <= 0) {
-            hop.yOff = 0;
-            if (Math.abs(hop.vy) > 6.5) {
-              hop.vy = -hop.vy * 0.34;
-              squashMap.set(aid, 0.38);
-            } else {
-              actorAirHopMap.delete(aid);
-              return;
-            }
+          const px = entry.rig.root.position.x;
+          const pz = entry.rig.root.position.z;
+          const rawGy = sampleWorldGround(cur.terrain, objs, px, pz);
+          const isBoatOnWater =
+            entry.meta.assetId === 'kapal_laut' &&
+            waterMesh.visible &&
+            rawGy < activeBiomeWaterBaseY;
+          const baseGy = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : rawGy;
+          const res = stepActorAirHop(hop, dt);
+          if (res.bounceSquash !== null) {
+            squashMap.set(aid, res.bounceSquash);
           }
-          entry.rig.root.position.y += hop.yOff;
+          if (res.landed || !res.nextHop) {
+            actorAirHopMap.delete(aid);
+            entry.rig.root.position.y = baseGy;
+            entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
+            entry.shadowDisc.scale.setScalar(entry.meta.scale);
+            const ds = dynMap.get(aid);
+            if (ds) ds.position.y = baseGy;
+            return;
+          }
+          actorAirHopMap.set(aid, res.nextHop);
+          entry.rig.root.position.y = baseGy + res.yOff;
+          entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
+          entry.shadowDisc.scale.setScalar(
+            entry.meta.scale * (res.yOff > 0.2 ? Math.max(0.42, 1 - res.yOff * 0.06) : 1),
+          );
+          const ds = dynMap.get(aid);
+          if (ds) ds.position.y = baseGy + res.yOff;
         });
 
         wobbleBridgeMap.forEach((info, wid) => {
@@ -10953,6 +11019,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (isFireRespawnReady(fs, clockElapsed)) {
             fireStateMap.delete(vid);
             damageMap.delete(vid);
+            actorAirHopMap.delete(vid);
+            const px = entry.rig.root.position.x;
+            const pz = entry.rig.root.position.z;
+            const rawGy = sampleWorldGround(cur.terrain, objs, px, pz);
+            const isBoatOnWater =
+              entry.meta.assetId === 'kapal_laut' &&
+              waterMesh.visible &&
+              rawGy < activeBiomeWaterBaseY;
+            if (entry.meta.interaction !== 'aircraft' || entry.meta.isParked) {
+              const targetY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : rawGy;
+              entry.rig.root.position.y = targetY;
+              entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
+              entry.shadowDisc.scale.setScalar(entry.meta.scale);
+              const ds = dynMap.get(vid);
+              if (ds) ds.position.y = targetY;
+            }
             entry.rig.bodyGroup.scale.set(1, 1, 1);
             entry.rig.bodyGroup.rotation.set(0, 0, 0);
             updateRigColor(entry.rig, entry.meta.color);

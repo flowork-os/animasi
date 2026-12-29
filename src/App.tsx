@@ -1863,6 +1863,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       if (preset.defaultTimeOfDay) {
         const tod = preset.defaultTimeOfDay;
         setVisual((v) => ({ ...v, timeOfDay: tod, ...TIME_OF_DAY_PRESETS[tod] }));
+      } else {
+        setVisual((v) =>
+          v.timeOfDay === 'malam'
+            ? { ...v, timeOfDay: DEFAULT_VISUAL_SETTINGS.timeOfDay, ...TIME_OF_DAY_PRESETS[DEFAULT_VISUAL_SETTINGS.timeOfDay] }
+            : v,
+        );
       }
       setMapName(preset.name);
       setSelectedId(null);

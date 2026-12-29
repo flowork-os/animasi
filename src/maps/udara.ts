@@ -85,7 +85,11 @@ const udaraMap: StandardMapPlugin = {
       spawnObj('hot_air_balloon', { x: 0, y: 23, z: -40 }, { color: '#a855f7' }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 173, { x: 0, z: -14, rotationY: 0 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 173, { x: 0, z: -14, rotationY: 0 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+      minGroundY: -0.25,
+    });
   },
 };
 

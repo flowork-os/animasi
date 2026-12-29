@@ -117,6 +117,9 @@ const hutanKunangMap: StandardMapPlugin = {
       x: 0,
       z: -42,
       rotationY: 0,
+    }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
     });
   },
 };

@@ -60,7 +60,10 @@ const pesisirMap: StandardMapPlugin = {
       spawnObj('oak_tree', { x: 14, y: 0, z: 22 }, { scale: 0.95 }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 29, { x: 12, z: -10, rotationY: -0.45 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 29, { x: 12, z: -10, rotationY: -0.45 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+    });
   },
 };
 

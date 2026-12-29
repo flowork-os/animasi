@@ -142,6 +142,9 @@ const telukAuroraMap: StandardMapPlugin = {
       x: 0,
       z: -48,
       rotationY: 0,
+    }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
     });
   },
 };

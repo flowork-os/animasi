@@ -120,12 +120,18 @@ export function rotateWaypoints(pts: Waypoint[], offset: number): Waypoint[] {
  * and aircraft across the map so players can discover and board any ride with [F] (PUBG-style).
  * Placed deterministically before decorative props so trees/crates/balls route around them.
  */
+export interface MapTerrainSpawnOpts {
+  getHeight?: (x: number, z: number) => number;
+  waterLevel?: number | null;
+  minGroundY?: number;
+  nearSpawnCount?: number;
+}
+
 export function populateScatteredParkedVehicles(
   list: SceneObject[],
   mapSize: number,
   seedBase: number,
-  opts?: {
-    getHeight?: (x: number, z: number) => number;
+  opts?: MapTerrainSpawnOpts & {
     avoidTunnel?: { x: number; z: number };
     avoidOval?: { rx: number; rz: number; band?: number };
   },
@@ -135,10 +141,62 @@ export function populateScatteredParkedVehicles(
   if (missing.length === 0) return;
 
   const maxR = Math.max(46, Math.min(132, mapSize * 0.34));
-  const minR = 16;
+  const minR = 11;
   const avoidTunnel = opts?.avoidTunnel;
   const avoidOval = opts?.avoidOval;
   const ovalBand = avoidOval?.band ?? 7.0;
+  const getHeight = opts?.getHeight;
+  const waterLevel = opts?.waterLevel ?? null;
+  const minGroundY = opts?.minGroundY;
+  const targetNearSpawn = opts?.nearSpawnCount ?? 3;
+
+  const countNearSpawnParkedGround = () =>
+    list.filter(
+      (o) =>
+        o.isParked &&
+        o.interaction === 'vehicle' &&
+        o.assetId !== 'kapal_laut' &&
+        Math.hypot(o.position.x, o.position.z) < 40,
+    ).length;
+
+  const isGroundSlopeSafe = (tx: number, tz: number, gy: number, maxDelta: number): boolean => {
+    if (!getHeight) return true;
+    const probe = 3.0;
+    const d1 = Math.abs(getHeight(tx + probe, tz) - gy);
+    const d2 = Math.abs(getHeight(tx - probe, tz) - gy);
+    const d3 = Math.abs(getHeight(tx, tz + probe) - gy);
+    const d4 = Math.abs(getHeight(tx, tz - probe) - gy);
+    return Math.max(d1, d2, d3, d4) <= maxDelta;
+  };
+
+  const isTerrainValidForAsset = (
+    tx: number,
+    tz: number,
+    assetId: string,
+    strictSlope = true,
+  ): boolean => {
+    if (!getHeight) return true;
+    const gy = getHeight(tx, tz);
+    if (assetId === 'kapal_laut') {
+      if (waterLevel !== null) return gy < waterLevel - 0.15;
+      return isGroundSlopeSafe(tx, tz, gy, strictSlope ? 1.8 : 3.2);
+    }
+    if (waterLevel !== null) {
+      if (gy < waterLevel + 0.35) return false;
+      // Guard against sharp quay/shoreline step edges where bilinear interpolation dips underwater
+      const cellPad = Math.max(4.5, mapSize / 64);
+      const minProbe = Math.min(
+        getHeight(tx + cellPad, tz),
+        getHeight(tx - cellPad, tz),
+        getHeight(tx, tz + cellPad),
+        getHeight(tx, tz - cellPad),
+      );
+      if (minProbe < waterLevel + 0.35) return false;
+    }
+    if (minGroundY !== undefined && gy < minGroundY) return false;
+    if (!isGroundSlopeSafe(tx, tz, gy, strictSlope ? 1.9 : 3.4)) return false;
+    return true;
+  };
 
   const isSpotBlocked = (tx: number, tz: number, selfPad: number): boolean => {
     if (avoidTunnel && Math.hypot(tx - avoidTunnel.x, tz - avoidTunnel.z) < 12) return true;
@@ -155,49 +213,105 @@ export function populateScatteredParkedVehicles(
       }
       const isVeh = o.interaction === 'vehicle' || o.interaction === 'aircraft' || o.interaction === 'trailer';
       const oRad = Math.max(o.halfExtents.x, o.halfExtents.z) * o.scale;
-      const minGap = isVeh ? Math.max(10.5, oRad + selfPad + 3.5) : oRad + selfPad + 1.8;
+      const minGap = isVeh ? Math.max(9.2, oRad + selfPad + 2.8) : oRad + selfPad + 1.8;
       return Math.hypot(o.position.x - tx, o.position.z - tz) < minGap;
     });
   };
 
   const goldenAngle = 2.399963229728653;
-  const baseAngle = ((seedBase * 1.13) % (Math.PI * 2));
+  const baseAngle = (seedBase * 1.13) % (Math.PI * 2);
 
-  missing.forEach((assetId, idx) => {
+  // Sort so compact ground cars get priority near spawn (easy to walk up and board with [F])
+  const nearPriorityOrder = new Set([
+    'sport_car',
+    'suv_offroad',
+    'police_car',
+    'pickup_raptor',
+    'gank_motor',
+    'supercar_svj',
+    'suv_g63',
+    'monster_truck',
+    'ambulance',
+    'fire_truck',
+  ]);
+  const orderedMissing = [
+    ...missing.filter((id) => nearPriorityOrder.has(id)),
+    ...missing.filter((id) => !nearPriorityOrder.has(id)),
+  ];
+
+  orderedMissing.forEach((assetId, idx) => {
     const item = getObjectPlugin(assetId);
     if (!item) return;
     const selfPad = Math.max(item.halfExtents.x, item.halfExtents.z) * item.defaultScale;
-    const t = missing.length > 1 ? idx / (missing.length - 1) : 0.5;
-    // Spread smoothly from near-center (~16..40m) out across the whole playable valley
-    const prefR = minR + Math.sqrt(t) * (maxR - minR);
+    const isGroundVehicle = item.interaction === 'vehicle' && assetId !== 'kapal_laut';
+    const wantNearSpawn = isGroundVehicle && countNearSpawnParkedGround() < targetNearSpawn;
+
+    const t = orderedMissing.length > 1 ? idx / (orderedMissing.length - 1) : 0.5;
+    const prefR = wantNearSpawn ? 12 + (idx % 3) * 4.5 : minR + 6 + Math.sqrt(t) * (maxR - (minR + 6));
     const prefAng = baseAngle + idx * goldenAngle;
 
     let chosenX = Number((Math.cos(prefAng) * prefR).toFixed(1));
     let chosenZ = Number((Math.sin(prefAng) * prefR).toFixed(1));
+    let found =
+      !isSpotBlocked(chosenX, chosenZ, selfPad) &&
+      isTerrainValidForAsset(chosenX, chosenZ, assetId, true);
 
-    if (isSpotBlocked(chosenX, chosenZ, selfPad)) {
-      let found = false;
-      for (let attempt = 1; attempt <= 42; attempt++) {
-        const ang = prefAng + attempt * 0.62;
-        const rJitter = ((attempt % 7) - 3) * 7.5;
-        const r = Math.max(minR, Math.min(maxR, prefR + rJitter + (attempt > 20 ? 12 : 0)));
+    if (!found && wantNearSpawn) {
+      // Dedicated tight search near spawn so player can always reach a parked ride on foot
+      outerNear: for (const r of [11, 15, 19, 23, 27, 32, 36]) {
+        for (let step = 0; step < 20; step++) {
+          const ang = prefAng + (step / 20) * Math.PI * 2;
+          const tx = Number((Math.cos(ang) * r).toFixed(1));
+          const tz = Number((Math.sin(ang) * r).toFixed(1));
+          if (!isSpotBlocked(tx, tz, selfPad) && isTerrainValidForAsset(tx, tz, assetId, true)) {
+            chosenX = tx;
+            chosenZ = tz;
+            found = true;
+            break outerNear;
+          }
+        }
+      }
+    }
+
+    if (!found) {
+      for (let attempt = 1; attempt <= 96; attempt++) {
+        const ang = prefAng + attempt * 0.72;
+        const rSpread = Math.min(maxR, Math.max(minR, prefR + ((attempt % 9) - 4) * 9.5 + (attempt > 36 ? -18 : 0)));
+        const r = attempt > 64 ? minR + ((attempt - 64) / 32) * (maxR * 0.6) : rSpread;
         const tx = Number((Math.cos(ang) * r).toFixed(1));
         const tz = Number((Math.sin(ang) * r).toFixed(1));
-        if (!isSpotBlocked(tx, tz, selfPad)) {
+        const strict = attempt <= 64;
+        if (!isSpotBlocked(tx, tz, selfPad) && isTerrainValidForAsset(tx, tz, assetId, strict)) {
           chosenX = tx;
           chosenZ = tz;
           found = true;
           break;
         }
       }
-      if (!found) {
-        const fallbackAng = prefAng + 0.35;
-        chosenX = Number((Math.cos(fallbackAng) * maxR).toFixed(1));
-        chosenZ = Number((Math.sin(fallbackAng) * maxR).toFixed(1));
+    }
+
+    if (!found && getHeight) {
+      // Final dry-ground grid sweep from center outward so vehicles never end up in water or off-island
+      outerFallback: for (const r of [14, 22, 30, 38, 46, 56, 68, 82, 98, 114]) {
+        for (let step = 0; step < 24; step++) {
+          const ang = prefAng + (step / 24) * Math.PI * 2;
+          const tx = Number((Math.cos(ang) * r).toFixed(1));
+          const tz = Number((Math.sin(ang) * r).toFixed(1));
+          if (isTerrainValidForAsset(tx, tz, assetId, false)) {
+            chosenX = tx;
+            chosenZ = tz;
+            found = true;
+            break outerFallback;
+          }
+        }
       }
     }
 
-    const y = opts?.getHeight ? opts.getHeight(chosenX, chosenZ) : 0;
+    const rawY = getHeight ? getHeight(chosenX, chosenZ) : 0;
+    const y =
+      assetId === 'kapal_laut' && waterLevel !== null && rawY < waterLevel
+        ? Number((waterLevel - 0.12).toFixed(2))
+        : Number(rawY.toFixed(2));
     const rotY = Number((((seedBase + idx * 17) % 16) / 16 * Math.PI * 2).toFixed(2));
     list.push(
       spawnObj(assetId, { x: chosenX, y, z: chosenZ }, {
@@ -218,9 +332,11 @@ export function populateStandardMapProps(
   mapSize: number,
   seedBase: number,
   tunnelSpec: { x: number; z: number; rotationY: number },
+  terrainOpts?: MapTerrainSpawnOpts,
 ): SceneObject[] {
-  // Ensure every map has 1 parked stationary instance of every vehicle/tractor/aircraft scattered around
+  // Ensure every map has stationary parked vehicles on dry land (including >=3 near spawn)
   populateScatteredParkedVehicles(list, mapSize, seedBase + 19, {
+    ...terrainOpts,
     avoidTunnel: tunnelSpec,
   });
 
@@ -431,6 +547,7 @@ export function enrichKidsPreset(
   terrain: TerrainState,
   trackRx: number,
   trackRz: number,
+  waterLevel?: number | null,
 ): SceneObject[] {
   // Scatter 1 parked idle vehicle of every missing catalog type outside the kids oval loop
   populateScatteredParkedVehicles(
@@ -439,6 +556,7 @@ export function enrichKidsPreset(
     Math.round(trackRx * 7 + trackRz * 13),
     {
       getHeight: (x, z) => bilinearHeight(terrain, x, z),
+      waterLevel,
       avoidTunnel: { x: 0, z: -trackRz },
       avoidOval: { rx: trackRx, rz: trackRz, band: 7.5 },
     },

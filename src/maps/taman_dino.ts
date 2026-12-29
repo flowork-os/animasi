@@ -74,7 +74,10 @@ const tamanDinoMap: StandardMapPlugin = {
       spawnObj('ring_gate', { x: 0, y: 12, z: -30 }),
     ];
 
-    return populateStandardMapProps(list, this.preset.terrainSize, 919, { x: 0, z: -12, rotationY: 0 });
+    return populateStandardMapProps(list, this.preset.terrainSize, 919, { x: 0, z: -12, rotationY: 0 }, {
+      getHeight: (x, z) => this.sampleTerrain?.(x, z, this.preset.terrainSize).height ?? 0,
+      waterLevel: this.preset.waterLevel,
+    });
   },
 };
 
