@@ -8569,8 +8569,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   Math.abs(dsB?.speed ?? 12),
                 );
                 if (ram.hit) {
-                  const heavyA = entA.meta.assetId === 'monster_truck' || entA.meta.assetId === 'tank_mini' || entA.meta.assetId === 'dump_truck';
-                  const heavyB = entB.meta.assetId === 'monster_truck' || entB.meta.assetId === 'tank_mini' || entB.meta.assetId === 'dump_truck';
+                  const heavyA =
+                    entA.meta.assetId === 'monster_truck' ||
+                    entA.meta.assetId === 'tank_mini' ||
+                    entA.meta.assetId === 'tank_abrams' ||
+                    entA.meta.assetId === 'tank_leopard' ||
+                    entA.meta.assetId === 'tank_t90' ||
+                    entA.meta.assetId === 'tank_merkava' ||
+                    entA.meta.assetId === 'dump_truck';
+                  const heavyB =
+                    entB.meta.assetId === 'monster_truck' ||
+                    entB.meta.assetId === 'tank_mini' ||
+                    entB.meta.assetId === 'tank_abrams' ||
+                    entB.meta.assetId === 'tank_leopard' ||
+                    entB.meta.assetId === 'tank_t90' ||
+                    entB.meta.assetId === 'tank_merkava' ||
+                    entB.meta.assetId === 'dump_truck';
                   const spdA = Math.abs(dsA?.speed ?? 12);
                   const spdB = Math.abs(dsB?.speed ?? 12);
                   const relSpd = Math.hypot(spdA, spdB);

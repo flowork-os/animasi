@@ -131,6 +131,10 @@ const WEAPON_ENGLISH_META: Record<
   lava_breath: { name: 'LAVA BREATH', category: 'FLAME', iconShape: 'flame', color: '#f97316', damageRating: 5 },
   biker_smg: { name: 'BIKER SMG', category: 'RAPID', iconShape: 'smg', color: '#fbbf24', damageRating: 3 },
   tank_cannon: { name: 'TANK CANNON', category: 'HEAVY', iconShape: 'cannon', color: '#f97316', damageRating: 5 },
+  abrams_apfsds: { name: '120MM APFSDS', category: 'HEAVY', iconShape: 'cannon', color: '#f97316', damageRating: 5 },
+  leopard_l55: { name: '120MM L/55', category: 'RAIL', iconShape: 'cannon', color: '#eab308', damageRating: 5 },
+  t90_atgm: { name: '125MM ATGM', category: 'MISSILE', iconShape: 'missile', color: '#ef4444', damageRating: 5 },
+  merkava_he: { name: '120MM HEAT-MP', category: 'BLAST', iconShape: 'cannon', color: '#38bdf8', damageRating: 5 },
   monster_crush: { name: 'MONSTER CRUSH', category: 'PULSE', iconShape: 'pulse', color: '#f59e0b', damageRating: 4 },
   energy_bolt: { name: 'ENERGY BOLT', category: 'BEAM', iconShape: 'plasma', color: '#a855f7', damageRating: 4 },
 };

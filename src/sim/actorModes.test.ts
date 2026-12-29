@@ -15,8 +15,8 @@ import { canBeBattleHero, pickBattleTarget, type BattleTargetCandidate, DEFAULT_
 import { getWeaponForAsset } from './weapons.ts';
 import { buildConvoyEscapeLayout } from './challengeModes.ts';
 
-test('all 29 main objects exist in registry, can be battle hero, and have valid weapons', () => {
-  assert.equal(MAIN_HERO_ASSET_IDS.length, 29);
+test('all 33 main objects exist in registry, can be battle hero, and have valid weapons', () => {
+  assert.equal(MAIN_HERO_ASSET_IDS.length, 33);
   for (const id of MAIN_HERO_ASSET_IDS) {
     const def = OBJECT_PLUGIN_MAP.get(id);
     assert.ok(def, `Missing object plugin definition for ${id}`);
@@ -30,7 +30,7 @@ test('all 29 main objects exist in registry, can be battle hero, and have valid 
   }
 });
 
-test('all 29 main objects can participate in battle targeting across ffa, team, boss, chase, derby, koth', () => {
+test('all 33 main objects can participate in battle targeting across ffa, team, boss, chase, derby, koth', () => {
   const modes = ['ffa', 'team', 'boss', 'chase', 'derby', 'koth'] as const;
   for (const id of MAIN_HERO_ASSET_IDS) {
     const def = OBJECT_PLUGIN_MAP.get(id)!;

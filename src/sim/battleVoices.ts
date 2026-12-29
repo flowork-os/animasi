@@ -31,6 +31,10 @@ export type WeaponAudioKind =
   | 'svj_plasma'
   | 'amg_mortar'
   | 'raptor_baja_rocket'
+  | 'abrams_apfsds'
+  | 'leopard_l55'
+  | 't90_atgm'
+  | 'merkava_he'
   | 'energy_bolt';
 
 export interface FormantBand {
@@ -381,6 +385,10 @@ export function getWeaponLayerSpec(kind: WeaponAudioKind): WeaponLayerSpec {
         tailDur: 0.58,
       };
     case 'tank_cannon':
+    case 'abrams_apfsds':
+    case 'leopard_l55':
+    case 't90_atgm':
+    case 'merkava_he':
       return {
         subStartHz: 155,
         subEndHz: 22,

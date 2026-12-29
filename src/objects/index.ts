@@ -60,10 +60,14 @@ import mod_55_supercar_svj from './supercar_svj.ts';
 import mod_56_suv_g63 from './suv_g63.ts';
 import mod_57_suv_offroad from './suv_offroad.ts';
 import mod_58_swing_gate from './swing_gate.ts';
-import mod_59_tank_mini from './tank_mini.ts';
-import mod_60_traffic_cone from './traffic_cone.ts';
-import mod_61_trampoline from './trampoline.ts';
-import mod_62_wobble_bridge from './wobble_bridge.ts';
+import mod_59_tank_abrams from './tank_abrams.ts';
+import mod_60_tank_leopard from './tank_leopard.ts';
+import mod_61_tank_merkava from './tank_merkava.ts';
+import mod_62_tank_mini from './tank_mini.ts';
+import mod_63_tank_t90 from './tank_t90.ts';
+import mod_64_traffic_cone from './traffic_cone.ts';
+import mod_65_trampoline from './trampoline.ts';
+import mod_66_wobble_bridge from './wobble_bridge.ts';
 
 export const OBJECT_MODULES: ObjectPlugin[] = [
   mod_0_ambulance,
@@ -125,8 +129,12 @@ export const OBJECT_MODULES: ObjectPlugin[] = [
   mod_56_suv_g63,
   mod_57_suv_offroad,
   mod_58_swing_gate,
-  mod_59_tank_mini,
-  mod_60_traffic_cone,
-  mod_61_trampoline,
-  mod_62_wobble_bridge,
+  mod_59_tank_abrams,
+  mod_60_tank_leopard,
+  mod_61_tank_merkava,
+  mod_62_tank_mini,
+  mod_63_tank_t90,
+  mod_64_traffic_cone,
+  mod_65_trampoline,
+  mod_66_wobble_bridge,
 ];

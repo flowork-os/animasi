@@ -542,27 +542,37 @@ export class StudioAudioEngine {
         const ctx = this.ctx;
         if (!ctx) return 0;
         const nextBuffers = new Map<string, AudioBuffer[]>();
-        await Promise.all(
-          Object.entries(manifest.folders).map(async ([folderKey, urls]) => {
-            const decoded: AudioBuffer[] = [];
-            await Promise.all(
-              urls.map(async (url) => {
-                try {
-                  const audioRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
-                  if (!audioRes.ok) return;
-                  const ab = await audioRes.arrayBuffer();
-                  const buf = await ctx.decodeAudioData(ab);
-                  decoded.push(buf);
-                } catch {
-                  // Skip unreadable clip cleanly
-                }
-              }),
-            );
-            if (decoded.length > 0) {
-              nextBuffers.set(folderKey, decoded);
+        const tasks: { folderKey: string; url: string }[] = [];
+        for (const [folderKey, urls] of Object.entries(manifest.folders)) {
+          for (const url of urls) {
+            tasks.push({ folderKey, url });
+          }
+        }
+        let cursor = 0;
+        const workerCount = Math.min(6, tasks.length);
+        const workers = Array.from({ length: workerCount }, async () => {
+          while (true) {
+            const idx = cursor++;
+            if (idx >= tasks.length) return;
+            if (this.ctx !== ctx || ctx.state === 'closed') return;
+            const { folderKey, url } = tasks[idx];
+            try {
+              const audioRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
+              if (!audioRes.ok) continue;
+              const ab = await audioRes.arrayBuffer();
+              const buf = await ctx.decodeAudioData(ab);
+              const list = nextBuffers.get(folderKey);
+              if (list) {
+                list.push(buf);
+              } else {
+                nextBuffers.set(folderKey, [buf]);
+              }
+            } catch {
+              // Skip unreadable clip cleanly
             }
-          }),
-        );
+          }
+        });
+        await Promise.all(workers);
         if (this.ctx !== ctx || ctx.state === 'closed') {
           return 0;
         }

@@ -7,8 +7,8 @@ import {
 } from './battle.ts';
 
 /**
- * Pure, framework-free helpers ensuring ALL 29 playable/main objects
- * (9 characters, 15 vehicles, 2 tractors, 3 aircraft) stay alive,
+ * Pure, framework-free helpers ensuring ALL 33 playable/main objects
+ * (9 characters, 19 vehicles, 2 tractors, 3 aircraft) stay alive,
  * animated, properly elevated, and free from double-AI conflicts across every mode.
  */
 export const MAIN_HERO_ASSET_IDS = [
@@ -22,7 +22,7 @@ export const MAIN_HERO_ASSET_IDS = [
   'robot_unit',
   'satria_bintang',
   'siluman_rubah',
-  // Vehicles (15)
+  // Vehicles (19)
   'ambulance',
   'cargo_truck',
   'city_bus',
@@ -37,7 +37,11 @@ export const MAIN_HERO_ASSET_IDS = [
   'supercar_svj',
   'suv_g63',
   'suv_offroad',
+  'tank_abrams',
+  'tank_leopard',
+  'tank_merkava',
   'tank_mini',
+  'tank_t90',
   // Tractors (2)
   'farm_tractor',
   'heavy_tractor',

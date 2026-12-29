@@ -230,6 +230,10 @@ export function resolveVehicleProfile(assetId: string): VehicleDynamicsProfile {
     case 'monster_truck':
       return VEHICLE_DYNAMICS_PROFILES.monster;
     case 'tank_mini':
+    case 'tank_abrams':
+    case 'tank_leopard':
+    case 'tank_t90':
+    case 'tank_merkava':
       return VEHICLE_DYNAMICS_PROFILES.tank;
     case 'gank_motor':
       return VEHICLE_DYNAMICS_PROFILES.bike;

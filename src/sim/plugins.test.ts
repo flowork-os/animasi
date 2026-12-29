@@ -11,9 +11,9 @@ import {
 import { ASSET_CATALOG, MAP_PRESETS } from './catalog.ts';
 import { KIDS_LIVE_PRESETS } from './kidsPresets.ts';
 
-test('src/objects registry auto-discovers all 63 self-contained object plugins', () => {
-  assert.equal(OBJECT_PLUGINS.length, 63);
-  assert.equal(OBJECT_PLUGIN_MAP.size, 63);
+test('src/objects registry auto-discovers all 67 self-contained object plugins', () => {
+  assert.equal(OBJECT_PLUGINS.length, 67);
+  assert.equal(OBJECT_PLUGIN_MAP.size, 67);
   assert.equal(ASSET_CATALOG.length, OBJECT_PLUGINS.length);
 
   const ids = new Set<string>();
@@ -34,7 +34,7 @@ test('src/objects registry auto-discovers all 63 self-contained object plugins',
   assert.ok(OBJECT_PLUGIN_MAP.has('siluman_rubah'));
   assert.ok(OBJECT_PLUGIN_MAP.has('tank_mini'));
   assert.ok(OBJECT_PLUGIN_MAP.has('monster_truck'));
-  for (const id of ['supercar_svj', 'suv_g63', 'pickup_raptor']) {
+  for (const id of ['supercar_svj', 'suv_g63', 'pickup_raptor', 'tank_abrams', 'tank_leopard', 'tank_t90', 'tank_merkava']) {
     const p = OBJECT_PLUGIN_MAP.get(id);
     assert.ok(p, `Missing vehicle plugin: ${id}`);
     assert.equal(p.category, 'kendaraan');
