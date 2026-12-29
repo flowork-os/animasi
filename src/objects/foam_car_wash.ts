@@ -263,6 +263,23 @@ const objectPlugin: ObjectPlugin = {
         const col = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.46, 5.25, 0.46), frameMat));
         col.position.set(sx, 2.75, sz);
         bodyGroup.add(col);
+
+        if (sz !== 0) {
+          const bumper = shadow(
+            new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.92, 10), mat('#facc15', 0.32, 0.12)),
+          );
+          bumper.position.set(sx * 0.89, 0.46, sz * 1.15);
+          bodyGroup.add(bumper);
+          const cap = new THREE.Mesh(
+            new THREE.SphereGeometry(0.15, 10, 8),
+            mat(sz > 0 ? '#22c55e' : '#38bdf8', 0.2, 0.1, {
+              emissive: new THREE.Color(sz > 0 ? '#22c55e' : '#38bdf8'),
+              emissiveIntensity: 0.95,
+            }),
+          );
+          cap.position.set(sx * 0.89, 0.94, sz * 1.15);
+          bodyGroup.add(cap);
+        }
       }
 
       // Side top longitudinal steel beam

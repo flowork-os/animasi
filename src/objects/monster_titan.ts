@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ObjectPlugin } from './types.ts';
 import { mat, shadow } from './shared.ts';
+import { buildProfileExtrude } from '../engine/realisticCarParts.ts';
 
 const objectPlugin: ObjectPlugin = {
   order: 53,
@@ -14,46 +15,54 @@ const objectPlugin: ObjectPlugin = {
   mass: 480,
   maxSpeed: 13,
   tags: ['monster', 'raksasa', 'boss', 'tanduk', 'api', 'lava', 'palu', 'magma', 'tempur'],
-  description: 'Boss monster raksasa bersenjata Palu Magma Titan dengan mata menyala, duri api punggung, dan kekuatan Semburan Lava dahsyat (E).',
+  description:
+    'Boss monster raksasa sculpted vulkanik dengan urat magma menyala, rahang mengaum bertaring lengkung, ekor berduri bersegmen, dan Palu Magma Titan (E).',
   build3D({ rig, bodyGroup, paintMat }) {
-    const obsidianMat = mat('#111827', 0.45, 0.38);
-    const hornMat = mat('#e7e5e4', 0.38, 0.12);
-    const glowEyeMat = mat('#facc15', 0.18, 0.05, {
+    const obsidianMat = mat('#111827', 0.42, 0.4);
+    const hornMat = mat('#e7e5e4', 0.34, 0.12);
+    const glowEyeMat = mat('#facc15', 0.15, 0.05, {
       emissive: new THREE.Color('#ef4444'),
       emissiveIntensity: 2.2,
     });
-    const magmaMat = mat('#f97316', 0.25, 0.08, {
+    const magmaMat = mat('#f97316', 0.22, 0.08, {
       emissive: new THREE.Color('#ea580c'),
       emissiveIntensity: 1.9,
     });
     const lavaCoreMat = mat('#fef08a', 0.1, 0.05, {
       emissive: new THREE.Color('#ff5500'),
-      emissiveIntensity: 2.6,
+      emissiveIntensity: 2.5,
     });
-    const fangMat = mat('#f8fafc', 0.28, 0.05);
+    const fangMat = mat('#f8fafc', 0.26, 0.05);
 
-    // Heavy stomping legs (pivoted at hip y = 1.65 so clawed feet rest cleanly at y = 0)
+    // Muscular stomping legs with knee boulders & clawed obsidian feet
     [-0.58, 0.58].forEach((xOff) => {
       const legPivot = new THREE.Group();
       legPivot.position.set(xOff, 1.65, 0);
 
-      const thigh = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.0, 0.8), paintMat));
-      thigh.position.set(0, -0.46, 0);
+      const thigh = shadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.48, 6, 12), paintMat));
+      thigh.scale.set(1.06, 1, 1.08);
+      thigh.position.set(0, -0.44, 0);
       legPivot.add(thigh);
 
-      const shin = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.74), obsidianMat));
-      shin.position.set(0, -1.24, 0.04);
+      const knee = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), obsidianMat));
+      knee.position.set(0, -0.84, -0.14);
+      legPivot.add(knee);
+      const kneeMagma = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.12), magmaMat);
+      kneeMagma.position.set(0, -0.82, -0.42);
+      legPivot.add(kneeMagma);
+
+      const shin = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.72, 12), obsidianMat));
+      shin.position.set(0, -1.2, 0.04);
       legPivot.add(shin);
 
-      const foot = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.32, 1.15), obsidianMat));
-      foot.position.set(0, -1.49, -0.18);
+      const foot = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.3, 1.12), obsidianMat));
+      foot.position.set(0, -1.5, -0.18);
       legPivot.add(foot);
 
-      // Front foot claws
       for (const cx of [-0.26, 0, 0.26]) {
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 6), hornMat);
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 7), hornMat);
         claw.rotation.x = -Math.PI / 2;
-        claw.position.set(cx, -1.55, -0.82);
+        claw.position.set(cx, -1.56, -0.82);
         legPivot.add(claw);
       }
 
@@ -61,177 +70,186 @@ const objectPlugin: ObjectPlugin = {
       rig.limbs.push(legPivot);
     });
 
-    // Hulking waist / pelvis
-    const waist = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.7, 1.15), obsidianMat));
-    waist.position.set(0, 1.85, 0);
+    // Tapered hulking waist & beveled broad volcanic chest
+    const waist = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.64, 0.72, 12), obsidianMat));
+    waist.scale.set(1.18, 1, 0.78);
+    waist.position.set(0, 1.88, 0);
     bodyGroup.add(waist);
 
-    // Massive broad chest
-    const chest = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.55, 1.48), paintMat));
-    chest.position.set(0, 2.86, -0.06);
+    const chestGeo = buildProfileExtrude(
+      [
+        [-0.64, 2.08],
+        [0.64, 2.08],
+        [0.86, 2.86],
+        [0.62, 3.68],
+        [-0.62, 3.68],
+      ],
+      2.28,
+      0.16,
+      0.08,
+      3,
+    );
+    const chest = shadow(new THREE.Mesh(chestGeo, paintMat));
     bodyGroup.add(chest);
 
-    // Glowing magma core on the monster chest
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), lavaCoreMat);
-    core.scale.set(1.15, 0.9, 0.45);
-    core.position.set(0, 2.88, -0.78);
+    // Glowing magma chest core & glowing lava vein ribs
+    const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.08, 8, 14), obsidianMat);
+    coreRing.position.set(0, 2.9, -0.82);
+    bodyGroup.add(coreRing);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), lavaCoreMat);
+    core.scale.set(1.1, 0.9, 0.45);
+    core.position.set(0, 2.9, -0.84);
     bodyGroup.add(core);
-
-    // Armored shoulder plates + sharp spikes + glowing magma vents
     for (const s of [-1, 1]) {
-      const shoulder = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 1.18), obsidianMat));
-      shoulder.position.set(s * 1.45, 3.45, 0);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.1), magmaMat);
+      rib.position.set(s * 0.64, 2.58, -0.78);
+      rib.rotation.z = s * 0.25;
+      bodyGroup.add(rib);
+    }
+
+    // Armored boulder shoulder pauldrons + glowing vents + huge curved spikes
+    for (const s of [-1, 1]) {
+      const shoulder = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), obsidianMat));
+      shoulder.scale.set(1.12, 0.78, 1.12);
+      shoulder.position.set(s * 1.44, 3.45, 0);
       shoulder.rotation.z = s * -0.18;
       bodyGroup.add(shoulder);
 
-      const sVent = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.62), lavaCoreMat);
-      sVent.position.set(s * 1.48, 3.74, 0);
+      const sVent = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.18, 10), lavaCoreMat);
+      sVent.position.set(s * 1.46, 3.74, 0);
       bodyGroup.add(sVent);
 
-      const sSpike = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.78, 7), hornMat));
-      sSpike.position.set(s * 1.68, 4.02, 0);
-      sSpike.rotation.z = s * -0.45;
+      const sSpike = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.84, 8), hornMat));
+      sSpike.position.set(s * 1.72, 4.05, 0);
+      sSpike.rotation.z = s * -0.46;
       bodyGroup.add(sSpike);
     }
 
-    // Back spine spikes
-    [3.4, 2.9, 2.4, 1.95].forEach((sy, idx) => {
-      const sp = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.18 - idx * 0.02, 0.75 - idx * 0.08, 6), magmaMat));
+    // Jagged glowing volcanic dorsal spine crystals
+    [3.42, 2.92, 2.42, 1.98].forEach((sy, idx) => {
+      const sp = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.2 - idx * 0.02, 0.8 - idx * 0.08, 7), magmaMat));
       sp.rotation.x = Math.PI * 0.36;
-      sp.position.set(0, sy, 0.92 + idx * 0.04);
+      sp.position.set(0, sy, 0.94 + idx * 0.04);
       bodyGroup.add(sp);
     });
 
-    // Thick spiked tail extending backward (+Z)
-    const tail1 = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 1.25), paintMat));
-    tail1.position.set(0, 1.72, 1.05);
-    tail1.rotation.x = -0.22;
+    // Multi-segment tapered spiked tail (+Z)
+    const tail1 = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.95, 10), paintMat));
+    tail1.rotation.x = Math.PI / 2 + 0.24;
+    tail1.position.set(0, 1.72, 0.95);
     bodyGroup.add(tail1);
-
-    const tail2 = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 7), obsidianMat));
-    tail2.rotation.x = Math.PI * 0.44;
-    tail2.position.set(0, 1.56, 2.15);
+    const tail2 = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.85, 10), obsidianMat));
+    tail2.rotation.x = Math.PI / 2 + 0.14;
+    tail2.position.set(0, 1.56, 1.72);
     bodyGroup.add(tail2);
+    const tailTip = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.85, 8), magmaMat));
+    tailTip.rotation.x = Math.PI * 0.44;
+    tailTip.position.set(0, 1.48, 2.42);
+    bodyGroup.add(tailTip);
 
-    // Towering horned monster head facing -Z
+    // Towering sculpted horned head facing -Z
     const head = new THREE.Group();
-    head.position.set(0, 3.98, -0.34);
+    head.position.set(0, 4.0, -0.34);
 
-    const skull = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.08, 1.28), paintMat));
+    const skull = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 14), paintMat));
+    skull.scale.set(1.04, 0.92, 1.02);
     head.add(skull);
 
-    const brow = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.28, 0.56), obsidianMat));
-    brow.position.set(0, 0.28, -0.5);
+    const brow = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.26, 0.56), obsidianMat));
+    brow.position.set(0, 0.28, -0.46);
     head.add(brow);
 
-    // Glowing fierce eyes
-    for (const ex of [-0.36, 0.36]) {
-      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.17, 0.12), glowEyeMat);
+    for (const ex of [-0.34, 0.34]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.12), glowEyeMat);
       eye.position.set(ex, 0.08, -0.66);
-      eye.rotation.z = ex < 0 ? -0.22 : 0.22;
+      eye.rotation.z = ex < 0 ? -0.24 : 0.24;
       head.add(eye);
     }
 
-    // Open roaring lower jaw + glowing throat + white fangs
-    const mouthGlow = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.28, 0.22), lavaCoreMat);
-    mouthGlow.position.set(0, -0.26, -0.56);
+    const mouthGlow = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.26, 0.24), lavaCoreMat);
+    mouthGlow.position.set(0, -0.26, -0.52);
     head.add(mouthGlow);
-
-    const jaw = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.3, 0.96), obsidianMat));
-    jaw.position.set(0, -0.52, -0.24);
+    const jaw = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.28, 0.94), obsidianMat));
+    jaw.position.set(0, -0.5, -0.24);
+    jaw.rotation.x = 0.1;
     head.add(jaw);
 
-    for (const fx of [-0.38, -0.14, 0.14, 0.38]) {
-      const upFang = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.2, 6), fangMat);
+    for (const fx of [-0.36, -0.12, 0.12, 0.36]) {
+      const upFang = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 7), fangMat);
       upFang.rotation.x = Math.PI;
-      upFang.position.set(fx, -0.17, -0.64);
+      upFang.position.set(fx, -0.18, -0.64);
       head.add(upFang);
     }
     for (const fx of [-0.34, 0.34]) {
-      const loFang = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 6), fangMat);
+      const loFang = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 7), fangMat);
       loFang.position.set(fx, -0.34, -0.68);
       head.add(loFang);
     }
 
     // Swept giant curved horns
     for (const s of [-1, 1]) {
-      const hornBase = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.62, 8), hornMat));
-      hornBase.position.set(s * 0.68, 0.56, 0.06);
+      const hornBase = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.23, 0.68, 10), hornMat));
+      hornBase.position.set(s * 0.66, 0.52, 0.04);
       hornBase.rotation.z = s * -0.58;
       hornBase.rotation.x = 0.28;
       head.add(hornBase);
-
-      const hornTip = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), hornMat));
-      hornTip.position.set(s * 1.04, 1.02, -0.02);
+      const hornTip = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.92, 10), hornMat));
+      hornTip.position.set(s * 1.04, 1.02, -0.05);
       hornTip.rotation.z = s * -0.22;
-      hornTip.rotation.x = -0.35;
+      hornTip.rotation.x = -0.36;
       head.add(hornTip);
     }
-
     bodyGroup.add(head);
 
-    // Massive muscular arms swinging at shoulder pivots + RIGHT ARM PALU MAGMA TITAN!
+    // Massive muscular arms + colossal PALU MAGMA TITAN in right hand
     [-1.62, 1.62].forEach((ax, idx) => {
       const armPivot = new THREE.Group();
       armPivot.position.set(ax, 3.22, 0);
 
-      const upper = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.22, 0.78), paintMat));
-      upper.position.set(0, -0.58, 0);
+      const upper = shadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.65, 6, 12), paintMat));
+      upper.position.set(0, -0.54, 0);
       armPivot.add(upper);
 
-      const forearm = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.15, 0.94), obsidianMat));
-      forearm.position.set(0, -1.62, -0.14);
+      const forearm = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 1.08, 12), obsidianMat));
+      forearm.position.set(0, -1.56, -0.14);
       armPivot.add(forearm);
 
-      const fistBand = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.2, 1.02), magmaMat);
-      fistBand.position.set(0, -1.28, -0.14);
+      const fistBand = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.075, 6, 12), magmaMat);
+      fistBand.rotation.x = Math.PI / 2;
+      fistBand.position.set(0, -1.24, -0.14);
       armPivot.add(fistBand);
 
-      // Claws on fist
       for (const cz of [-0.28, 0, 0.28]) {
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.36, 6), hornMat);
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.38, 7), hornMat);
         claw.rotation.x = Math.PI;
-        claw.position.set(0, -2.32, -0.22 + cz);
+        claw.position.set(0, -2.26, -0.22 + cz);
         armPivot.add(claw);
       }
 
-      // Signature COLOSSAL PALU MAGMA TITAN mounted in right hand!
       if (idx === 1) {
         const magmaHammer = new THREE.Group();
         magmaHammer.name = 'monster_magma_hammer';
         magmaHammer.position.set(0.52, -1.68, -0.42);
         magmaHammer.rotation.set(Math.PI * 0.34, 0, -0.42);
 
-        // Long obsidian spiked shaft
-        const shaft = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 3.3, 8), obsidianMat));
+        const shaft = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.15, 3.3, 10), obsidianMat));
         shaft.position.set(0, -1.0, 0);
         magmaHammer.add(shaft);
-
-        const pommel = shadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), magmaMat));
+        const pommel = shadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), magmaMat));
         pommel.position.set(0, 0.62, 0);
         magmaHammer.add(pommel);
 
-        // Colossal volcanic hammer head
         const headBlock = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.18, 1.24), obsidianMat));
         headBlock.position.set(0, -2.52, 0);
         magmaHammer.add(headBlock);
-
-        // Blazing molten magma bands wrapping the hammer head
         const lavaBand = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.38, 1.32), lavaCoreMat);
         lavaBand.position.set(0, -2.52, 0);
         magmaHammer.add(lavaBand);
-
-        const lavaFaceL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.88), magmaMat);
-        lavaFaceL.position.set(-0.92, -2.52, 0);
-        magmaHammer.add(lavaFaceL);
-
-        const lavaFaceR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.88), magmaMat);
-        lavaFaceR.position.set(0.92, -2.52, 0);
-        magmaHammer.add(lavaFaceR);
-
-        // Obsidian crown spikes on both impact sides
         for (const sx of [-1, 1]) {
-          const hSpike = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.72, 6), lavaCoreMat));
+          const lavaFace = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.88), magmaMat);
+          lavaFace.position.set(sx * 0.92, -2.52, 0);
+          magmaHammer.add(lavaFace);
+          const hSpike = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.72, 7), lavaCoreMat));
           hSpike.rotation.z = sx * -Math.PI / 2;
           hSpike.position.set(sx * 1.28, -2.52, 0);
           magmaHammer.add(hSpike);

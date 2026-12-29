@@ -157,7 +157,41 @@ const objectPlugin: ObjectPlugin = {
     diamond.position.y = 2.85;
     diamond.rotation.z = -Math.PI / 4;
     signGroup.add(diamond);
+
+    // Weighted concrete signpost base & reflective red/white hazard collar
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.34, 0.22, 10),
+      new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.9, metalness: 0.05 }),
+    );
+    base.position.y = 0.06;
+    signGroup.add(base);
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.095, 0.095, 0.28, 8),
+      new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.35, metalness: 0.1 }),
+    );
+    collar.position.y = 0.95;
+    signGroup.add(collar);
     bodyGroup.add(signGroup);
+
+    // Sculpted raised 3D wet mud bank clods & stones framing the outer puddle edges
+    const bermMat = new THREE.MeshStandardMaterial({ color: '#5c3416', roughness: 0.55, metalness: 0.18 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#57534e', roughness: 0.72, metalness: 0.08 });
+    const clods: Array<[number, number, number, number, number, number]> = [
+      [-4.2, 0.1, -3.5, 0.85, 0.18, 1.3],
+      [-4.5, 0.12, 1.2, 0.92, 0.22, 1.55],
+      [4.1, 0.1, -2.1, 0.78, 0.18, 1.15],
+      [3.9, 0.11, 2.8, 0.82, 0.2, 1.1],
+      [-3.5, 0.08, 5.2, 0.7, 0.15, 0.95],
+      [3.4, 0.08, -5.0, 0.72, 0.16, 0.9],
+    ];
+    clods.forEach(([cx, cy, cz, sx, sy, sz], idx) => {
+      const clod = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), idx % 3 === 0 ? stoneMat : bermMat);
+      clod.position.set(cx, cy, cz);
+      clod.scale.set(sx, sy, sz);
+      clod.rotation.y = idx * 1.1;
+      clod.receiveShadow = true;
+      bodyGroup.add(clod);
+    });
   },
 };
 

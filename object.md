@@ -1,9 +1,9 @@
-# Checklist Realistis Semua Object (25/63 Selesai)
+# Checklist Realistis Semua Object (63/63 Selesai 🎉)
 
 Daftar pelacakan upgrade tampilan 3D & gerakan agar lebih realistis.
 
-- **Sudah selesai `[x]`:** 25 object
-- **Belum selesai `[ ]`:** 38 object
+- **Sudah selesai `[x]`:** 63 object
+- **Belum selesai `[ ]`:** 0 object
 - **Total:** 63 object
 
 ## Ringkasan per Kategori
@@ -11,9 +11,9 @@ Daftar pelacakan upgrade tampilan 3D & gerakan agar lebih realistis.
 - **Kendaraan:** 16/16 selesai
 - **Pesawat / Udara:** 3/3 selesai
 - **Traktor & Pertanian:** 3/3 selesai
-- **Karakter:** 3/9 selesai
-- **Hewan:** 0/4 selesai
-- **Dekorasi, Edukasi & Rintangan:** 0/28 selesai
+- **Karakter:** 9/9 selesai
+- **Hewan:** 4/4 selesai
+- **Dekorasi, Edukasi & Rintangan:** 28/28 selesai
 
 ## Kendaraan (16/16)
 
@@ -46,53 +46,53 @@ Daftar pelacakan upgrade tampilan 3D & gerakan agar lebih realistis.
 21. [x] **Traktor Berat** (`heavy_tractor` · `vehicle` · `src/objects/heavy_tractor.ts`) — Traktor dozer industri kelas berat dengan blade baja lengkung hidraulik krom ganda, pelindung atap ROPS, knalpot kembar, lampu sorot, dan getaran diesel berat.
 22. [x] **Trailer Bak** (`farm_trailer` · `trailer` · `src/objects/farm_trailer.ts`) — Gerobak bak baja berusuk dengan drawbar A-frame, jack parkir, spatbor lengkung, lampu belakang lengkap, ban knobby, dan tumpukan bal jerami bulat bertali.
 
-## Karakter (3/9)
+## Karakter (9/9)
 
-23. [ ] **Satria Bintang** (`satria_bintang` · `character` · `src/objects/satria_bintang.ts`) — Pemeran utama Satria Bintang berarmor putih-indigo & emas, jubah berkibar, Perisai Bintang holo, jetpack kembar, dan Blaster Bintang Nova (E).
+23. [x] **Satria Bintang** (`satria_bintang` · `character` · `src/objects/satria_bintang.ts`) — Pemeran utama Satria Bintang berarmor sculpted putih-indigo & emas, helm bundar V-crest, sendi lutut-bahu halus, jubah berkibar berlapis, Perisai Bintang holo, jetpack kembar, dan Blaster Bintang Nova (E).
 24. [x] **Penjaga Lampion** (`penjaga_lampion` · `character` · `src/objects/penjaga_lampion.ts`) — Penjelajah malam berjubah indigo & topi bambu anyam dengan lentera kertas bercahaya yang berayun alami dan gerak sendi penuh.
 25. [x] **Penjelajah Aurora** (`penjelajah_aurora` · `character` · `src/objects/penjelajah_aurora.ts`) — Penjelajah kutub malam berjaket parka berbulu, kacamata visor aurora bercahaya, ransel radar titanium, dan gerak lari atletis.
 26. [x] **Kitsune Cahaya** (`siluman_rubah` · `character` · `src/objects/siluman_rubah.ts`) — Roh penjaga rubah cahaya dengan telinga bergerak alami, dua ekor panjang bergelombang S-curve, dan orb giok bercahaya.
-27. [ ] **RoboCop Cyber** (`robot_unit` · `character` · `src/objects/robot_unit.ts`) — RoboCop Cyber lapis baja dengan visor polisi, sirine punggung, dan Meriam Laser Plasma penghancur (E).
-28. [ ] **Superhero Petir** (`citizen` · `character` · `src/objects/citizen.ts`) — Superhero Petir berjubah merah dengan Palu Petir Super bercahaya emas dan sambaran listrik dahsyat (E).
-29. [ ] **Karakter Roblox** (`roblox_avatar` · `character` · `src/objects/roblox_avatar.ts`) — Karakter blok klasik bergaya Roblox lengkap dengan jalan khas, pukulan otomatis, dan Bazoka Blok (E).
-30. [ ] **Monster Raksasa** (`monster_titan` · `character` · `src/objects/monster_titan.ts`) — Boss monster raksasa bersenjata Palu Magma Titan dengan mata menyala, duri api punggung, dan kekuatan Semburan Lava dahsyat (E).
-31. [ ] **Ninja Katana** (`ninja_unit` · `character` · `src/objects/ninja_unit.ts`) — Karakter Ninja lincah lengkap dengan ikat kepala berkibar, visor neon, dan Pedang Katana bercahaya.
+27. [x] **RoboCop Cyber** (`robot_unit` · `character` · `src/objects/robot_unit.ts`) — RoboCop Cyber lapis baja sculpted dengan helm visor bundar, hub telinga, sirine punggung, sendi hidraulik lutut-siku, sepatu armor, dan Meriam Laser Plasma (E).
+28. [x] **Superhero Petir** (`citizen` · `character` · `src/objects/citizen.ts`) — Superhero Petir berarmor sculpted dan jubah merah berkibar dengan helm bersayap emas, lambang petir dada, dan Palu Petir Super bercahaya (E).
+29. [x] **Karakter Roblox** (`roblox_avatar` · `character` · `src/objects/roblox_avatar.ts`) — Karakter blok klasik Roblox Noob bertepi beveled halus, ekspresi senyum ikonik, jahitan kerah/sabuk, dan Bazoka Blok berventilasi dengan roket bersirip (E).
+30. [x] **Monster Raksasa** (`monster_titan` · `character` · `src/objects/monster_titan.ts`) — Boss monster raksasa sculpted vulkanik dengan urat magma menyala, rahang mengaum bertaring, bahu batu berventilasi, ekor berduri bersegmen, dan Palu Magma Titan (E).
+31. [x] **Ninja Katana** (`ninja_unit` · `character` · `src/objects/ninja_unit.ts`) — Ninja Shinobi lincah berarmor bahu sode berlapis, obi merah & pouch kunai, ikat kepala berkibar, visor neon, sarung pedang punggung, tabi boots, dan Katana bercahaya.
 
-## Hewan (0/4)
+## Hewan (4/4)
 
-32. [ ] **Anjing** (`dog` · `animal` · `src/objects/dog.ts`) — Anjing lincah dengan animasi jalan dan kibas ekor.
-33. [ ] **Sapi** (`cow` · `animal` · `src/objects/cow.ts`) — Sapi perah bercorak untuk menghidupkan suasana ladang.
-34. [ ] **Kuda** (`horse` · `animal` · `src/objects/horse.ts`) — Kuda gagah dengan animasi langkah kaki.
-35. [ ] **Domba** (`sheep` · `animal` · `src/objects/sheep.ts`) — Domba berbulu tebal yang berkumpul di padang rumput.
+32. [x] **Anjing** (`dog` · `animal` · `src/objects/dog.ts`) — Anjing lincah sculpted berkalung lonceng, moncong & lidah, telinga terkulai bergerak, cakar halus, serta animasi trot diagonal dan kibas ekor cepat.
+33. [x] **Sapi** (`cow` · `animal` · `src/objects/cow.ts`) — Sapi perah sculpted bercorak Holstein dengan moncong merah muda, tanduk kecil, lonceng leher, ambing, kuku belah, serta gerak merumput dan kibas ekor alami.
+34. [x] **Kuda** (`horse` · `animal` · `src/objects/horse.ts`) — Kuda gagah sculpted berleher lengkung, surai tebal & ekor panjang berkibar, pelana kulit, kuku besi, serta animasi langkah trot/gallop diagonal.
+35. [x] **Domba** (`sheep` · `animal` · `src/objects/sheep.ts`) — Domba berbulu tebal menggumpal alami dengan wajah gelap ramah, telinga terkulai, kuku kecil, serta gerak merumput dan kibas ekor imut.
 
-## Dekorasi, Edukasi & Rintangan (0/28)
+## Dekorasi, Edukasi & Rintangan (28/28)
 
-36. [ ] **Pohon Rindang** (`oak_tree` · `decor` · `src/objects/oak_tree.ts`) — Pohon rindang multi-kanopi untuk lanskap alami.
-37. [ ] **Pohon Pinus** (`pine_tree` · `decor` · `src/objects/pine_tree.ts`) — Pohon pinus tinggi bertingkat.
-38. [ ] **Batu Alam** (`rock_cluster` · `static` · `src/objects/rock_cluster.ts`) — Gugusan batu kokoh sebagai pembatas atau rintangan.
-39. [ ] **Rumah Minimalis** (`house` · `static` · `src/objects/house.ts`) — Rumah beratap miring dengan jendela dan teras.
-40. [ ] **Gudang / Barn** (`barn` · `static` · `src/objects/barn.ts`) — Gudang pertanian besar beratap pelana.
-41. [ ] **Tanjakan / Ramp** (`ramp` · `surface` · `src/objects/ramp.ts`) — Tanjakan miring yang dapat dilalui kendaraan.
-42. [ ] **Jalan Aspal** (`road_strip` · `surface` · `src/objects/road_strip.ts`) — Segmen jalan aspal lurus dengan garis marka.
-43. [ ] **Jembatan** (`bridge` · `surface` · `src/objects/bridge.ts`) — Jembatan datar berpagar samping.
-44. [ ] **Cone Lalu Lintas** (`traffic_cone` · `destructible` · `src/objects/traffic_cone.ts`) — Kerucut pembatas yang dapat ditabrak/dihancurkan.
-45. [ ] **Barrier Beton** (`barrier` · `static` · `src/objects/barrier.ts`) — Pembatas jalan beton dengan strip peringatan.
-46. [ ] **Lampu Jalan** (`street_lamp` · `static` · `src/objects/street_lamp.ts`) — Tiang lampu jalan yang menyala saat sore/malam.
-47. [ ] **Peti Kayu** (`crate` · `destructible` · `src/objects/crate.ts`) — Peti kayu yang pecah berkeping-keping saat ditabrak.
-48. [ ] **Balok Huruf ABC** (`letter_block` · `destructible` · `src/objects/letter_block.ts`) — Balok huruf A–Z warna-warni yang menyebut suara huruf bahasa Inggris saat ditabrak.
-49. [ ] **Bentuk Edukasi 3D** (`shape_block` · `destructible` · `src/objects/shape_block.ts`) — 10 bentuk 3D warna-warni (Triangle, Star, Heart, Pyramid, Cone, Cylinder, Diamond, Donut, Cube, Sphere) bersuara bahasa Inggris.
-50. [ ] **Bola Fisika** (`physics_ball` · `dynamic` · `src/objects/physics_ball.ts`) — Bola besar yang menggelinding ketika didorong kendaraan.
-51. [ ] **Balon Udara** (`hot_air_balloon` · `decor` · `src/objects/hot_air_balloon.ts`) — Balon udara warna-warni melayang lembut di angkasa.
-52. [ ] **Ring Udara** (`ring_gate` · `decor` · `src/objects/ring_gate.ts`) — Gerbang cincin udara untuk tantangan terbang atau balap.
-53. [ ] **Balok Angka 1–20** (`number_block` · `destructible` · `src/objects/number_block.ts`) — Balok angka 1–20 warna-warni yang menyebut angka Bahasa Inggris saat ditabrak.
-54. [ ] **Terowongan Warna** (`color_tunnel` · `decor` · `src/objects/color_tunnel.ts`) — Terowongan pelangi / Car Wash yang mengubah warna kendaraan secara acak & menyebut namanya.
-55. [ ] **Garasi Warna** (`color_garage` · `decor` · `src/objects/color_garage.ts`) — Garasi sortir warna interaktif — kendaraan sewarna masuk untuk perayaan warna!
-56. [ ] **Menara Hitung** (`counting_tower` · `decor` · `src/objects/counting_tower.ts`) — Menara akrilik bening untuk menjatuhkan bola angka 1 hingga 20 secara fisika.
-57. [ ] **Kue Ulang Tahun** (`birthday_cake` · `decor` · `src/objects/birthday_cake.ts`) — Kue ulang tahun raksasa 3 tingkat dengan lilin menyala untuk mode pesta ulang tahun.
-58. [ ] **Jembatan Goyang** (`wobble_bridge` · `surface` · `src/objects/wobble_bridge.ts`) — Jembatan papan kayu warna-warni yang bergoyang & memantul saat dilewati kendaraan.
-59. [ ] **Pintu Ayun** (`swing_gate` · `decor` · `src/objects/swing_gate.ts`) — Gerbang ganda warna-warni yang terbuka berayun saat didorong kendaraan lalu membal menutup.
-60. [ ] **Trampolin Lompat** (`trampoline` · `decor` · `src/objects/trampoline.ts`) — Trampolin bulat membal yang melontarkan kendaraan, karakter, dan bola tinggi ke udara!
-61. [ ] **Cuci Mobil Berbusa** (`foam_car_wash` · `decor` · `src/objects/foam_car_wash.ts`) — Terowongan cuci mobil otomatis dengan tirai busa sabun aktif, semprotan air bertekanan dari segala sisi, sikat rol berputar, serta pemadam asap/api.
-62. [ ] **Domino Balok** (`domino_block` · `decor` · `src/objects/domino_block.ts`) — Balok domino huruf warna-warni yang jatuh berantai (chain reaction) saat ditabrak!
-63. [ ] **Jalan Becek** (`mud_puddle` · `decor` · `src/objects/mud_puddle.ts`) — Jalan tanah becek berlumpur lengkap dengan rambu peringatan — mobil yang lewat akan memercikkan lumpur dan berubah kotor.
+36. [x] **Pohon Rindang** (`oak_tree` · `decor` · `src/objects/oak_tree.ts`) — Pohon rindang berakar buttress & tekstur kulit kayu, cabang menyebar, kanopi daun berlapis multi-gradasi yang bergoyang alami tertiup angin.
+37. [x] **Pohon Pinus** (`pine_tree` · `decor` · `src/objects/pine_tree.ts`) — Pohon pinus tinggi bertingkat 4 lapis ranting menjuntai dengan tekstur kulit kayu, ranting kering bawah, dan efek lentur angin progresif di puncak.
+38. [x] **Batu Alam** (`rock_cluster` · `static` · `src/objects/rock_cluster.ts`) — Gugusan batu granit berlapis dengan alas rata membumi, kerikil sekitar, dan bantalan lumut di celah batu.
+39. [x] **Rumah Minimalis** (`house` · `static` · `src/objects/house.ts`) — Rumah modern di atas pondasi beton berventilasi, teras kayu berkanopi, pintu berpanel, jendela hangat menyala malam, atap genteng, cerobong batu, panel surya, dan semak pot.
+40. [x] **Gudang / Barn** (`barn` · `static` · `src/objects/barn.ts`) — Gudang pertanian gambrel klasik bertekstur papan vertikal, cupola berventilasi + penunjuk arah angin emas, pintu geser silang, katrol loteng jerami, lentera hangat, dan silo baja bergelombang.
+41. [x] **Tanjakan / Ramp** (`ramp` · `surface` · `src/objects/ramp.ts`) — Tanjakan stunt rangka baja I-beam ber-X-brace, dek anti-selip berpanah kuning, strip bahaya diagonal, dan reflektor samping sesuai fisika.
+42. [x] **Jalan Aspal** (`road_strip` · `surface` · `src/objects/road_strip.ts`) — Segmen jalan aspal perkotaan dengan trotoar beton ber-joint, kisi drainase air, dan mata kucing reflektif putih/amber.
+43. [x] **Jembatan** (`bridge` · `surface` · `src/objects/bridge.ts`) — Jembatan beton & rangka baja Warren truss lengkap dengan tanjakan landai sesuai fisika, marka jalan, expansion joint, tiang penyangga, dan beacon sudut.
+44. [x] **Cone Lalu Lintas** (`traffic_cone` · `destructible` · `src/objects/traffic_cone.ts`) — Kerucut PVC glossy dengan alas karet oktagonal berat, cleat sudut, bibir atas berongga, dan dua pita reflektif putih.
+45. [x] **Barrier Beton** (`barrier` · `static` · `src/objects/barrier.ts`) — Pembatas jalan beton New Jersey K-rail bertekstur, slot forklift, panel chevron kuning-hitam, kaitan baja, dan dua lampu beacon surya berkedip bergantian.
+46. [x] **Lampu Jalan** (`street_lamp` · `static` · `src/objects/street_lamp.ts`) — Tiang lampu LED modern berdasar oktagonal berbaut, lengan gooseneck melengkung, kepala cobra bersirip pendingin, dan pendaran cahaya kerucut lembut di sore/malam.
+47. [x] **Peti Kayu** (`crate` · `destructible` · `src/objects/crate.ts`) — Peti kayu pengapalan 3D berbingkai balok & siku besi dengan tekstur papan/paku/stensil, serta varian drum peledak berusuk dengan tutup bahaya merah berkedip.
+48. [x] **Balok Huruf ABC** (`letter_block` · `destructible` · `src/objects/letter_block.ts`) — Balok kayu huruf A–Z berbingkai 3D & sudut membulat halus yang menyebut suara huruf bahasa Inggris saat ditabrak.
+49. [x] **Bentuk Edukasi 3D** (`shape_block` · `destructible` · `src/objects/shape_block.ts`) — 10 bentuk 3D satin-gloss berbevel halus dengan lis putih/emas, icing donut, & kilau permata bersuara bahasa Inggris.
+50. [x] **Bola Fisika** (`physics_ball` · `dynamic` · `src/objects/physics_ball.ts`) — Bola pantai/arena 6-panel mengilap lengkap dengan jahitan ekuator, tutup kutub, & katup udara yang menggelinding mulus.
+51. [x] **Balon Udara** (`hot_air_balloon` · `decor` · `src/objects/hot_air_balloon.ts`) — Balon udara tetesan air `LatheGeometry` 12-gore bergaris, rok Nomex, keranjang anyaman & karung pasir, kabel miring, serta api burner & ayunan angin alami.
+52. [x] **Ring Udara** (`ring_gate` · `decor` · `src/objects/ring_gate.ts`) — Gerbang cincin balap udara berkerah aero & badge kotak-kotak dengan cincin dalam berputar dan 12 lampu LED berkejaran dua sisi.
+53. [x] **Balok Angka 1–20** (`number_block` · `destructible` · `src/objects/number_block.ts`) — Balok angka 1–20 glossy berbingkai putih & sudut membulat yang menyebut angka Bahasa Inggris saat ditabrak.
+54. [x] **Terowongan Warna** (`color_tunnel` · `decor` · `src/objects/color_tunnel.ts`) — Terowongan pelangi berrangka rusuk baja, tiang pedestal, tirai pita warna mikrofiber, & rel pemandu roda kuning.
+55. [x] **Garasi Warna** (`color_garage` · `decor` · `src/objects/color_garage.ts`) — Garasi sortir warna bergaya bengkel modern berplinth beton, papan dinding bertekstur, jendela samping, bollard kuning, & marquee neon.
+56. [x] **Menara Hitung** (`counting_tower` · `decor` · `src/objects/counting_tower.ts`) — Menara akrilik bening berskala 1–20 dengan tiang krom berflensa, alas oktagonal berbaut, & corong bibir membulat.
+57. [x] **Kue Ulang Tahun** (`birthday_cake` · `decor` · `src/objects/birthday_cake.ts`) — Kue ulang tahun 3 tingkat di atas piring porselen lis emas dengan lelehan krim frosting, rosette ceri, & 5 lilin berkedip hidup.
+58. [x] **Jembatan Goyang** (`wobble_bridge` · `surface` · `src/objects/wobble_bridge.ts`) — Jembatan papan kayu berserat & berbaut dengan klem besi, bendera bunting pesta, tali gantung, & pondasi tiang beton.
+59. [x] **Pintu Ayun** (`swing_gate` · `decor` · `src/objects/swing_gate.ts`) — Gerbang ganda berpondasi beton dengan header kotak-kotak, engsel pegas kuningan, bingkai daun pintu baja, & porthole.
+60. [x] **Trampolin Lompat** (`trampoline` · `decor` · `src/objects/trampoline.ts`) — Trampolin bulat membal berkaki lengkung baja U berlapis karet, cincin rangka besi, & 16 pegas logam radial.
+61. [x] **Cuci Mobil Berbusa** (`foam_car_wash` · `decor` · `src/objects/foam_car_wash.ts`) — Terowongan cuci mobil otomatis lengkap tirai busa aktif, semprotan air bertekanan, sikat rol, drain grate, plus bollard pemandu berlampu hijau/biru.
+62. [x] **Domino Balok** (`domino_block` · `decor` · `src/objects/domino_block.ts`) — Balok domino keramik putih glossy berbevel membulat dengan panel huruf timbul & aksen kuningan yang jatuh berantai.
+63. [x] **Jalan Becek** (`mud_puddle` · `decor` · `src/objects/mud_puddle.ts`) — Jalan tanah becek mengilap dengan gundukan lumpur 3D & batu tepi, rambu peringatan berpondasi beton & kerah merah reflektif.
 

@@ -266,6 +266,16 @@ import {
   computeAircraftMotion,
   computeBoatMotion,
 } from '../sim/craftMotion.ts';
+import { computeAnimalMotion } from '../sim/animalMotion.ts';
+import {
+  computeBalloonMotion,
+  computeBarrierBeacon,
+  computeBarrelWarnPulse,
+  computeCandleFlame,
+  computeLampHalo,
+  computeRingGateMotion,
+  computeTreeSway,
+} from '../sim/environmentMotion.ts';
 import {
   applyDecalToRig,
   buildSceneObjectRig,
@@ -4365,7 +4375,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           }
           if (meta.assetId === 'hot_air_balloon') {
-            rig.root.position.y = meta.position.y + Math.sin(clockElapsed * 0.65 + meta.position.x) * 1.1;
+            const bm = computeBalloonMotion(clockElapsed, hashPhaseSeed(meta.id));
+            rig.root.position.y = meta.position.y + bm.bobY;
+            rig.bodyGroup.rotation.set(bm.tiltX, bm.yaw, bm.tiltZ);
+            const flame = rig.bodyGroup.getObjectByName('balloon_flame') as THREE.Mesh | undefined;
+            if (flame) {
+              flame.scale.set(1, bm.burnerScaleY, 1);
+              (flame.material as THREE.MeshStandardMaterial).emissiveIntensity = bm.burnerIntensity;
+            }
           }
           if (meta.assetId === 'helicopter' || meta.assetId === 'prop_plane' || meta.assetId === 'kapal_laut' || (rig.isCustomModel && rig.propellers.length > 0)) {
             const isFlown = cur.mode === 'play' && meta.id === activeControlId;
@@ -4424,9 +4441,104 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           }
           if (meta.interaction === 'animal' && rig.limbs.length > 0) {
-            rig.limbs.forEach((limb, idx) => {
-              limb.rotation.x = Math.sin(clockElapsed * 3.2 + idx * Math.PI * 0.5 + meta.position.x) * 0.16;
+            const ds = dynMap.get(meta.id);
+            const speedNow = Math.abs(ds?.speed ?? 0);
+            const am = computeAnimalMotion({
+              assetId: meta.assetId,
+              speed: speedNow,
+              clockSec: clockElapsed,
+              phaseSeed: hashPhaseSeed(meta.id),
             });
+            rig.limbs.forEach((limb, idx) => {
+              limb.rotation.x = am.legAngles[idx % 4];
+            });
+            const animalBody = rig.bodyGroup.getObjectByName('animal_body');
+            if (animalBody) {
+              animalBody.position.y = (animalBody.userData.baseY ??= animalBody.position.y) + am.bodyBobY;
+              animalBody.rotation.set(am.bodyPitch, 0, am.bodyRoll);
+              animalBody.scale.y = am.breathScaleY;
+            }
+            const animalHead = rig.bodyGroup.getObjectByName('animal_head');
+            if (animalHead) {
+              animalHead.rotation.set(am.headPitch, am.headYaw, 0);
+            }
+            const animalTail = rig.bodyGroup.getObjectByName('animal_tail');
+            if (animalTail) {
+              animalTail.rotation.set(am.tailPitch, am.tailYaw, 0);
+            }
+            const earL = rig.bodyGroup.getObjectByName('animal_ear_l');
+            if (earL) earL.rotation.x = am.earFlickL;
+            const earR = rig.bodyGroup.getObjectByName('animal_ear_r');
+            if (earR) earR.rotation.x = am.earFlickR;
+          }
+          if (meta.assetId === 'oak_tree') {
+            const canopy = rig.bodyGroup.getObjectByName('tree_canopy');
+            if (canopy) {
+              const sw = computeTreeSway({
+                assetId: 'oak_tree',
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(meta.id),
+              });
+              canopy.rotation.set(sw.canopyPitch, sw.canopyYaw, sw.canopyRoll);
+            }
+          } else if (meta.assetId === 'pine_tree') {
+            const sw = computeTreeSway({
+              assetId: 'pine_tree',
+              clockSec: clockElapsed,
+              phaseSeed: hashPhaseSeed(meta.id),
+            });
+            for (let i = 0; i < 4; i++) {
+              const tier = rig.bodyGroup.getObjectByName(`tree_tier_${i}`);
+              if (tier) {
+                tier.rotation.set(sw.tierPitch[i], sw.canopyYaw * (0.5 + i * 0.25), sw.tierRoll[i]);
+              }
+            }
+          } else if (meta.assetId === 'street_lamp') {
+            const halo = rig.bodyGroup.getObjectByName('lamp_halo') as THREE.Mesh | undefined;
+            if (halo && rig.lampBulbMeshes.length > 0) {
+              const bulbMat = rig.lampBulbMeshes[0].material as THREE.MeshStandardMaterial;
+              const ls = computeLampHalo(bulbMat.emissiveIntensity, clockElapsed, hashPhaseSeed(meta.id));
+              (halo.material as THREE.MeshBasicMaterial).opacity = ls.haloOpacity;
+              halo.visible = ls.haloOpacity > 0.005;
+              halo.scale.set(ls.haloScale, 1, ls.haloScale);
+            }
+          } else if (meta.assetId === 'barrier') {
+            const bState = computeBarrierBeacon(clockElapsed, hashPhaseSeed(meta.id));
+            const bL = rig.bodyGroup.getObjectByName('barrier_beacon_l') as THREE.Mesh | undefined;
+            const bR = rig.bodyGroup.getObjectByName('barrier_beacon_r') as THREE.Mesh | undefined;
+            if (bL) (bL.material as THREE.MeshStandardMaterial).emissiveIntensity = bState.leftIntensity;
+            if (bR) (bR.material as THREE.MeshStandardMaterial).emissiveIntensity = bState.rightIntensity;
+          } else if (meta.assetId === 'crate' && meta.isExplosiveBarrel) {
+            const cap = rig.bodyGroup.getObjectByName('barrel_warn_cap') as THREE.Mesh | undefined;
+            if (cap) {
+              (cap.material as THREE.MeshStandardMaterial).emissiveIntensity = computeBarrelWarnPulse(
+                clockElapsed,
+                hashPhaseSeed(meta.id),
+              );
+            }
+          } else if (meta.assetId === 'ring_gate') {
+            const rg = computeRingGateMotion(clockElapsed, hashPhaseSeed(meta.id));
+            const spinner = rig.bodyGroup.getObjectByName('ring_spinner');
+            if (spinner) spinner.rotation.z = rg.spinZ;
+            for (let i = 0; i < 12; i++) {
+              const inten = rg.ledIntensities[i];
+              const lf = rig.bodyGroup.getObjectByName(`ring_led_${i}`) as THREE.Mesh | undefined;
+              const lb = rig.bodyGroup.getObjectByName(`ring_led_back_${i}`) as THREE.Mesh | undefined;
+              if (lf) (lf.material as THREE.MeshStandardMaterial).emissiveIntensity = inten;
+              if (lb) (lb.material as THREE.MeshStandardMaterial).emissiveIntensity = inten;
+            }
+          } else if (meta.assetId === 'birthday_cake') {
+            const seed = hashPhaseSeed(meta.id);
+            for (let i = 0; i < 5; i++) {
+              const fPivot = rig.bodyGroup.getObjectByName(`cake_flame_${i}`);
+              if (fPivot) {
+                const cf = computeCandleFlame(clockElapsed, i, seed);
+                fPivot.scale.set(1, cf.scaleY, 1);
+                fPivot.rotation.z = cf.tiltZ;
+                const mesh = fPivot.children[0] as THREE.Mesh | undefined;
+                if (mesh) (mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = cf.intensity;
+              }
+            }
           }
           if (isNaturalNightHeroAsset(meta)) {
             const nat = getNaturalAnimEntry(rig, meta.id);
