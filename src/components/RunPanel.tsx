@@ -13,7 +13,7 @@ import {
   Eye,
   Crosshair,
 } from 'lucide-react';
-import type { QuizState, RecordResolution, RunSettings, SpellingSettings, WordPlaylist } from '../sim/types.ts';
+import type { QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
 import type { BattleSettings, BattleZoneId } from '../sim/battle.ts';
 import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
@@ -36,6 +36,7 @@ interface RunPanelProps {
   spelling?: SpellingSettings;
   playlists?: WordPlaylist[];
   quiz?: QuizState;
+  tourActors?: SceneObject[];
   onSpellingUpdate?: (patch: Partial<SpellingSettings>) => void;
   onStartSpelling?: () => void;
   onStopSpelling?: () => void;
@@ -92,6 +93,7 @@ export function RunPanel({
   spelling,
   playlists,
   quiz,
+  tourActors,
   onSpellingUpdate,
   onStartSpelling,
   onStopSpelling,
@@ -491,6 +493,7 @@ export function RunPanel({
                 spelling={spelling}
                 playlists={playlists}
                 quiz={quiz}
+                tourActors={tourActors}
                 onUpdate={onSpellingUpdate}
                 onStartSpelling={onStartSpelling}
                 onStopSpelling={onStopSpelling}

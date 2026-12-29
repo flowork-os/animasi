@@ -195,7 +195,11 @@ import {
 } from './sim/battle.ts';
 import {
   computeEliminationRaceWaypoints,
+  getBoardingPromptEn,
+  isPrimaryRoleEligible,
   pickFallbackMainActor,
+  pickPlayMainCharacter,
+  resolveTourMainActor,
 } from './sim/actorModes.ts';
 import { ProStudioModal } from './components/ProStudioModal.tsx';
 import {
@@ -239,6 +243,8 @@ const DEFAULT_TELEMETRY: HudTelemetry = {
   isCharacter: false,
   isVehicle: true,
   canEnterVehicle: null,
+  canExitVehicle: null,
+  isRidingVehicle: false,
   canHitchTrailer: false,
   isHitched: false,
   hoverActive: false,
@@ -1749,10 +1755,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   const handleSetVehicleRole = useCallback(
     (id: string, role: 'primary' | 'secondary') => {
-      setObjects((prev) => applyVehicleRole(prev, id, role));
       const target = objects.find((o) => o.id === id);
+      if (target && !isPrimaryRoleEligible(target)) {
+        showToast('Objek Utama harus Karakter. Dekati kendaraan lalu tekan [F] untuk naik.');
+        return;
+      }
+      setObjects((prev) => applyVehicleRole(prev, id, role));
       showToast(
-        `${target?.name ?? 'Kendaraan'} dijadikan ${role === 'primary' ? 'Objek Utama' : 'Objek Ke-2'}.`,
+        `${target?.name ?? 'Karakter'} dijadikan ${role === 'primary' ? 'Objek Utama' : 'Objek Ke-2'}.`,
       );
     },
     [objects, showToast],
@@ -2058,36 +2068,43 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     showToast('Lintasan dihapus.');
   }, [trackTargetObj, showToast]);
 
-  // #10 & #11 1-Click Auto Route A→Z and Auto Shape Tour
+  // #10 & #11 1-Click Auto Route A→Z and Auto Shape Tour (honors chosen vehicle/aircraft/character)
   const handleStartAutoTour = useCallback(
     (kind: 'az' | 'shapes') => {
-      if (!trackTargetObj) {
+      const tourRunner = resolveTourMainActor(objects, spelling.tourActorId) ?? trackTargetObj;
+      if (!tourRunner) {
         showToast('Tambahkan kendaraan terlebih dahulu.');
         return;
       }
       audioEngine.unlock();
       const res = buildAutoTourWaypoints(objects, kind, {
-        x: trackTargetObj.position.x,
-        z: trackTargetObj.position.z,
+        x: tourRunner.position.x,
+        z: tourRunner.position.z,
       });
       if (res.waypoints.length < 2) {
         showToast(kind === 'az' ? 'Balok huruf A–Z tidak cukup di peta ini.' : 'Bentuk 3D tidak cukup di peta ini.');
         return;
       }
       setObjects((prev) =>
-        prev.map((o) => (o.id === trackTargetObj.id ? { ...o, waypoints: res.waypoints } : o)),
+        prev.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)),
       );
-      setSpelling((s) => ({ ...s, active: false }));
+      setBattleSettings((b) => ({ ...b, active: false }));
+      setBattleHud(null);
+      setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
+      setBrush((b) => ({ ...b, tool: 'none' }));
+      setSpelling((s) => ({ ...s, active: false, tourActorId: tourRunner.id }));
       setSpellingHud(null);
       setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, loop: true }));
+      setCameraMode('follow');
+      setMode('play');
       showToast(
         kind === 'az'
-          ? `Auto Route A→Z aktif (${res.visitedLabels.length} huruf berurutan)!`
-          : `Auto Shape Tour aktif (${res.visitedLabels.length} bentuk 3D)!`,
+          ? `Auto Route A→Z (${tourRunner.name}): ${res.visitedLabels.length} huruf!`
+          : `Auto Shape Tour (${tourRunner.name}): ${res.visitedLabels.length} bentuk 3D!`,
         3200,
       );
     },
-    [trackTargetObj, objects, audioEngine, showToast],
+    [trackTargetObj, objects, spelling.tourActorId, audioEngine, showToast],
   );
 
   // #13 "Find It!" Mini-Game Quiz
@@ -2159,7 +2176,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   // Mode Tempur (Roblox vs Roblox & Cars) + Universal Weapon Picker handlers
   const mainRobloxObj = useMemo(
-    () => objects.find((o) => o.isMainVehicle) ?? null,
+    () => pickPlayMainCharacter(objects) ?? objects.find((o) => o.isMainVehicle) ?? null,
     [objects],
   );
   const isMainRoblox = isRobloxCharacter(mainRobloxObj);
@@ -3968,6 +3985,25 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
             }}
           />
           <HitMarkerOverlay hit={heroHitMarker} />
+          {!isRecordingVideo && !hideAllUiForLive && battleSettings.manualControl && (() => {
+            const prompt = getBoardingPromptEn(telemetry.canEnterVehicle, telemetry.canExitVehicle);
+            if (!prompt) return null;
+            return (
+              <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={() => viewportRef.current?.enterOrExitVehicle()}
+                  className={`px-4 py-2 rounded-lg text-xs font-extrabold tracking-wide shadow-xl border cursor-pointer transition-transform active:scale-95 ${
+                    prompt.action === 'enter'
+                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-200'
+                      : 'bg-[#0b1017]/92 hover:bg-slate-800 text-amber-200 border-amber-400/75'
+                  }`}
+                >
+                  {prompt.text}
+                </button>
+              </div>
+            );
+          })()}
         </>
       )}
 
@@ -4290,7 +4326,18 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           spelling={spelling}
           playlists={wordPlaylists}
           quiz={quiz}
-          onSpellingUpdate={(patch) => setSpelling((s) => ({ ...s, ...patch }))}
+          tourActors={objects}
+          onSpellingUpdate={(patch) => {
+            setSpelling((s) => ({ ...s, ...patch }));
+            if ('tourActorId' in patch) {
+              const chosen = patch.tourActorId ? objects.find((o) => o.id === patch.tourActorId) : null;
+              if (chosen) {
+                showToast(`Utama Eja/A-Z/Shape: ${chosen.name}`);
+              } else {
+                showToast('Utama Eja/A-Z/Shape: Otomatis (Default Map)');
+              }
+            }
+          }}
           onStartSpelling={() => {
             audioEngine.unlock();
             const safe = filterKidsSafeWords(spelling.rawInput);
@@ -4307,6 +4354,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
             setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
             setBrush((b) => ({ ...b, tool: 'none' }));
             setSpelling((s) => ({ ...s, rawInput: safe.safeRaw, active: true, wordIndex: 0 }));
+            setMode('play');
           }}
           onStopSpelling={() => {
             setSpelling((s) => ({ ...s, active: false }));

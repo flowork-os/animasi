@@ -13,7 +13,7 @@ import {
   HelpCircle,
   Trophy,
 } from 'lucide-react';
-import type { QuizState, SpellingSettings, WordPlaylist } from '../sim/types.ts';
+import type { QuizState, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
 import { filterKidsSafeWords } from '../sim/edu.ts';
 
 export interface SpellingHudState {
@@ -32,6 +32,8 @@ interface SpellingPanelProps {
   spelling: SpellingSettings;
   playlists: WordPlaylist[];
   quiz: QuizState;
+  /** Playable scene objects (vehicles, aircraft, characters) selectable as main runner for Eja Kata, Auto A→Z, and Shape Tour. */
+  tourActors?: SceneObject[];
   onUpdate: (patch: Partial<SpellingSettings>) => void;
   onStartSpelling: () => void;
   onStopSpelling: () => void;
@@ -49,6 +51,7 @@ export function SpellingControls({
   spelling,
   playlists,
   quiz,
+  tourActors = [],
   onUpdate,
   onStartSpelling,
   onStopSpelling,
@@ -63,8 +66,61 @@ export function SpellingControls({
   const filtered = filterKidsSafeWords(spelling.rawInput);
   const words = filtered.words;
 
+  const selectableVehicles = tourActors.filter((o) => o.interaction === 'vehicle');
+  const selectableAircraft = tourActors.filter((o) => o.interaction === 'aircraft');
+  const selectableCharacters = tourActors.filter((o) => o.interaction === 'character');
+  const hasCurrentActor = Boolean(
+    spelling.tourActorId && tourActors.some((o) => o.id === spelling.tourActorId),
+  );
+
   return (
     <div className="pt-2 mt-2 border-t border-slate-600/35 space-y-2">
+      {/* Main runner picker specifically for Eja Kata, Auto A→Z & Shape Tour (exempt from Character-only rule) */}
+      {(selectableVehicles.length > 0 || selectableAircraft.length > 0 || selectableCharacters.length > 0) && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[9px]">
+            <span className="font-bold uppercase tracking-wider text-amber-300">
+              Objek Utama (Eja / A→Z / Shape)
+            </span>
+          </div>
+          <select
+            value={hasCurrentActor ? (spelling.tourActorId ?? '') : ''}
+            onChange={(e) => onUpdate({ tourActorId: e.target.value || null })}
+            aria-label="Pilih Objek Utama untuk Eja Kata, Auto A-Z, dan Shape Tour"
+            className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
+          >
+            <option value="">Otomatis (Default Map)</option>
+            {selectableVehicles.length > 0 && (
+              <optgroup label="Kendaraan & Traktor">
+                {selectableVehicles.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}{o.isParked ? ' (Parkir)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {selectableAircraft.length > 0 && (
+              <optgroup label="Pesawat & Helikopter">
+                {selectableAircraft.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}{o.isParked ? ' (Parkir)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {selectableCharacters.length > 0 && (
+              <optgroup label="Karakter">
+                {selectableCharacters.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </div>
+      )}
+
       {/* 1-Click Auto Tours (#10 A→Z, #11 Shapes) */}
       <div className="grid grid-cols-2 gap-1">
         <button

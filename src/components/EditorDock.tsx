@@ -722,8 +722,6 @@ export function EditorDock({
               {/* Cards */}
               {filteredCatalog.map((item) => {
                 const isVehicleItem =
-                  item.interaction === 'vehicle' ||
-                  item.interaction === 'aircraft' ||
                   item.interaction === 'character';
                 return isVehicleItem ? (
                   <div
@@ -836,7 +834,7 @@ export function EditorDock({
                         {o.category} · {Math.round(o.position.x)}, {Math.round(o.position.z)}
                       </div>
                     </button>
-                    {onSetVehicleRole && (o.interaction === 'vehicle' || o.interaction === 'aircraft') && (
+                    {onSetVehicleRole && o.interaction === 'character' && (
                       <div className="grid grid-cols-2 gap-1 pt-1">
                         <button
                           type="button"

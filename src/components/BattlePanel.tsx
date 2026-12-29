@@ -116,7 +116,7 @@ export function BattleControls({
       {!battleReady ? (
         <div className="rounded-md bg-slate-900/75 border border-slate-700/60 p-2">
           <p className="text-[10px] leading-snug text-slate-400">
-            Pilih kendaraan atau karakter mana saja dari dock bawah sebagai <span className="text-emerald-200 font-semibold">★ Utama</span> untuk langsung masuk Mode Tempur.
+            Pilih <span className="text-emerald-200 font-semibold">Karakter</span> dari tab <span className="text-slate-200 font-semibold">KARAKTER</span> sebagai <span className="text-emerald-200 font-semibold">★ Utama</span> untuk Mode Tempur. Dekati kendaraan mana saja lalu tekan <span className="text-amber-300 font-semibold">[F]</span> untuk naik.
           </p>
         </div>
       ) : (

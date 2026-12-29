@@ -205,7 +205,9 @@ import {
   canTriggerMeleeParry,
   computeMonsterStompPose,
   pickFallbackMainActor,
+  pickPlayMainCharacter,
   resolveActorSurfaceY,
+  resolveTourMainActor,
   shouldAutoTrafficMoveActor,
 } from '../sim/actorModes.ts';
 import {
@@ -2350,8 +2352,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         // 1. Clear ONLY static obstacles sitting directly on the driving trail; keep living creatures & background vehicles visible beside the route!
         const spellArenaLim = Math.max(78, terrainState.size / 2 - 14);
+        const spellRunnerChosen = resolveTourMainActor(objs, cfg.tourActorId);
         rigMap.forEach((entry, id) => {
-          if (id === activeControlId || entry.meta.isMainVehicle) return;
+          if (id === activeControlId || entry.meta.isMainVehicle || id === spellRunnerChosen?.id) return;
           if (entry.meta.assetId === 'hot_air_balloon') return;
           if (isPointInSpellingCorridor(entry.meta.position.x, entry.meta.position.z, layout, 10.5)) {
             if (
@@ -2572,6 +2575,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         cockpitHiddenId = null;
       };
       let driverCharacterId: string | null = null;
+      let boardedVehicleId: string | null = null;
       let prevMode: AppMode = propsRef.current.mode;
 
       // Multi-layer recording
@@ -3113,11 +3117,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
-        // Choose active vehicle/aircraft/character if unset, or follow newly assigned primary in editor
-        const mainObj = pickFallbackMainActor(objs);
+        // Choose main Character in normal Play/Editor (exempting Eja Kata / Auto A-Z / Shape Tour which honor chosen vehicle/aircraft)
+        const mainObj =
+          propsRef.current.spelling?.active || propsRef.current.runSettings.active
+            ? resolveTourMainActor(objs, propsRef.current.spelling?.tourActorId)
+            : (pickPlayMainCharacter(objs) ?? pickFallbackMainActor(objs));
         if (!activeControlId || !rigMap.has(activeControlId)) {
           activeControlId = mainObj?.id ?? null;
-        } else if (propsRef.current.mode === 'editor' && mainObj && rigMap.has(mainObj.id)) {
+        } else if (propsRef.current.mode === 'editor' && mainObj && rigMap.has(mainObj.id) && !driverCharacterId) {
           activeControlId = mainObj.id;
         }
 
@@ -4128,16 +4135,38 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               }
             });
             if (bestId) {
+              const vehEntry = rigMap.get(bestId);
               driverCharacterId = active.meta.id;
+              boardedVehicleId = bestId;
               active.rig.root.visible = false;
               active.shadowDisc.visible = false;
               activeControlId = bestId;
-              propsRef.current.onToast(`Masuk ke ${rigMap.get(bestId)?.meta.name ?? 'kendaraan'}`);
+              if (propsRef.current.battleSettings?.active) {
+                const existingBag = battleAgentMap.get(bestId);
+                if (!existingBag) {
+                  battleAgentMap.set(bestId, {
+                    targetId: null,
+                    patrolX: vehEntry?.rig.root.position.x ?? 0,
+                    patrolZ: vehEntry?.rig.root.position.z ?? 0,
+                    strafeDir: 1,
+                    retargetAt: clockElapsed,
+                    lastShotAt: clockElapsed - 2,
+                    strafeSwitchAt: clockElapsed + 2,
+                    hp: 1.0,
+                    respawnAt: null,
+                  });
+                } else if (existingBag.respawnAt !== null) {
+                  existingBag.hp = 1.0;
+                  existingBag.respawnAt = null;
+                }
+              }
+              if (vehEntry) propsRef.current.onFocusedObjectChange?.(vehEntry.meta);
+              propsRef.current.onToast(`Entered ${vehEntry?.meta.name ?? 'vehicle'}`);
             } else {
-              propsRef.current.onToast('Dekati kendaraan (< 7m) untuk masuk.');
+              propsRef.current.onToast('Move closer to a vehicle (< 7.5m) to enter.');
             }
           } else {
-            // Exit vehicle to nearest character (or spawn virtual offset)
+            // Exit vehicle back to driver character (making character the primary object again)
             let charEntry = driverCharacterId ? rigMap.get(driverCharacterId) : undefined;
             if (!charEntry) {
               for (const v of rigMap.values()) {
@@ -4158,9 +4187,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               if (ds) ds.position = { x: ex, y: ey, z: ez };
               activeControlId = charEntry.meta.id;
               driverCharacterId = null;
-              propsRef.current.onToast(`Keluar sebagai ${charEntry.meta.name}`);
+              boardedVehicleId = null;
+              propsRef.current.onFocusedObjectChange?.(charEntry.meta);
+              propsRef.current.onToast(`Exited ${active.meta.name}`);
             } else {
-              propsRef.current.onToast('Tambahkan karakter di tab KARAKTER untuk fitur keluar kendaraan.');
+              propsRef.current.onToast('Add a character in the KARAKTER tab to exit vehicles.');
             }
           }
         },
@@ -4521,10 +4552,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (cur.mode === 'play') {
             selectionRing.visible = false;
             brushRing.visible = false;
-            const main = pickFallbackMainActor(cur.objects);
-            if (main) activeControlId = main.id;
+            const main =
+              cur.spelling?.active || cur.runSettings.active
+                ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
+                : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
+            if (main && !driverCharacterId) activeControlId = main.id;
             controls.enabled = cur.cameraMode === 'orbit';
           } else {
+            if (driverCharacterId) {
+              const drv = rigMap.get(driverCharacterId);
+              if (drv) {
+                drv.rig.root.visible = drv.meta.visible;
+                drv.shadowDisc.visible = drv.meta.visible;
+              }
+              driverCharacterId = null;
+              boardedVehicleId = null;
+            }
             controls.enabled = true;
             cur.audioEngine.updateEngine(false, 0, 20);
           }
@@ -5568,9 +5611,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               g.mesh.position.y = g.baseY + Math.sin(clockElapsed * 3.4 + g.phase) * 0.24;
             }
 
-            // Choose ★ Utama object (any vehicle/tractor/aircraft/boat/character) as spelling runner
+            // Choose selected tourActorId (or ★ Utama / fallback vehicle/tractor/aircraft/boat/character) as spelling runner
+            const chosenSpellMeta = resolveTourMainActor(
+              Array.from(rigMap.values()).map((v) => v.meta),
+              spellCfg.tourActorId,
+            );
             const runner =
-              Array.from(rigMap.values()).find((v) => v.meta.isMainVehicle)
+              (chosenSpellMeta ? rigMap.get(chosenSpellMeta.id) : null)
               ?? (activeControlId ? rigMap.get(activeControlId) : null)
               ?? Array.from(rigMap.values()).find((v) => canBeBattleHero(v.meta))
               ?? null;
@@ -5878,6 +5925,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Reset RUN path distance whenever RUN transitions from stopped -> active so it ALWAYS starts at Waypoint #1!
         if (cur.runSettings.active && !prevRunActive) {
           runDistMap.clear();
+          const tourObj = resolveTourMainActor(cur.objects, cur.spelling?.tourActorId);
+          if (tourObj && rigMap.has(tourObj.id) && cur.spelling?.tourActorId) {
+            activeControlId = tourObj.id;
+          }
         }
         prevRunActive = cur.runSettings.active;
 
@@ -5886,7 +5937,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         if (!spellingActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
           rigMap.forEach((entry, id) => {
             if (entry.meta.waypoints.length < 2) return;
-            if (!otherVehiclesMovePref && !entry.meta.isMainVehicle) {
+            const isChosenTourActor = Boolean(cur.spelling?.tourActorId && id === cur.spelling.tourActorId);
+            if (!otherVehiclesMovePref && !entry.meta.isMainVehicle && !isChosenTourActor) {
               const ds = dynMap.get(id);
               if (ds) ds.speed = 0;
               return;
@@ -7012,9 +7064,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         if (battleActiveNow && battleCfg) {
           const arenaLimit = computeBattleArenaLimit(cur.terrain.size, battleCfg.wideSpread ?? true);
           const combatantEntries = Array.from(rigMap.entries()).filter(
-            ([, e]) => (isBattleCombatant(e.meta) || (e.meta.isMainVehicle && canBeBattleHero(e.meta))) && e.meta.visible,
+            ([id, e]) =>
+              (isBattleCombatant(e.meta) ||
+                (e.meta.isMainVehicle && canBeBattleHero(e.meta)) ||
+                (boardedVehicleId !== null && id === boardedVehicleId)) &&
+              e.meta.visible,
           );
+          const boardedPair =
+            boardedVehicleId !== null
+              ? combatantEntries.find(([id]) => id === boardedVehicleId)
+              : undefined;
           const heroPair =
+            boardedPair ??
+            combatantEntries.find(([, e]) => e.meta.isMainVehicle && e.meta.interaction === 'character') ??
+            combatantEntries.find(([, e]) => e.meta.interaction === 'character') ??
             combatantEntries.find(([, e]) => e.meta.isMainVehicle) ??
             (activeControlId ? combatantEntries.find(([id]) => id === activeControlId) : undefined) ??
             combatantEntries[0];
@@ -7023,6 +7086,28 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (heroPair) {
             battleHeroEntry = heroPair[1];
             activeControlId = heroPair[0];
+          }
+          // Auto-eject character if their boarded vehicle is knocked out during battle
+          if (boardedVehicleId && driverCharacterId) {
+            const bBag = battleAgentMap.get(boardedVehicleId);
+            if (bBag && bBag.respawnAt !== null) {
+              const drv = rigMap.get(driverCharacterId);
+              const veh = rigMap.get(boardedVehicleId);
+              if (drv && veh) {
+                const ex = veh.rig.root.position.x + 3.0;
+                const ez = veh.rig.root.position.z + 3.0;
+                const ey = sampleWorldGround(cur.terrain, objs, ex, ez);
+                drv.rig.root.position.set(ex, ey, ez);
+                drv.rig.root.visible = true;
+                drv.shadowDisc.visible = true;
+                const dDs = dynMap.get(driverCharacterId);
+                if (dDs) dDs.position = { x: ex, y: ey, z: ez };
+                activeControlId = driverCharacterId;
+                cur.onFocusedObjectChange?.(drv.meta);
+              }
+              boardedVehicleId = null;
+              driverCharacterId = null;
+            }
           }
           const heroDefaultSpec = heroPair ? getWeaponForObject(heroPair[1].meta) : null;
           if ((battleCfg.waveNumber ?? 1) !== battleLastWaveNumber) {
@@ -9006,6 +9091,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Play mode player control
         const activeEntry = activeControlId ? rigMap.get(activeControlId) : undefined;
         let canEnterName: string | null = null;
+        let canExitName: string | null = null;
         let canHitch = false;
         let isHitched = false;
         let activeBasePitch = 0;
@@ -9806,23 +9892,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           });
 
-          // Context prompts (enter vehicle / hitch trailer)
+          // Context prompts (enter vehicle / exit boarded vehicle / hitch trailer)
           if (isCharacter) {
+            let bestDist = 7.5;
             rigMap.forEach((c) => {
-              if (!canEnterName && (c.meta.interaction === 'vehicle' || c.meta.interaction === 'aircraft')) {
-                if (c.rig.root.position.distanceTo(activeEntry.rig.root.position) < 7.5) {
+              if (c.rig.root.visible && (c.meta.interaction === 'vehicle' || c.meta.interaction === 'aircraft')) {
+                const dist = c.rig.root.position.distanceTo(activeEntry.rig.root.position);
+                if (dist < bestDist) {
+                  bestDist = dist;
                   canEnterName = c.meta.name;
                 }
               }
             });
-          } else if (isVehicle) {
-            rigMap.forEach((c) => {
-              if (c.meta.interaction === 'trailer' && !c.meta.hitchedToId) {
-                if (c.rig.root.position.distanceTo(activeEntry.rig.root.position) < 9.0) {
-                  canHitch = true;
+          } else if (isVehicle || isAircraft) {
+            if (driverCharacterId) {
+              canExitName = activeEntry.meta.name;
+            }
+            if (isVehicle) {
+              rigMap.forEach((c) => {
+                if (c.meta.interaction === 'trailer' && !c.meta.hitchedToId) {
+                  if (c.rig.root.position.distanceTo(activeEntry.rig.root.position) < 9.0) {
+                    canHitch = true;
+                  }
                 }
-              }
-            });
+              });
+            }
           }
         }
 
@@ -12004,6 +12098,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             isCharacter: activeEntry?.meta.interaction === 'character',
             isVehicle: activeEntry?.meta.interaction === 'vehicle',
             canEnterVehicle: canEnterName,
+            canExitVehicle: canExitName,
+            isRidingVehicle: Boolean(driverCharacterId),
             canHitchTrailer: canHitch,
             isHitched,
             hoverActive: cur.hoverActive,

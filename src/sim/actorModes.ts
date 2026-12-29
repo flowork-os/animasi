@@ -51,6 +51,34 @@ export const MAIN_HERO_ASSET_IDS = [
   'prop_plane',
 ] as const;
 
+/** All 24 parkable/boardable vehicle, tractor, and aircraft asset IDs (excludes the 9 characters). */
+export const PARKABLE_VEHICLE_ASSET_IDS = [
+  'ambulance',
+  'cargo_truck',
+  'city_bus',
+  'dump_truck',
+  'fire_truck',
+  'gank_motor',
+  'kapal_laut',
+  'monster_truck',
+  'pickup_raptor',
+  'police_car',
+  'sport_car',
+  'supercar_svj',
+  'suv_g63',
+  'suv_offroad',
+  'tank_abrams',
+  'tank_leopard',
+  'tank_merkava',
+  'tank_mini',
+  'tank_t90',
+  'farm_tractor',
+  'heavy_tractor',
+  'helicopter',
+  'light_jet',
+  'prop_plane',
+] as const;
+
 export type MainActorMode = 'spelling' | 'run' | 'battle' | 'traffic' | 'play';
 
 export interface SurfaceElevationInput {
@@ -188,7 +216,7 @@ export function computeMonsterStompPose(
  * battle combatants are driven exclusively by the battle loop (not autoTraffic).
  */
 export function shouldAutoTrafficMoveActor(
-  obj: Pick<SceneObject, 'id' | 'assetId' | 'interaction' | 'battleTeam' | 'visible' | 'waypoints'>,
+  obj: Pick<SceneObject, 'id' | 'assetId' | 'interaction' | 'battleTeam' | 'visible' | 'waypoints' | 'isParked'>,
   ctx: {
     battleActive: boolean;
     runActive: boolean;
@@ -198,6 +226,7 @@ export function shouldAutoTrafficMoveActor(
   },
 ): boolean {
   if (!obj.visible) return false;
+  if (obj.isParked) return false;
   if (ctx.battleActive && isBattleCombatant(obj)) return false;
   if (ctx.isPlayMode && ctx.activeControlId === obj.id) {
     // Allow main vehicle/actor to patrol automatically when RUN is pressed without waypoints!
@@ -275,3 +304,82 @@ export function resolveCharacterAnimKind(
   if (obj.interaction === 'character') return 'hero_rig';
   return 'none';
 }
+
+/**
+ * PUBG-style role separation: only Characters can be assigned as the primary player object
+ * in normal Play and Mode Tempur (Eja Kata, Auto A-Z, and Shape Tour remain exempted).
+ */
+export function isPrimaryRoleEligible(
+  obj: Pick<SceneObject, 'interaction'> | null | undefined,
+): boolean {
+  return Boolean(obj && obj.interaction === 'character');
+}
+
+/** True when a Character can board the target Vehicle/Aircraft/Boat with [F]. */
+export function canBoardVehicle(
+  actor: Pick<SceneObject, 'interaction'> | null | undefined,
+  target: Pick<SceneObject, 'interaction'> | null | undefined,
+): boolean {
+  if (!actor || !target) return false;
+  return (
+    actor.interaction === 'character' &&
+    (target.interaction === 'vehicle' || target.interaction === 'aircraft')
+  );
+}
+
+/**
+ * Picks the main Character for Play & Mode Tempur (falling back to any visible character
+ * even when a legacy map preset tags a vehicle as isMainVehicle for Eja Kata / Auto A-Z / Shape Tour).
+ */
+export function pickPlayMainCharacter<
+  T extends Pick<SceneObject, 'isMainVehicle' | 'interaction' | 'visible'>,
+>(objects: readonly T[]): T | null {
+  return (
+    objects.find((o) => o.interaction === 'character' && o.isMainVehicle && o.visible) ??
+    objects.find((o) => o.interaction === 'character' && o.isMainVehicle) ??
+    objects.find((o) => o.interaction === 'character' && o.visible) ??
+    objects.find((o) => o.interaction === 'character') ??
+    null
+  );
+}
+
+/**
+ * Resolves the primary runner for Eja Kata, Auto A→Z, and Shape Tour.
+ * Honors an explicitly chosen vehicle/aircraft/character ID even when normal Play restricts primary to Characters.
+ */
+export function resolveTourMainActor<
+  T extends Pick<SceneObject, 'id' | 'isMainVehicle' | 'assetId' | 'interaction' | 'visible'>,
+>(objects: readonly T[], preferredId?: string | null): T | null {
+  if (preferredId) {
+    const picked = objects.find(
+      (o) =>
+        o.id === preferredId &&
+        (o.interaction === 'vehicle' || o.interaction === 'aircraft' || o.interaction === 'character'),
+    );
+    if (picked) return picked;
+  }
+  return pickFallbackMainActor(objects);
+}
+
+/** Builds the English on-screen prompt when near a vehicle or currently riding one. */
+export function getBoardingPromptEn(
+  canEnterVehicle: string | null | undefined,
+  canExitVehicle: string | null | undefined,
+): { action: 'enter' | 'exit'; targetName: string; text: string } | null {
+  if (canEnterVehicle) {
+    return {
+      action: 'enter',
+      targetName: canEnterVehicle,
+      text: `Press [F] to Enter ${canEnterVehicle}`,
+    };
+  }
+  if (canExitVehicle) {
+    return {
+      action: 'exit',
+      targetName: canExitVehicle,
+      text: `Press [F] to Exit ${canExitVehicle}`,
+    };
+  }
+  return null;
+}
+

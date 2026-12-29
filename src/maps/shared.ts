@@ -2,6 +2,7 @@ import type { SceneObject, TerrainState, VisualSettings, Waypoint } from '../sim
 import { getObjectPlugin, OBJECT_PLUGINS } from '../objects/registry.ts';
 import { ALPHABET_LETTERS, generateMapWideScatterPoints, SHAPE_DEFS } from '../sim/pluggable.ts';
 import { getNumberWordEn, getNumberWordId, NUMBER_VALUES } from '../sim/edu.ts';
+import { PARKABLE_VEHICLE_ASSET_IDS } from '../sim/actorModes.ts';
 
 export const DEFAULT_MAP_VISUAL: VisualSettings = {
   timeOfDay: 'siang',
@@ -53,6 +54,7 @@ export function spawnObj(
     maxSpeed: item.maxSpeed,
     soundClass: item.soundClass,
     hitchedToId: overrides.hitchedToId ?? null,
+    isParked: overrides.isParked,
   };
 }
 
@@ -113,12 +115,115 @@ export function rotateWaypoints(pts: Waypoint[], offset: number): Waypoint[] {
   return [...pts.slice(k), ...pts.slice(0, k)];
 }
 
+/**
+ * Scatters 1 parked, stationary (`isParked: true`) instance of every missing vehicle, tractor,
+ * and aircraft across the map so players can discover and board any ride with [F] (PUBG-style).
+ * Placed deterministically before decorative props so trees/crates/balls route around them.
+ */
+export function populateScatteredParkedVehicles(
+  list: SceneObject[],
+  mapSize: number,
+  seedBase: number,
+  opts?: {
+    getHeight?: (x: number, z: number) => number;
+    avoidTunnel?: { x: number; z: number };
+    avoidOval?: { rx: number; rz: number; band?: number };
+  },
+): void {
+  const existingAssets = new Set(list.map((o) => o.assetId));
+  const missing = PARKABLE_VEHICLE_ASSET_IDS.filter((id) => !existingAssets.has(id));
+  if (missing.length === 0) return;
+
+  const maxR = Math.max(46, Math.min(132, mapSize * 0.34));
+  const minR = 16;
+  const avoidTunnel = opts?.avoidTunnel;
+  const avoidOval = opts?.avoidOval;
+  const ovalBand = avoidOval?.band ?? 7.0;
+
+  const isSpotBlocked = (tx: number, tz: number, selfPad: number): boolean => {
+    if (avoidTunnel && Math.hypot(tx - avoidTunnel.x, tz - avoidTunnel.z) < 12) return true;
+    if (avoidOval) {
+      const e = Math.hypot(tx / Math.max(10, avoidOval.rx), tz / Math.max(10, avoidOval.rz));
+      const approxDistFromLoop = Math.abs(e - 1) * ((avoidOval.rx + avoidOval.rz) * 0.5);
+      if (approxDistFromLoop < ovalBand) return true;
+    }
+    return list.some((o) => {
+      if (o.assetId === 'hot_air_balloon' || o.assetId === 'ring_gate') return false;
+      if (o.assetId === 'road_strip') {
+        const halfW = 5.6 + selfPad * 0.45;
+        return Math.abs(tx - o.position.x) < halfW && Math.abs(tz - o.position.z) < 7.2;
+      }
+      const isVeh = o.interaction === 'vehicle' || o.interaction === 'aircraft' || o.interaction === 'trailer';
+      const oRad = Math.max(o.halfExtents.x, o.halfExtents.z) * o.scale;
+      const minGap = isVeh ? Math.max(10.5, oRad + selfPad + 3.5) : oRad + selfPad + 1.8;
+      return Math.hypot(o.position.x - tx, o.position.z - tz) < minGap;
+    });
+  };
+
+  const goldenAngle = 2.399963229728653;
+  const baseAngle = ((seedBase * 1.13) % (Math.PI * 2));
+
+  missing.forEach((assetId, idx) => {
+    const item = getObjectPlugin(assetId);
+    if (!item) return;
+    const selfPad = Math.max(item.halfExtents.x, item.halfExtents.z) * item.defaultScale;
+    const t = missing.length > 1 ? idx / (missing.length - 1) : 0.5;
+    // Spread smoothly from near-center (~16..40m) out across the whole playable valley
+    const prefR = minR + Math.sqrt(t) * (maxR - minR);
+    const prefAng = baseAngle + idx * goldenAngle;
+
+    let chosenX = Number((Math.cos(prefAng) * prefR).toFixed(1));
+    let chosenZ = Number((Math.sin(prefAng) * prefR).toFixed(1));
+
+    if (isSpotBlocked(chosenX, chosenZ, selfPad)) {
+      let found = false;
+      for (let attempt = 1; attempt <= 42; attempt++) {
+        const ang = prefAng + attempt * 0.62;
+        const rJitter = ((attempt % 7) - 3) * 7.5;
+        const r = Math.max(minR, Math.min(maxR, prefR + rJitter + (attempt > 20 ? 12 : 0)));
+        const tx = Number((Math.cos(ang) * r).toFixed(1));
+        const tz = Number((Math.sin(ang) * r).toFixed(1));
+        if (!isSpotBlocked(tx, tz, selfPad)) {
+          chosenX = tx;
+          chosenZ = tz;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        const fallbackAng = prefAng + 0.35;
+        chosenX = Number((Math.cos(fallbackAng) * maxR).toFixed(1));
+        chosenZ = Number((Math.sin(fallbackAng) * maxR).toFixed(1));
+      }
+    }
+
+    const y = opts?.getHeight ? opts.getHeight(chosenX, chosenZ) : 0;
+    const rotY = Number((((seedBase + idx * 17) % 16) / 16 * Math.PI * 2).toFixed(2));
+    list.push(
+      spawnObj(assetId, { x: chosenX, y, z: chosenZ }, {
+        id: `parked_${assetId}`,
+        name: item.name,
+        rotationY: rotY,
+        isParked: true,
+        isMainVehicle: false,
+        isSecondaryVehicle: false,
+        waypoints: [],
+      }),
+    );
+  });
+}
+
 export function populateStandardMapProps(
   list: SceneObject[],
   mapSize: number,
   seedBase: number,
   tunnelSpec: { x: number; z: number; rotationY: number },
 ): SceneObject[] {
+  // Ensure every map has 1 parked stationary instance of every vehicle/tractor/aircraft scattered around
+  populateScatteredParkedVehicles(list, mapSize, seedBase + 19, {
+    avoidTunnel: tunnelSpec,
+  });
+
   const findClearPropSpot = (baseX: number, baseZ: number, pad: number): { x: number; z: number } => {
     const isBlocked = (tx: number, tz: number) =>
       list.some((o) => {
@@ -326,6 +431,18 @@ export function enrichKidsPreset(
   trackRx: number,
   trackRz: number,
 ): SceneObject[] {
+  // Scatter 1 parked idle vehicle of every missing catalog type outside the kids oval loop
+  populateScatteredParkedVehicles(
+    objs,
+    terrain.size,
+    Math.round(trackRx * 7 + trackRz * 13),
+    {
+      getHeight: (x, z) => bilinearHeight(terrain, x, z),
+      avoidTunnel: { x: 0, z: -trackRz },
+      avoidOval: { rx: trackRx, rz: trackRz, band: 7.5 },
+    },
+  );
+
   const findClearSpot = (bx: number, bz: number, pad: number): { x: number; z: number } => {
     const blocked = (tx: number, tz: number) =>
       objs.some((o) => {

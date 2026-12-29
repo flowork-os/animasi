@@ -116,6 +116,8 @@ export interface SceneObject {
   isExplosiveBarrel?: boolean;
   isArenaCover?: boolean;
   isBattleProp?: boolean;
+  /** True for scattered/parked world vehicles that stay stationary until boarded or selected as tour runner. */
+  isParked?: boolean;
 }
 
 export interface AssetCatalogItem {
@@ -247,6 +249,8 @@ export interface SpellingSettings {
   voiceLang: 'en' | 'id';
   wordIndex: number;
   rerollSeed?: number;
+  /** Optional chosen primary object (vehicle, aircraft, or character) for Eja Kata, Auto A→Z, and Shape Tour. */
+  tourActorId?: string | null;
 }
 
 export interface PanelVisibility {
@@ -309,6 +313,8 @@ export interface HudTelemetry {
   isCharacter: boolean;
   isVehicle: boolean;
   canEnterVehicle: string | null;
+  canExitVehicle?: string | null;
+  isRidingVehicle?: boolean;
   canHitchTrailer: boolean;
   isHitched: boolean;
   hoverActive: boolean;

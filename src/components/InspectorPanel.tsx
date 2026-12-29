@@ -381,30 +381,36 @@ export function InspectorPanel({
               </button>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={onSetMainVehicle}
-              className={`flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-bold cursor-pointer border transition-colors ${
-                obj.isMainVehicle
-                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
-                  : 'bg-slate-800 hover:bg-emerald-500/15 border-slate-600/40 text-slate-200'
-              }`}
-            >
-              <Star className="w-3 h-3" /> {obj.isMainVehicle ? 'Utama Aktif' : 'Objek Utama'}
-            </button>
-            <button
-              type="button"
-              onClick={onSetSecondaryVehicle}
-              className={`flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-bold cursor-pointer border transition-colors ${
-                obj.isSecondaryVehicle
-                  ? 'bg-sky-500/25 border-sky-400 text-sky-200'
-                  : 'bg-slate-800 hover:bg-sky-500/15 border-slate-600/40 text-slate-200'
-              }`}
-            >
-              <Star className="w-3 h-3" /> {obj.isSecondaryVehicle ? 'Ke-2 Aktif' : 'Objek Ke-2'}
-            </button>
-          </div>
+          {obj.interaction === 'character' ? (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onSetMainVehicle}
+                className={`flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-bold cursor-pointer border transition-colors ${
+                  obj.isMainVehicle
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+                    : 'bg-slate-800 hover:bg-emerald-500/15 border-slate-600/40 text-slate-200'
+                }`}
+              >
+                <Star className="w-3 h-3" /> {obj.isMainVehicle ? 'Utama Aktif' : 'Objek Utama'}
+              </button>
+              <button
+                type="button"
+                onClick={onSetSecondaryVehicle}
+                className={`flex items-center justify-center gap-1 py-1.5 rounded text-[11px] font-bold cursor-pointer border transition-colors ${
+                  obj.isSecondaryVehicle
+                    ? 'bg-sky-500/25 border-sky-400 text-sky-200'
+                    : 'bg-slate-800 hover:bg-sky-500/15 border-slate-600/40 text-slate-200'
+                }`}
+              >
+                <Star className="w-3 h-3" /> {obj.isSecondaryVehicle ? 'Ke-2 Aktif' : 'Objek Ke-2'}
+              </button>
+            </div>
+          ) : (
+            <div className="rounded bg-slate-900/75 border border-slate-700/60 px-2 py-1.5 text-[10px] text-slate-300 leading-snug">
+              Kendaraan dapat dinaiki karakter dengan <span className="font-bold text-emerald-300">[F]</span> (tetap bisa dipakai di Eja Kata, Auto A–Z &amp; Shape Tour).
+            </div>
+          )}
           <button
             type="button"
             onClick={onStartDrawTrack}

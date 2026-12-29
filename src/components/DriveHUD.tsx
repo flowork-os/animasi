@@ -14,6 +14,7 @@ import {
   PlaneLanding,
   Wrench,
 } from 'lucide-react';
+import { getBoardingPromptEn } from '../sim/actorModes.ts';
 import type {
   CameraMode,
   HudTelemetry,
@@ -114,8 +115,14 @@ export function DriveHUD({
   onToggleBattle,
   onTouchInput,
 }: DriveHUDProps) {
-  const primaryVeh = objects.find((o) => o.isMainVehicle);
-  const secondaryVeh = objects.find((o) => o.isSecondaryVehicle);
+  const primaryVeh =
+    objects.find((o) => o.interaction === 'character' && o.isMainVehicle) ??
+    objects.find((o) => o.interaction === 'character') ??
+    objects.find((o) => o.isMainVehicle);
+  const secondaryVeh =
+    objects.find((o) => o.interaction === 'character' && o.isSecondaryVehicle) ??
+    objects.find((o) => o.isSecondaryVehicle);
+  const boardingPrompt = getBoardingPromptEn(telemetry.canEnterVehicle, telemetry.canExitVehicle);
   const half = terrainSize / 2;
   const toRadar = (v: number) => `${Math.max(4, Math.min(96, ((v + half) / terrainSize) * 100))}%`;
 
@@ -221,16 +228,20 @@ export function DriveHUD({
         )}
       </div>
 
-      {/* Contextual Action Banner */}
-      {(telemetry.canEnterVehicle || telemetry.canHitchTrailer || telemetry.isHitched) && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-auto">
-          {telemetry.canEnterVehicle && (
+      {/* Contextual Action Banner (English boarding/exiting prompt + trailer hitch) */}
+      {(boardingPrompt || telemetry.canHitchTrailer || telemetry.isHitched) && (
+        <div className="fixed bottom-[198px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 pointer-events-auto">
+          {boardingPrompt && (
             <button
               type="button"
               onClick={onEnterExit}
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold shadow-lg cursor-pointer"
+              className={`px-4 py-2 rounded-lg text-xs font-extrabold tracking-wide shadow-xl border cursor-pointer transition-transform active:scale-95 ${
+                boardingPrompt.action === 'enter'
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-200'
+                  : 'bg-[#0b1017]/92 hover:bg-slate-800 text-amber-200 border-amber-400/75'
+              }`}
             >
-              [F] Masuk {telemetry.canEnterVehicle}
+              {boardingPrompt.text}
             </button>
           )}
           {(telemetry.canHitchTrailer || telemetry.isHitched) && (
@@ -239,7 +250,7 @@ export function DriveHUD({
               onClick={onToggleHitch}
               className="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold shadow-lg cursor-pointer"
             >
-              [C] {telemetry.isHitched ? 'Lepas Trailer' : 'Sambung Trailer'}
+              [C] {telemetry.isHitched ? 'Detach Trailer' : 'Hitch Trailer'}
             </button>
           )}
         </div>

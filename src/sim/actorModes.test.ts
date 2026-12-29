@@ -2,15 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   MAIN_HERO_ASSET_IDS,
+  PARKABLE_VEHICLE_ASSET_IDS,
+  canBoardVehicle,
   canTriggerMeleeParry,
   computeEliminationRaceWaypoints,
   computeMonsterStompPose,
+  getBoardingPromptEn,
+  isPrimaryRoleEligible,
   pickFallbackMainActor,
+  pickPlayMainCharacter,
   resolveActorSurfaceY,
   resolveCharacterAnimKind,
+  resolveTourMainActor,
   shouldAutoTrafficMoveActor,
 } from './actorModes.ts';
 import { OBJECT_PLUGIN_MAP } from '../objects/registry.ts';
+import { KIDS_MAP_PLUGINS, STANDARD_MAP_PLUGINS } from '../maps/registry.ts';
+import { createTerrainForPreset } from './physics.ts';
 import { canBeBattleHero, pickBattleTarget, type BattleTargetCandidate, DEFAULT_BATTLE_SETTINGS } from './battle.ts';
 import { getWeaponForAsset } from './weapons.ts';
 import { buildConvoyEscapeLayout } from './challengeModes.ts';
@@ -188,3 +196,84 @@ test('convoy escape spawns real monster_titan boss and elimination race generate
   assert.ok(wps.length >= 2);
   assert.ok(wps[wps.length - 1].z < wps[0].z, 'At yaw 0 waypoints must progress toward -Z');
 });
+
+test('PUBG-style role separation allows only characters as primary and builds English F prompts', () => {
+  assert.equal(isPrimaryRoleEligible({ interaction: 'character' }), true);
+  assert.equal(isPrimaryRoleEligible({ interaction: 'vehicle' }), false);
+  assert.equal(isPrimaryRoleEligible({ interaction: 'aircraft' }), false);
+
+  assert.equal(canBoardVehicle({ interaction: 'character' }, { interaction: 'vehicle' }), true);
+  assert.equal(canBoardVehicle({ interaction: 'character' }, { interaction: 'aircraft' }), true);
+  assert.equal(canBoardVehicle({ interaction: 'vehicle' }, { interaction: 'vehicle' }), false);
+
+  const picked = pickPlayMainCharacter([
+    { id: 'truck', isMainVehicle: true, interaction: 'vehicle' as const, visible: true },
+    { id: 'hero', isMainVehicle: false, interaction: 'character' as const, visible: true },
+  ]);
+  assert.equal(picked?.id, 'hero');
+
+  assert.deepEqual(getBoardingPromptEn('M1A2 Abrams', null), {
+    action: 'enter',
+    targetName: 'M1A2 Abrams',
+    text: 'Press [F] to Enter M1A2 Abrams',
+  });
+  assert.deepEqual(getBoardingPromptEn(null, 'M1A2 Abrams'), {
+    action: 'exit',
+    targetName: 'M1A2 Abrams',
+    text: 'Press [F] to Exit M1A2 Abrams',
+  });
+  assert.equal(getBoardingPromptEn(null, null), null);
+});
+
+test('resolveTourMainActor honors chosen vehicle/aircraft for Eja Kata, Auto A-Z & Shape Tour', () => {
+  const scene = [
+    { id: 'hero', assetId: 'citizen', isMainVehicle: true, interaction: 'character' as const, visible: true },
+    { id: 'parked_tank_abrams', assetId: 'tank_abrams', isMainVehicle: false, interaction: 'vehicle' as const, visible: true },
+    { id: 'parked_helicopter', assetId: 'helicopter', isMainVehicle: false, interaction: 'aircraft' as const, visible: true },
+  ];
+  assert.equal(resolveTourMainActor(scene, 'parked_tank_abrams')?.id, 'parked_tank_abrams');
+  assert.equal(resolveTourMainActor(scene, 'parked_helicopter')?.id, 'parked_helicopter');
+  assert.equal(resolveTourMainActor(scene, 'missing_id')?.id, 'hero');
+  assert.equal(resolveTourMainActor(scene, null)?.id, 'hero');
+});
+
+test('parked scattered vehicles stay stationary under autoTraffic and exist across all 25 maps', () => {
+  assert.equal(PARKABLE_VEHICLE_ASSET_IDS.length, 24);
+  for (const id of PARKABLE_VEHICLE_ASSET_IDS) {
+    const def = OBJECT_PLUGIN_MAP.get(id);
+    assert.ok(def, `Missing parkable asset ${id}`);
+    assert.ok(def.interaction === 'vehicle' || def.interaction === 'aircraft');
+  }
+
+  assert.equal(
+    shouldAutoTrafficMoveActor(
+      { id: 'parked_sport_car', assetId: 'sport_car', interaction: 'vehicle', visible: true, waypoints: [], isParked: true },
+      { battleActive: false, runActive: false, isPlayMode: true, activeControlId: 'hero' },
+    ),
+    false,
+  );
+
+  for (const m of STANDARD_MAP_PLUGINS) {
+    const objs = m.buildObjects();
+    const present = new Set(objs.map((o) => o.assetId));
+    for (const vid of PARKABLE_VEHICLE_ASSET_IDS) {
+      assert.ok(present.has(vid), `Standard map ${m.id} missing parked/active vehicle ${vid}`);
+    }
+    const parked = objs.filter((o) => o.isParked);
+    assert.ok(parked.length >= 1, `Standard map ${m.id} should contain parked scattered vehicles`);
+    for (const p of parked) {
+      assert.equal(p.waypoints.length, 0);
+      assert.equal(p.isMainVehicle, false);
+    }
+  }
+
+  for (const k of KIDS_MAP_PLUGINS) {
+    const built = k.buildScene((presetId) => createTerrainForPreset(presetId));
+    const present = new Set(built.objects.map((o) => o.assetId));
+    for (const vid of PARKABLE_VEHICLE_ASSET_IDS) {
+      assert.ok(present.has(vid), `Kids map ${k.id} missing parked/active vehicle ${vid}`);
+    }
+  }
+});
+
+
