@@ -1,21 +1,21 @@
-# Checklist Realistis Semua Object (18/63 Selesai)
+# Checklist Realistis Semua Object (25/63 Selesai)
 
 Daftar pelacakan upgrade tampilan 3D & gerakan agar lebih realistis.
 
-- **Sudah selesai `[x]`:** 18 object
-- **Belum selesai `[ ]`:** 45 object
+- **Sudah selesai `[x]`:** 25 object
+- **Belum selesai `[ ]`:** 38 object
 - **Total:** 63 object
 
 ## Ringkasan per Kategori
 
-- **Kendaraan:** 15/16 selesai
-- **Pesawat / Udara:** 0/3 selesai
-- **Traktor & Pertanian:** 0/3 selesai
+- **Kendaraan:** 16/16 selesai
+- **Pesawat / Udara:** 3/3 selesai
+- **Traktor & Pertanian:** 3/3 selesai
 - **Karakter:** 3/9 selesai
 - **Hewan:** 0/4 selesai
 - **Dekorasi, Edukasi & Rintangan:** 0/28 selesai
 
-## Kendaraan (15/16)
+## Kendaraan (16/16)
 
 1. [x] **Aventador SVJ** (`supercar_svj` · `vehicle` · `src/objects/supercar_svj.ts`) — Hypercar V12 bersiluet baji tajam dengan intake samping bumerang, sayap GT carbon, Y-DRL LED, dan knalpot titanium ganda.
 2. [x] **Truk Dump** (`dump_truck` · `vehicle` · `src/objects/dump_truck.ts`) — Truk angkut material heavy-duty dengan bak baja berusuk, hidraulik, dan lampu kabin.
@@ -31,20 +31,20 @@ Daftar pelacakan upgrade tampilan 3D & gerakan agar lebih realistis.
 12. [x] **Ambulans** (`ambulance` · `vehicle` · `src/objects/ambulance.ts`) — Ambulans Type-III penyelamat dengan modul medis berbulat, lambang palang merah, strobo keliling, dan pintu ganda belakang.
 13. [x] **Tank Mini** (`tank_mini` · `vehicle` · `src/objects/tank_mini.ts`) — Tank tempur modern lapis baja miring dengan blok ERA, peluncur asap, cupola komandan, dan meriam ber-fume extractor (E).
 14. [x] **Truk Monster** (`monster_truck` · `vehicle` · `src/objects/monster_truck.ts`) — Truk monster widebody beroda raksasa dengan shock coilover, supercharger blower, roll cage, dan Hentak Monster (E).
-15. [ ] **Kapal Laut** (`kapal_laut` · `vehicle` · `src/objects/kapal_laut.ts`) — Kapal laut modern dengan kabin anjungan, radar berputar, dan meriam haluan.
+15. [x] **Kapal Laut** (`kapal_laut` · `vehicle` · `src/objects/kapal_laut.ts`) — Kapal patroli/perang modern berdek jati, pagar haluan stainless, anjungan kaca berbevel, radar berputar, meriam haluan stealth, kubah SATCOM, pelampung, baling-baling perunggu ganda, dan gerak ombak dua frekuensi.
 16. [x] **Motor Gank** (`gank_motor` · `vehicle` · `src/objects/gank_motor.ts`) — Motor streetfighter agresif berangka trellis, suspensi USD, knalpot ganda, dan pengendara artikulasi dengan SMG Gank (E).
 
-## Pesawat / Udara (0/3)
+## Pesawat / Udara (3/3)
 
-17. [ ] **Pesawat Propeller** (`prop_plane` · `aircraft` · `src/objects/prop_plane.ts`) — Pesawat latih sayap tinggi dengan baling-baling depan.
-18. [ ] **Jet Ringan** (`light_jet` · `aircraft` · `src/objects/light_jet.ts`) — Pesawat jet sayap delta dengan mesin ganda.
-19. [ ] **Helikopter** (`helicopter` · `aircraft` · `src/objects/helicopter.ts`) — Helikopter utilitas dengan mode melayang (Hover).
+17. [x] **Pesawat Propeller** (`prop_plane` · `aircraft` · `src/objects/prop_plane.ts`) — Pesawat latih sayap tinggi Cessna berbevel dengan kaca panoramik, penyangga sayap, lampu navigasi, roda tricycle ber-wheel pant, baling-baling 3 bilah, serta efek spool & turbulensi udara.
+18. [x] **Jet Ringan** (`light_jet` · `aircraft` · `src/objects/light_jet.ts`) — Jet tempur ringan sayap delta bersiluet tajam dengan kanopi bubble emas, air intake samping ganda, sirip ekor miring kembar, afterburner biru menyala, dan turbulensi supersonik.
+19. [x] **Helikopter** (`helicopter` · `aircraft` · `src/objects/helicopter.ts`) — Helikopter utilitas modern bergaya H145 dengan kaca panoramik, mesin turbin kembar atas, skid lengkung, rotor utama 4 bilah, Fenestron ekor, serta spool rotor, cruise pitch & hover bob alami.
 
-## Traktor & Pertanian (0/3)
+## Traktor & Pertanian (3/3)
 
-20. [ ] **Traktor Pertanian** (`farm_tractor` · `vehicle` · `src/objects/farm_tractor.ts`) — Traktor roda belakang besar siap menarik trailer bak.
-21. [ ] **Traktor Berat** (`heavy_tractor` · `vehicle` · `src/objects/heavy_tractor.ts`) — Traktor industri ber-blade depan untuk medan berat.
-22. [ ] **Trailer Bak** (`farm_trailer` · `trailer` · `src/objects/farm_trailer.ts`) — Gerobak bak terbuka untuk traktor (sambung: C).
+20. [x] **Traktor Pertanian** (`farm_tractor` · `vehicle` · `src/objects/farm_tractor.ts`) — Traktor pertanian berkap miring berbevel, pemberat depan, kabin kaca 4 pilar berinterior, lampu kerja atap, strobo amber, knalpot vertikal, spatbor lengkung, hitch 3-titik, dan ban agrikultur lug besar.
+21. [x] **Traktor Berat** (`heavy_tractor` · `vehicle` · `src/objects/heavy_tractor.ts`) — Traktor dozer industri kelas berat dengan blade baja lengkung hidraulik krom ganda, pelindung atap ROPS, knalpot kembar, lampu sorot, dan getaran diesel berat.
+22. [x] **Trailer Bak** (`farm_trailer` · `trailer` · `src/objects/farm_trailer.ts`) — Gerobak bak baja berusuk dengan drawbar A-frame, jack parkir, spatbor lengkung, lampu belakang lengkap, ban knobby, dan tumpukan bal jerami bulat bertali.
 
 ## Karakter (3/9)
 

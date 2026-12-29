@@ -263,6 +263,10 @@ import {
   type VehicleChassisState,
 } from '../sim/vehicleDynamics.ts';
 import {
+  computeAircraftMotion,
+  computeBoatMotion,
+} from '../sim/craftMotion.ts';
+import {
   applyDecalToRig,
   buildSceneObjectRig,
   updateRigColor,
@@ -4365,24 +4369,58 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
           if (meta.assetId === 'helicopter' || meta.assetId === 'prop_plane' || meta.assetId === 'kapal_laut' || (rig.isCustomModel && rig.propellers.length > 0)) {
             const isFlown = cur.mode === 'play' && meta.id === activeControlId;
-            const spinRate = isFlown ? 24 : 3.5;
-            rig.propellers.forEach((p, idx) => {
-              if (meta.assetId === 'helicopter') {
-                if (idx === 0) p.rotation.y += spinRate * dt;
-                else p.rotation.x += spinRate * 1.3 * dt;
-              } else if (meta.assetId === 'kapal_laut') {
-                if (idx === 0) p.rotation.y += 2.6 * dt; // bridge radar bar
-                else p.rotation.z += (isFlown ? 20 : 6) * dt; // stern propellers
-              } else {
-                p.rotation.z += spinRate * dt;
+            const ds = dynMap.get(meta.id);
+            const speedNow = ds?.speed ?? 0;
+            const seed = hashPhaseSeed(meta.id);
+            if (meta.assetId === 'helicopter' || meta.assetId === 'prop_plane') {
+              const gUnder = sampleWorldGround(cur.terrain, objs, rig.root.position.x, rig.root.position.z);
+              const alt = Math.max(0, rig.root.position.y - gUnder);
+              const am = computeAircraftMotion({
+                assetId: meta.assetId,
+                speed: speedNow,
+                basePitch: 0,
+                baseRoll: 0,
+                isFlown,
+                altitudeAboveGround: alt,
+                clockSec: clockElapsed,
+                phaseSeed: seed,
+              });
+              rig.propellers.forEach((p, idx) => {
+                if (meta.assetId === 'helicopter') {
+                  if (idx === 0) p.rotation.y += am.mainPropRate * dt;
+                  else p.rotation.x += am.tailPropRate * dt;
+                } else {
+                  p.rotation.z += am.mainPropRate * dt;
+                }
+              });
+              if (!isFlown && alt > 1.2) {
+                rig.bodyGroup.position.y = am.hoverOffsetY;
+                rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
               }
-            });
-          }
-          if (meta.assetId === 'kapal_laut' && waterMesh.visible) {
-            const gUnder = sampleWorldGround(cur.terrain, objs, rig.root.position.x, rig.root.position.z);
-            if (gUnder < activeBiomeWaterBaseY && meta.id !== activeControlId) {
-              rig.root.position.y = activeBiomeWaterBaseY - 0.12 + Math.sin(clockElapsed * 2.1 + meta.position.x) * 0.14;
-              rig.bodyGroup.rotation.z = Math.sin(clockElapsed * 1.7 + meta.position.z) * 0.04;
+            } else if (meta.assetId === 'kapal_laut') {
+              const bm = computeBoatMotion({
+                speed: speedNow,
+                basePitch: 0,
+                baseRoll: 0,
+                clockSec: clockElapsed,
+                phaseSeed: seed,
+              });
+              rig.propellers.forEach((p, idx) => {
+                if (idx === 0) p.rotation.y += bm.radarRate * dt;
+                else p.rotation.z += bm.propRate * dt;
+              });
+              if (waterMesh.visible && meta.id !== activeControlId) {
+                const gUnder = sampleWorldGround(cur.terrain, objs, rig.root.position.x, rig.root.position.z);
+                if (gUnder < activeBiomeWaterBaseY) {
+                  rig.root.position.y = activeBiomeWaterBaseY - 0.12 + bm.heaveY;
+                  rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+                }
+              }
+            } else {
+              const spinRate = isFlown ? 24 : 3.5;
+              rig.propellers.forEach((p) => {
+                p.rotation.z += spinRate * dt;
+              });
             }
           }
           if (meta.interaction === 'animal' && rig.limbs.length > 0) {
@@ -8227,13 +8265,33 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
             // Body suspension pitch/roll + terrain slope (or gentle wave bob for boat)
             if (isAircraft) {
-              activeBasePitch = nextState.pitch;
-              activeBaseRoll = nextState.roll;
+              const gUnder = sampleWorldGround(cur.terrain, objs, nextState.position.x, nextState.position.z);
+              const am = computeAircraftMotion({
+                assetId: activeEntry.meta.assetId,
+                speed: nextState.speed,
+                basePitch: nextState.pitch,
+                baseRoll: nextState.roll,
+                isFlown: true,
+                altitudeAboveGround: Math.max(0, nextState.position.y - gUnder),
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(activeEntry.meta.id),
+              });
+              activeBasePitch = am.pitch;
+              activeBaseRoll = am.roll;
               activeEntry.rig.bodyGroup.rotation.set(activeBasePitch, 0, activeBaseRoll);
+              activeEntry.rig.bodyGroup.position.y = am.hoverOffsetY;
             } else if (activeEntry.meta.assetId === 'kapal_laut') {
-              activeBasePitch = nextState.pitch * 0.6 + Math.sin(clockElapsed * 2.1) * 0.032;
-              activeBaseRoll = nextState.roll * 0.55 + Math.sin(clockElapsed * 1.65) * 0.045;
+              const bm = computeBoatMotion({
+                speed: nextState.speed,
+                basePitch: nextState.pitch,
+                baseRoll: nextState.roll,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(activeEntry.meta.id),
+              });
+              activeBasePitch = bm.pitch;
+              activeBaseRoll = bm.roll;
               activeEntry.rig.bodyGroup.rotation.set(activeBasePitch, 0, activeBaseRoll);
+              activeEntry.rig.bodyGroup.position.y = bm.heaveY;
             } else if (isVehicle) {
               const norm = sampleTerrainNormal(cur.terrain, nextState.position.x, nextState.position.z);
               const ch = stepVehicleChassis(getChassisState(activeEntry.meta.id), {

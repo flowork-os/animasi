@@ -1,24 +1,24 @@
 import * as THREE from 'three';
 import type { ObjectPlugin } from './types.ts';
 import { addDecalPlate, mat, shadow } from './shared.ts';
+import { addBadgePlate } from '../engine/realisticCarParts.ts';
 
 function createBoatHullGeometry(
   length: number,
   halfBeam: number,
   height: number,
-  bowTaper = 0.42,
+  bowTaper = 0.44,
 ): THREE.ExtrudeGeometry {
-  // 2D plan shape in (x, y) extruded along +Z then rotated so bow points toward -Z
   const halfL = length / 2;
   const bowStart = halfL * (1 - bowTaper);
   const shape = new THREE.Shape();
-  shape.moveTo(-halfBeam * 0.88, -halfL); // stern left
-  shape.lineTo(halfBeam * 0.88, -halfL); // stern right
-  shape.lineTo(halfBeam, -halfL + 0.9);
+  shape.moveTo(-halfBeam * 0.88, -halfL);
+  shape.lineTo(halfBeam * 0.88, -halfL);
+  shape.lineTo(halfBeam, -halfL + 0.85);
   shape.lineTo(halfBeam, bowStart);
-  shape.quadraticCurveTo(halfBeam * 0.88, halfL * 0.72, 0, halfL); // sleek pointed bow
+  shape.quadraticCurveTo(halfBeam * 0.88, halfL * 0.72, 0, halfL);
   shape.quadraticCurveTo(-halfBeam * 0.88, halfL * 0.72, -halfBeam, bowStart);
-  shape.lineTo(-halfBeam, -halfL + 0.9);
+  shape.lineTo(-halfBeam, -halfL + 0.85);
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
@@ -28,7 +28,6 @@ function createBoatHullGeometry(
     bevelSize: 0.06,
     bevelSegments: 2,
   });
-  // Extrude is in XY with depth along +Z; rotate -90° around X so shape +Y becomes -Z (bow forward)
   geo.rotateX(-Math.PI / 2);
   return geo;
 }
@@ -46,166 +45,222 @@ const objectPlugin: ObjectPlugin = {
   maxSpeed: 28,
   soundClass: 'truck',
   tags: ['kapal', 'laut', 'perahu', 'ship', 'boat', 'cruise'],
-  description: 'Kapal laut modern dengan kabin anjungan, radar berputar, dan meriam haluan.',
-  build3D({ rig, bodyGroup, paintMat, darkSteel, glassMat }) {
-    // Red waterline keel (bottom hull)
-    const keelGeo = createBoatHullGeometry(7.35, 1.38, 0.42, 0.44);
-    const keel = shadow(new THREE.Mesh(keelGeo, mat('#b91c1c', 0.45, 0.12)));
+  description: 'Kapal patroli modern berdek jati, pagar haluan stainless, anjungan kaca miring, radar berputar, sekoci, dan meriam haluan.',
+  build3D({ rig, bodyGroup, paintMat, darkSteel }) {
+    const steelMat = mat('#cbd5e1', 0.18, 0.9);
+    const navyMat = mat('#0c4a6e', 0.34, 0.25);
+    const teakMat = mat('#92623a', 0.76, 0.04);
+    const bronzeMat = mat('#d97706', 0.26, 0.85);
+    const redHullMat = mat('#991b1b', 0.44, 0.12);
+    const darkGlass = mat('#0a1524', 0.06, 0.42, { transparent: true, opacity: 0.9 });
+
+    // Antifouling crimson waterline keel
+    const keel = shadow(new THREE.Mesh(createBoatHullGeometry(7.35, 1.38, 0.42, 0.44), redHullMat));
     keel.position.set(0, 0.04, 0);
     bodyGroup.add(keel);
 
-    // Main hull body (white/paintable freeboard)
-    const hullGeo = createBoatHullGeometry(7.65, 1.52, 0.78, 0.44);
-    const hull = shadow(new THREE.Mesh(hullGeo, paintMat));
+    // Flared freeboard main hull
+    const hull = shadow(new THREE.Mesh(createBoatHullGeometry(7.72, 1.54, 0.78, 0.44), paintMat));
     hull.position.set(0, 0.44, 0);
     bodyGroup.add(hull);
 
-    // Navy accent hull stripe along upper shear line
-    const stripeGeo = createBoatHullGeometry(7.68, 1.55, 0.16, 0.44);
-    const stripe = new THREE.Mesh(stripeGeo, mat('#0c4a6e', 0.35, 0.25));
+    // Deep navy sheer stripe + rubber rub-rail fender
+    const stripe = new THREE.Mesh(createBoatHullGeometry(7.76, 1.57, 0.15, 0.44), navyMat);
     stripe.position.set(0, 1.08, 0);
     bodyGroup.add(stripe);
+    const rubRail = new THREE.Mesh(createBoatHullGeometry(7.8, 1.6, 0.06, 0.44), mat('#111827', 0.85, 0.1));
+    rubRail.position.set(0, 1.21, 0);
+    bodyGroup.add(rubRail);
 
-    // Non-slip teak main deck inset
-    const deckGeo = createBoatHullGeometry(7.0, 1.32, 0.08, 0.42);
-    const deck = shadow(new THREE.Mesh(deckGeo, mat('#92623a', 0.78, 0.04)), false, true);
+    // Teak main deck + stern swim platform
+    const deck = shadow(new THREE.Mesh(createBoatHullGeometry(7.05, 1.34, 0.08, 0.42), teakMat), false, true);
     deck.position.set(0, 1.24, 0.08);
     bodyGroup.add(deck);
+    const swimPlatform = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.1, 0.65), teakMat));
+    swimPlatform.position.set(0, 0.56, 4.02);
+    bodyGroup.add(swimPlatform);
 
-    // Lower cabin superstructure
-    const lowerCabin = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.72, 2.9), paintMat));
-    lowerCabin.position.set(0, 1.66, 0.75);
+    // Lower deckhouse superstructure with beveled chamfer feel
+    const lowerCabin = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.72, 3.0), paintMat));
+    lowerCabin.position.set(0, 1.66, 0.74);
     bodyGroup.add(lowerCabin);
+    const lowerTrim = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.09, 3.1), navyMat);
+    lowerTrim.position.set(0, 2.02, 0.74);
+    bodyGroup.add(lowerTrim);
 
-    // Upper bridge house
-    const bridge = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.68, 1.75), paintMat));
-    bridge.position.set(0, 2.34, 0.32);
+    // Upper pilothouse bridge with angled panoramic armored glass
+    const bridge = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.68, 1.82), paintMat));
+    bridge.position.set(0, 2.38, 0.3);
     bodyGroup.add(bridge);
 
-    // Panoramic dark tinted bridge windows (forward + sides)
-    const winFront = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.36, 0.1), glassMat);
-    winFront.position.set(0, 2.42, -0.54);
+    const winFront = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.38, 0.07), darkGlass);
+    winFront.position.set(0, 2.46, -0.62);
+    winFront.rotation.x = -0.18;
     bodyGroup.add(winFront);
+    for (const mx of [-0.55, 0, 0.55]) {
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.085), darkSteel);
+      mul.position.set(mx, 2.46, -0.625);
+      mul.rotation.x = -0.18;
+      bodyGroup.add(mul);
+    }
 
     for (const s of [-1, 1]) {
-      const winSide = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.32, 1.35), glassMat);
-      winSide.position.set(s * 0.88, 2.42, 0.35);
+      // Side bridge windows & wing walkways
+      const winSide = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 1.4), darkGlass);
+      winSide.position.set(s * 0.92, 2.46, 0.34);
       bodyGroup.add(winSide);
+      const wingDeck = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 1.05), steelMat);
+      wingDeck.position.set(s * 1.04, 2.08, 0.25);
+      bodyGroup.add(wingDeck);
 
-      // Lower cabin portholes
-      for (const pz of [0.1, 0.85, 1.6]) {
-        const port = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.13, 0.13, 0.08, 10),
-          glassMat,
-        );
+      // Cabin framed portholes
+      for (const pz of [-0.08, 0.68, 1.44]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.025, 6, 12), steelMat);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(s * 1.1, 1.72, pz);
+        bodyGroup.add(ring);
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 12), darkGlass);
         port.rotation.z = Math.PI / 2;
-        port.position.set(s * 1.07, 1.72, pz);
+        port.position.set(s * 1.09, 1.72, pz);
         bodyGroup.add(port);
       }
 
-      // Stainless bow safety rail posts + bar
-      for (const rz of [-1.2, -1.9, -2.5]) {
-        const rx = s * (rz < -2.2 ? 0.68 : rz < -1.6 ? 1.1 : 1.32);
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 6), mat('#e2e8f0', 0.2, 0.85));
-        post.position.set(rx, 1.5, rz);
+      // Continuous stainless bow railing posts + curved handrail
+      const railPts: THREE.Vector3[] = [];
+      for (const [rz, rx] of [
+        [2.4, 1.38],
+        [0.4, 1.44],
+        [-1.3, 1.32],
+        [-2.2, 1.02],
+        [-3.0, 0.56],
+        [-3.55, 0.06],
+      ] as const) {
+        const p = new THREE.Vector3(s * rx, 1.7, rz);
+        railPts.push(p);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.44, 6), steelMat);
+        post.position.set(s * rx, 1.48, rz);
         bodyGroup.add(post);
       }
+      const railGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 14, 0.025, 6, false);
+      bodyGroup.add(new THREE.Mesh(railGeo, steelMat));
 
-      // Twin exhaust funnels at rear deck
-      const stack = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.72, 0.48), mat('#1e293b', 0.5, 0.55)));
-      stack.position.set(s * 0.58, 2.15, 2.15);
+      // Anchor pocket on bow sides
+      const anchor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.16), darkSteel);
+      anchor.position.set(s * 0.94, 0.96, -2.76);
+      anchor.rotation.y = s * -0.4;
+      bodyGroup.add(anchor);
+
+      // Twin sculpted exhaust funnels with red maritime band & hollow bore
+      const stack = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.78, 0.5), mat('#1e293b', 0.45, 0.6)));
+      stack.position.set(s * 0.58, 2.24, 2.15);
+      stack.rotation.x = 0.08;
       bodyGroup.add(stack);
-      const stackBand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.5), mat('#ef4444', 0.35, 0.2));
-      stackBand.position.set(s * 0.58, 2.38, 2.15);
-      bodyGroup.add(stackBand);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.52), mat('#dc2626', 0.3, 0.2));
+      band.position.set(s * 0.58, 2.48, 2.17);
+      band.rotation.x = 0.08;
+      bodyGroup.add(band);
+
+      // Orange rescue life-ring buoys mounted on cabin flanks
+      const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.068, 8, 14), mat('#f97316', 0.45, 0.05));
+      buoy.rotation.y = Math.PI / 2;
+      buoy.position.set(s * 1.13, 1.72, 1.9);
+      bodyGroup.add(buoy);
     }
 
-    // Bridge roof cap
-    const roof = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 1.98), mat('#0f172a', 0.4, 0.3)));
-    roof.position.set(0, 2.72, 0.28);
+    // Bridge brow cap + SATCOM dome + mast + rotating radar bar (rig.propellers[0])
+    const roof = shadow(new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.12, 2.02), mat('#0f172a', 0.38, 0.34)));
+    roof.position.set(0, 2.76, 0.28);
     bodyGroup.add(roof);
+    const satDome = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat('#f8fafc', 0.24, 0.12)));
+    satDome.position.set(-0.55, 2.98, 0.58);
+    bodyGroup.add(satDome);
 
-    // Radar mast + rotating bar (pushed to rig.propellers)
-    const mast = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 1.15, 8), mat('#cbd5e1', 0.28, 0.72)));
-    mast.position.set(0, 3.3, 0.38);
+    const mast = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.1, 1.18, 8), steelMat));
+    mast.position.set(0, 3.34, 0.34);
     bodyGroup.add(mast);
 
     const radarPivot = new THREE.Group();
-    radarPivot.position.set(0, 3.72, 0.38);
-    const radarBar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 0.18), mat('#f8fafc', 0.25, 0.5));
-    radarPivot.add(radarBar);
+    radarPivot.position.set(0, 3.74, 0.34);
+    radarPivot.add(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.11, 0.16), mat('#f8fafc', 0.22, 0.5)));
+    radarPivot.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.22), darkSteel));
     bodyGroup.add(radarPivot);
     rig.propellers.push(radarPivot);
 
-    // Glowing navigation lights: port red, starboard green, masthead white
+    // Port red, starboard green, masthead white nav lights + bow floodlight
     const navRed = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 8, 8),
+      new THREE.SphereGeometry(0.1, 8, 8),
       mat('#ef4444', 0.2, 0.1, { emissive: new THREE.Color('#ef4444'), emissiveIntensity: 1.5 }),
     );
-    navRed.position.set(-1.0, 2.74, -0.52);
+    navRed.position.set(-1.02, 2.78, -0.54);
     bodyGroup.add(navRed);
-
     const navGreen = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 8, 8),
+      new THREE.SphereGeometry(0.1, 8, 8),
       mat('#22c55e', 0.2, 0.1, { emissive: new THREE.Color('#22c55e'), emissiveIntensity: 1.5 }),
     );
-    navGreen.position.set(1.0, 2.74, -0.52);
+    navGreen.position.set(1.02, 2.78, -0.54);
     bodyGroup.add(navGreen);
-
     const mastLight = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 8, 8),
+      new THREE.SphereGeometry(0.11, 8, 8),
       mat('#fefce8', 0.2, 0.1, { emissive: new THREE.Color('#fef08a'), emissiveIntensity: 1.8 }),
     );
-    mastLight.position.set(0, 3.92, 0.38);
+    mastLight.position.set(0, 3.96, 0.34);
     bodyGroup.add(mastLight);
     rig.headlightMeshes.push(mastLight);
 
-    // Bow spotlight
     const bowLight = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.18, 0.12),
-      mat('#fffbe6', 0.2, 0.1, { emissive: new THREE.Color('#fff4cc'), emissiveIntensity: 0.6 }),
+      new THREE.BoxGeometry(0.42, 0.16, 0.1),
+      mat('#fffbe6', 0.18, 0.1, { emissive: new THREE.Color('#fff4cc'), emissiveIntensity: 0.7 }),
     );
-    bowLight.position.set(0, 2.78, -0.68);
+    bowLight.position.set(0, 2.84, -0.68);
     bodyGroup.add(bowLight);
     rig.headlightMeshes.push(bowLight);
 
-    // Bow-mounted Naval Cannon turret (matches Meriam Kapal weapon!)
-    const turretBase = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.36, 12), darkSteel));
+    // Modern stealth-angled twin-barrel naval bow turret
+    const turretBase = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.56, 0.32, 12), darkSteel));
     turretBase.position.set(0, 1.44, -2.02);
     bodyGroup.add(turretBase);
-
-    const turretDome = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.38, 0.86), mat('#334155', 0.38, 0.68)));
-    turretDome.position.set(0, 1.76, -2.0);
+    const turretDome = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 0.88), mat('#334155', 0.36, 0.72)));
+    turretDome.position.set(0, 1.74, -2.0);
     bodyGroup.add(turretDome);
-
+    const optics = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.22), darkGlass);
+    optics.position.set(0, 1.98, -2.06);
+    bodyGroup.add(optics);
     for (const bx of [-0.14, 0.14]) {
-      const barrel = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 1.55, 8), mat('#1e293b', 0.25, 0.85)));
+      const sleeve = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.55, 8), darkSteel));
+      sleeve.rotation.x = Math.PI / 2 - 0.12;
+      sleeve.position.set(bx, 1.79, -2.55);
+      bodyGroup.add(sleeve);
+      const barrel = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.55, 10), mat('#1e293b', 0.25, 0.85)));
       barrel.rotation.x = Math.PI / 2 - 0.12;
-      barrel.position.set(bx, 1.82, -2.92);
+      barrel.position.set(bx, 1.86, -3.05);
       bodyGroup.add(barrel);
     }
 
-    // Twin underwater stern propellers
-    for (const px of [-0.52, 0.52]) {
+    // Twin bronze 3-blade stern propellers (rig.propellers[1..2]) + rudders
+    for (const px of [-0.54, 0.54]) {
+      const rudder = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.32), redHullMat));
+      rudder.position.set(px, 0.24, 3.92);
+      bodyGroup.add(rudder);
+
       const propPivot = new THREE.Group();
-      propPivot.position.set(px, 0.22, 3.82);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 8), mat('#d97706', 0.3, 0.8));
+      propPivot.position.set(px, 0.22, 3.74);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.18, 8), bronzeMat);
       hub.rotation.x = Math.PI / 2;
       propPivot.add(hub);
-      const bladeA = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.04), mat('#d97706', 0.3, 0.8));
-      const bladeB = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 0.04), mat('#d97706', 0.3, 0.8));
-      propPivot.add(bladeA, bladeB);
+      for (let b = 0; b < 3; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.03), bronzeMat);
+        const a = (b / 3) * Math.PI * 2;
+        blade.position.set(Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0);
+        blade.rotation.z = a + Math.PI / 2;
+        propPivot.add(blade);
+      }
       bodyGroup.add(propPivot);
       rig.propellers.push(propPivot);
     }
 
-    // White life ring buoy on side cabin
-    const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 8, 16), mat('#f97316', 0.45, 0.05));
-    buoy.rotation.y = Math.PI / 2;
-    buoy.position.set(1.12, 1.72, 1.5);
-    bodyGroup.add(buoy);
-
-    addDecalPlate(rig, bodyGroup, 1.9, 0.45, new THREE.Vector3(1.56, 0.82, 0.35), Math.PI / 2);
+    addBadgePlate(bodyGroup, 'NAVY 07', 0.9, 0.22, new THREE.Vector3(1.56, 0.84, -0.55), Math.PI / 2, '#0c4a6e', '#f8fafc', '#dc2626');
+    addBadgePlate(bodyGroup, 'NAVY 07', 0.9, 0.22, new THREE.Vector3(-1.56, 0.84, -0.55), -Math.PI / 2, '#0c4a6e', '#f8fafc', '#dc2626');
+    addDecalPlate(rig, bodyGroup, 1.9, 0.45, new THREE.Vector3(1.58, 0.82, 0.65), Math.PI / 2);
   },
 };
 

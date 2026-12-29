@@ -233,8 +233,25 @@ export function resolveVehicleProfile(assetId: string): VehicleDynamicsProfile {
       return VEHICLE_DYNAMICS_PROFILES.tank;
     case 'gank_motor':
       return VEHICLE_DYNAMICS_PROFILES.bike;
+    case 'farm_tractor':
+    case 'heavy_tractor':
+      return {
+        ...VEHICLE_DYNAMICS_PROFILES.truck,
+        wheelRadius: 0.68,
+        idleVibM: 0.016,
+        idleVibFreq: 14,
+        roadChatterM: 0.04,
+        springK: 28,
+        damping: 6.8,
+        maxPitchRad: 0.14,
+        maxRollRad: 0.15,
+      };
     case 'cargo_trailer':
-      return VEHICLE_DYNAMICS_PROFILES.trailer;
+    case 'farm_trailer':
+      return {
+        ...VEHICLE_DYNAMICS_PROFILES.trailer,
+        wheelRadius: assetId === 'farm_trailer' ? 0.44 : 0.48,
+      };
     default:
       return VEHICLE_DYNAMICS_PROFILES.sedan;
   }
