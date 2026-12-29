@@ -739,6 +739,49 @@ export function BattleControls({
             )}
           </div>
 
+          {/* Kontrol Hero: Auto (konten YouTube) vs Manual (main sendiri) */}
+          <div className="space-y-1">
+            <div className="grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                aria-pressed={!battle.manualControl}
+                title="Mode Auto untuk konten YouTube: AI menggerakkan & menembak hero otomatis"
+                onClick={() => onUpdate({ manualControl: false })}
+                className={`py-1 rounded text-[9.5px] font-bold border cursor-pointer transition-colors ${
+                  !battle.manualControl
+                    ? 'bg-amber-500 text-slate-950 border-amber-300'
+                    : 'bg-slate-900/85 text-slate-300 border-slate-700/60 hover:bg-slate-800'
+                }`}
+              >
+                Auto (YT)
+              </button>
+              <button
+                type="button"
+                aria-pressed={Boolean(battle.manualControl)}
+                title="Mode Manual: main sendiri pakai WASD/Panah, Space lompat/terbang, E tembak"
+                onClick={() =>
+                  onUpdate({
+                    manualControl: true,
+                    autoDirector: false,
+                    cameraPreset: activeCam === 'sniper' ? 'sniper' : 'follow',
+                  })
+                }
+                className={`py-1 rounded text-[9.5px] font-bold border cursor-pointer transition-colors ${
+                  battle.manualControl
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-300'
+                    : 'bg-slate-900/85 text-slate-300 border-slate-700/60 hover:bg-slate-800'
+                }`}
+              >
+                Manual (Main)
+              </button>
+            </div>
+            {battle.manualControl && (
+              <p className="text-[9px] text-emerald-200/90 text-center leading-tight">
+                WASD/Panah gerak · Space lompat/terbang · E tembak · R repair
+              </p>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={battle.active ? onStopBattle : onStartBattle}

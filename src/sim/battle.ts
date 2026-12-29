@@ -100,6 +100,7 @@ export interface BattleSettings {
   gankCount: number;
   fireRateMult: number;
   battleMode?: BattleMode;
+  manualControl?: boolean;
   autoDirector?: boolean;
   waveMode?: boolean;
   waveNumber?: number;
@@ -138,6 +139,7 @@ export const DEFAULT_BATTLE_SETTINGS: BattleSettings = {
   gankCount: 3,
   fireRateMult: 1.0,
   battleMode: 'ffa',
+  manualControl: false,
   autoDirector: false,
   waveMode: false,
   waveNumber: 1,

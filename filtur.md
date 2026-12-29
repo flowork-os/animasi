@@ -339,3 +339,42 @@ Ini fitur/kapabilitas yang **terverifikasi belum ada** di kode saat ini:
 ### E. Dipindahkan dari `ROADMAP.md` Lama (Belum Dieksekusi)
 - [ ] **Deploy Static ke Cloudflare Pages**: Publikasi langsung dari repo GitHub (`npm run build` → `dist/`) dengan HTTPS gratis, domain kustom, dan auto-deploy lintas OS tanpa server backend.
 
+### F. Migrasi Audio Hybrid Pengganti TTS (Dipindahkan dari `ROADMAP.md`)
+Tujuan: mengganti suara edukasi statis yang sebelumnya memakai TTS browser (`window.speechSynthesis`) menjadi **file audio asli** di `public/sfx/edu/` agar **100% ikut terekam** ke video Shorts (`9:16`) dan YouTube (`16:9`) lewat Web Audio `MediaRecorder`, **tanpa** menghilangkan fleksibilitas TTS untuk teks dinamis. *(Daftar lengkap titik TTS ada di `TTS_VOICE_LIST.md`.)*
+
+- **Arsitektur Hybrid Audio (Modular + Stitching + Pengecualian TTS):**
+  - Semua suara statis diputar dari `public/sfx/edu/` (`AudioBufferSourceNode` → `limiter` → `recordDest`).
+  - Kombinasi kalimat dirangkai berurutan (*audio stitching*, jeda ±80–120 ms) agar hemat file dan mudah diperluas.
+  - TTS khusus input bebas pengguna yang tidak mungkin di-cache statis (kata utuh selesai dieja & nama ulang tahun kustom).
+- **Fase 1 — Fondasi Katalog & Audio Stitching:**
+  - [x] Katalog sumber data tunggal `src/sim/eduVoiceCatalog.ts` (`clip` | `hybrid` | `tts-only`).
+  - [x] Perluasan folder standar di `src/sim/sfxLibrary.ts` (`ALL_SFX_FOLDERS`) & `scripts/sync-sfx.mjs`: `edu/kendaraan_{en,id}/<assetId>`, `edu/frasa_{en,id}/<key>`, `edu/ultah_generik_{en,id}`, serta pemanfaatan penuh `huruf_*`, `phonics_en`, `angka_*`, `bentuk_*`, `warna_*`, `hewan`, `pujian_*`, `cta_short_*`, `ultah_*`.
+  - [x] Helper terpusat di `src/engine/audio.ts`: `playEduCue()` dan `playEduSequence({ gapMs })`.
+- **Fase 2 — Sambungan Titik Suara & Rangkaian Klip:**
+  - [x] Angka `1–20` (`number_block` & Counting Physics Drop) → `playNumberVoice()`.
+  - [x] Bentuk (`Shape`) → `playShapeVoice()` dengan bahasa aktif (`en`/`id`).
+  - [x] Color Tunnel & Live Focus Card (*stitching* `[warna]` + `[kendaraan]`).
+  - [x] Color Sorting Garage (*stitching* `[warna]` + frasa garasi).
+  - [x] Kuis *"Find It!"* (*stitching* frasa pembuka + target, jawaban benar → `edu/pujian_{en,id}`).
+  - [x] Mini-Story 3 Babak (*Rescue Mode*) → `edu/frasa_{en,id}/rescue_1..3`.
+  - [x] CTA akhir pesta ulang tahun → `edu/cta_short_{en,id}`.
+- **Fase 3 — Aturan Pengecualian TTS & Rekam Aman:**
+  - [x] Kata utuh selesai dieja (input bebas) tetap pakai TTS; huruf per huruf prioritas file audio.
+  - [x] Ucapan ulang tahun kustom mode *Hybrid* (`edu/ultah_generik_*` + fallback TTS untuk nama).
+  - [x] Toggle **Rekam Aman (No-TTS)** (`Modals.tsx`, `audio.ts`).
+- **Fase 4 — Generator Audio Otomatis:**
+  - [x] `scripts/generate-sfx-ai.mjs` membaca langsung dari `eduVoiceCatalog` (`--mode`, `--group`, `--lang`, `--dry-run`, idempotent & auto-sync).
+  - [x] Seluruh **222 file MP3 edukasi Neural TTS** selesai dibuat via `scripts/generate-sfx-free.mjs` (`en-US-AnaNeural` & `id-ID-GadisNeural`, di-trim & dinormalisasi dengan `ffmpeg`) → total **235 file / 223 folder** di `public/sfx/` tersinkron di `public/sfx/manifest.json`.
+  - [ ] *(Opsional)* Bahasa tambahan: `es`, `de`, `fr`, `pt`.
+- **Fase 5 — Verifikasi & Kontrol Kualitas:**
+  - [x] Unit test `node:test` (`src/sim/eduVoiceCatalog.test.ts`).
+  - [x] Pembaruan `TTS_VOICE_LIST.md` & `filtur.md`.
+  - [ ] Uji rekam video Shorts (`9:16`) dan YouTube (`16:9`) secara manual di studio untuk keseimbangan volume & jeda *stitching*.
+
+### G. 4 Tank Tempur Utama Realistis (MBT)
+- [x] Kit geometri & material bersama `src/engine/realisticTankParts.ts` (tekstur armor bump/roughness, rantai track *closed-loop*, road wheel ganda, sprocket bergigi, smoke launcher, rak bustle, meriam ber-*bore evacuator* & thermal bands, RWS CROWS, optik komandan, lampu pelindung).
+- [x] 4 plugin kendaraan baru (total sekarang **67 plugin objek**, **33 aktor utama & senjata unik**, `Tank Mini` tetap utuh):
+  - **M1A2 Abrams** (`tank_abrams`) — senjata `abrams_apfsds` (`Meriam 120mm APFSDS`).
+  - **Leopard 2A7+** (`tank_leopard`) — senjata `leopard_l55` (`Meriam L/55 Precision`).
+  - **T-90M Proryv** (`tank_t90`) — senjata `t90_atgm` (`Meriam 125mm & ATGM`).
+  - **Merkava Mk.4M** (`tank_merkava`) — senjata `merkava_he` (`Meriam 120mm HEAT-MP`).

@@ -3573,6 +3573,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           entry.rig.bodyGroup.scale.set(1, 1, 1);
           entry.rig.bodyGroup.rotation.set(0, 0, 0);
           updateRigColor(entry.rig, entry.meta.color);
+          const bag = battleAgentMap.get(targetId);
+          if (bag && bag.respawnAt === null) {
+            bag.hp = 1.0;
+          }
           realisticVfx.emitMist(entry.rig.root.position, '#bae6fd', 6, 1.15);
           propsRef.current.audioEngine.playPop();
           propsRef.current.onToast(`${entry.meta.name} diperbaiki 100%!`);
@@ -3601,6 +3605,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           const lastFired = weaponCooldownMap.get(targetId) ?? -99;
           if (!canFireWeapon(lastFired, clockElapsed, spec)) return;
           weaponCooldownMap.set(targetId, clockElapsed);
+          if (curP.battleSettings?.active && targetId === (activeControlId ?? curP.selectedId)) {
+            battleHeroLastShotAt = clockElapsed;
+          }
 
           const dyn = dynMap.get(targetId);
           const origin = {
@@ -3703,11 +3710,12 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               if (isBattleCombatant(hitEntry.meta)) {
                 const bag = battleAgentMap.get(hitId);
                 if (bag && bag.respawnAt === null) {
-                  const hpScale = isMonsterAsset(hitEntry.meta)
+                  const baseHpScale = isMonsterAsset(hitEntry.meta)
                     ? BATTLE_MONSTER_MAX_HP_SCALE
                     : isGankMotorAsset(hitEntry.meta)
                       ? BATTLE_GANK_MAX_HP_SCALE
-                      : undefined;
+                      : 1;
+                  const hpScale = baseHpScale === 1 ? undefined : baseHpScale;
                   const res = applyBattleDamage(
                     bag.hp,
                     false,
@@ -3722,9 +3730,12 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   if (res.justKo) {
                     realisticVfx.emitExplosionPlume(endPt);
                     curP.audioEngine.playExplosion(0.62, { priority: true, distanceScale: 1 });
+                    curP.onHeroHitMarker?.('kill');
                     if (isMonsterAsset(hitEntry.meta)) battleStats.monsterKos += 1;
                     else if (isGankMotorAsset(hitEntry.meta)) battleStats.gankKos += 1;
                     else battleStats.heroKos += 1;
+                  } else {
+                    curP.onHeroHitMarker?.('hit');
                   }
                 }
               } else if (hitEntry.meta.interaction === 'vehicle' || hitEntry.meta.interaction === 'aircraft') {
@@ -7267,11 +7278,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           };
 
           const getHpScale = (targetMeta: SceneObject, targetId: string): number | undefined => {
-            if (targetMeta.isBoss) return BATTLE_BOSS_MAX_HP_SCALE;
-            if (isMonsterAsset(targetMeta)) return BATTLE_MONSTER_MAX_HP_SCALE;
-            if (isGankMotorAsset(targetMeta)) return BATTLE_GANK_MAX_HP_SCALE;
             if (targetId === heroId) return undefined;
-            return 1;
+            return targetMeta.isBoss
+              ? BATTLE_BOSS_MAX_HP_SCALE
+              : isMonsterAsset(targetMeta)
+                ? BATTLE_MONSTER_MAX_HP_SCALE
+                : isGankMotorAsset(targetMeta)
+                  ? BATTLE_GANK_MAX_HP_SCALE
+                  : 1;
           };
 
           const detonateExplosiveBarrel = (barrelId: string, shooterId: string, depth = 0) => {
@@ -7704,6 +7718,22 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               if (isMonster) monsterAliveCount += 1;
               else if (isGank) gankAliveCount += 1;
               else rivalAliveCount += 1;
+            }
+
+            // In Manual Battle Mode, let the player drive & shoot the hero themselves.
+            if (isHero && battleCfg.manualControl) {
+              const manualSpec = heroSniperActive
+                ? {
+                    ...SNIPER_WEAPON,
+                    assetId: entry.meta.assetId,
+                    vehicleName: entry.meta.name,
+                    muzzleOffsetY: getWeaponForAsset(entry.meta.assetId).muzzleOffsetY,
+                    muzzleOffsetForward: getWeaponForAsset(entry.meta.assetId).muzzleOffsetForward,
+                  }
+                : getWeaponForObject(entry.meta);
+              battleHeroWeaponId = manualSpec.weaponId;
+              battleHeroCooldownSec = manualSpec.cooldownSec;
+              continue;
             }
 
             if (clockElapsed >= agent.strafeSwitchAt) {
@@ -8981,7 +9011,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         let activeBasePitch = 0;
         let activeBaseRoll = 0;
 
-        if (!spellingActiveNow && !battleActiveNow && cur.mode === 'play' && activeEntry) {
+        const manualBattleActive = Boolean(battleActiveNow && battleCfg?.manualControl);
+        const heroBattleRespawning =
+          manualBattleActive && activeEntry ? battleAgentMap.get(activeEntry.meta.id)?.respawnAt !== null : false;
+        if (!spellingActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
           const isAircraft = activeEntry.meta.interaction === 'aircraft';
           const isCharacter = activeEntry.meta.interaction === 'character';
           const isVehicle = activeEntry.meta.interaction === 'vehicle';
@@ -9938,12 +9971,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               lookPtX = aimPt.x;
               lookPtY = aimPt.y;
               lookPtZ = aimPt.z;
-              // Smoothly align hero facing straight onto the sniper aim point without sudden snap jitter
-              const targetHeroYaw = Math.atan2(-dx, -dz);
-              let dyaw = targetHeroYaw - battleHeroEntry.rig.root.rotation.y;
-              while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-              while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-              battleHeroEntry.rig.root.rotation.y += dyaw * (1 - Math.exp(-16 * dt));
+              // Smoothly align hero facing straight onto the sniper aim point in Auto mode
+              if (!battleCfg?.manualControl) {
+                const targetHeroYaw = Math.atan2(-dx, -dz);
+                let dyaw = targetHeroYaw - battleHeroEntry.rig.root.rotation.y;
+                while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+                while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+                battleHeroEntry.rig.root.rotation.y += dyaw * (1 - Math.exp(-16 * dt));
+              }
             }
             _camDesired.set(
               fp.x - aimDirX * 0.45,

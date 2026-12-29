@@ -3933,7 +3933,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         <QuizHUD quiz={quiz} lang={spelling.voiceLang} shortMode={recordAspect === '9:16'} />
       )}
 
-      {/* Battle Top Status HUD (custom username, HP bar, KO kills) + icon-only controls + Sniper crosshair */}
+      {/* Battle Top Status HUD */}
       {mode === 'play' && battleSettings.active && battleHud && (
         <>
           <BattleGameHud
