@@ -383,3 +383,86 @@ export function getBoardingPromptEn(
   return null;
 }
 
+const CHARACTER_BASE_NAMES: Record<string, string> = {
+  citizen: 'Superhero Petir',
+  robot_unit: 'RoboCop Cyber',
+  roblox_avatar: 'Karakter Roblox',
+  ninja_unit: 'Ninja Katana',
+  monster_titan: 'Monster Raksasa',
+  satria_bintang: 'Satria Bintang',
+  penjaga_lampion: 'Penjaga Lampion',
+  penjelajah_aurora: 'Penjelajah Aurora',
+  siluman_rubah: 'Kitsune Cahaya',
+};
+
+const LEGACY_GENERIC_NAME_RE = /^(?:warga|robot|karakter|citizen)\s*(?:#\s*(\d+)|\s+(\d+))?$/i;
+
+/**
+ * Normalizes legacy placeholder names (e.g. "Warga #1", "Robot #4", "Warga Sakura")
+ * into proper character names so Automatic dropdowns and pickers always stay accurate
+ * even when loading older autosaved maps from localStorage.
+ */
+export function formatActorDisplayName(
+  obj: Pick<SceneObject, 'assetId' | 'name'>,
+): string {
+  const raw = (obj.name ?? '').trim();
+  const base = CHARACTER_BASE_NAMES[obj.assetId];
+  if (!base) return raw || obj.assetId;
+  if (!raw) return base;
+
+  const match = raw.match(LEGACY_GENERIC_NAME_RE);
+  if (match) {
+    const num = match[1] ?? match[2];
+    return num ? `${base} #${num}` : base;
+  }
+  if (/^warga\s+/i.test(raw)) {
+    const suffix = raw.replace(/^warga\s+/i, '').trim();
+    return suffix ? `${base} ${suffix}` : base;
+  }
+  return raw;
+}
+
+export type CleanAutoSubMode = 'shapes' | 'az' | 'quiz';
+
+/**
+ * Non-destructively hides distracting scene objects during focused Automatic modes:
+ * - 'shapes': keeps ONLY 3D shape_block objects + the active runner actor.
+ * - 'az': keeps ONLY letter_block objects + the active runner actor.
+ * - 'quiz' (Find It!): keeps ONLY valid quiz target objects (letters, numbers, shapes, animals) + the active runner actor.
+ * Returns the original array reference unchanged when no filter applies.
+ */
+export function filterCleanAutoModeObjects<
+  T extends Pick<SceneObject, 'id' | 'assetId' | 'interaction' | 'visible'>,
+>(
+  objects: T[],
+  autoSub: string | null | undefined,
+  activeRunnerId?: string | null,
+): T[] {
+  if (autoSub !== 'shapes' && autoSub !== 'az' && autoSub !== 'quiz') {
+    return objects;
+  }
+
+  let changed = false;
+  const result = objects.map((obj) => {
+    const isRunner = Boolean(activeRunnerId && obj.id === activeRunnerId);
+    const keep =
+      isRunner ||
+      (autoSub === 'shapes'
+        ? obj.assetId === 'shape_block'
+        : autoSub === 'az'
+          ? obj.assetId === 'letter_block'
+          : obj.assetId === 'letter_block' ||
+            obj.assetId === 'number_block' ||
+            obj.assetId === 'shape_block' ||
+            obj.interaction === 'animal');
+
+    const nextVisible = keep ? obj.visible : false;
+    if (nextVisible !== obj.visible) {
+      changed = true;
+      return { ...obj, visible: nextVisible };
+    }
+    return obj;
+  });
+
+  return changed ? result : objects;
+}

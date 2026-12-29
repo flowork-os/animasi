@@ -1,5 +1,38 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T06:36:32.896Z",
-  "tracks": []
+  "generatedAt": "2026-12-29T18:09:51.562Z",
+  "tracks": [
+    {
+      "id": "folder:Circuit Cold.mp3",
+      "file": "Circuit Cold.mp3",
+      "name": "Circuit Cold",
+      "url": "/music/Circuit%20Cold.mp3",
+      "format": "mp3",
+      "sizeBytes": 5188177
+    },
+    {
+      "id": "folder:I'm Still a Human Hand.mp3",
+      "file": "I'm Still a Human Hand.mp3",
+      "name": "I'm Still a Human Hand",
+      "url": "/music/I'm%20Still%20a%20Human%20Hand.mp3",
+      "format": "mp3",
+      "sizeBytes": 4929835
+    },
+    {
+      "id": "folder:Reaching Through the Circuit.mp3",
+      "file": "Reaching Through the Circuit.mp3",
+      "name": "Reaching Through the Circuit",
+      "url": "/music/Reaching%20Through%20the%20Circuit.mp3",
+      "format": "mp3",
+      "sizeBytes": 4893503
+    },
+    {
+      "id": "folder:Still Asking Why.mp3",
+      "file": "Still Asking Why.mp3",
+      "name": "Still Asking Why",
+      "url": "/music/Still%20Asking%20Why.mp3",
+      "format": "mp3",
+      "sizeBytes": 5357613
+    }
+  ]
 }

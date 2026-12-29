@@ -8,6 +8,7 @@ import {
   Gamepad2,
   GripHorizontal,
   HelpCircle,
+  Map as MapIcon,
   MapPin,
   Pause,
   Play,
@@ -21,10 +22,13 @@ import {
   Trash2,
   Type,
   Undo2,
+  UserRound,
   Video,
 } from 'lucide-react';
-import type { QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
+import type { MapPresetId, QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
 import { BATTLE_ZONES, type BattleSettings, type BattleZoneId } from '../sim/battle.ts';
+import { ASSET_CATALOG, MAP_PRESETS } from '../sim/catalog.ts';
+import { formatActorDisplayName } from '../sim/actorModes.ts';
 import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls, BattleRecordControls } from './BattlePanel.tsx';
@@ -138,7 +142,7 @@ const AUTO_EDU_SUB_TABS: Array<{
     title: 'Tour Otomatis Balok A sampai Z',
     icon: Route,
     activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
-    hint: 'Pilih kendaraan/pesawat/karakter lalu klik Mulai Auto A→Z — langsung Play.',
+    hint: 'Map otomatis bersih — hanya menampilkan huruf A–Z & objek utama.',
   },
   {
     id: 'shapes',
@@ -146,7 +150,7 @@ const AUTO_EDU_SUB_TABS: Array<{
     title: 'Shape Tour 10 Bentuk 3D',
     icon: Shapes,
     activeClass: 'bg-fuchsia-500/25 text-fuchsia-100 border-fuchsia-400/80',
-    hint: 'Pilih kendaraan/pesawat/karakter lalu klik Mulai Shape Tour — langsung Play.',
+    hint: 'Map otomatis bersih — hanya menampilkan objek 3D Shape & objek utama.',
   },
   {
     id: 'quiz',
@@ -154,7 +158,7 @@ const AUTO_EDU_SUB_TABS: Array<{
     title: 'Kuis Interaktif Find It!',
     icon: HelpCircle,
     activeClass: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/80',
-    hint: 'Mulai kuis cari objek & warna secara otomatis dengan suara EN/ID.',
+    hint: 'Map otomatis bersih — hanya menampilkan objek kuis edukasi & objek utama.',
   },
 ];
 
@@ -162,7 +166,7 @@ const AUTO_SUB_TABS = [...AUTO_ACTION_SUB_TABS, ...AUTO_EDU_SUB_TABS];
 
 const VALID_AUTO_SUBS = new Set<string>(AUTO_SUB_TABS.map((t) => t.id));
 
-function loadSavedModeState(): SavedModeState {
+export function loadSavedModeState(): SavedModeState {
   try {
     const raw = localStorage.getItem(MODE_STORAGE_KEY);
     if (!raw) return DEFAULT_MODE_STATE;
@@ -245,6 +249,12 @@ interface RunPanelProps {
   onStartConvoyEscape?: () => void;
   onStartMeleeDuel?: () => void;
   onOpenHighlightReel?: () => void;
+  onModeChange?: (main: StudioMainMode, sub: StudioSubMode) => void;
+  currentMapPresetId?: MapPresetId;
+  onLoadPreset?: (id: MapPresetId) => void;
+  battleHeroId?: string | null;
+  onSelectBattleHero?: (id: string) => void;
+  onSpawnBattleHero?: (assetId: string) => void;
 }
 
 export function RunPanel({
@@ -306,6 +316,12 @@ export function RunPanel({
   onStartConvoyEscape,
   onStartMeleeDuel,
   onOpenHighlightReel,
+  onModeChange,
+  currentMapPresetId,
+  onLoadPreset,
+  battleHeroId,
+  onSelectBattleHero,
+  onSpawnBattleHero,
 }: RunPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [modeState, setModeState] = useState<SavedModeState>(loadSavedModeState);
@@ -335,6 +351,7 @@ export function RunPanel({
     setCollapsed(false);
     persistModeState(nextState);
     const nextSub = nextMain === 'manual' ? nextState.manualSub : nextState.autoSub;
+    onModeChange?.(nextMain, nextSub);
     syncBattleControlFor(nextMain, nextSub);
   };
 
@@ -346,6 +363,7 @@ export function RunPanel({
     setModeState(nextState);
     setCollapsed(false);
     persistModeState(nextState);
+    onModeChange?.(nextMain, nextSub);
     syncBattleControlFor(nextMain, nextSub);
   };
 
@@ -428,6 +446,82 @@ export function RunPanel({
         </select>
       </div>
     ) : null;
+
+  const renderMapPicker = () =>
+    onLoadPreset ? (
+      <div className="space-y-1">
+        <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-sky-300">
+          <MapIcon className="w-3 h-3" />
+          <span>Peta</span>
+        </div>
+        <select
+          value={currentMapPresetId ?? ''}
+          onChange={(e) => {
+            if (e.target.value) onLoadPreset(e.target.value as MapPresetId);
+          }}
+          aria-label="Pilih Peta"
+          className="w-full px-2 py-1.5 rounded bg-slate-900 border border-sky-400/45 text-[10.5px] font-semibold text-slate-100 focus:outline-none focus:border-sky-300 cursor-pointer"
+        >
+          {MAP_PRESETS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    ) : null;
+
+  const renderBattleHeroPicker = () => {
+    const sceneChars = (tourActors ?? []).filter((o) => o.interaction === 'character');
+    const catalogChars = ASSET_CATALOG.filter((item) => item.category === 'karakter');
+    const currentVal =
+      battleHeroId && sceneChars.some((o) => o.id === battleHeroId) ? battleHeroId : '';
+    if (!onSelectBattleHero && !onSpawnBattleHero) return null;
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+          <UserRound className="w-3 h-3" />
+          <span>Pilih Karakter Utama</span>
+        </div>
+        <select
+          value={currentVal}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (!val) return;
+            if (val.startsWith('spawn:')) {
+              onSpawnBattleHero?.(val.slice('spawn:'.length));
+            } else {
+              onSelectBattleHero?.(val);
+            }
+          }}
+          aria-label="Pilih Karakter Utama Mode Tempur"
+          className="w-full px-2 py-1.5 rounded bg-slate-900 border border-emerald-400/45 text-[10.5px] font-semibold text-slate-100 focus:outline-none focus:border-emerald-300 cursor-pointer"
+        >
+          {!currentVal && (
+            <option value="">-- Pilih Karakter Hero --</option>
+          )}
+          {catalogChars.length > 0 && onSpawnBattleHero && (
+            <optgroup label="Tambah Karakter Baru">
+              {catalogChars.map((item) => (
+                <option key={`spawn-${item.id}`} value={`spawn:${item.id}`}>
+                  + {item.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {sceneChars.length > 0 && onSelectBattleHero && (
+            <optgroup label="Karakter di Peta">
+              {sceneChars.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {formatActorDisplayName(o)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </div>
+    );
+  };
 
   return (
     <section
@@ -602,7 +696,11 @@ export function RunPanel({
       </div>
 
       {!collapsed && (
-        <div className="p-2.5 space-y-2.5 max-h-[calc(100vh-345px)] overflow-y-auto studio-scroll">
+        <div
+          className={`p-2.5 space-y-2.5 overflow-y-auto studio-scroll ${
+            mainMode === 'auto' ? 'max-h-[calc(100vh-240px)]' : 'max-h-[calc(100vh-345px)]'
+          }`}
+        >
           {/* Shared Mode View strip mandatory on EVERY Automatic sub-mode (default: Ikuti) */}
           {mainMode === 'auto' && onChangeAutoView && (
             <div className="space-y-1.5 rounded-lg bg-slate-950/65 border border-sky-500/30 p-1.5">
@@ -686,6 +784,9 @@ export function RunPanel({
             {currentMeta.hint}
           </p>
 
+          {/* Shared Map Preset picker visible in EVERY mode (Manual & Automatic) */}
+          {renderMapPicker()}
+
           {/* Shared Objek Utama picker for EVERY Automatic sub-mode EXCEPT Tempur (pick vehicle/tractor/aircraft or character) */}
           {mainMode === 'auto' &&
             activeTab !== 'battle' &&
@@ -742,7 +843,7 @@ export function RunPanel({
                       <optgroup label="Karakter">
                         {selectableCharacters.map((o) => (
                           <option key={o.id} value={o.id}>
-                            {o.name}
+                            {formatActorDisplayName(o)}
                           </option>
                         ))}
                       </optgroup>
@@ -809,6 +910,7 @@ export function RunPanel({
           {/* TAB 2: MODE TEMPUR */}
           {activeTab === 'battle' && (
             <div className="space-y-2">
+              {renderBattleHeroPicker()}
               {renderWeaponPicker()}
               {battle && onBattleUpdate && onStartBattle && onStopBattle && onUseRobloxHero && onSpawnRival && (
                 <BattleControls

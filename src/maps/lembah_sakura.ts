@@ -127,7 +127,7 @@ const lembahSakuraMap: StandardMapPlugin = {
       }),
       spawnObj('roblox_avatar', { x: 9, y: 0, z: -28 }, {
         id: 'sakura_hero_1',
-        name: 'Warga Sakura',
+        name: 'Roblox Sakura',
         color: '#f9a8d4',
       }),
       spawnObj('light_jet', { x: -18, y: 20, z: -38 }, {

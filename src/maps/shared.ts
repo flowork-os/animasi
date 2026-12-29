@@ -295,9 +295,10 @@ export function populateStandardMapProps(
   const shirtColors = ['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#ec4899', '#a855f7', '#f97316', '#06b6d4'];
   generateMapWideScatterPoints(12, mapSize, seedBase + 521, 12).forEach((pt, i) => {
     const spot = findClearPropSpot(pt.x, pt.z, 1.5);
+    const isRobot = i % 4 === 0;
     list.push(
-      spawnObj(i % 4 === 0 ? 'robot_unit' : 'citizen', { x: spot.x, y: 0, z: spot.z }, {
-        name: i % 4 === 0 ? `Robot #${i + 1}` : `Warga #${i + 1}`,
+      spawnObj(isRobot ? 'robot_unit' : 'citizen', { x: spot.x, y: 0, z: spot.z }, {
+        name: isRobot ? `RoboCop Cyber #${i + 1}` : `Superhero Petir #${i + 1}`,
         color: shirtColors[i % shirtColors.length],
         rotationY: (i * 0.8) % (Math.PI * 2),
       }),
@@ -519,9 +520,10 @@ export function enrichKidsPreset(
 
   generateMapWideScatterPoints(12, terrain.size, Math.round(trackRx * 31 + trackRz * 17), 9).forEach((pt, i) => {
     const spot = findClearSpot(pt.x, pt.z, 1.6);
+    const isRobot = i % 3 === 0;
     objs.push(
-      spawnObj(i % 3 === 0 ? 'robot_unit' : 'citizen', { x: spot.x, y: bilinearHeight(terrain, spot.x, spot.z), z: spot.z }, {
-        name: `Warga #${i + 1}`,
+      spawnObj(isRobot ? 'robot_unit' : 'citizen', { x: spot.x, y: bilinearHeight(terrain, spot.x, spot.z), z: spot.z }, {
+        name: isRobot ? `RoboCop Cyber #${i + 1}` : `Superhero Petir #${i + 1}`,
         color: RAINBOW_HEX[(i + 2) % RAINBOW_HEX.length],
         rotationY: (i * 0.9) % (Math.PI * 2),
       }),

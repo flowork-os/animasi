@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { QuizState, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
 import { filterKidsSafeWords } from '../sim/edu.ts';
+import { formatActorDisplayName } from '../sim/actorModes.ts';
 
 export interface SpellingHudState {
   word: string;
@@ -138,7 +139,7 @@ export function SpellingControls({
             <optgroup label="Karakter">
               {selectableCharacters.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.name}
+                  {formatActorDisplayName(o)}
                 </option>
               ))}
             </optgroup>

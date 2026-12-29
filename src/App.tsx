@@ -97,7 +97,13 @@ import {
 import { applyVehicleRole } from './sim/traffic.ts';
 import { HeaderBar } from './components/HeaderBar.tsx';
 import { TopRightControls } from './components/TopRightControls.tsx';
-import { RunPanel, type AutoViewMode } from './components/RunPanel.tsx';
+import {
+  RunPanel,
+  loadSavedModeState,
+  type AutoViewMode,
+  type StudioMainMode,
+  type StudioSubMode,
+} from './components/RunPanel.tsx';
 import { EditorDock } from './components/EditorDock.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
 import { DriveHUD } from './components/DriveHUD.tsx';
@@ -195,6 +201,8 @@ import {
 } from './sim/battle.ts';
 import {
   computeEliminationRaceWaypoints,
+  filterCleanAutoModeObjects,
+  formatActorDisplayName,
   getBoardingPromptEn,
   isPrimaryRoleEligible,
   pickFallbackMainActor,
@@ -714,6 +722,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     lastResult: null,
   });
   const [runPanelPos, setRunPanelPos] = useState({ x: 12, y: 76 });
+  const [studioModeState, setStudioModeState] = useState<{ main: StudioMainMode; sub: StudioSubMode }>(() => {
+    const saved = loadSavedModeState();
+    return { main: saved.main, sub: saved.main === 'auto' ? saved.autoSub : saved.manualSub };
+  });
+  const studioMainMode = studioModeState.main;
+  const studioSubMode = studioModeState.sub;
   const [visibility, setVisibility] = useState<PanelVisibility>(DEFAULT_VISIBILITY);
   const [uiHidden, setUiHidden] = useState(false);
 
@@ -1670,6 +1684,22 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     return pickFallbackMainActor(objects);
   }, [objects, selectedObj]);
 
+  const activeAutoRunner = useMemo(
+    () => resolveTourMainActor(objects, spelling.tourActorId) ?? trackTargetObj,
+    [objects, spelling.tourActorId, trackTargetObj],
+  );
+
+  // Non-destructive scene cleanliness for focused Automatic sub-modes (Shape, A→Z, Find It!)
+  const displayObjects = useMemo(
+    () =>
+      filterCleanAutoModeObjects(
+        objects,
+        studioMainMode === 'auto' ? studioSubMode : null,
+        activeAutoRunner?.id ?? null,
+      ),
+    [objects, studioMainMode, studioSubMode, activeAutoRunner?.id],
+  );
+
   // Terrain handlers
   const handleTerrainChange = useCallback((next: TerrainState) => {
     setTerrain((prev) => {
@@ -2279,6 +2309,43 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     }, 120);
     showToast('Ninja Katana ditambahkan sebagai Utama! Mode Tempur siap.');
   }, [objects, terrain, showToast]);
+
+  const handleSelectBattleHero = useCallback(
+    (id: string) => {
+      const target = objects.find((o) => o.id === id);
+      if (!target) return;
+      setObjects((prev) => applyVehicleRole(prev, target.id, 'primary'));
+      setSelectedId(target.id);
+      window.setTimeout(() => {
+        viewportRef.current?.switchActiveVehicle(target.id);
+        viewportRef.current?.focusObject(target.id);
+      }, 60);
+      showToast(`${formatActorDisplayName(target)} dijadikan Hero Utama! Mode Tempur siap.`);
+    },
+    [objects, showToast],
+  );
+
+  const handleSpawnBattleHero = useCallback(
+    (assetId: string) => {
+      const pos = findClearSpawnPos(objects, { x: 1.5, z: 1.5 });
+      const y = sampleTerrainHeight(terrain, pos.x, pos.z);
+      const created = createSceneObjectFromCatalog(assetId, { x: pos.x, y, z: pos.z });
+      if (!created) return;
+      const hero: SceneObject = {
+        ...created,
+        isMainVehicle: true,
+        isSecondaryVehicle: false,
+      };
+      setObjects((prev) => applyVehicleRole([...prev, hero], hero.id, 'primary'));
+      setSelectedId(hero.id);
+      window.setTimeout(() => {
+        viewportRef.current?.switchActiveVehicle(hero.id);
+        viewportRef.current?.focusObject(hero.id);
+      }, 120);
+      showToast(`${formatActorDisplayName(hero)} ditambahkan sebagai Hero Utama!`);
+    },
+    [objects, terrain, showToast],
+  );
 
   const handleSpawnRivalRoblox = useCallback(() => {
     const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.assetId === 'roblox_avatar');
@@ -3766,7 +3833,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         mode={mode}
         quality={quality}
         terrain={terrain}
-        objects={objects}
+        objects={displayObjects}
         selectedId={selectedId}
         visual={visual}
         audioSettings={audioSettings}
@@ -4325,10 +4392,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         <RunPanel
           run={runSettings}
           waypointCount={trackTargetObj?.waypoints.length ?? 0}
-          targetName={trackTargetObj?.name ?? null}
+          targetName={trackTargetObj ? formatActorDisplayName(trackTargetObj) : null}
           targetAssetId={trackTargetObj?.assetId ?? null}
           targetWeaponOverride={trackTargetObj?.weaponOverride ?? null}
-          secondaryTargetName={objects.find((o) => o.isSecondaryVehicle)?.name ?? null}
+          secondaryTargetName={(() => {
+            const sec = objects.find((o) => o.isSecondaryVehicle);
+            return sec ? formatActorDisplayName(sec) : null;
+          })()}
           pos={runPanelPos}
           onMovePos={setRunPanelPos}
           onUpdate={(patch) =>
@@ -4444,6 +4514,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onStartConvoyEscape={handleStartConvoyEscape}
           onStartMeleeDuel={handleStartMeleeDuel}
           onOpenHighlightReel={() => setHighlightReelOpen(true)}
+          onModeChange={(main, sub) => setStudioModeState({ main, sub })}
+          currentMapPresetId={terrain.presetId}
+          onLoadPreset={handleLoadPreset}
+          battleHeroId={mainRobloxObj?.id ?? null}
+          onSelectBattleHero={handleSelectBattleHero}
+          onSpawnBattleHero={handleSpawnBattleHero}
         />
       )}
 
@@ -4482,8 +4558,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         />
       )}
 
-      {/* Editor Bottom Dock */}
-      {!hideAllUiForLive && visibility.dock && mode === 'editor' && (
+      {/* Editor Bottom Dock (hidden in Automatic mode for a clean workspace) */}
+      {!hideAllUiForLive && visibility.dock && mode === 'editor' && studioMainMode !== 'auto' && (
         <EditorDock
           activeTab={activeTab}
           onTabChange={setActiveTab}
