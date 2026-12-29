@@ -28,12 +28,16 @@ export interface SpellingHudState {
   archetypeLabel?: string;
 }
 
+export type EduPanelSection = 'all' | 'spell' | 'az' | 'shapes' | 'quiz';
+
 interface SpellingPanelProps {
   spelling: SpellingSettings;
   playlists: WordPlaylist[];
   quiz: QuizState;
   /** Playable scene objects (vehicles, aircraft, characters) selectable as main runner for Eja Kata, Auto A→Z, and Shape Tour. */
   tourActors?: SceneObject[];
+  /** Focused section when rendered inside separate Automatic sub-mode tabs. Defaults to 'all'. */
+  section?: EduPanelSection;
   onUpdate: (patch: Partial<SpellingSettings>) => void;
   onStartSpelling: () => void;
   onStopSpelling: () => void;
@@ -52,6 +56,7 @@ export function SpellingControls({
   playlists,
   quiz,
   tourActors = [],
+  section = 'all',
   onUpdate,
   onStartSpelling,
   onStopSpelling,
@@ -73,109 +78,200 @@ export function SpellingControls({
     spelling.tourActorId && tourActors.some((o) => o.id === spelling.tourActorId),
   );
 
-  return (
-    <div className="pt-2 mt-2 border-t border-slate-600/35 space-y-2">
-      {/* Main runner picker specifically for Eja Kata, Auto A→Z & Shape Tour (exempt from Character-only rule) */}
-      {(selectableVehicles.length > 0 || selectableAircraft.length > 0 || selectableCharacters.length > 0) && (
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[9px]">
-            <span className="font-bold uppercase tracking-wider text-amber-300">
-              Objek Utama (Eja / A→Z / Shape)
-            </span>
-          </div>
-          <select
-            value={hasCurrentActor ? (spelling.tourActorId ?? '') : ''}
-            onChange={(e) => onUpdate({ tourActorId: e.target.value || null })}
-            aria-label="Pilih Objek Utama untuk Eja Kata, Auto A-Z, dan Shape Tour"
-            className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
-          >
-            <option value="">Otomatis (Default Map)</option>
-            {selectableVehicles.length > 0 && (
-              <optgroup label="Kendaraan & Traktor">
-                {selectableVehicles.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}{o.isParked ? ' (Parkir)' : ''}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {selectableAircraft.length > 0 && (
-              <optgroup label="Pesawat & Helikopter">
-                {selectableAircraft.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}{o.isParked ? ' (Parkir)' : ''}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {selectableCharacters.length > 0 && (
-              <optgroup label="Karakter">
-                {selectableCharacters.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </div>
-      )}
+  const hasActors =
+    selectableVehicles.length > 0 || selectableAircraft.length > 0 || selectableCharacters.length > 0;
 
-      {/* 1-Click Auto Tours (#10 A→Z, #11 Shapes) */}
-      <div className="grid grid-cols-2 gap-1">
+  const renderVoiceToggle = () => (
+    <div className="flex items-center gap-1 rounded bg-slate-900/90 p-0.5 border border-slate-700/60">
+      {(['en', 'id'] as const).map((lang) => (
+        <button
+          key={lang}
+          type="button"
+          onClick={() => onUpdate({ voiceLang: lang })}
+          className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase cursor-pointer transition-colors ${
+            spelling.voiceLang === lang
+              ? 'bg-sky-500 text-slate-950'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          {lang}
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderActorPicker = (label = 'Objek Utama (Eja / A→Z / Shape)') =>
+    hasActors ? (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[9px]">
+          <span className="font-bold uppercase tracking-wider text-amber-300">{label}</span>
+        </div>
+        <select
+          value={hasCurrentActor ? (spelling.tourActorId ?? '') : ''}
+          onChange={(e) => onUpdate({ tourActorId: e.target.value || null })}
+          aria-label="Pilih Objek Utama untuk Eja Kata, Auto A-Z, dan Shape Tour"
+          className="w-full px-2 py-1.5 rounded bg-slate-900 border border-amber-400/45 text-[10px] font-semibold text-slate-100 focus:outline-none focus:border-amber-300 cursor-pointer"
+        >
+          <option value="">Otomatis (Default Map)</option>
+          {selectableVehicles.length > 0 && (
+            <optgroup label="Kendaraan & Traktor">
+              {selectableVehicles.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}{o.isParked ? ' (Parkir)' : ''}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {selectableAircraft.length > 0 && (
+            <optgroup label="Pesawat & Helikopter">
+              {selectableAircraft.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}{o.isParked ? ' (Parkir)' : ''}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {selectableCharacters.length > 0 && (
+            <optgroup label="Karakter">
+              {selectableCharacters.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </div>
+    ) : null;
+
+  if (section === 'az') {
+    return (
+      <div className="space-y-2.5">
+        {renderActorPicker('Objek Utama Auto A→Z')}
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            <Route className="w-3 h-3" /> Auto A→Z
+          </span>
+          {renderVoiceToggle()}
+        </div>
         <button
           type="button"
           onClick={() => onStartAutoTour('az')}
-          title="Buat jalur otomatis melewati balok A→Z berurutan"
-          className="flex items-center justify-center gap-1 py-1.5 px-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition-colors"
+          title="Buat jalur otomatis melewati balok A→Z berurutan lalu langsung Play"
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors shadow"
         >
-          <Route className="w-3 h-3" /> Auto A→Z
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span>Mulai Auto A→Z</span>
         </button>
+      </div>
+    );
+  }
+
+  if (section === 'shapes') {
+    return (
+      <div className="space-y-2.5">
+        {renderActorPicker('Objek Utama Shape Tour')}
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
+            <Shapes className="w-3 h-3" /> Shape Tour
+          </span>
+          {renderVoiceToggle()}
+        </div>
         <button
           type="button"
           onClick={() => onStartAutoTour('shapes')}
-          title="Buat jalur otomatis melewati 10 bentuk 3D"
-          className="flex items-center justify-center gap-1 py-1.5 px-1 rounded bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-[10px] font-bold text-fuchsia-200 cursor-pointer transition-colors"
+          title="Buat jalur otomatis melewati 10 bentuk 3D lalu langsung Play"
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white text-xs font-extrabold cursor-pointer transition-colors shadow"
         >
-          <Shapes className="w-3 h-3" /> Shape Tour
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span>Mulai Shape Tour</span>
         </button>
       </div>
+    );
+  }
 
-      {/* #13 "Find It!" Mini-Game Quiz Toggle */}
-      <button
-        type="button"
-        onClick={onToggleQuiz}
-        className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
-          quiz.active
-            ? 'bg-amber-400 text-slate-950 border-white shadow'
-            : 'bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/35'
-        }`}
-      >
-        <HelpCircle className="w-3.5 h-3.5" />
-        <span>{quiz.active ? `Stop Kuis "Find It!" (Skor ${quiz.score})` : 'Mulai Kuis "Find It!"'}</span>
-      </button>
+  if (section === 'quiz') {
+    return (
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            <HelpCircle className="w-3 h-3" /> Find It! Quiz
+          </span>
+          {renderVoiceToggle()}
+        </div>
+        <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-slate-900/80 border border-slate-700/50 text-[11px]">
+          <span className="text-slate-300 flex items-center gap-1">
+            <Trophy className="w-3.5 h-3.5 text-amber-400" /> Skor Saat Ini
+          </span>
+          <span className="font-mono-num font-black text-amber-300">{quiz.score}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onToggleQuiz}
+          className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-extrabold border cursor-pointer transition-colors shadow ${
+            quiz.active
+              ? 'bg-rose-500 hover:bg-rose-400 text-white border-rose-300'
+              : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-200'
+          }`}
+        >
+          {quiz.active ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+          <span>{quiz.active ? `Stop Kuis "Find It!" (Skor ${quiz.score})` : 'Mulai Kuis "Find It!"'}</span>
+        </button>
+      </div>
+    );
+  }
+
+  const showOnlySpell = section === 'spell';
+
+  return (
+    <div className="space-y-2">
+      {/* Main runner picker specifically for Eja Kata, Auto A→Z & Shape Tour (exempt from Character-only rule) */}
+      {renderActorPicker(showOnlySpell ? 'Objek Utama Eja Kata' : 'Objek Utama (Eja / A→Z / Shape)')}
+
+      {!showOnlySpell && (
+        <>
+          {/* 1-Click Auto Tours (#10 A→Z, #11 Shapes) */}
+          <div className="grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              onClick={() => onStartAutoTour('az')}
+              title="Buat jalur otomatis melewati balok A→Z berurutan"
+              className="flex items-center justify-center gap-1 py-1.5 px-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition-colors"
+            >
+              <Route className="w-3 h-3" /> Auto A→Z
+            </button>
+            <button
+              type="button"
+              onClick={() => onStartAutoTour('shapes')}
+              title="Buat jalur otomatis melewati 10 bentuk 3D"
+              className="flex items-center justify-center gap-1 py-1.5 px-1 rounded bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-[10px] font-bold text-fuchsia-200 cursor-pointer transition-colors"
+            >
+              <Shapes className="w-3 h-3" /> Shape Tour
+            </button>
+          </div>
+
+          {/* #13 "Find It!" Mini-Game Quiz Toggle */}
+          <button
+            type="button"
+            onClick={onToggleQuiz}
+            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
+              quiz.active
+                ? 'bg-amber-400 text-slate-950 border-white shadow'
+                : 'bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/35'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>{quiz.active ? `Stop Kuis "Find It!" (Skor ${quiz.score})` : 'Mulai Kuis "Find It!"'}</span>
+          </button>
+        </>
+      )}
 
       {/* Spelling Header */}
       <div className="flex items-center justify-between pt-1">
         <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-300">
           <Sparkles className="w-3 h-3" /> Mode Eja Kata
         </span>
-        <div className="flex items-center gap-1 rounded bg-slate-900/90 p-0.5 border border-slate-700/60">
-          {(['en', 'id'] as const).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => onUpdate({ voiceLang: lang })}
-              className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase cursor-pointer transition-colors ${
-                spelling.voiceLang === lang
-                  ? 'bg-sky-500 text-slate-950'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {lang}
-            </button>
-          ))}
-        </div>
+        {renderVoiceToggle()}
       </div>
 
       {/* #18 Saved Word Playlists */}

@@ -4315,6 +4315,18 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
               ...(patch.drawingTrack === true ? { loop: true } : {}),
             }))
           }
+          onStartFreePlay={() => {
+            audioEngine.unlock();
+            setBattleSettings((b) => ({ ...b, active: false }));
+            setBattleHud(null);
+            setSpelling((s) => ({ ...s, active: false }));
+            setSpellingHud(null);
+            setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
+            setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
+            setBrush((b) => ({ ...b, tool: 'none' }));
+            setCameraMode('follow');
+            setMode('play');
+          }}
           onChangeTargetWeapon={
             trackTargetObj
               ? (weaponId) => handleChangeWeaponForObject(trackTargetObj.id, weaponId)
