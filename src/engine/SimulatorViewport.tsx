@@ -202,6 +202,21 @@ import {
   computeRammingDamageBonus,
 } from '../sim/meleeDuel.ts';
 import {
+  canTriggerMeleeParry,
+  computeMonsterStompPose,
+  pickFallbackMainActor,
+  resolveActorSurfaceY,
+  shouldAutoTrafficMoveActor,
+} from '../sim/actorModes.ts';
+import {
+  createLivingWanderState,
+  isLivingCreature,
+  nudgeOutsideSpellingCorridor,
+  shouldLivingCreatureRoam,
+  stepLivingCreatureWander,
+  type LivingWanderState,
+} from '../sim/livingWorld.ts';
+import {
   createNaturalMotionState,
   getNaturalGaitStyle,
   isNaturalCharacterId,
@@ -1763,6 +1778,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let lastWashAmbientAt = 0;
       let lastWashSoundAt = 0;
       const trafficAgentMap = new Map<string, TrafficAgentState>();
+      const livingAgentMap = new Map<string, LivingWanderState>();
       const vehiclePairCrashCooldown = new Map<string, number>();
       const robloxPunchUntilMap = new Map<string, number>();
       const robloxPunchCooldownMap = new Map<string, number>();
@@ -2332,14 +2348,47 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         spellingLayout = layout;
         spellingLastArchetype = layout.archetype;
 
-        // 1. Clear ONLY obstacles sitting directly on the driving trail; keep rolling hills, houses, trees, balls & shapes around the wild route!
+        // 1. Clear ONLY static obstacles sitting directly on the driving trail; keep living creatures & background vehicles visible beside the route!
+        const spellArenaLim = Math.max(78, terrainState.size / 2 - 14);
         rigMap.forEach((entry, id) => {
-          if (id === activeControlId) return;
+          if (id === activeControlId || entry.meta.isMainVehicle) return;
           if (entry.meta.assetId === 'hot_air_balloon') return;
           if (isPointInSpellingCorridor(entry.meta.position.x, entry.meta.position.z, layout, 10.5)) {
-            entry.rig.root.visible = false;
-            entry.shadowDisc.visible = false;
-            spellingHiddenIds.add(id);
+            if (
+              isLivingCreature(entry.meta) ||
+              entry.meta.interaction === 'vehicle' ||
+              entry.meta.interaction === 'aircraft'
+            ) {
+              const nudged = nudgeOutsideSpellingCorridor(
+                entry.rig.root.position.x,
+                entry.rig.root.position.z,
+                layout,
+                14.5,
+                spellArenaLim,
+                Math.round(hashPhaseSeed(id) * 100),
+              );
+              const ny = sampleWorldGround(terrainState, objs, nudged.x, nudged.z);
+              const isBoatOnWater =
+                entry.meta.assetId === 'kapal_laut' &&
+                waterMesh.visible &&
+                ny < activeBiomeWaterBaseY;
+              const elevY =
+                entry.meta.interaction === 'aircraft'
+                  ? Math.max(ny + 11, entry.meta.position.y)
+                  : isBoatOnWater
+                    ? activeBiomeWaterBaseY - 0.12
+                    : ny;
+              entry.rig.root.position.set(nudged.x, elevY, nudged.z);
+              entry.shadowDisc.position.set(nudged.x, ny + 0.04, nudged.z);
+              entry.rig.root.visible = entry.meta.visible && !brokenSet.has(id);
+              entry.shadowDisc.visible = entry.meta.visible && !brokenSet.has(id);
+              livingAgentMap.delete(id);
+              trafficAgentMap.delete(id);
+            } else {
+              entry.rig.root.visible = false;
+              entry.shadowDisc.visible = false;
+              spellingHiddenIds.add(id);
+            }
           }
         });
 
@@ -3064,10 +3113,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
-        // Choose active vehicle if unset, or follow newly assigned primary in editor
-        const mainObj =
-          objs.find((o) => o.isMainVehicle) ??
-          objs.find((o) => o.interaction === 'vehicle' || o.interaction === 'aircraft');
+        // Choose active vehicle/aircraft/character if unset, or follow newly assigned primary in editor
+        const mainObj = pickFallbackMainActor(objs);
         if (!activeControlId || !rigMap.has(activeControlId)) {
           activeControlId = mainObj?.id ?? null;
         } else if (propsRef.current.mode === 'editor' && mainObj && rigMap.has(mainObj.id)) {
@@ -4463,7 +4510,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (cur.mode === 'play') {
             selectionRing.visible = false;
             brushRing.visible = false;
-            const main = cur.objects.find((o) => o.isMainVehicle) ?? cur.objects.find((o) => o.interaction === 'vehicle' || o.interaction === 'aircraft');
+            const main = pickFallbackMainActor(cur.objects);
             if (main) activeControlId = main.id;
             controls.enabled = cur.cameraMode === 'orbit';
           } else {
@@ -5508,11 +5555,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               g.mesh.position.y = g.baseY + Math.sin(clockElapsed * 3.4 + g.phase) * 0.24;
             }
 
-            // Choose ★ Utama object (vehicle/character/ship) as spelling runner
+            // Choose ★ Utama object (any vehicle/tractor/aircraft/boat/character) as spelling runner
             const runner =
               Array.from(rigMap.values()).find((v) => v.meta.isMainVehicle)
               ?? (activeControlId ? rigMap.get(activeControlId) : null)
-              ?? Array.from(rigMap.values()).find((v) => v.meta.interaction === 'vehicle')
+              ?? Array.from(rigMap.values()).find((v) => canBeBattleHero(v.meta))
               ?? null;
             if (runner) {
               spellingFocusEntry = runner;
@@ -5520,6 +5567,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               runner.shadowDisc.visible = true;
               const sp = sampleSpellingPath(spellingLayout, tl.driveDist);
               const gy = sampleWorldGround(cur.terrain, objs, sp.x, sp.z);
+              const elev = resolveActorSurfaceY({
+                assetId: runner.meta.assetId,
+                interaction: runner.meta.interaction,
+                baseGroundY: gy,
+                basePosY: runner.meta.position.y,
+                waterVisible: waterMesh.visible,
+                waterBaseY: activeBiomeWaterBaseY,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(runner.meta.id),
+                mode: 'spelling',
+              });
               // Silky-smooth shortest-angle yaw interpolation -> ZERO snapping or stuttering!
               if (!spellingYawInit) {
                 spellingSmoothYaw = sp.rotationY;
@@ -5534,17 +5592,28 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               const rZ = -Math.sin(spellingSmoothYaw);
               const liveSpellSpeed = tl.phase !== 'celebrating' && !cur.runSettings.paused ? spellingLayout.speedMs : 0;
 
-              runner.rig.root.position.set(sp.x, gy, sp.z);
+              runner.rig.root.position.set(sp.x, elev.y, sp.z);
               runner.rig.root.rotation.y = spellingSmoothYaw;
 
-              if (runner.meta.assetId === 'roblox_avatar' || isNaturalNightHeroAsset(runner.meta)) {
-                // Realistic upright classic Roblox R6 or multi-joint natural character walk synced to spelling track speed!
+              if (isHeroCharacter(runner.meta)) {
+                // Realistic upright classic Roblox R6, Ninja, RoboCop, Superhero, Satria, or natural night hero walk synced to spelling track!
                 animateRobloxWalkPose(
                   runner.rig,
                   runner.meta.id,
                   liveSpellSpeed,
                   tl.phase === 'celebrating',
+                  isNinjaAsset(runner.meta),
                 );
+              } else if (isMonsterAsset(runner.meta)) {
+                const mp = computeMonsterStompPose(clockElapsed, liveSpellSpeed, hashPhaseSeed(runner.meta.id), null);
+                if (runner.rig.limbs.length >= 4) {
+                  runner.rig.limbs[0].rotation.x = mp.legLX;
+                  runner.rig.limbs[1].rotation.x = mp.legRX;
+                  runner.rig.limbs[2].rotation.x = mp.armLX;
+                  runner.rig.limbs[3].rotation.x = mp.armRX;
+                }
+                runner.rig.bodyGroup.position.y = mp.bodyY;
+                runner.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
               } else if (runner.meta.interaction === 'character') {
                 const amp = liveSpellSpeed > 0.25 ? 0.62 : 0.04;
                 runner.rig.limbs.forEach((l, i) => {
@@ -5552,6 +5621,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 });
                 runner.rig.bodyGroup.position.y = liveSpellSpeed > 0.25 ? Math.abs(Math.sin(clockElapsed * 10)) * 0.12 : 0;
                 runner.rig.bodyGroup.rotation.set(0, 0, 0);
+              } else if (elev.isAirborne) {
+                const yawRate = shortestAngleDelta(spellingSmoothYaw, sp.rotationY);
+                const am = computeAircraftMotion({
+                  assetId: runner.meta.assetId,
+                  speed: liveSpellSpeed,
+                  basePitch: 0,
+                  baseRoll: -Math.max(-0.42, Math.min(0.42, yawRate * 0.85)),
+                  isFlown: true,
+                  altitudeAboveGround: elev.y - gy,
+                  clockSec: clockElapsed,
+                  phaseSeed: hashPhaseSeed(runner.meta.id),
+                });
+                runner.rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
+                runner.rig.bodyGroup.position.y = am.hoverOffsetY;
+              } else if (runner.meta.assetId === 'kapal_laut') {
+                const bm = computeBoatMotion({
+                  speed: liveSpellSpeed,
+                  basePitch: 0,
+                  baseRoll: 0,
+                  clockSec: clockElapsed,
+                  phaseSeed: hashPhaseSeed(runner.meta.id),
+                });
+                runner.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+                runner.rig.bodyGroup.position.y = bm.heaveY;
               } else {
                 // Sample real terrain slope to gently pitch/roll vehicle over hills!
                 const gAhead = sampleWorldGround(cur.terrain, objs, sp.x + fX * 1.8, sp.z + fZ * 1.8);
@@ -5568,7 +5661,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               runner.shadowDisc.position.set(sp.x, gy + 0.05, sp.z);
               const runnerDyn = dynMap.get(runner.meta.id);
               if (runnerDyn) {
-                runnerDyn.position = { x: sp.x, y: gy, z: sp.z };
+                runnerDyn.position = { x: sp.x, y: elev.y, z: sp.z };
                 runnerDyn.rotationY = spellingSmoothYaw;
                 runnerDyn.speed = liveSpellSpeed;
               }
@@ -5790,15 +5883,47 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             const sample = sampleWaypointPath(entry.meta.waypoints, nextDist, cur.runSettings.loop);
             runDistMap.set(id, sample.finished && !cur.runSettings.loop ? prevDist : nextDist);
 
-            const gy =
-              entry.meta.interaction === 'aircraft'
-                ? sampleWorldGround(cur.terrain, objs, sample.x, sample.z) + Math.max(8, entry.meta.position.y)
-                : sampleWorldGround(cur.terrain, objs, sample.x, sample.z);
+            const baseGy = sampleWorldGround(cur.terrain, objs, sample.x, sample.z);
+            const runElev = resolveActorSurfaceY({
+              assetId: entry.meta.assetId,
+              interaction: entry.meta.interaction,
+              baseGroundY: baseGy,
+              basePosY: entry.meta.position.y,
+              waterVisible: waterMesh.visible,
+              waterBaseY: activeBiomeWaterBaseY,
+              clockSec: clockElapsed,
+              phaseSeed: hashPhaseSeed(id),
+              mode: 'run',
+            });
+            const gy = runElev.y;
             entry.rig.root.position.set(sample.x, gy, sample.z);
             entry.rig.root.rotation.y = sample.rotationY;
-            entry.shadowDisc.position.set(sample.x, sampleWorldGround(cur.terrain, objs, sample.x, sample.z) + 0.04, sample.z);
+            entry.shadowDisc.position.set(sample.x, baseGy + 0.04, sample.z);
             const activeSpd = sample.finished && !cur.runSettings.loop ? 0 : cur.runSettings.speed;
-            if (entry.meta.interaction === 'vehicle' && entry.meta.assetId !== 'kapal_laut') {
+            if (runElev.isAirborne) {
+              const am = computeAircraftMotion({
+                assetId: entry.meta.assetId,
+                speed: activeSpd,
+                basePitch: 0,
+                baseRoll: 0,
+                isFlown: true,
+                altitudeAboveGround: gy - baseGy,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
+              entry.rig.bodyGroup.position.y = am.hoverOffsetY;
+            } else if (entry.meta.assetId === 'kapal_laut') {
+              const bm = computeBoatMotion({
+                speed: activeSpd,
+                basePitch: 0,
+                baseRoll: 0,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+              entry.rig.bodyGroup.position.y = bm.heaveY;
+            } else if (entry.meta.interaction === 'vehicle') {
               const rNorm = sampleTerrainNormal(cur.terrain, sample.x, sample.z);
               const ch = stepVehicleChassis(getChassisState(id), {
                 assetId: entry.meta.assetId,
@@ -5824,7 +5949,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
             if (isHeroCharacter(entry.meta)) {
               animateRobloxWalkPose(entry.rig, id, activeSpd, false, isNinjaAsset(entry.meta));
-              // Auto-fire Bazoka Blok rocket at any alphabet/number/shape block ahead on the RUN track so Roblox NEVER rams it!
+              // Auto-fire weapon at any alphabet/number/shape block ahead on the RUN track so hero clears blocks stylishly!
               const lastBaz = weaponCooldownMap.get(id) ?? -99;
               if (activeSpd > 0.5 && clockElapsed - lastBaz >= 0.65) {
                 const fX = -Math.sin(sample.rotationY);
@@ -5849,21 +5974,38 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   const chosen = bestTgt as { oid: string; pos: THREE.Vector3; dist: number };
                   weaponCooldownMap.set(id, clockElapsed);
                   robloxRunTargetCooldownMap.set(chosen.oid, clockElapsed);
-                  robloxRecoilUntilMap.set(id, clockElapsed + 0.3);
-                  const rX = Math.cos(sample.rotationY);
-                  const rZ = -Math.sin(sample.rotationY);
-                  const muzzlePos = new THREE.Vector3(sample.x + rX * 0.78 + fX * 2.15, gy + 2.12, sample.z + rZ * 0.78 + fZ * 2.15);
-                  const backPos = new THREE.Vector3(sample.x + rX * 0.78 - fX * 1.45, gy + 2.08, sample.z + rZ * 0.78 - fZ * 1.45);
-                  const dir = chosen.pos.clone().sub(muzzlePos).normalize();
                   const bazSpec = getWeaponForObject(entry.meta);
-                  weaponFx.spawnProjectile(muzzlePos, dir.multiplyScalar(Math.max(40, bazSpec.speed)), bazSpec, id, null);
-                  cur.audioEngine.playWeaponFire(bazSpec.weaponId);
-                  realisticVfx.emitFlame(muzzlePos, 1.15, 0.7);
-                  realisticVfx.emitSmoke(muzzlePos, '#e2e8f0', 4, 1.1, 0.5);
-                  realisticVfx.emitFlame(backPos, 1.0, 0.55);
-                  realisticVfx.emitSmoke(backPos, '#94a3b8', 5, 1.3, 0.6);
+                  if (bazSpec.mode === 'melee_slash') {
+                    ninjaSlashMap.set(id, { startedAt: clockElapsed, duration: 0.34, flip: Math.random() < 0.5 });
+                    weaponFx.spawnCrossSlash(chosen.pos, sample.rotationY, 4.4, '#ff4d00', 0.38, false);
+                    triggerSmashLaunch(chosen.oid, fX, fZ, Math.max(18, activeSpd * 1.4), false, Boolean(entry.meta.isMainVehicle));
+                    cur.audioEngine.playWeaponFire(bazSpec.weaponId);
+                  } else {
+                    robloxRecoilUntilMap.set(id, clockElapsed + 0.3);
+                    const rX = Math.cos(sample.rotationY);
+                    const rZ = -Math.sin(sample.rotationY);
+                    const muzzlePos = new THREE.Vector3(sample.x + rX * 0.78 + fX * 2.15, gy + 2.12, sample.z + rZ * 0.78 + fZ * 2.15);
+                    const backPos = new THREE.Vector3(sample.x + rX * 0.78 - fX * 1.45, gy + 2.08, sample.z + rZ * 0.78 - fZ * 1.45);
+                    const dir = chosen.pos.clone().sub(muzzlePos).normalize();
+                    weaponFx.spawnProjectile(muzzlePos, dir.multiplyScalar(Math.max(40, bazSpec.speed)), bazSpec, id, null);
+                    cur.audioEngine.playWeaponFire(bazSpec.weaponId);
+                    realisticVfx.emitFlame(muzzlePos, 1.15, 0.7);
+                    realisticVfx.emitSmoke(muzzlePos, '#e2e8f0', 4, 1.1, 0.5);
+                    realisticVfx.emitFlame(backPos, 1.0, 0.55);
+                    realisticVfx.emitSmoke(backPos, '#94a3b8', 5, 1.3, 0.6);
+                  }
                 }
               }
+            } else if (isMonsterAsset(entry.meta)) {
+              const mp = computeMonsterStompPose(clockElapsed, activeSpd, hashPhaseSeed(id), null);
+              if (entry.rig.limbs.length >= 4) {
+                entry.rig.limbs[0].rotation.x = mp.legLX;
+                entry.rig.limbs[1].rotation.x = mp.legRX;
+                entry.rig.limbs[2].rotation.x = mp.armLX;
+                entry.rig.limbs[3].rotation.x = mp.armRX;
+              }
+              entry.rig.bodyGroup.position.y = mp.bodyY;
+              entry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
             } else if (entry.meta.interaction === 'character') {
               const amp = activeSpd > 0.25 ? 0.6 : 0.04;
               entry.rig.limbs.forEach((l, i) => {
@@ -6197,12 +6339,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           secondaryRoleRing.visible = false;
         }
 
-        // Autonomous All-Vehicle Traffic Loop (spreads vehicles cleanly across map sectors)
+        // Autonomous All-Vehicle Traffic Loop (stays lively across Play, RUN & Spelling Mode outside the spelling corridor)
         const autoTrafficEnabled =
           (cur.runSettings.autoTraffic ?? true) &&
-          !spellingActiveNow &&
           !cur.runSettings.paused &&
-          (cur.mode === 'play' || cur.runSettings.active);
+          (cur.mode === 'play' || cur.runSettings.active || spellingActiveNow);
 
         if (!otherVehiclesMovePref) {
           if (trafficAgentMap.size > 0) trafficAgentMap.clear();
@@ -6216,12 +6357,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         }
 
         if (autoTrafficEnabled) {
-          const wideBattleActive = Boolean(cur.battleSettings?.active);
+          const wideBattleActive = !spellingActiveNow && Boolean(cur.battleSettings?.active);
           const arenaLimit = Math.max(wideBattleActive ? 98 : 84, boundsHalf - 14);
+          const spellingRunnerId = spellingActiveNow ? spellingFocusEntry?.meta.id ?? null : null;
+          const autoTrafficCtx = {
+            battleActive: wideBattleActive,
+            runActive: spellingActiveNow ? false : cur.runSettings.active,
+            isPlayMode: spellingActiveNow ? false : cur.mode === 'play',
+            activeControlId: spellingActiveNow ? spellingRunnerId : activeControlId,
+          };
           const eligibleEntries = Array.from(rigMap.entries()).filter(
-            ([, e]) =>
-              isAutonomousTrafficEligible(e.meta) &&
-              !(wideBattleActive && isGankMotorAsset(e.meta)),
+            ([eid, e]) =>
+              eid !== spellingRunnerId &&
+              !spellingHiddenIds.has(eid) &&
+              shouldAutoTrafficMoveActor(e.meta, {
+                ...autoTrafficCtx,
+                isMainVehicle: e.meta.isMainVehicle,
+              }),
           );
           const totalEligible = eligibleEntries.length;
           const trafficNeighbors: TrafficNeighbor[] = eligibleEntries.map(([nid, ne]) => ({
@@ -6233,12 +6385,15 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           eligibleEntries.forEach(([eid], idx) => slotById.set(eid, idx));
 
           rigMap.forEach((entry, id) => {
-            if (!isAutonomousTrafficEligible(entry.meta)) return;
-            if (wideBattleActive && isGankMotorAsset(entry.meta)) return;
-            // Skip vehicle being actively driven by player in Play mode
-            if (cur.mode === 'play' && id === activeControlId) return;
-            // Skip vehicles already driving explicit RUN waypoints when RUN is active
-            if (cur.runSettings.active && entry.meta.waypoints.length >= 2) return;
+            if (id === spellingRunnerId || spellingHiddenIds.has(id)) return;
+            if (
+              !shouldAutoTrafficMoveActor(entry.meta, {
+                ...autoTrafficCtx,
+                isMainVehicle: entry.meta.isMainVehicle,
+              })
+            ) {
+              return;
+            }
             // Skip exploded wrecks while waiting to auto-respawn
             const fs = fireStateMap.get(id);
             if (fs?.stage === 'exploded') return;
@@ -6267,6 +6422,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 slotById.get(id) ?? 0,
                 totalEligible,
               );
+              if (
+                spellingActiveNow &&
+                spellingLayout &&
+                entry.meta.interaction !== 'aircraft' &&
+                isPointInSpellingCorridor(agent.targetX, agent.targetZ, spellingLayout, 14.5)
+              ) {
+                const safeTgt = nudgeOutsideSpellingCorridor(
+                  agent.targetX,
+                  agent.targetZ,
+                  spellingLayout,
+                  15.5,
+                  arenaLimit,
+                  Math.round(hashPhaseSeed(id) * 100),
+                );
+                agent.targetX = safeTgt.x;
+                agent.targetZ = safeTgt.z;
+              }
               trafficAgentMap.set(id, agent);
             }
 
@@ -6351,6 +6523,25 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             if (step.arrived && !emergencyRole) {
               agent.retargetAt = 0;
             }
+            // Keep ground traffic outside the active spelling corridor so it drives beside the track instead of crossing it
+            if (
+              spellingActiveNow &&
+              spellingLayout &&
+              !isAir &&
+              isPointInSpellingCorridor(step.x, step.z, spellingLayout, 14.5)
+            ) {
+              const outside = nudgeOutsideSpellingCorridor(
+                step.x,
+                step.z,
+                spellingLayout,
+                15.5,
+                arenaLimit,
+                Math.round(hashPhaseSeed(id) * 100),
+              );
+              step.x = outside.x;
+              step.z = outside.z;
+              trafficAgentMap.delete(id);
+            }
 
             const groundY = sampleWorldGround(cur.terrain, objs, step.x, step.z);
             const isBoatOnWater =
@@ -6368,7 +6559,19 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             entry.rig.root.position.set(step.x, ny, step.z);
             entry.rig.root.rotation.y = step.rotationY;
             entry.shadowDisc.position.set(step.x, groundY + 0.04, step.z);
-            if (!isAir && !isBoatOnWater && entry.meta.interaction === 'vehicle') {
+            if (isHeroCharacter(entry.meta)) {
+              animateRobloxWalkPose(entry.rig, id, step.speed, false, isNinjaAsset(entry.meta));
+            } else if (isMonsterAsset(entry.meta)) {
+              const mp = computeMonsterStompPose(clockElapsed, step.speed, hashPhaseSeed(id), null);
+              if (entry.rig.limbs.length >= 4) {
+                entry.rig.limbs[0].rotation.x = mp.legLX;
+                entry.rig.limbs[1].rotation.x = mp.legRX;
+                entry.rig.limbs[2].rotation.x = mp.armLX;
+                entry.rig.limbs[3].rotation.x = mp.armRX;
+              }
+              entry.rig.bodyGroup.position.y = mp.bodyY;
+              entry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
+            } else if (!isAir && !isBoatOnWater && entry.meta.interaction === 'vehicle') {
               const tNorm = sampleTerrainNormal(cur.terrain, step.x, step.z);
               const ch = stepVehicleChassis(getChassisState(id), {
                 assetId: entry.meta.assetId,
@@ -6386,6 +6589,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               entry.rig.wheels.forEach((w) => {
                 w.rotation.x -= ch.wheelDelta;
               });
+            } else if (entry.meta.assetId === 'kapal_laut') {
+              const bm = computeBoatMotion({
+                speed: step.speed,
+                basePitch: 0,
+                baseRoll: 0,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+              entry.rig.bodyGroup.position.y = bm.heaveY;
             } else {
               const wr = resolveVehicleProfile(entry.meta.assetId).wheelRadius;
               entry.rig.wheels.forEach((w) => {
@@ -6398,147 +6611,268 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             dynMap.set(id, prevDyn);
 
             // Dynamic traffic also hits playground objects, balls, destructibles, trees & ALL solid obstacles
-            const tRad = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z) * 0.74 * entry.meta.scale;
-            rigMap.forEach((other, oid) => {
-              if (oid === id || brokenSet.has(oid) || smashFlyMap.has(oid) || !other.rig.root.visible) return;
-              if (other.meta.assetId === 'trampoline' || other.meta.assetId === 'domino_block' || other.meta.assetId === 'swing_gate' || other.meta.assetId === 'foam_car_wash' || other.meta.assetId === 'wobble_bridge') {
-                handlePlaygroundInteraction(entry, other, step.speed);
-                return;
-              }
-              if (isTreeAsset(other.meta.assetId)) {
-                if (treeToppleMap.has(oid)) return;
-                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, 1.05 * other.meta.scale);
-                if (hit.colliding) {
-                  triggerTreeTopple(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)));
-                  prevDyn.speed *= 0.65;
-                  entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.08);
-                  entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.08);
-                  prevDyn.position.x = entry.rig.root.position.x;
-                  prevDyn.position.z = entry.rig.root.position.z;
+            // (Skip destructive crashes during Spelling Mode so letter track & audio stay clean!)
+            if (!spellingActiveNow) {
+              const tRad = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z) * 0.74 * entry.meta.scale;
+              rigMap.forEach((other, oid) => {
+                if (oid === id || brokenSet.has(oid) || smashFlyMap.has(oid) || !other.rig.root.visible) return;
+                if (other.meta.assetId === 'trampoline' || other.meta.assetId === 'domino_block' || other.meta.assetId === 'swing_gate' || other.meta.assetId === 'foam_car_wash' || other.meta.assetId === 'wobble_bridge') {
+                  handlePlaygroundInteraction(entry, other, step.speed);
+                  return;
                 }
-              } else if (other.meta.interaction === 'destructible') {
-                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale);
-                if (hit.colliding) {
-                  triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(9, Math.abs(step.speed)), false, false);
-                }
-              } else if (other.meta.interaction === 'dynamic') {
-                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, other.meta.halfExtents.x * other.meta.scale);
-                if (hit.colliding) {
-                  const imp = Math.max(9, Math.abs(step.speed) * 1.6);
-                  ballVelMap.set(oid, { vx: hit.nx * imp, vy: 6.8, vz: hit.nz * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
-                  other.rig.root.position.x += hit.nx * (hit.overlap + 0.12);
-                  other.rig.root.position.z += hit.nz * (hit.overlap + 0.12);
-                }
-              } else if (isSolidObstacle(other.meta) || (other.meta.interaction === 'trailer' && other.meta.hitchedToId !== id)) {
-                const obsRad =
-                  other.meta.assetId === 'street_lamp'
-                    ? 0.65 * other.meta.scale
-                    : Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * 0.78 * other.meta.scale;
-                const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, obsRad);
-                if (hit.colliding) {
-                  const isHeavy = isHeavyStructure(other.meta.assetId);
-                  entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.1);
-                  entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.1);
-                  prevDyn.position.x = entry.rig.root.position.x;
-                  prevDyn.position.z = entry.rig.root.position.z;
-                  if (Math.abs(step.speed) > 2.2) {
-                    triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)), isHeavy, false);
-                    prevDyn.speed *= isHeavy ? -0.35 : 0.72;
-                  } else {
-                    prevDyn.speed *= -0.4;
+                if (isTreeAsset(other.meta.assetId)) {
+                  if (treeToppleMap.has(oid)) return;
+                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, 1.05 * other.meta.scale);
+                  if (hit.colliding) {
+                    triggerTreeTopple(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)));
+                    prevDyn.speed *= 0.65;
+                    entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.08);
+                    entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.08);
+                    prevDyn.position.x = entry.rig.root.position.x;
+                    prevDyn.position.z = entry.rig.root.position.z;
                   }
-                  trafficAgentMap.delete(id);
+                } else if (other.meta.interaction === 'destructible') {
+                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale);
+                  if (hit.colliding) {
+                    triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(9, Math.abs(step.speed)), false, false);
+                  }
+                } else if (other.meta.interaction === 'dynamic') {
+                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, other.meta.halfExtents.x * other.meta.scale);
+                  if (hit.colliding) {
+                    const imp = Math.max(9, Math.abs(step.speed) * 1.6);
+                    ballVelMap.set(oid, { vx: hit.nx * imp, vy: 6.8, vz: hit.nz * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
+                    other.rig.root.position.x += hit.nx * (hit.overlap + 0.12);
+                    other.rig.root.position.z += hit.nz * (hit.overlap + 0.12);
+                  }
+                } else if (isSolidObstacle(other.meta) || (other.meta.interaction === 'trailer' && other.meta.hitchedToId !== id)) {
+                  const obsRad =
+                    other.meta.assetId === 'street_lamp'
+                      ? 0.65 * other.meta.scale
+                      : Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * 0.78 * other.meta.scale;
+                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, obsRad);
+                  if (hit.colliding) {
+                    const isHeavy = isHeavyStructure(other.meta.assetId);
+                    entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.1);
+                    entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.1);
+                    prevDyn.position.x = entry.rig.root.position.x;
+                    prevDyn.position.z = entry.rig.root.position.z;
+                    if (Math.abs(step.speed) > 2.2) {
+                      triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)), isHeavy, false);
+                      prevDyn.speed *= isHeavy ? -0.35 : 0.72;
+                    } else {
+                      prevDyn.speed *= -0.4;
+                    }
+                    trafficAgentMap.delete(id);
+                  }
                 }
-              }
-            });
-            collideActorWithWorldProps(
-              entry.rig.root.position,
-              tRad,
-              Math.abs(prevDyn.speed),
-              false,
-              (dx, dz) => {
-                entry.rig.root.position.x += dx;
-                entry.rig.root.position.z += dz;
-                prevDyn.position.x = entry.rig.root.position.x;
-                prevDyn.position.z = entry.rig.root.position.z;
-              },
-              (isHeavy) => {
-                prevDyn.speed *= isHeavy ? -0.35 : 0.68;
-                trafficAgentMap.delete(id);
-              },
-            );
+              });
+              collideActorWithWorldProps(
+                entry.rig.root.position,
+                tRad,
+                Math.abs(prevDyn.speed),
+                false,
+                (dx, dz) => {
+                  entry.rig.root.position.x += dx;
+                  entry.rig.root.position.z += dz;
+                  prevDyn.position.x = entry.rig.root.position.x;
+                  prevDyn.position.z = entry.rig.root.position.z;
+                },
+                (isHeavy) => {
+                  prevDyn.speed *= isHeavy ? -0.35 : 0.68;
+                  trafficAgentMap.delete(id);
+                },
+              );
+            }
           });
 
           // All-Pairs Vehicle-to-Vehicle Collisions -> bounce, sparks, crunch, fire, explosions!
-          const movers = Array.from(rigMap.entries()).filter(
-            ([, e]) => isAutonomousTrafficEligible(e.meta),
-          );
-          for (let i = 0; i < movers.length; i++) {
-            const [aid, a] = movers[i];
-            const aRad = Math.max(a.meta.halfExtents.x, a.meta.halfExtents.z) * 0.74 * a.meta.scale;
-            for (let j = i + 1; j < movers.length; j++) {
-              const [bid, b] = movers[j];
-              if (Math.abs(a.rig.root.position.y - b.rig.root.position.y) > 4.5) continue;
-              const bRad = Math.max(b.meta.halfExtents.x, b.meta.halfExtents.z) * 0.74 * b.meta.scale;
-              const hit = computeCirclePush(a.rig.root.position, aRad, b.rig.root.position, bRad);
-              if (!hit.colliding) continue;
+          if (!spellingActiveNow) {
+            const movers = Array.from(rigMap.entries()).filter(
+              ([, e]) => isAutonomousTrafficEligible(e.meta),
+            );
+            for (let i = 0; i < movers.length; i++) {
+              const [aid, a] = movers[i];
+              const aRad = Math.max(a.meta.halfExtents.x, a.meta.halfExtents.z) * 0.74 * a.meta.scale;
+              for (let j = i + 1; j < movers.length; j++) {
+                const [bid, b] = movers[j];
+                if (Math.abs(a.rig.root.position.y - b.rig.root.position.y) > 4.5) continue;
+                const bRad = Math.max(b.meta.halfExtents.x, b.meta.halfExtents.z) * 0.74 * b.meta.scale;
+                const hit = computeCirclePush(a.rig.root.position, aRad, b.rig.root.position, bRad);
+                if (!hit.colliding) continue;
 
-              const pairKey = aid < bid ? `${aid}|${bid}` : `${bid}|${aid}`;
-              const lastHit = vehiclePairCrashCooldown.get(pairKey) ?? -99;
+                const pairKey = aid < bid ? `${aid}|${bid}` : `${bid}|${aid}`;
+                const lastHit = vehiclePairCrashCooldown.get(pairKey) ?? -99;
 
-              // Separate overlapping vehicles cleanly
-              const push = hit.overlap * 0.52 + 0.12;
-              a.rig.root.position.x -= hit.nx * push;
-              a.rig.root.position.z -= hit.nz * push;
-              b.rig.root.position.x += hit.nx * push;
-              b.rig.root.position.z += hit.nz * push;
+                // Separate overlapping vehicles cleanly
+                const push = hit.overlap * 0.52 + 0.12;
+                a.rig.root.position.x -= hit.nx * push;
+                a.rig.root.position.z -= hit.nz * push;
+                b.rig.root.position.x += hit.nx * push;
+                b.rig.root.position.z += hit.nz * push;
 
-              const aDyn = dynMap.get(aid);
-              const bDyn = dynMap.get(bid);
-              if (aDyn) {
-                aDyn.position.x = a.rig.root.position.x;
-                aDyn.position.z = a.rig.root.position.z;
-              }
-              if (bDyn) {
-                bDyn.position.x = b.rig.root.position.x;
-                bDyn.position.z = b.rig.root.position.z;
-              }
-
-              if (clockElapsed - lastHit > 0.65) {
-                vehiclePairCrashCooldown.set(pairKey, clockElapsed);
-                const impact = Math.max(
-                  6,
-                  Math.abs(aDyn?.speed ?? 8) + Math.abs(bDyn?.speed ?? 8),
-                );
-                // Re-target both vehicles slightly after crash so they peel apart then cross again
-                trafficAgentMap.delete(aid);
-                trafficAgentMap.delete(bid);
-                if (aDyn) aDyn.speed *= -0.4;
-                if (bDyn) bDyn.speed *= -0.4;
-
-                const midPos = new THREE.Vector3(
-                  (a.rig.root.position.x + b.rig.root.position.x) * 0.5,
-                  (a.rig.root.position.y + b.rig.root.position.y) * 0.5 + 1.0,
-                  (a.rig.root.position.z + b.rig.root.position.z) * 0.5,
-                );
-                realisticVfx.emitSparks(midPos, 16, 1.2);
-                realisticVfx.emitSmoke(midPos, '#475569', 2, 0.85, 0.45);
-                if (impact > 12) spawnCrashDebris(midPos, 5, a.meta.color);
-                lastCrashSpot = { x: midPos.x, z: midPos.z, at: clockElapsed };
-                cur.audioEngine.playCrash(Math.min(1, impact / 22));
-                if (shouldTriggerCameraShake([aid, bid], primaryVehicleId)) {
-                  cameraShake = Math.max(cameraShake, Math.min(0.45, impact / 45));
-                  if (impact > 15 && (cur.runSettings.crashSlowMo ?? true)) {
-                    slowMoState = triggerSlowMo(midPos, 1.15);
-                  }
+                const aDyn = dynMap.get(aid);
+                const bDyn = dynMap.get(bid);
+                if (aDyn) {
+                  aDyn.position.x = a.rig.root.position.x;
+                  aDyn.position.z = a.rig.root.position.z;
+                }
+                if (bDyn) {
+                  bDyn.position.x = b.rig.root.position.x;
+                  bDyn.position.z = b.rig.root.position.z;
                 }
 
-                const dmgAmount = Math.min(0.38, 0.16 + impact / 110);
-                applyVehicleFireDamage(aid, dmgAmount);
-                applyVehicleFireDamage(bid, dmgAmount);
+                if (clockElapsed - lastHit > 0.65) {
+                  vehiclePairCrashCooldown.set(pairKey, clockElapsed);
+                  const impact = Math.max(
+                    6,
+                    Math.abs(aDyn?.speed ?? 8) + Math.abs(bDyn?.speed ?? 8),
+                  );
+                  // Re-target both vehicles slightly after crash so they peel apart then cross again
+                  trafficAgentMap.delete(aid);
+                  trafficAgentMap.delete(bid);
+                  if (aDyn) aDyn.speed *= -0.4;
+                  if (bDyn) bDyn.speed *= -0.4;
+
+                  const midPos = new THREE.Vector3(
+                    (a.rig.root.position.x + b.rig.root.position.x) * 0.5,
+                    (a.rig.root.position.y + b.rig.root.position.y) * 0.5 + 1.0,
+                    (a.rig.root.position.z + b.rig.root.position.z) * 0.5,
+                  );
+                  realisticVfx.emitSparks(midPos, 16, 1.2);
+                  realisticVfx.emitSmoke(midPos, '#475569', 2, 0.85, 0.45);
+                  if (impact > 12) spawnCrashDebris(midPos, 5, a.meta.color);
+                  lastCrashSpot = { x: midPos.x, z: midPos.z, at: clockElapsed };
+                  cur.audioEngine.playCrash(Math.min(1, impact / 22));
+                  if (shouldTriggerCameraShake([aid, bid], primaryVehicleId)) {
+                    cameraShake = Math.max(cameraShake, Math.min(0.45, impact / 45));
+                    if (impact > 15 && (cur.runSettings.crashSlowMo ?? true)) {
+                      slowMoState = triggerSlowMo(midPos, 1.15);
+                    }
+                  }
+
+                  const dmgAmount = Math.min(0.38, 0.16 + impact / 110);
+                  applyVehicleFireDamage(aid, dmgAmount);
+                  applyVehicleFireDamage(bid, dmgAmount);
+                }
               }
             }
           }
+        }
+
+        // Autonomous Living Creature Roam Loop (ALL 4 animals + ALL 9 characters actively walk across EVERY mode including Mode Eja Kata!)
+        if (!cur.runSettings.paused) {
+          const battleActiveForLiving = Boolean(cur.battleSettings?.active) && !spellingActiveNow;
+          const livingArenaLimit = Math.max(78, boundsHalf - 14);
+          const livingCorridorOpts =
+            spellingActiveNow && spellingLayout
+              ? { corridorLayout: spellingLayout, corridorMargin: 13.5 }
+              : undefined;
+          const livingCtx = {
+            paused: cur.runSettings.paused,
+            spellingActive: spellingActiveNow,
+            spellingRunnerId: spellingFocusEntry?.meta.id ?? null,
+            battleActive: battleActiveForLiving,
+            runActive: cur.runSettings.active,
+            isPlayMode: cur.mode === 'play',
+            activeControlId,
+            selectedId: cur.selectedId,
+            hiddenIds: spellingHiddenIds,
+            brokenIds: brokenSet,
+          };
+
+          rigMap.forEach((entry, id) => {
+            if (knockbackMap.has(id) || smashFlyMap.has(id)) return;
+            if (!shouldLivingCreatureRoam(entry.meta, livingCtx)) return;
+
+            let agent = livingAgentMap.get(id);
+            if (!agent) {
+              agent = createLivingWanderState(
+                id,
+                entry.rig.root.position.x,
+                entry.rig.root.position.z,
+                entry.meta.assetId,
+                entry.meta.interaction,
+                livingArenaLimit,
+                clockElapsed,
+                livingCorridorOpts,
+              );
+              livingAgentMap.set(id, agent);
+            }
+
+            const prevX = entry.rig.root.position.x;
+            const prevZ = entry.rig.root.position.z;
+            const step = stepLivingCreatureWander(
+              agent,
+              prevX,
+              prevZ,
+              entry.rig.root.rotation.y,
+              entry.meta.assetId,
+              entry.meta.interaction,
+              livingArenaLimit,
+              dt,
+              clockElapsed,
+              livingCorridorOpts,
+            );
+
+            let finalX = step.x;
+            let finalZ = step.z;
+            let finalY = sampleWorldGround(cur.terrain, objs, finalX, finalZ);
+            // Prevent land creatures from strolling deep underwater
+            if (waterMesh.visible && finalY < activeBiomeWaterBaseY - 0.15) {
+              const prevY = sampleWorldGround(cur.terrain, objs, prevX, prevZ);
+              if (prevY >= activeBiomeWaterBaseY - 0.15) {
+                finalX = prevX;
+                finalZ = prevZ;
+                finalY = prevY;
+                livingAgentMap.delete(id);
+              }
+            }
+
+            const hop = actorAirHopMap.get(id);
+            const yOff = hop ? hop.yOff : 0;
+            entry.rig.root.position.set(finalX, finalY + yOff, finalZ);
+            entry.rig.root.rotation.y = step.rotationY;
+            entry.shadowDisc.position.set(finalX, finalY + 0.04, finalZ);
+
+            // Natural night heroes (penjaga_lampion, penjelajah_aurora, siluman_rubah) & animals
+            // are driven directly by dynMap.speed in the ambient loop (zero double-stepping!).
+            if (isHeroCharacter(entry.meta) && !isNaturalNightHeroAsset(entry.meta)) {
+              animateRobloxWalkPose(entry.rig, id, step.speed, false, isNinjaAsset(entry.meta));
+            } else if (isMonsterAsset(entry.meta)) {
+              const mp = computeMonsterStompPose(clockElapsed, step.speed, hashPhaseSeed(id), null);
+              if (entry.rig.limbs.length >= 4) {
+                entry.rig.limbs[0].rotation.x = mp.legLX;
+                entry.rig.limbs[1].rotation.x = mp.legRX;
+                entry.rig.limbs[2].rotation.x = mp.armLX;
+                entry.rig.limbs[3].rotation.x = mp.armRX;
+              }
+              entry.rig.bodyGroup.position.y = mp.bodyY;
+              entry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
+            } else if (entry.meta.interaction === 'character' && !isNaturalNightHeroAsset(entry.meta)) {
+              const amp = step.speed > 0.25 ? 0.56 : 0.04;
+              entry.rig.limbs.forEach((l, i) => {
+                l.rotation.x = Math.sin(clockElapsed * 9 + i * Math.PI) * amp;
+              });
+              entry.rig.bodyGroup.position.y =
+                step.speed > 0.25 ? Math.abs(Math.sin(clockElapsed * 9)) * 0.1 : 0;
+              entry.rig.bodyGroup.rotation.set(0, 0, 0);
+            }
+
+            const prevDyn = dynMap.get(id) ?? {
+              position: { x: finalX, y: finalY + yOff, z: finalZ },
+              rotationY: step.rotationY,
+              speed: step.speed,
+              steerAngle: 0,
+              wheelSpin: 0,
+              pitch: 0,
+              roll: 0,
+              verticalVel: 0,
+            };
+            prevDyn.position = { x: finalX, y: finalY + yOff, z: finalZ };
+            prevDyn.rotationY = step.rotationY;
+            prevDyn.speed = step.speed;
+            dynMap.set(id, prevDyn);
+          });
         }
 
         // Mode Tempur (Wide-map Roblox, Monster Raksasa, Gank Motor & Cars Autonomous Combat!)
@@ -7571,10 +7905,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               ? rawGy
               : prevGy + (rawGy - prevGy) * (1 - Math.exp(-18 * dt));
             battleSmoothYMap.set(id, gy);
-            entry.rig.root.position.set(finalX, gy + ninjaLeapOffsetY, finalZ);
+            const battleElev = resolveActorSurfaceY({
+              assetId: entry.meta.assetId,
+              interaction: entry.meta.interaction,
+              baseGroundY: gy,
+              basePosY: entry.meta.position.y,
+              waterVisible: waterMesh.visible,
+              waterBaseY: activeBiomeWaterBaseY,
+              clockSec: clockElapsed,
+              phaseSeed: hashPhaseSeed(id),
+              mode: 'battle',
+              extraOffsetY: ninjaLeapOffsetY,
+            });
+            entry.rig.root.position.set(finalX, battleElev.y, finalZ);
             entry.rig.root.rotation.y = move.rotationY;
             entry.shadowDisc.position.set(finalX, gy + 0.04, finalZ);
-            entry.shadowDisc.scale.setScalar(ninjaLeapOffsetY > 0.2 ? Math.max(0.42, 1 - ninjaLeapOffsetY * 0.085) : 1);
+            const airShadowOff = Math.max(0, battleElev.y - gy);
+            entry.shadowDisc.scale.setScalar(airShadowOff > 0.2 ? Math.max(0.38, 1 - airShadowOff * 0.065) : 1);
 
             // Execute explosive Katana plunge X-cross slam & landing dust on leap connect!
             if (isNinjaFighter && activeNinjaLeap) {
@@ -7675,38 +8022,41 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             if (isHeroCharacter(entry.meta) || (entry.meta.interaction === 'character' && !isMonster)) {
               animateRobloxWalkPose(entry.rig, id, move.speed, false, isNinjaAsset(entry.meta));
             } else if (isMonster) {
-              const stompPhase = clockElapsed * Math.max(3.2, move.speed * 0.52) + id.length;
-              const swing = Math.sin(stompPhase) * Math.min(0.65, move.speed * 0.06);
               const slamUntil = monsterSlamUntilMap.get(id) ?? -99;
-              const slamActive = clockElapsed < slamUntil;
+              const slamProg = clockElapsed < slamUntil ? Math.max(0, Math.min(1, 1 - (slamUntil - clockElapsed) / 0.62)) : null;
+              const mp = computeMonsterStompPose(clockElapsed, move.speed, hashPhaseSeed(id), slamProg);
               if (entry.rig.limbs.length >= 4) {
-                entry.rig.limbs[0].rotation.x = swing;
-                entry.rig.limbs[1].rotation.x = -swing;
-                if (slamActive) {
-                  const p = Math.max(0, Math.min(1, 1 - (slamUntil - clockElapsed) / 0.62));
-                  if (p < 0.42) {
-                    const u = p / 0.42;
-                    entry.rig.limbs[3].rotation.x = 0.25 + u * 2.05;
-                    entry.rig.limbs[2].rotation.x = 0.25 + u * 1.05;
-                    entry.rig.bodyGroup.rotation.x = -0.18 * u;
-                  } else if (p < 0.72) {
-                    const u = (p - 0.42) / 0.3;
-                    entry.rig.limbs[3].rotation.x = 2.3 - u * 1.95;
-                    entry.rig.limbs[2].rotation.x = 1.3 - u * 0.95;
-                    entry.rig.bodyGroup.rotation.x = -0.18 + u * 0.44;
-                  } else {
-                    const u = (p - 0.72) / 0.28;
-                    entry.rig.limbs[3].rotation.x = 0.35 + (swing * 0.9 + 0.25 - 0.35) * u;
-                    entry.rig.limbs[2].rotation.x = 0.35 + (-swing * 0.9 + 0.25 - 0.35) * u;
-                    entry.rig.bodyGroup.rotation.x = 0.26 * (1 - u);
-                  }
-                } else {
-                  entry.rig.limbs[2].rotation.x = -swing * 0.9 + 0.25;
-                  entry.rig.limbs[3].rotation.x = swing * 0.9 + 0.25;
-                  entry.rig.bodyGroup.rotation.x *= 0.85;
-                }
+                entry.rig.limbs[0].rotation.x = mp.legLX;
+                entry.rig.limbs[1].rotation.x = mp.legRX;
+                entry.rig.limbs[2].rotation.x = mp.armLX;
+                entry.rig.limbs[3].rotation.x = mp.armRX;
               }
-              entry.rig.bodyGroup.position.y = Math.abs(Math.cos(stompPhase)) * 0.2;
+              entry.rig.bodyGroup.rotation.x = mp.bodyPitch;
+              entry.rig.bodyGroup.rotation.z = mp.bodyRoll;
+              entry.rig.bodyGroup.position.y = mp.bodyY;
+            } else if (battleElev.isAirborne) {
+              const am = computeAircraftMotion({
+                assetId: entry.meta.assetId,
+                speed: move.speed,
+                basePitch: 0,
+                baseRoll: move.distToTarget < 34 ? agent.strafeDir * -0.22 : 0,
+                isFlown: true,
+                altitudeAboveGround: Math.max(0, battleElev.y - gy),
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
+              entry.rig.bodyGroup.position.y = am.hoverOffsetY;
+            } else if (entry.meta.assetId === 'kapal_laut') {
+              const bm = computeBoatMotion({
+                speed: move.speed,
+                basePitch: 0,
+                baseRoll: move.distToTarget < 28 ? agent.strafeDir * -0.06 : 0,
+                clockSec: clockElapsed,
+                phaseSeed: hashPhaseSeed(id),
+              });
+              entry.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
+              entry.rig.bodyGroup.position.y = bm.heaveY;
             } else if (isGank) {
               const bNorm = sampleTerrainNormal(cur.terrain, finalX, finalZ);
               const ch = stepVehicleChassis(getChassisState(id), {
@@ -7766,7 +8116,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
             const ds = dynMap.get(id);
             if (ds) {
-              ds.position = { x: finalX, y: gy, z: finalZ };
+              ds.position = { x: finalX, y: battleElev.y, z: finalZ };
               ds.rotationY = move.rotationY;
               ds.speed = move.speed;
             }
@@ -8259,20 +8609,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             outerParry: for (let i = 0; i < combatantEntries.length; i++) {
               const [idA, entA] = combatantEntries[i];
               if (!entA.rig.root.visible) continue;
-              const isMeleeA =
-                entA.meta.assetId === 'ninja_unit' ||
-                entA.meta.assetId === 'roblox_avatar' ||
-                entA.meta.assetId === 'monster_unit';
+              const isMeleeA = canTriggerMeleeParry(entA.meta.assetId);
               if (!isMeleeA) continue;
               const swingA = Boolean(ninjaSlashMap.get(idA) || ninjaLeapMap.get(idA));
               if (!swingA) continue;
               for (let j = i + 1; j < combatantEntries.length; j++) {
                 const [idB, entB] = combatantEntries[j];
                 if (!entB.rig.root.visible) continue;
-                const isMeleeB =
-                  entB.meta.assetId === 'ninja_unit' ||
-                  entB.meta.assetId === 'roblox_avatar' ||
-                  entB.meta.assetId === 'monster_unit';
+                const isMeleeB = canTriggerMeleeParry(entB.meta.assetId);
                 if (!isMeleeB) continue;
                 const swingB =
                   entB.meta.assetId !== 'ninja_unit' ||
@@ -8664,7 +9008,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           };
 
           const isRunControllingActive =
-            cur.runSettings.active && !cur.runSettings.paused && activeEntry.meta.waypoints.length >= 2 && Math.abs(input.throttle) < 0.05;
+            cur.runSettings.active &&
+            !cur.runSettings.paused &&
+            (activeEntry.meta.waypoints.length >= 2 ||
+              (Boolean(activeEntry.meta.isMainVehicle) && (cur.runSettings.autoTraffic ?? true))) &&
+            Math.abs(input.throttle) < 0.05;
 
           if (!isRunControllingActive) {
             let nextState: VehicleDynState;
@@ -8818,6 +9166,21 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   totalCharAir > 0.25,
                   isNinjaAsset(activeEntry.meta),
                 );
+              } else if (isMonsterAsset(activeEntry.meta)) {
+                const mp = computeMonsterStompPose(
+                  clockElapsed,
+                  Math.abs(charSpeed),
+                  hashPhaseSeed(activeEntry.meta.id),
+                  null,
+                );
+                if (activeEntry.rig.limbs.length >= 4) {
+                  activeEntry.rig.limbs[0].rotation.x = mp.legLX;
+                  activeEntry.rig.limbs[1].rotation.x = mp.legRX;
+                  activeEntry.rig.limbs[2].rotation.x = mp.armLX;
+                  activeEntry.rig.limbs[3].rotation.x = mp.armRX;
+                }
+                activeEntry.rig.bodyGroup.position.y = mp.bodyY;
+                activeEntry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
               } else {
                 activeEntry.rig.limbs.forEach((l, i) => {
                   const amp = Math.abs(charSpeed) > 0.2 ? 0.55 : 0.05;

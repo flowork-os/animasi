@@ -1,0 +1,273 @@
+import type { SceneObject } from './types.ts';
+import {
+  canBeBattleHero,
+  isBattleCombatant,
+  isHeroCharacter,
+  isMonsterAsset,
+} from './battle.ts';
+
+/**
+ * Pure, framework-free helpers ensuring ALL 29 playable/main objects
+ * (9 characters, 15 vehicles, 2 tractors, 3 aircraft) stay alive,
+ * animated, properly elevated, and free from double-AI conflicts across every mode.
+ */
+export const MAIN_HERO_ASSET_IDS = [
+  // Characters (9)
+  'citizen',
+  'monster_titan',
+  'ninja_unit',
+  'penjaga_lampion',
+  'penjelajah_aurora',
+  'roblox_avatar',
+  'robot_unit',
+  'satria_bintang',
+  'siluman_rubah',
+  // Vehicles (15)
+  'ambulance',
+  'cargo_truck',
+  'city_bus',
+  'dump_truck',
+  'fire_truck',
+  'gank_motor',
+  'kapal_laut',
+  'monster_truck',
+  'pickup_raptor',
+  'police_car',
+  'sport_car',
+  'supercar_svj',
+  'suv_g63',
+  'suv_offroad',
+  'tank_mini',
+  // Tractors (2)
+  'farm_tractor',
+  'heavy_tractor',
+  // Aircraft (3)
+  'helicopter',
+  'light_jet',
+  'prop_plane',
+] as const;
+
+export type MainActorMode = 'spelling' | 'run' | 'battle' | 'traffic' | 'play';
+
+export interface SurfaceElevationInput {
+  assetId: string;
+  interaction: SceneObject['interaction'];
+  baseGroundY: number;
+  basePosY?: number;
+  waterVisible: boolean;
+  waterBaseY: number;
+  clockSec: number;
+  phaseSeed?: number;
+  mode: MainActorMode;
+  extraOffsetY?: number;
+}
+
+/**
+ * Resolves the safe, natural Y elevation for any main object across every mode:
+ * - Aircraft (helicopter, light_jet, prop_plane) hover/fly smoothly above ground.
+ * - Boat (kapal_laut) floats gently on water when over a visible water plane.
+ * - Ground vehicles, tractors, and characters stay grounded cleanly + jump/leap offsets.
+ */
+export function resolveActorSurfaceY(input: SurfaceElevationInput): {
+  y: number;
+  isAirborne: boolean;
+  isBoatOnWater: boolean;
+} {
+  const phase = input.phaseSeed ?? 0;
+  const extra = input.extraOffsetY ?? 0;
+
+  if (input.interaction === 'aircraft') {
+    const cruiseAlt =
+      input.mode === 'spelling'
+        ? input.assetId === 'helicopter'
+          ? 3.2
+          : 3.8
+        : input.mode === 'battle'
+          ? input.assetId === 'helicopter'
+            ? 6.2
+            : 8.4
+          : Math.max(8, input.basePosY ?? 10);
+    const bobAmp = input.mode === 'spelling' ? 0.35 : input.mode === 'battle' ? 0.65 : 1.1;
+    const bob = Math.sin(input.clockSec * 1.45 + phase) * bobAmp;
+    return {
+      y: input.baseGroundY + Math.max(2.5, cruiseAlt) + bob + extra,
+      isAirborne: true,
+      isBoatOnWater: false,
+    };
+  }
+
+  const isBoatOnWater =
+    input.assetId === 'kapal_laut' &&
+    input.waterVisible &&
+    input.baseGroundY < input.waterBaseY;
+
+  if (isBoatOnWater) {
+    const waveBob =
+      Math.sin(input.clockSec * 2.1 + phase) * 0.14 +
+      Math.sin(input.clockSec * 3.4 + phase * 1.5) * 0.04;
+    return {
+      y: input.waterBaseY - 0.12 + waveBob + extra,
+      isAirborne: false,
+      isBoatOnWater: true,
+    };
+  }
+
+  return {
+    y: input.baseGroundY + extra,
+    isAirborne: false,
+    isBoatOnWater: false,
+  };
+}
+
+export interface MonsterStompPose {
+  legLX: number;
+  legRX: number;
+  armLX: number;
+  armRX: number;
+  bodyY: number;
+  bodyPitch: number;
+  bodyRoll: number;
+}
+
+/**
+ * Shared opposite-phase bipedal stomp pose for Monster Raksasa (monster_titan)
+ * so it looks alive and weighty in Spelling, RUN, Play, AND Battle modes.
+ */
+export function computeMonsterStompPose(
+  clockSec: number,
+  speedAbs: number,
+  phaseSeed = 0,
+  slamProgress: number | null = null,
+): MonsterStompPose {
+  const moving = speedAbs > 0.25;
+  const freq = moving ? Math.max(3.2, Math.min(7.5, speedAbs * 0.42)) : 1.6;
+  const phase = clockSec * freq + phaseSeed;
+  const legAmp = moving ? Math.min(0.68, 0.16 + speedAbs * 0.036) : 0.03;
+  const swing = Math.sin(phase) * legAmp;
+
+  let armLX = -swing * 0.9 + (moving ? 0.25 : 0.12);
+  let armRX = swing * 0.9 + (moving ? 0.25 : 0.12);
+  let bodyPitch = moving ? 0.06 : Math.sin(phase) * 0.025;
+
+  if (slamProgress !== null && slamProgress >= 0 && slamProgress <= 1) {
+    if (slamProgress < 0.42) {
+      const u = slamProgress / 0.42;
+      armRX = 0.25 + u * 2.05;
+      armLX = 0.25 + u * 1.05;
+      bodyPitch = -0.18 * u;
+    } else if (slamProgress < 0.72) {
+      const u = (slamProgress - 0.42) / 0.3;
+      armRX = 2.3 - u * 1.95;
+      armLX = 1.3 - u * 0.95;
+      bodyPitch = -0.18 + u * 0.44;
+    } else {
+      const u = (slamProgress - 0.72) / 0.28;
+      armRX = 0.35 + (swing * 0.9 + 0.25 - 0.35) * u;
+      armLX = 0.35 + (-swing * 0.9 + 0.25 - 0.35) * u;
+      bodyPitch = 0.26 * (1 - u);
+    }
+  }
+
+  return {
+    legLX: swing,
+    legRX: -swing,
+    armLX,
+    armRX,
+    bodyY: moving ? Math.abs(Math.cos(phase)) * 0.22 : Math.abs(Math.sin(phase * 0.8)) * 0.05,
+    bodyPitch,
+    bodyRoll: moving ? Math.sin(phase) * 0.045 : 0,
+  };
+}
+
+/**
+ * Prevents dual-AI jitter: during active Mode Tempur / Police Chase / Convoy Escape,
+ * battle combatants are driven exclusively by the battle loop (not autoTraffic).
+ */
+export function shouldAutoTrafficMoveActor(
+  obj: Pick<SceneObject, 'id' | 'assetId' | 'interaction' | 'battleTeam' | 'visible' | 'waypoints'>,
+  ctx: {
+    battleActive: boolean;
+    runActive: boolean;
+    isPlayMode: boolean;
+    activeControlId: string | null;
+    isMainVehicle?: boolean;
+  },
+): boolean {
+  if (!obj.visible) return false;
+  if (ctx.battleActive && isBattleCombatant(obj)) return false;
+  if (ctx.isPlayMode && ctx.activeControlId === obj.id) {
+    // Allow main vehicle/actor to patrol automatically when RUN is pressed without waypoints!
+    if (ctx.runActive && obj.waypoints.length < 2 && ctx.isMainVehicle) {
+      return canBeBattleHero(obj);
+    }
+    return false;
+  }
+  if (ctx.runActive && obj.waypoints.length >= 2) return false;
+  return obj.interaction === 'vehicle' || obj.interaction === 'aircraft';
+}
+
+/**
+ * Returns true if the object should be treated as a fallback primary/main actor
+ * across Play, RUN, Spelling, Obstacle Challenge, Police Chase, Elimination Race, and Convoy Escape.
+ */
+export function pickFallbackMainActor<T extends Pick<SceneObject, 'isMainVehicle' | 'assetId' | 'interaction' | 'visible'>>(
+  objects: readonly T[],
+): T | null {
+  return (
+    objects.find((o) => o.isMainVehicle && o.visible) ??
+    objects.find((o) => o.isMainVehicle) ??
+    objects.find((o) => o.visible && o.interaction === 'vehicle') ??
+    objects.find((o) => o.visible && o.interaction === 'aircraft') ??
+    objects.find((o) => o.visible && o.interaction === 'character') ??
+    objects.find((o) => canBeBattleHero(o)) ??
+    null
+  );
+}
+
+/** True for melee fighters eligible to trigger sword/fist parry clashes. */
+export function canTriggerMeleeParry(assetId: string): boolean {
+  return (
+    assetId === 'ninja_unit' ||
+    assetId === 'roblox_avatar' ||
+    assetId === 'monster_titan' ||
+    assetId === 'satria_bintang' ||
+    assetId === 'penjaga_lampion' ||
+    assetId === 'penjelajah_aurora' ||
+    assetId === 'siluman_rubah'
+  );
+}
+
+/**
+ * Generates straight-ahead racing waypoints so all 6 Elimination Race cars
+ * immediately launch forward toward the finish rainbow gate instead of wandering randomly.
+ */
+export function computeEliminationRaceWaypoints(
+  startX: number,
+  startZ: number,
+  headingYaw: number,
+  arenaLimit = 104,
+  distance = 96,
+): Array<{ x: number; y: number; z: number }> {
+  const fwdX = -Math.sin(headingYaw);
+  const fwdZ = -Math.cos(headingYaw);
+  const safeLim = Math.max(40, arenaLimit - 8);
+  const clamp = (v: number) => Math.max(-safeLim, Math.min(safeLim, v));
+  const steps = [0, 0.25, 0.55, 0.85, 1.0];
+  return steps.map((t) => ({
+    x: clamp(startX + fwdX * distance * t),
+    y: 0,
+    z: clamp(startZ + fwdZ * distance * t),
+  }));
+}
+
+/**
+ * Determines which character animation rig drives a given object in Spelling / RUN / Play / Battle.
+ */
+export function resolveCharacterAnimKind(
+  obj: Pick<SceneObject, 'assetId' | 'interaction'>,
+): 'hero_rig' | 'monster_stomp' | 'none' {
+  if (isHeroCharacter(obj)) return 'hero_rig';
+  if (isMonsterAsset(obj)) return 'monster_stomp';
+  if (obj.interaction === 'character') return 'hero_rig';
+  return 'none';
+}

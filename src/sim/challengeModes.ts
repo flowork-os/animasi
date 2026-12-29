@@ -300,7 +300,7 @@ export function buildConvoyEscapeLayout(
 
   const pursuers: ChallengeSpawnSpec[] = [
     {
-      assetId: 'monster_unit',
+      assetId: 'monster_titan',
       name: 'Boss Pengejar Konvoi',
       ...pos(-19, 0),
       rotationY: heroYaw,

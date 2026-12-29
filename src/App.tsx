@@ -182,6 +182,7 @@ import {
   computeWaveConfig,
   canBeBattleHero,
   formatCountdownSec,
+  isHeroCharacter,
   isRobloxCharacter,
   pickHeroSkin,
   resolveBattleZone,
@@ -192,6 +193,10 @@ import {
   type ConcreteBattleZoneId,
   type HeroSkinId,
 } from './sim/battle.ts';
+import {
+  computeEliminationRaceWaypoints,
+  pickFallbackMainActor,
+} from './sim/actorModes.ts';
 import { ProStudioModal } from './components/ProStudioModal.tsx';
 import {
   GARAGE_COLOR_PALETTE,
@@ -1627,7 +1632,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     if (selectedObj && (selectedObj.interaction === 'vehicle' || selectedObj.interaction === 'aircraft' || selectedObj.interaction === 'character')) {
       return selectedObj;
     }
-    return objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.interaction === 'vehicle') ?? null;
+    return pickFallbackMainActor(objects);
   }, [objects, selectedObj]);
 
   // Terrain handlers
@@ -2156,7 +2161,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const rivalRobloxCount = useMemo(
     () =>
       objects.filter(
-        (o) => (o.assetId === 'roblox_avatar' || o.assetId === 'ninja_unit') && !o.isMainVehicle && o.visible,
+        (o) => isHeroCharacter(o) && !o.isMainVehicle && o.visible,
       ).length,
     [objects],
   );
@@ -2391,7 +2396,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           !(o.battleTeam === 'hero' && o.id !== hero.id),
       );
       const existingRivals = keptObjects.filter(
-        (o) => (o.assetId === 'roblox_avatar' || o.assetId === 'ninja_unit') && o.id !== hero.id && o.visible,
+        (o) => isHeroCharacter(o) && o.id !== hero.id && o.visible,
       );
       const existingMonsters = keptObjects.filter((o) => o.assetId === 'monster_titan' && o.visible);
       const existingGanks = keptObjects.filter((o) => o.assetId === 'gank_motor' && o.visible);
@@ -2952,7 +2957,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   );
 
   const handleStartObstacleChallenge = useCallback(() => {
-    const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.interaction === 'vehicle');
+    const hero = pickFallbackMainActor(objects);
     if (!hero) {
       showToast('Tambahkan atau pilih kendaraan/karakter Utama terlebih dahulu.');
       return;
@@ -2983,7 +2988,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   }, [objects, terrain, showToast]);
 
   const handleStartPoliceChase = useCallback(() => {
-    const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.interaction === 'vehicle');
+    const hero = pickFallbackMainActor(objects);
     if (!hero) {
       showToast('Pilih mobil atau karakter Utama untuk dikejar polisi!');
       return;
@@ -3025,7 +3030,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   }, [objects, terrain, showToast]);
 
   const handleStartEliminationRace = useCallback(() => {
-    const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.interaction === 'vehicle');
+    const hero = pickFallbackMainActor(objects);
     const originPos = hero ? { x: hero.position.x, z: hero.position.z } : { x: 0, z: 0 };
     const headingYaw = hero?.rotationY ?? 0;
     const arenaLimit = computeBattleArenaLimit(terrain.size, true);
@@ -3037,12 +3042,18 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       const y = sampleTerrainHeight(terrain, s.x, s.z);
       const created = createSceneObjectFromCatalog(s.assetId, { x: s.x, y, z: s.z });
       if (!created) continue;
+      const raceWps = computeEliminationRaceWaypoints(s.x, s.z, headingYaw, arenaLimit).map((wp) => ({
+        x: wp.x,
+        y: sampleTerrainHeight(terrain, wp.x, wp.z),
+        z: wp.z,
+      }));
       spawnedRacers.push({
         ...created,
         name: s.name,
         color: s.color,
         scale: s.scale,
         rotationY: s.rotationY,
+        waypoints: raceWps,
         isMainVehicle: i === 0,
         isSecondaryVehicle: false,
         battleTeam: undefined,
@@ -3070,7 +3081,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       ...spawnedProps,
       ...spawnedRacers,
     ]);
-    setRunSettings((r) => ({ ...r, autoTraffic: true, paused: false }));
+    setRunSettings((r) => ({ ...r, active: true, loop: true, autoTraffic: true, paused: false }));
     setElimRace({
       active: spawnedRacers.length > 1,
       racerIds: spawnedRacers.map((r) => r.id),
@@ -3141,7 +3152,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   );
 
   const handleStartConvoyEscape = useCallback(() => {
-    const hero = objects.find((o) => o.isMainVehicle) ?? objects.find((o) => o.interaction === 'vehicle');
+    const hero = pickFallbackMainActor(objects);
     if (!hero) {
       showToast('Tambahkan atau pilih truk/kendaraan Utama untuk memimpin konvoi!');
       return;
@@ -3170,7 +3181,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           rotationY: s.rotationY,
           battleTeam: team,
           isBattleProp: isProp,
-          isBoss: s.assetId === 'monster_unit',
+          isBoss: s.assetId === 'monster_titan',
           isMainVehicle: false,
           isSecondaryVehicle: false,
         });

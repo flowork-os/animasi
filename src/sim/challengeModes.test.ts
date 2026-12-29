@@ -54,7 +54,7 @@ test('buildConvoyEscapeLayout spawns escorts ahead and Boss/Gank pursuers behind
   const layout = buildConvoyEscapeLayout({ x: 0, z: 0 }, 0, 106);
   assert.equal(layout.escorts.length, 2);
   assert.equal(layout.pursuers.length, 3);
-  assert.ok(layout.pursuers.some((p) => p.assetId === 'monster_unit'));
+  assert.ok(layout.pursuers.some((p) => p.assetId === 'monster_titan'));
   assert.ok(layout.escorts.every((e) => e.z < 0));
   assert.ok(layout.pursuers.every((p) => p.z > 0));
 });
