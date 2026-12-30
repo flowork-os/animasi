@@ -219,6 +219,7 @@ import {
   ALLY_ROBLOX_COLORS,
   BATTLE_BOSS_SCALE,
   DEFAULT_BATTLE_SETTINGS,
+  DEFAULT_HERO_USERNAME,
   GANK_MOTOR_COLORS,
   HERO_SHORT_WEAPONS,
   HERO_SKIN_PRESETS,
@@ -709,7 +710,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [guessSoundLastTitle, setGuessSoundLastTitle] = useState<string | null>(null);
   const [battleSettings, setBattleSettings] = useState<BattleSettings>(() => {
     try {
-      const savedName = window.localStorage.getItem('flow_battle_username_v1') ?? '';
+      const savedName = window.localStorage.getItem('flow_battle_username_v1');
       const savedDur = window.localStorage.getItem('flow_battle_rec_dur_v1');
       const savedLoop = window.localStorage.getItem('flow_battle_rec_loop_v1') === '1';
       const savedFmtRaw = window.localStorage.getItem('flow_battle_rec_fmt_v1');
@@ -719,7 +720,10 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       const savedAutoDl = window.localStorage.getItem('flow_battle_auto_dl_v1');
       return {
         ...DEFAULT_BATTLE_SETTINGS,
-        heroUsername: savedName.slice(0, 16),
+        heroUsername:
+          savedName && savedName.trim().length > 0
+            ? savedName.slice(0, 16)
+            : DEFAULT_HERO_USERNAME,
         recordAspect: savedAspect,
         recordDurationSec: savedDur
           ? clampRecordDurationSec(Number(savedDur), savedAspect)

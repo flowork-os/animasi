@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_shapes",
+  "label": "Shape Tour (10 Bentuk 3D)",
+  "category": "edu",
+  "status": "active",
+  "description": "Tour pengenalan 10 bentuk geometri 3D dengan billboard setiap objek ke-5.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "corridor_clean",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "spelling_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "shapes"
+  }
+}

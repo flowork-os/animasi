@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_az",
+  "label": "Tour Balok A → Z",
+  "category": "edu",
+  "status": "active",
+  "description": "Tour alfabet A sampai Z dengan billboard setiap huruf ke-5.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "corridor_clean",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "spelling_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "az"
+  }
+}

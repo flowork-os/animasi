@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_quiz",
+  "label": "Kuis Find It!",
+  "category": "edu",
+  "status": "active",
+  "description": "Kuis interaktif Find It! dengan ritme billboard 1 ya, 2 tidak.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "edu_seek",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "quiz"
+  }
+}

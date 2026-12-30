@@ -394,7 +394,6 @@ export function RunPanel({
       if (!battle.manualControl) {
         onBattleUpdate({
           manualControl: true,
-          autoDirector: false,
           cameraPreset: battle.cameraPreset === 'sniper' ? 'sniper' : 'follow',
         });
       }

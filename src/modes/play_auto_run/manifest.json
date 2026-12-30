@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "play_auto_run",
+  "label": "Auto-Run Lintasan",
+  "category": "play",
+  "status": "active",
+  "description": "Auto-Run mengikuti jalur atau lintasan peta otomatis dengan reklame presisi.",
+  "world": {
+    "autoTraffic": true,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "treeTopple": true,
+    "carDent": true,
+    "fireAndDamage": true,
+    "playgroundTriggers": true,
+    "carWashTriggers": true,
+    "rescueDispatch": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": true,
+    "allowTrailerHitch": true,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "vocalReaction": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": true
+  },
+  "antiDuplicate": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "play_free",
+  "label": "Bermain Bebas (Manual)",
+  "category": "play",
+  "status": "active",
+  "description": "Bermain bebas manual dengan kendaraan, senjata, lalu lintas, dan reklame presisi.",
+  "world": {
+    "autoTraffic": true,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "treeTopple": true,
+    "carDent": true,
+    "fireAndDamage": true,
+    "playgroundTriggers": true,
+    "carWashTriggers": true,
+    "rescueDispatch": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": true,
+    "allowTrailerHitch": true,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "vocalReaction": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "hud": {
+    "showDriveHud": true
+  },
+  "antiDuplicate": {
+    "enabled": false
+  }
+}

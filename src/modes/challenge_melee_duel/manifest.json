@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_melee_duel",
+  "label": "Melee Duel (Ninja vs Roblox)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Duel jarak dekat sinematik antara Ninja dan Avatar.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "freeze_hide",
+    "destructibles": true,
+    "fireAndDamage": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "vocalReaction": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "battle_shorts",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showBattleHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

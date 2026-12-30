@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_birthday",
+  "label": "Mode Ulang Tahun (Birthday)",
+  "category": "edu",
+  "status": "active",
+  "description": "Perayaan ulang tahun interaktif lengkap kue 3 tingkat dan lilin berkedip.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

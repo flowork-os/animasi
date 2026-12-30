@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_counting_drop",
+  "label": "Counting Drop (Berhitung)",
+  "category": "edu",
+  "status": "active",
+  "description": "Mode berhitung jatuhkan bola/balok angka 1–20 di menara hitung.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "freeze_hide",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  }
+}

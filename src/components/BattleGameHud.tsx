@@ -7,6 +7,7 @@ import type {
 } from '../sim/battleHud.ts';
 import {
   computeBattleTotalKills,
+  DEFAULT_HERO_USERNAME,
   sanitizeHeroUsername,
   type BattleHudState,
 } from '../sim/battle.ts';
@@ -395,7 +396,7 @@ export function BattleGameHud({
     Math.max(0, state.monsterAliveCount) +
     Math.max(0, state.gankAliveCount);
   const cleanUser = sanitizeHeroUsername(state.heroUsername);
-  const displayUser = (cleanUser || 'PLAYER').toUpperCase();
+  const displayUser = (cleanUser || DEFAULT_HERO_USERNAME).toUpperCase();
   const modeTag =
     state.battleMode === 'chase'
       ? 'CHASE'

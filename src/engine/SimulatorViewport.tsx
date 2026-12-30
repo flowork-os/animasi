@@ -184,6 +184,7 @@ import {
   shouldBossSummonMinions,
   shouldNinjaLeap,
   type NinjaComboStep,
+  DEFAULT_HERO_USERNAME,
   pickBattleTarget,
   pickRandomPatrolPoint,
   pickRivalWeaponId,
@@ -400,6 +401,13 @@ import {
   recordVisibilitySample,
   saveProofOfPlayEntries,
 } from '../sim/adProofOfPlay.ts';
+import {
+  computeAdBillboardZoomCamera,
+  createAdZoomState,
+  isAdZoomSurfaceModeEligible,
+  stepAdZoomDirector,
+  type AdZoomCandidate,
+} from '../sim/adZoomDirector.ts';
 import {
   createAdBillboardRig,
   type AdBillboardRig,
@@ -681,6 +689,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       controls.maxDistance = 320;
       controls.target.set(0, 1.5, -2);
       controls.update();
+      let adZoomOrbitDragging = false;
+      controls.addEventListener('start', () => {
+        adZoomOrbitDragging = true;
+      });
+      controls.addEventListener('end', () => {
+        adZoomOrbitDragging = false;
+      });
 
       // Lighting
       const hemi = new THREE.HemisphereLight('#c8e4ff', '#6d624c', 0.85);
@@ -1732,6 +1747,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let lastProofSaveAt = 0;
       let proofDirty = false;
       const _proofCorner = new THREE.Vector3();
+      let adZoomState = createAdZoomState();
+      let adZoomApplied = false;
+      const adZoomSavedPos = new THREE.Vector3();
+      const adZoomSavedLook = new THREE.Vector3();
+      let adZoomSavedFov = 52;
+      const _adZoomCamPos = new THREE.Vector3();
+      const _adZoomLookAt = new THREE.Vector3();
+      const _adZoomBlendedLook = new THREE.Vector3();
+      const _frameBaseLook = new THREE.Vector3();
+      let _frameBaseLookReady = false;
+      let _frameAdZoomBlocked = false;
       const clearAdBillboards = () => {
         adBillboardEntries.forEach((entry) => {
           adBillboardsGroup.remove(entry.rig.group);
@@ -8190,7 +8216,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             koPos?: THREE.Vector3,
             wasSniperShot = false,
           ) => {
-            const heroCallsign = formatCallsign(sanitizeHeroUsername(battleCfg.heroUsername) || 'PLAYER', 10);
+            const heroCallsign = formatCallsign(sanitizeHeroUsername(battleCfg.heroUsername) || DEFAULT_HERO_USERNAME, 10);
             const isMeteor = shooterName === 'METEOR';
             if (targetId === heroId) {
               battleStats.deaths += 1;
@@ -10002,7 +10028,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               battleMode: battleCfg.battleMode ?? 'ffa',
               waveNumber: battleCfg.waveNumber ?? 1,
               autoDirector: Boolean(battleCfg.autoDirector),
-              heroUsername: cleanUsername || 'PLAYER',
+              heroUsername: cleanUsername || DEFAULT_HERO_USERNAME,
               totalKills: totalKillsLive,
               showBattleHud: battleCfg.showBattleHud !== false,
               compassDeg: compassLive.deg,
@@ -10923,9 +10949,25 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
+        // Restore unblended gameplay camera from previous frame's occasional ad zoom (zero camera drift!)
+        if (adZoomApplied) {
+          camera.position.copy(adZoomSavedPos);
+          if (Math.abs(camera.fov - adZoomSavedFov) > 0.05) {
+            camera.fov = adZoomSavedFov;
+            camera.updateProjectionMatrix();
+          }
+          if (cur.mode === 'play' && cur.cameraMode === 'orbit') {
+            controls.target.copy(adZoomSavedLook);
+          }
+          adZoomApplied = false;
+        }
+        _frameBaseLookReady = false;
+        _frameAdZoomBlocked = false;
+
         // Auto-Camera Director (Live Mode: 5 smooth cinematic angles + precision 9:16 YT Short framing!)
         if (spellingActiveNow && spellingFocusEntry) {
           controls.enabled = false;
+          _frameAdZoomBlocked = true;
           const isShortFrame =
             cur.recordAspect === '9:16' ||
             (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16');
@@ -11189,6 +11231,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             scene.fog.far = Math.max(scene.fog.far, mapSz * 2.2);
           }
           camera.lookAt(battleCamLook);
+          _frameBaseLook.copy(battleCamLook);
+          _frameBaseLookReady = true;
+          _frameAdZoomBlocked = camPreset === 'sniper' || camPreset === 'top' || isCloseupDirector;
 
           // Razor-thin single targeting laser sight (replaces blinding halo beam spam!)
           if (heroSniperSightOn && battleHeroTargetEntry) {
@@ -11278,6 +11323,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             if (_camDesired.y < gFloor) _camDesired.y = gFloor;
             camera.position.lerp(_camDesired, isShortLive ? 1 - Math.exp(-7.5 * dt) : smooth);
             camera.lookAt(_lookTarget);
+            _frameBaseLook.copy(_lookTarget);
+            _frameBaseLookReady = true;
           }
         } else if (cur.mode === 'play' && activeEntry) {
           sniperSightLine.visible = false;
@@ -11339,6 +11386,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-7.2 * dt));
             }
             camera.lookAt(_smoothedLookTarget);
+            _frameAdZoomBlocked = true;
           } else if (cur.cameraMode === 'follow') {
             controls.enabled = false;
             const dist = activeEntry.meta.interaction === 'aircraft' ? 14 : activeEntry.meta.interaction === 'character' ? 7 : 10.5;
@@ -11354,14 +11402,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-8.0 * dt));
             }
             camera.lookAt(_smoothedLookTarget);
+            _frameBaseLook.copy(_smoothedLookTarget);
+            _frameBaseLookReady = true;
           } else if (cur.cameraMode === 'cinematic') {
             controls.enabled = false;
             const ang = clockElapsed * 0.28;
             _camDesired.set(p.x + Math.cos(ang) * 16, p.y + 6.5, p.z + Math.sin(ang) * 16);
             camera.position.lerp(_camDesired, damp * (isShortPlay ? 0.95 : 0.6));
-            camera.lookAt(p.x, p.y + 1.5, p.z);
+            _lookTarget.set(p.x, p.y + 1.5, p.z);
+            camera.lookAt(_lookTarget);
+            _frameBaseLook.copy(_lookTarget);
+            _frameBaseLookReady = true;
           } else if (cur.cameraMode === 'top') {
             controls.enabled = false;
+            _frameAdZoomBlocked = true;
             const mapSz = Math.max(180, cur.terrain.size);
             const topH = isShortPlay ? Math.max(85, mapSz * 0.4) : Math.max(125, mapSz * 0.72);
             const tx = isShortPlay ? p.x : p.x * 0.12;
@@ -11376,6 +11430,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           } else if (cur.cameraMode === 'cockpit') {
             controls.enabled = false;
+            _frameAdZoomBlocked = true;
             // Hide active player's solid body mesh so NO cab/roof/windshield wall can ever fill the screen!
             if (cockpitHiddenId !== activeEntry.meta.id) {
               restoreCockpitHidden();
@@ -11399,6 +11454,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             controls.enabled = true;
             controls.target.lerp(_lookTarget.set(p.x, p.y + 1.4, p.z), damp * (isShortPlay ? 0.95 : 0.5));
             controls.update();
+            _frameBaseLook.copy(controls.target);
+            _frameBaseLookReady = true;
+            if (adZoomOrbitDragging) _frameAdZoomBlocked = true;
           }
           if (cur.cameraMode !== 'cockpit') {
             restoreCockpitHidden();
@@ -11423,6 +11481,87 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           // Editor mode camera orbit
           controls.enabled = !isDraggingObj && !isBrushing;
           if (controls.enabled) controls.update();
+        }
+
+        // Occasional smooth sponsor billboard zoom for battle, track, and free modes (manual & auto)
+        {
+          const adZoomSurface =
+            cur.adSurfaceMode ??
+            (battleActiveNow
+              ? 'battle'
+              : cur.activeStudioSubMode === 'battle'
+                ? 'battle'
+                : cur.activeStudioSubMode === 'track'
+                  ? 'track'
+                  : cur.activeStudioSubMode === 'manual'
+                    ? 'free'
+                    : undefined);
+          const adZoomEligible =
+            cur.mode === 'play' &&
+            Boolean(cur.adBillboardsConfig?.enabled) &&
+            adBillboardEntries.size > 0 &&
+            isAdZoomSurfaceModeEligible(adZoomSurface);
+          const adZoomFocusEntry = battleActiveNow && battleHeroEntry ? battleHeroEntry : activeEntry;
+          const adZoomFocusPos = adZoomFocusEntry
+            ? {
+                x: adZoomFocusEntry.rig.root.position.x,
+                y: adZoomFocusEntry.rig.root.position.y,
+                z: adZoomFocusEntry.rig.root.position.z,
+              }
+            : null;
+          const adZoomCandidates: AdZoomCandidate[] = [];
+          if (adZoomEligible) {
+            adBillboardEntries.forEach((entry, instanceId) => {
+              adZoomCandidates.push({
+                instanceId,
+                x: entry.rig.group.position.x,
+                y: entry.rig.group.position.y,
+                z: entry.rig.group.position.z,
+                rotationY: entry.rig.group.rotation.y,
+                boardCenterY: entry.rig.collider.boardCenterY,
+                boardW: entry.rig.collider.boardW,
+                boardH: entry.rig.collider.boardH,
+                visible: entry.rig.group.visible,
+                smashed: entry.smash !== null,
+                doubleSided: Boolean(cur.adBillboardsConfig?.doubleSided),
+                placementKind: entry.placement.placementKind,
+              });
+            });
+          }
+          adZoomState = stepAdZoomDirector(adZoomState, {
+            nowSec: clockElapsed,
+            eligible: adZoomEligible,
+            blocked: _frameAdZoomBlocked || !_frameBaseLookReady,
+            candidates: adZoomCandidates,
+            focusPos: adZoomFocusPos,
+            seed: clockElapsed * 1.73 + adBillboardEntries.size * 3.1,
+          });
+          if (adZoomState.phase === 'zooming' && adZoomState.blend > 0.001 && adZoomFocusPos) {
+            const targetCand = adZoomCandidates.find((c) => c.instanceId === adZoomState.targetInstanceId);
+            if (targetCand) {
+              const isShortZoom = Boolean(
+                cur.recordAspect === '9:16' ||
+                  (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16'),
+              );
+              const zoomPose = computeAdBillboardZoomCamera(targetCand, adZoomFocusPos, camera.fov, isShortZoom);
+              const groundFloor =
+                sampleWorldGround(cur.terrain, objs, zoomPose.camPos.x, zoomPose.camPos.z) + 1.8;
+              _adZoomCamPos.set(zoomPose.camPos.x, Math.max(groundFloor, zoomPose.camPos.y), zoomPose.camPos.z);
+              _adZoomLookAt.set(zoomPose.lookAt.x, zoomPose.lookAt.y, zoomPose.lookAt.z);
+
+              adZoomSavedPos.copy(camera.position);
+              adZoomSavedLook.copy(_frameBaseLook);
+              adZoomSavedFov = camera.fov;
+              adZoomApplied = true;
+
+              const b = adZoomState.blend;
+              camera.position.lerp(_adZoomCamPos, b);
+              _adZoomBlendedLook.copy(_frameBaseLook).lerp(_adZoomLookAt, b);
+              camera.fov = THREE.MathUtils.lerp(adZoomSavedFov, zoomPose.targetFov, b);
+              camera.updateProjectionMatrix();
+              camera.lookAt(_adZoomBlendedLook);
+            }
+          }
         }
 
         // Update dynamic physics balls (centered pivot = NEVER sinks underground + bouncy long roll!)

@@ -1,0 +1,59 @@
+{
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "freeze_hide",
+    "staticDecor": "keep",
+    "destructibles": false,
+    "weatherParticles": false,
+    "treeTopple": false,
+    "carDent": false,
+    "fireAndDamage": false,
+    "playgroundTriggers": false,
+    "carWashTriggers": false,
+    "rescueDispatch": false
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "allowTrailerHitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": false,
+    "siren": false,
+    "vocalReaction": false,
+    "worldSfx": false,
+    "movementStep": false,
+    "eduQuiz": false,
+    "ambientWind": false,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": false
+  },
+  "camera": {
+    "director": "manual",
+    "lockPreset": null,
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false,
+    "showBattleHud": false,
+    "showEduBanner": false,
+    "showSafeFrame9x16": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": null
+  },
+  "recording": {
+    "autoStartStop": false,
+    "noTtsSafe": true,
+    "defaultAspect": "9:16"
+  },
+  "antiDuplicate": {
+    "enabled": true,
+    "historyWindow": 100,
+    "minDiversityDimensions": 4
+  }
+}

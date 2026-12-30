@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_police_chase",
+  "label": "Kejar-Kejaran Polisi (Police Chase)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Aksi pengejaran polisi berkecepatan tinggi lengkap sirene dan penghindar.",
+  "world": {
+    "autoTraffic": true,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": true,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true
+  },
+  "hud": {
+    "showDriveHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

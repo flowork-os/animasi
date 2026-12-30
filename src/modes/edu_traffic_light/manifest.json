@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_traffic_light",
+  "label": "Lampu Merah, Lampu Hijau (100% Auto)",
+  "category": "edu",
+  "status": "planned",
+  "description": "Mode edukasi Lampu Merah, Lampu Hijau otomatis (rencana).",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": true,
+    "defaultAspect": "9:16"
+  }
+}

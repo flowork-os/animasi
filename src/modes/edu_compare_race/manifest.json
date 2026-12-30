@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_compare_race",
+  "label": "Besar vs Kecil / Cepat vs Lambat (100% Auto)",
+  "category": "edu",
+  "status": "planned",
+  "description": "Mode perbandingan besar/kecil & cepat/lambat otomatis (rencana).",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": true,
+    "defaultAspect": "9:16"
+  }
+}

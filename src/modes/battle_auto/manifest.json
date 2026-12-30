@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "battle_auto",
+  "label": "Mode Tempur Otomatis (Auto YT)",
+  "category": "action",
+  "status": "active",
+  "description": "Pertempuran otomatis dengan kamera sinematik Battle Shorts dan slot reklame arena.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "treeTopple": true,
+    "carDent": true,
+    "fireAndDamage": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": false,
+    "vocalReaction": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "battle_shorts",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showBattleHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

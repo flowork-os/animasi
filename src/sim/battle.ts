@@ -123,6 +123,8 @@ export interface BattleSettings {
   autoDownload?: boolean;
 }
 
+export const DEFAULT_HERO_USERNAME = 'awenkaudico';
+
 export const DEFAULT_BATTLE_SETTINGS: BattleSettings = {
   active: false,
   targetRoblox: true,
@@ -140,8 +142,8 @@ export const DEFAULT_BATTLE_SETTINGS: BattleSettings = {
   fireRateMult: 1.0,
   battleMode: 'ffa',
   manualControl: false,
-  autoDirector: false,
-  waveMode: false,
+  autoDirector: true,
+  waveMode: true,
   waveNumber: 1,
   killCamSlowMo: true,
   spawnCoverProps: true,
@@ -149,7 +151,7 @@ export const DEFAULT_BATTLE_SETTINGS: BattleSettings = {
   airstrikeMode: true,
   ragdollKo: true,
   openingHook: true,
-  heroUsername: '',
+  heroUsername: DEFAULT_HERO_USERNAME,
   showBattleHud: true,
   bossTelegraphs: true,
   destructibleCover: true,

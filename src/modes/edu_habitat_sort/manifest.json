@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_habitat_sort",
+  "label": "Tebak Habitat (100% Auto)",
+  "category": "edu",
+  "status": "planned",
+  "description": "Mode sortir habitat hewan otomatis (rencana).",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": true,
+    "defaultAspect": "9:16"
+  }
+}

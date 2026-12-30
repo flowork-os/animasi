@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_obstacle",
+  "label": "Obstacle Challenge",
+  "category": "challenge",
+  "status": "active",
+  "description": "Tantangan lintasan rintangan cone, barrier, dan ramp.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "treeTopple": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": true,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true
+  },
+  "hud": {
+    "showDriveHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

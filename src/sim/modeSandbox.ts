@@ -1,4 +1,6 @@
 import rawManifest from './modeManifests.json' with { type: 'json' };
+import modeDefaultsJson from '../modes/defaults.json' with { type: 'json' };
+import { MODE_FOLDER_MANIFESTS } from '../modes/registry.generated.ts';
 import type { AudioChannel, AudioSandboxScope } from './audioSandbox.ts';
 
 export type ModeId =
@@ -287,12 +289,42 @@ export function validateModeManifestFile(file: ModeManifestFile): string[] {
   return errors;
 }
 
+const LEGACY_TO_FOLDER_MODE_ID: Partial<Record<ModeId, string>> = {
+  battle: 'battle_manual',
+  edu_spelling: 'edu_spell',
+  edu_color_tunnel: 'edu_colors',
+};
+
+const MODE_DEFAULTS = modeDefaultsJson as unknown as ModeManifestDefaults;
 const PROFILE_CACHE = new Map<ModeId, ModeProfile>();
 
-/** Resolves a ModeId against defaults (Deny-by-Default deep merge). */
+/** Resolves a ModeId against src/modes/<id>/manifest.json + defaults.json (Deny-by-Default deep merge). */
 export function getModeProfile(modeId: ModeId, file: ModeManifestFile = MANIFEST): ModeProfile {
   const cached = file === MANIFEST ? PROFILE_CACHE.get(modeId) : undefined;
   if (cached) return cached;
+
+  if (file === MANIFEST) {
+    const folderId = LEGACY_TO_FOLDER_MODE_ID[modeId] ?? modeId;
+    const folderEntry = MODE_FOLDER_MANIFESTS[folderId];
+    if (folderEntry) {
+      const cat: ModeCategory = folderEntry.category === 'challenge' ? 'action' : folderEntry.category;
+      const profile: ModeProfile = {
+        id: modeId,
+        label: folderEntry.label,
+        category: cat,
+        world: { ...MODE_DEFAULTS.world, ...(folderEntry.world ?? {}) },
+        player: { ...MODE_DEFAULTS.player, ...(folderEntry.player ?? {}) },
+        audio: { ...MODE_DEFAULTS.audio, ...(folderEntry.audio ?? {}) },
+        camera: { ...MODE_DEFAULTS.camera, ...(folderEntry.camera ?? {}) },
+        hud: { ...MODE_DEFAULTS.hud, ...(folderEntry.hud ?? {}) },
+        ads: { ...MODE_DEFAULTS.ads, ...(folderEntry.ads ?? {}) },
+        recording: { ...MODE_DEFAULTS.recording, ...(folderEntry.recording ?? {}) },
+        antiDuplicate: { ...MODE_DEFAULTS.antiDuplicate, ...(folderEntry.antiDuplicate ?? {}) },
+      };
+      PROFILE_CACHE.set(modeId, profile);
+      return profile;
+    }
+  }
 
   const entry = file.modes[modeId] ?? file.modes.editor;
   const d = file.defaults;

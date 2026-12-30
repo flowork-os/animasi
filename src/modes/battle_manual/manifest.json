@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "battle_manual",
+  "label": "Mode Tempur Manual",
+  "category": "action",
+  "status": "active",
+  "description": "Pertempuran manual dengan kontrol pemain penuh, senjata, efek ledakan, dan slot reklame arena.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "treeTopple": true,
+    "carDent": true,
+    "fireAndDamage": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": false,
+    "vocalReaction": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "ambientWind": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "battle_shorts",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showBattleHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_rescue",
+  "label": "Cerita Rescue 3 Babak",
+  "category": "edu",
+  "status": "active",
+  "description": "Cerita penyelamatan 3 babak dengan kendaraan darurat dan sirene.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "freeze_hide",
+    "staticDecor": "keep",
+    "rescueDispatch": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  }
+}

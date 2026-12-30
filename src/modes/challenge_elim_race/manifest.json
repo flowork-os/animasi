@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_elim_race",
+  "label": "Balap Eliminasi (Elimination Race)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Balapan eliminasi bertahap hingga tersisa satu pemenang.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_spell",
+  "label": "Eja Kata (Spelling)",
+  "category": "edu",
+  "status": "active",
+  "description": "Eja kata huruf demi huruf dengan billboard bergantian kanan-kiri.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "corridor_clean",
+    "staticDecor": "keep"
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "spelling_auto",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "spell"
+  }
+}

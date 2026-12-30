@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "paused",
+  "label": "Dijeda (Hening)",
+  "category": "core",
+  "status": "active",
+  "description": "Mode jeda penuh dengan audio simulasi hening.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep"
+  },
+  "audio": {
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "allowUserOrbit": true
+  },
+  "antiDuplicate": {
+    "enabled": false
+  }
+}

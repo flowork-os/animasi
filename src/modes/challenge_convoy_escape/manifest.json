@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_convoy_escape",
+  "label": "Convoy Escape",
+  "category": "challenge",
+  "status": "active",
+  "description": "Konvoi pelarian bersenjata menembus kepungan musuh.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "keep",
+    "destructibles": true,
+    "weatherParticles": true,
+    "fireAndDamage": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": true,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": true
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true
+  },
+  "hud": {
+    "showBattleHud": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": false,
+    "policyKey": "manual"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "editor",
+  "label": "Editor Konstruksi",
+  "category": "core",
+  "status": "active",
+  "description": "Mode konstruksi peta, tata letak objek, dan preview hening.",
+  "world": {
+    "staticDecor": "keep",
+    "backgroundMovers": "keep"
+  },
+  "audio": {
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "manual",
+    "allowUserOrbit": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true
+  },
+  "antiDuplicate": {
+    "enabled": false
+  }
+}

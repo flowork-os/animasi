@@ -4,6 +4,7 @@ import {
   BATTLE_ZONES,
   clampRecordDurationSec,
   computeBattleTotalKills,
+  DEFAULT_HERO_USERNAME,
   formatBattleDurationChip,
   getBattleDurationPresets,
   sanitizeHeroUsername,
@@ -430,7 +431,7 @@ export function BattleControls({
                 type="text"
                 maxLength={16}
                 aria-label="Username Hero"
-                placeholder="PLAYER"
+                placeholder={DEFAULT_HERO_USERNAME}
                 value={battle.heroUsername ?? ''}
                 onChange={(e) => onUpdate({ heroUsername: e.target.value.slice(0, 16) })}
                 className="w-full pl-4 pr-1.5 py-1 rounded bg-slate-900/90 border border-sky-500/35 text-[9.5px] font-bold text-sky-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
@@ -800,7 +801,6 @@ export function BattleControls({
                   onClick={() =>
                     onUpdate({
                       manualControl: true,
-                      autoDirector: false,
                       cameraPreset: activeCam === 'sniper' ? 'sniper' : 'follow',
                     })
                   }
@@ -1058,7 +1058,7 @@ export function BattleTopHud({
     Math.max(0, state.monsterAliveCount) +
     Math.max(0, state.gankAliveCount);
   const cleanUser = sanitizeHeroUsername(state.heroUsername);
-  const displayUser = (cleanUser || 'PLAYER').toUpperCase();
+  const displayUser = (cleanUser || DEFAULT_HERO_USERNAME).toUpperCase();
   const modeTag =
     state.battleMode === 'chase'
       ? 'CHASE'

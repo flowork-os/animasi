@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_colors",
+  "label": "Belajar Warna (Terowongan Cat)",
+  "category": "edu",
+  "status": "active",
+  "description": "Belajar warna melewati terowongan cat dengan billboard di tiap stasiun cuci.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "corridor_clean",
+    "staticDecor": "keep",
+    "carWashTriggers": true
+  },
+  "audio": {
+    "engine": true,
+    "movementStep": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "colors"
+  }
+}
