@@ -2227,6 +2227,108 @@ export class StudioAudioEngine {
     });
   }
 
+  /** Soft pressurized paint spray whoosh + bubbly hiss when driving inside a Paint Tunnel. */
+  public playPaintSpraySound(intensity = 1): void {
+    if (!this.started || !this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    const bus = this.sfxGainNode ?? this.masterGain;
+    const dur = 0.28;
+    const sampleCount = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount * 0.35);
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, now);
+    filter.frequency.exponentialRampToValueAtTime(2800, now + dur);
+    filter.Q.value = 1.4;
+    const gain = this.ctx.createGain();
+    const vol = Math.min(0.32, 0.14 * intensity) * this.sfxVol * this.getChimeDuckFactor();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(bus);
+    src.start(now);
+    src.stop(now + dur + 0.02);
+  }
+
+  /** Speaks the painted color after exiting a Paint Spray Tunnel (uses recorded clips for 8 core colors, or Web Speech TTS for custom colors/phrases). */
+  public playPaintColorVoice(
+    spec: { id: string; hex: string; nameEn: string; nameId: string },
+    opts: {
+      lang: 'en' | 'id' | 'both';
+      phraseStyle: 'color' | 'color_vehicle';
+      assetId?: string;
+      fallbackPhrase: string;
+      preferTts?: boolean;
+    },
+  ): void {
+    if (this.muted) return;
+    this.stopEduVoice();
+    this.playTunnelWashChime();
+
+    const coreColors = new Set(['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'orange', 'cyan']);
+    const colorKey = spec.id.toLowerCase();
+    const isRecorded = coreColors.has(colorKey) && !opts.preferTts;
+
+    if (opts.phraseStyle === 'color_vehicle' && opts.assetId && opts.lang !== 'both' && !opts.preferTts) {
+      this.playColoredVehicleVoice(opts.assetId, spec.hex, opts.fallbackPhrase, opts.lang);
+      return;
+    }
+
+    if (opts.lang === 'both') {
+      if (isRecorded && opts.phraseStyle === 'color') {
+        this.playEduSequence(
+          [
+            { folders: [`edu/warna_en/${colorKey}`] },
+            { folders: [`edu/warna_id/${colorKey}`] },
+          ],
+          {
+            gapMs: 260,
+            fallbackText: opts.fallbackPhrase,
+            lang: 'en',
+            mode: 'tts-only',
+          },
+        );
+        return;
+      }
+      this.speakEdu(opts.fallbackPhrase, 'en', 'tts-only', {
+        rate: 0.88,
+        pitch: 1.05,
+        minDuckMs: 1800,
+        allowEvenIfNoTts: true,
+      });
+      return;
+    }
+
+    const activeLang = opts.lang;
+    const spokenText = opts.phraseStyle === 'color'
+      ? (activeLang === 'id' ? spec.nameId : spec.nameEn)
+      : opts.fallbackPhrase;
+
+    if (isRecorded && opts.phraseStyle === 'color') {
+      this.playEduCue([`edu/warna_${activeLang}/${colorKey}`], {
+        fallbackText: spokenText,
+        lang: activeLang,
+        mode: 'tts-only',
+      });
+      return;
+    }
+
+    this.speakEdu(spokenText, activeLang, 'tts-only', {
+      rate: 0.88,
+      pitch: 1.06,
+      minDuckMs: 1450,
+      allowEvenIfNoTts: true,
+    });
+  }
+
   /** Cheerful celebratory fanfare when viewer/driver finds the Quiz target. */
   public playQuizSuccessFanfare(opts?: { skipPraise?: boolean }): void {
     if (!this.started || !this.ctx || !this.masterGain || this.muted) return;

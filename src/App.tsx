@@ -34,6 +34,17 @@ import {
   saveWordPlaylists,
 } from './sim/edu.ts';
 import {
+  buildColorTunnelBadgeLabel,
+  buildColorTunnelLayout,
+  isPaintTunnelObject,
+  isPointNearCorridor,
+  loadColorTunnelSettings,
+  pickSafeColorTunnelMap,
+  saveColorTunnelSettings,
+  type ColorTunnelSettings,
+  type PaintTunnelSpec,
+} from './sim/colorTunnel.ts';
+import {
   buildBackupPayload,
   deleteSavedMap,
   duplicateSavedMap,
@@ -317,7 +328,7 @@ function findClearSpawnPos(
   return { x: -16, z: 12 };
 }
 
-type RandomModeKey = 'free' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'battle';
+type RandomModeKey = 'free' | 'track' | 'spell' | 'az' | 'shapes' | 'colors' | 'quiz' | 'battle';
 
 function pickRandomPresetId(
   excludeId?: MapPresetId,
@@ -809,12 +820,19 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     }
   }, [quiz.active, audioEngine]);
 
+  const [colorTunnelSettings, setColorTunnelSettings] = useState<ColorTunnelSettings>(loadColorTunnelSettings);
+
+  useEffect(() => {
+    saveColorTunnelSettings(colorTunnelSettings);
+  }, [colorTunnelSettings]);
+
   useEffect(() => {
     const isEduFocusMode =
       mode === 'play' &&
       (spelling.active ||
         quiz.active ||
-        (runSettings.active && (studioSubMode === 'az' || studioSubMode === 'shapes')));
+        colorTunnelSettings.active ||
+        (runSettings.active && (studioSubMode === 'az' || studioSubMode === 'shapes' || studioSubMode === 'colors')));
     audioEngine.setVocalReactionsSuppressed(isEduFocusMode);
     return () => {
       audioEngine.setVocalReactionsSuppressed(false);
@@ -2456,6 +2474,187 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     },
     [quiz.active, quiz.targetObjectId, quiz.score, quiz.streak, spelling.voiceLang, showEduPopup, audioEngine, startNextQuizRound],
   );
+
+  // Belajar Warna: Colorful Paint Spray Tunnels + Exit TTS
+  const handleColorTunnelUpdate = useCallback((patch: Partial<ColorTunnelSettings>) => {
+    setColorTunnelSettings((prev) => {
+      const next = { ...prev, ...patch };
+      if (prev.active && (patch.speed !== undefined || patch.loop !== undefined)) {
+        setRunSettings((r) => ({
+          ...r,
+          ...(patch.speed !== undefined ? { speed: patch.speed } : {}),
+          ...(patch.loop !== undefined ? { loop: patch.loop } : {}),
+        }));
+      }
+      return next;
+    });
+  }, []);
+
+  const handlePaintTunnelExit = useCallback(
+    (actorId: string, spec: PaintTunnelSpec) => {
+      setObjects((prev) => prev.map((o) => (o.id === actorId ? { ...o, color: spec.hex } : o)));
+      const label = buildColorTunnelBadgeLabel(spec, colorTunnelSettings.voiceLang);
+      showEduPopup('COLOR', '●', label, spec.hex);
+    },
+    [colorTunnelSettings.voiceLang, showEduPopup],
+  );
+
+  const handleStopColorTunnel = useCallback(() => {
+    audioEngine.stopEduVoice();
+    setColorTunnelSettings((prev) => ({ ...prev, active: false }));
+    setRunSettings((r) => ({ ...r, active: false, paused: false }));
+    showToast('Belajar Warna dihentikan.');
+  }, [audioEngine, showToast]);
+
+  const handleStartColorTunnel = useCallback(() => {
+    audioEngine.unlock();
+    let activeTerrain = terrain;
+    let baseObjects = objects;
+    let mapChanged = false;
+
+    if (mapSelection === 'random') {
+      const pickedId = pickSafeColorTunnelMap(
+        MAP_PRESETS.map((p) => p.id),
+        terrain.presetId,
+      );
+      const loaded = applyLoadedPreset(pickedId, true);
+      activeTerrain = loaded.nextTerrain;
+      baseObjects = loaded.nextObjects;
+      mapChanged = true;
+    }
+
+    // Always use the LARGEST 720m map so tunnels scatter naturally across center, mid, and edges!
+    if (activeTerrain.size < 720) {
+      activeTerrain = resizeTerrain(activeTerrain, 720, Math.max(activeTerrain.res, 81));
+      setTerrain(activeTerrain);
+      setVisual((prev) => {
+        const minFog = Math.min(900, Math.round(720 * 1.15));
+        return prev.fogDistance < minFog ? { ...prev, fogDistance: minFog } : prev;
+      });
+      mapChanged = true;
+    }
+
+    const layout = buildColorTunnelLayout(
+      colorTunnelSettings,
+      activeTerrain.size,
+      (x, z) => sampleTerrainHeight(activeTerrain, x, z),
+    );
+
+    const firstColorHex = layout.tunnels[0]?.colorOpt.hex.toLowerCase() ?? '#ef4444';
+    const startVehicleColor = firstColorHex === '#f8fafc' ? '#64748b' : '#f8fafc';
+
+    // Remove previous paint tunnels & only clear obstacles directly blocking the driving corridor/booths
+    // so the wider map scenery & nuance stay rich and intact!
+    const cleaned = baseObjects.filter((o) => {
+      if (isPaintTunnelObject(o)) return false;
+      if (o.assetId === 'color_tunnel') return false;
+      if (!colorTunnelSettings.cleanCorridor) return true;
+      if (o.assetId === colorTunnelSettings.vehicleAssetId && o.isMainVehicle) return true;
+      for (const t of layout.tunnels) {
+        if (Math.hypot(o.position.x - t.x, o.position.z - t.z) < 11.5) return false;
+      }
+      return !isPointNearCorridor(o.position.x, o.position.z, layout.waypoints, 8.5);
+    });
+
+    // Spawn or reuse the user's chosen vehicle type
+    let runner = cleaned.find(
+      (o) => o.interaction === 'vehicle' && o.assetId === colorTunnelSettings.vehicleAssetId,
+    );
+    if (!runner) {
+      const spawned = createSceneObjectFromCatalog(colorTunnelSettings.vehicleAssetId, {
+        x: layout.startPos.x,
+        y: layout.startPos.y,
+        z: layout.startPos.z,
+      });
+      if (!spawned) {
+        showToast('Jenis kendaraan tidak ditemukan.');
+        return;
+      }
+      runner = {
+        ...spawned,
+        id: createObjectId('paint_car'),
+        color: startVehicleColor,
+        rotationY: layout.startPos.rotationY,
+        isParked: false,
+        waypoints: layout.waypoints,
+      };
+      cleaned.push(runner);
+    } else {
+      const neutralTemplate = createSceneObjectFromCatalog(colorTunnelSettings.vehicleAssetId, layout.startPos);
+      runner = {
+        ...runner,
+        name: neutralTemplate?.name ?? runner.name,
+        color: startVehicleColor,
+        position: { ...layout.startPos },
+        rotationY: layout.startPos.rotationY,
+        isParked: false,
+        visible: true,
+        waypoints: layout.waypoints,
+      };
+      const rId = runner.id;
+      const idx = cleaned.findIndex((o) => o.id === rId);
+      if (idx >= 0) cleaned[idx] = runner;
+    }
+
+    // Spawn Paint Wash Booth(s) (1 in single mode, N randomly spread across the map in spread mode)
+    const tunnelObjs: SceneObject[] = [];
+    layout.tunnels.forEach((t, idx) => {
+      const base = createSceneObjectFromCatalog('color_tunnel', {
+        x: t.x,
+        y: t.y,
+        z: t.z,
+      });
+      if (!base) return;
+      tunnelObjs.push({
+        ...base,
+        id: createObjectId(`paint_tunnel_${idx}`),
+        name: `Terowongan ${t.colorOpt.nameId}`,
+        color: t.colorOpt.hex,
+        rotationY: t.rotationY,
+        scale: 1,
+        decalText: t.decalText,
+        visible: true,
+      });
+    });
+
+    const nextObjects = applyVehicleRole([...cleaned, ...tunnelObjs], runner.id, 'primary');
+    setObjects(nextObjects);
+    setSelectedId(runner.id);
+    setBattleSettings((b) => ({ ...b, active: false }));
+    setBattleHud(null);
+    setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
+    setBrush((b) => ({ ...b, tool: 'none' }));
+    setSpelling((s) => ({ ...s, active: false, tourActorId: runner!.id }));
+    setSpellingHud(null);
+    setColorTunnelSettings((prev) => ({ ...prev, active: true }));
+    setRunSettings((r) => ({
+      ...r,
+      active: true,
+      paused: false,
+      drawingTrack: false,
+      speed: colorTunnelSettings.speed,
+      loop: colorTunnelSettings.loop,
+      autoTraffic: false,
+    }));
+    setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
+    setMode('play');
+
+    const focusId = runner.id;
+    window.setTimeout(() => {
+      viewportRef.current?.switchActiveVehicle(focusId);
+      viewportRef.current?.focusObject(focusId);
+    }, mapChanged ? 180 : 80);
+
+    const presetName = MAP_PRESETS.find((p) => p.id === activeTerrain.presetId)?.name ?? activeTerrain.presetId;
+    const intervalInfo = colorTunnelSettings.randomInterval
+      ? `${colorTunnelSettings.intervalMinSec}–${colorTunnelSettings.intervalMaxSec} dtk acak`
+      : `${colorTunnelSettings.intervalSec} dtk`;
+    const modeLabel =
+      layout.layoutMode === 'single'
+        ? `1 pencucian keliling (${intervalInfo})`
+        : `${tunnelObjs.length} terowongan tersebar (${intervalInfo})`;
+    showToast(`Belajar Warna (${activeTerrain.size}m): ${modeLabel} di ${presetName}!`, 3600);
+  }, [terrain, objects, mapSelection, colorTunnelSettings, applyLoadedPreset, autoView, audioEngine, showToast]);
 
   // Mode Tempur (Roblox vs Roblox & Cars) + Universal Weapon Picker handlers
   const mainRobloxObj = useMemo(
@@ -4204,6 +4403,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onNumberHit={handleNumberHit}
         onAnimalHit={handleAnimalHit}
         onColorWash={handleColorWash}
+        colorTunnelSettings={colorTunnelSettings}
+        onPaintTunnelExit={handlePaintTunnelExit}
         quizTargetId={quiz.active ? quiz.targetObjectId : null}
         onQuizHit={handleQuizHit}
         ecoMode={ecoMode}
@@ -4819,6 +5020,10 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onSelectBattleHero={handleSelectBattleHero}
           onSpawnBattleHero={handleSpawnBattleHero}
           onResetBattleHeroRandom={handleResetBattleHeroRandom}
+          colorTunnel={colorTunnelSettings}
+          onColorTunnelUpdate={handleColorTunnelUpdate}
+          onStartColorTunnel={handleStartColorTunnel}
+          onStopColorTunnel={handleStopColorTunnel}
         />
       )}
 

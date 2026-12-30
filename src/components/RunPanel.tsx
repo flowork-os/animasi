@@ -11,6 +11,7 @@ import {
   HelpCircle,
   Map as MapIcon,
   MapPin,
+  Palette,
   Pause,
   Play,
   RotateCcw,
@@ -33,10 +34,12 @@ import { formatActorDisplayName } from '../sim/actorModes.ts';
 import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
+import { ColorTunnelControls } from './ColorTunnelPanel.tsx';
+import type { ColorTunnelSettings } from '../sim/colorTunnel.ts';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'colors' | 'quiz';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -146,6 +149,14 @@ const AUTO_EDU_SUB_TABS: Array<{
     hint: 'Map otomatis bersih — hanya menampilkan objek 3D Shape & objek utama.',
   },
   {
+    id: 'colors',
+    label: 'Warna',
+    title: 'Terowongan Cat Warna (Belajar Warna + TTS)',
+    icon: Palette,
+    activeClass: 'bg-pink-500/25 text-pink-100 border-pink-400/80',
+    hint: 'Mobil melewati terowongan warna, disiram cat, berubah warna, dan TTS menyebut warnanya saat keluar.',
+  },
+  {
     id: 'quiz',
     label: 'Find It!',
     title: 'Kuis Interaktif Find It!',
@@ -252,6 +263,10 @@ interface RunPanelProps {
   onSelectBattleHero?: (id: string) => void;
   onSpawnBattleHero?: (assetId: string) => void;
   onResetBattleHeroRandom?: () => void;
+  colorTunnel?: ColorTunnelSettings;
+  onColorTunnelUpdate?: (patch: Partial<ColorTunnelSettings>) => void;
+  onStartColorTunnel?: () => void;
+  onStopColorTunnel?: () => void;
 }
 
 export function RunPanel({
@@ -323,6 +338,10 @@ export function RunPanel({
   onSelectBattleHero,
   onSpawnBattleHero,
   onResetBattleHeroRandom,
+  colorTunnel,
+  onColorTunnelUpdate,
+  onStartColorTunnel,
+  onStopColorTunnel,
 }: RunPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [modeState, setModeState] = useState<SavedModeState>(loadSavedModeState);
@@ -797,9 +816,10 @@ export function RunPanel({
           {/* Shared Map Preset picker visible in EVERY mode (Manual & Automatic) */}
           {renderMapPicker()}
 
-          {/* Shared Objek Utama picker for EVERY Automatic sub-mode EXCEPT Tempur (pick vehicle/tractor/aircraft or character) */}
+          {/* Shared Objek Utama picker for EVERY Automatic sub-mode EXCEPT Tempur & Warna (Warna has its own vehicle type picker) */}
           {mainMode === 'auto' &&
             activeTab !== 'battle' &&
+            activeTab !== 'colors' &&
             spelling &&
             onSpellingUpdate &&
             tourActors &&
@@ -981,6 +1001,21 @@ export function RunPanel({
                 onDeletePlaylist={onDeletePlaylist}
                 onStartAutoTour={onStartAutoTour}
                 onToggleQuiz={onToggleQuiz}
+              />
+            )}
+
+          {/* SUB-MODE: BELAJAR WARNA (Terowongan Cat Warna + TTS) */}
+          {activeTab === 'colors' &&
+            colorTunnel &&
+            onColorTunnelUpdate &&
+            onStartColorTunnel &&
+            onStopColorTunnel && (
+              <ColorTunnelControls
+                settings={colorTunnel}
+                isRunning={colorTunnel.active && run.active}
+                onUpdate={onColorTunnelUpdate}
+                onStart={onStartColorTunnel}
+                onStop={onStopColorTunnel}
               />
             )}
 

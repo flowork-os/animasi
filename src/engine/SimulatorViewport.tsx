@@ -307,6 +307,18 @@ import {
   updateRigColor,
   type ModelRig,
 } from './models.ts';
+import {
+  buildColorExitPhrase,
+  computeTunnelSprayProgress,
+  formatPaintTunnelDecal,
+  parsePaintTunnelSpec,
+  pickNextBoothColor,
+  resolveActiveColorList,
+  type BoothCycleState,
+  type ColorTunnelSettings,
+  type PaintTunnelSpec,
+} from '../sim/colorTunnel.ts';
+import { updatePaintBoothColor } from '../objects/color_tunnel.ts';
 import { getCachedCustomModel } from './modelLoader.ts';
 import {
   createContactShadowTexture,
@@ -396,6 +408,8 @@ export interface SimulatorViewportProps {
   onNumberHit?: (num: number, color: string) => void;
   onAnimalHit?: (assetId: string) => void;
   onColorWash?: (objectId: string, newColorHex: string, phrase: string) => void;
+  colorTunnelSettings?: ColorTunnelSettings;
+  onPaintTunnelExit?: (actorId: string, spec: PaintTunnelSpec, phrase: string) => void;
   quizTargetId?: string | null;
   onQuizHit?: (objectId: string) => void;
   ecoMode?: boolean;
@@ -1246,6 +1260,21 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       scene.add(quizBeaconGroup);
 
       const tunnelCooldownMap = new Map<string, number>();
+      const paintTunnelStateMap = new Map<string, BoothCycleState>();
+      const boothCooldownMap = new Map<string, number>();
+      const runSmoothSpeedMap = new Map<string, number>();
+      const runSmoothYawMap = new Map<string, number>();
+      const _smoothedLookTarget = new THREE.Vector3();
+      let smoothedLookReady = false;
+      const activePaintTunnelIds = new Set<string>();
+      let lastPaintAmbientAt = -10;
+      let activeBoothCameraInfo: {
+        actorId: string;
+        phase: 'washing' | 'showcase';
+        boothPos: THREE.Vector3;
+        boothRotY: number;
+        boothScale: number;
+      } | null = null;
       const garageCooldownMap = new Map<string, number>();
       const trampolineCooldownMap = new Map<string, number>();
       const wobbleBridgeMap = new Map<string, { hitAt: number; intensity: number }>();
@@ -2569,6 +2598,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       // Active controlled object ID in Play mode
       let activeControlId: string | null = null;
       let cockpitHiddenId: string | null = null;
+      let topFogBoosted = false;
       const restoreCockpitHidden = () => {
         if (!cockpitHiddenId) return;
         const prev = rigMap.get(cockpitHiddenId);
@@ -3049,6 +3079,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             rigMap.delete(id);
             dynMap.delete(id);
             runDistMap.delete(id);
+            runSmoothSpeedMap.delete(id);
+            runSmoothYawMap.delete(id);
           }
         }
 
@@ -3062,9 +3094,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               ? `number:${normalizeNumberValue(obj.decalText ?? obj.name)}:${obj.color}`
               : obj.assetId === 'shape_block'
                 ? `shape:${normalizeShapeKind(obj.decalText ?? obj.name)}:${obj.color}`
-                : obj.customModelKey
-                  ? `${obj.customModelKey}:${customAvailable ? '1' : '0'}`
-                  : undefined;
+                : obj.assetId === 'color_tunnel'
+                  ? `tunnel:${parsePaintTunnelSpec(obj.decalText) ? 'paint_booth' : 'rainbow'}`
+                  : obj.customModelKey
+                    ? `${obj.customModelKey}:${customAvailable ? '1' : '0'}`
+                    : undefined;
           if (
             !entry ||
             entry.meta.assetId !== obj.assetId ||
@@ -3102,9 +3136,26 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             rigMap.set(obj.id, entry);
           }
 
-          entry.meta = { ...obj, position: { ...obj.position }, waypoints: obj.waypoints.map((w) => ({ ...w })) };
-          updateRigColor(entry.rig, obj.color);
-          applyDecalToRig(entry.rig, obj.decalText ?? '');
+          const isLivePaintBooth =
+            Boolean(entry) &&
+            entry.meta.assetId === 'color_tunnel' &&
+            obj.assetId === 'color_tunnel' &&
+            Boolean(parsePaintTunnelSpec(entry.meta.decalText)) &&
+            Boolean(parsePaintTunnelSpec(obj.decalText)) &&
+            Boolean(propsRef.current.runSettings.active);
+          const preservedColor = isLivePaintBooth ? entry.meta.color : obj.color;
+          const preservedDecal = isLivePaintBooth ? entry.meta.decalText : obj.decalText;
+          entry.meta = {
+            ...obj,
+            color: preservedColor,
+            decalText: preservedDecal,
+            position: { ...obj.position },
+            waypoints: obj.waypoints.map((w) => ({ ...w })),
+          };
+          if (!isLivePaintBooth) {
+            updateRigColor(entry.rig, obj.color);
+            applyDecalToRig(entry.rig, obj.decalText ?? '');
+          }
           entry.rig.root.visible = obj.visible && !brokenSet.has(obj.id);
           entry.rig.root.scale.setScalar(obj.scale);
           entry.shadowDisc.scale.setScalar(obj.scale);
@@ -5257,6 +5308,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           actorEntry: { rig: ModelRig; meta: SceneObject },
           tunnelEntry: { rig: ModelRig; meta: SceneObject },
         ) => {
+          // Dedicated PAINT: tunnels are handled by the continuous 3-stage spray/repaint/exit-TTS loop
+          if (parsePaintTunnelSpec(tunnelEntry.meta.decalText)) return;
           const cdKey = `${actorEntry.meta.id}:${tunnelEntry.meta.id}`;
           const lastWash = tunnelCooldownMap.get(cdKey) ?? -99;
           if (clockElapsed - lastWash < 3.6) return;
@@ -6186,10 +6239,42 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               if (ds) ds.speed = 0;
               return;
             }
+            // Smooth target speed & wash wiggle envelope (no brick-wall stop/jump!)
+            let boothSpeedMult = 1;
+            let isWashingNow = false;
+            let washWiggleEnv = 0;
+            paintTunnelStateMap.forEach((bst, bkey) => {
+              if (!bkey.startsWith(`${id}:`)) return;
+              if (bst.phase === 'washing') {
+                boothSpeedMult = 0;
+                isWashingNow = true;
+                const wDur = Math.max(1.2, cur.colorTunnelSettings?.washDurationSec ?? 2.3);
+                const wT = Math.max(0, Math.min(1, (clockElapsed - bst.phaseStartedAt) / wDur));
+                washWiggleEnv = Math.sin(wT * Math.PI);
+              } else if (bst.phase === 'showcase') {
+                boothSpeedMult = Math.min(boothSpeedMult, 0.22);
+              }
+            });
+            const targetSpeed = cur.runSettings.speed * boothSpeedMult;
+            const prevSmoothSpd = runSmoothSpeedMap.get(id) ?? targetSpeed;
+            const accelRate = targetSpeed < prevSmoothSpd ? 6.0 : 3.6;
+            const effectiveSpeed = prevSmoothSpd + (targetSpeed - prevSmoothSpd) * (1 - Math.exp(-accelRate * dt));
+            runSmoothSpeedMap.set(id, Math.abs(effectiveSpeed) < 0.04 && targetSpeed === 0 ? 0 : effectiveSpeed);
+
             const prevDist = runDistMap.get(id) ?? 0;
-            const nextDist = prevDist + cur.runSettings.speed * dt;
+            const nextDist = prevDist + effectiveSpeed * dt;
             const sample = sampleWaypointPath(entry.meta.waypoints, nextDist, cur.runSettings.loop);
             runDistMap.set(id, sample.finished && !cur.runSettings.loop ? prevDist : nextDist);
+
+            // Shortest-angle damped steering yaw so car glides seamlessly around every curve
+            const prevYaw = runSmoothYawMap.get(id);
+            let smoothYaw = sample.rotationY;
+            if (prevYaw !== undefined) {
+              const yawDiff = Math.atan2(Math.sin(sample.rotationY - prevYaw), Math.cos(sample.rotationY - prevYaw));
+              const yawDamp = 1 - Math.exp(-9.5 * dt);
+              smoothYaw = prevYaw + yawDiff * yawDamp;
+            }
+            runSmoothYawMap.set(id, smoothYaw);
 
             const baseGy = sampleWorldGround(cur.terrain, objs, sample.x, sample.z);
             const runElev = resolveActorSurfaceY({
@@ -6205,9 +6290,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             });
             const gy = runElev.y;
             entry.rig.root.position.set(sample.x, gy, sample.z);
-            entry.rig.root.rotation.y = sample.rotationY;
+            entry.rig.root.rotation.y = smoothYaw;
             entry.shadowDisc.position.set(sample.x, baseGy + 0.04, sample.z);
-            const activeSpd = sample.finished && !cur.runSettings.loop ? 0 : cur.runSettings.speed;
+            const activeSpd = sample.finished && !cur.runSettings.loop ? 0 : effectiveSpeed;
             if (runElev.isAirborne) {
               const am = computeAircraftMotion({
                 assetId: entry.meta.assetId,
@@ -6254,6 +6339,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               entry.rig.wheels.forEach((w) => {
                 w.rotation.x -= (activeSpd * dt) / wr;
               });
+            }
+            if (isWashingNow && washWiggleEnv > 0.01) {
+              // Gentle eased scrub bounce & wiggle while the booth rollers wash & repaint the car
+              entry.rig.bodyGroup.rotation.z += Math.sin(clockElapsed * 14) * 0.042 * washWiggleEnv;
+              entry.rig.bodyGroup.position.y += Math.abs(Math.sin(clockElapsed * 9)) * 0.13 * washWiggleEnv;
             }
             if (isHeroCharacter(entry.meta)) {
               animateRobloxWalkPose(entry.rig, id, activeSpd, false, isNinjaAsset(entry.meta));
@@ -10544,7 +10634,55 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           _right.set(Math.cos(ry), 0, -Math.sin(ry));
           const damp = 1 - Math.exp((isShortPlay ? -10.5 : -6.5) * dt);
 
-          if (cur.cameraMode === 'follow') {
+          const boothShot =
+            activeBoothCameraInfo && activeBoothCameraInfo.actorId === activeEntry.meta.id
+              ? activeBoothCameraInfo
+              : null;
+          if (boothShot && (cur.cameraMode === 'follow' || cur.cameraMode === 'cinematic')) {
+            controls.enabled = false;
+            const zoomDamp = boothShot.phase === 'showcase'
+              ? 1 - Math.exp(-6.5 * dt)
+              : 1 - Math.exp(-4.8 * dt);
+            if (boothShot.phase === 'washing') {
+              // Close 3/4 view framing the booth, overhead color sign, spinning rollers & spraying car cleanly
+              const bRy = boothShot.boothRotY;
+              const bFwdX = -Math.sin(bRy);
+              const bFwdZ = -Math.cos(bRy);
+              const bRightX = Math.cos(bRy);
+              const bRightZ = -Math.sin(bRy);
+              const sc = boothShot.boothScale || 1;
+              const tx = boothShot.boothPos.x - bFwdX * 14.0 * sc + bRightX * 5.2 * sc;
+              const tz = boothShot.boothPos.z - bFwdZ * 14.0 * sc + bRightZ * 5.2 * sc;
+              const ty = Math.max(
+                sampleWorldGround(cur.terrain, objs, tx, tz) + 2.2,
+                boothShot.boothPos.y + 5.2 * sc,
+              );
+              _camDesired.set(tx, ty, tz);
+              camera.position.lerp(_camDesired, zoomDamp);
+              _lookTarget.set(boothShot.boothPos.x, boothShot.boothPos.y + 2.6 * sc, boothShot.boothPos.z);
+            } else {
+              // Hero front-3/4 close-up ZOOM in open sunlight clearly past the booth exit while TTS speaks!
+              const sc = activeEntry.meta.scale || 1;
+              const heroDist = activeEntry.meta.interaction === 'aircraft' ? 10.5 : Math.max(7.2, activeEntry.meta.halfExtents.z * sc * 3.05);
+              const heroSide = activeEntry.meta.interaction === 'aircraft' ? 5.2 : Math.max(4.4, activeEntry.meta.halfExtents.x * sc * 2.8);
+              const tx = p.x + _fwd.x * heroDist + _right.x * heroSide;
+              const tz = p.z + _fwd.z * heroDist + _right.z * heroSide;
+              const ty = Math.max(
+                sampleWorldGround(cur.terrain, objs, tx, tz) + 1.3,
+                p.y + Math.max(2.3, activeEntry.meta.halfExtents.y * sc * 1.55),
+              );
+              _camDesired.set(tx, ty, tz);
+              camera.position.lerp(_camDesired, zoomDamp);
+              _lookTarget.set(p.x, p.y + Math.max(1.1, activeEntry.meta.halfExtents.y * sc * 0.72), p.z);
+            }
+            if (!smoothedLookReady) {
+              _smoothedLookTarget.copy(_lookTarget);
+              smoothedLookReady = true;
+            } else {
+              _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-7.2 * dt));
+            }
+            camera.lookAt(_smoothedLookTarget);
+          } else if (cur.cameraMode === 'follow') {
             controls.enabled = false;
             const dist = activeEntry.meta.interaction === 'aircraft' ? 14 : activeEntry.meta.interaction === 'character' ? 7 : 10.5;
             const camH = activeEntry.meta.interaction === 'aircraft' ? 4.8 : activeEntry.meta.interaction === 'character' ? 3.2 : 4.2;
@@ -10552,7 +10690,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             camera.position.lerp(_camDesired, damp);
             const lookAhead = isShortPlay ? 0 : 2.5;
             _lookTarget.set(p.x + _fwd.x * lookAhead, p.y + 1.6, p.z + _fwd.z * lookAhead);
-            camera.lookAt(_lookTarget);
+            if (!smoothedLookReady) {
+              _smoothedLookTarget.copy(_lookTarget);
+              smoothedLookReady = true;
+            } else {
+              _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-8.0 * dt));
+            }
+            camera.lookAt(_smoothedLookTarget);
           } else if (cur.cameraMode === 'cinematic') {
             controls.enabled = false;
             const ang = clockElapsed * 0.28;
@@ -10562,12 +10706,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           } else if (cur.cameraMode === 'top') {
             controls.enabled = false;
             const mapSz = Math.max(180, cur.terrain.size);
-            const topH = isShortPlay ? Math.max(85, mapSz * 0.4) : Math.max(125, mapSz * 0.62);
-            const tx = isShortPlay ? p.x : p.x * 0.2;
-            const tz = isShortPlay ? p.z : p.z * 0.2;
+            const topH = isShortPlay ? Math.max(85, mapSz * 0.4) : Math.max(125, mapSz * 0.72);
+            const tx = isShortPlay ? p.x : p.x * 0.12;
+            const tz = isShortPlay ? p.z : p.z * 0.12;
             _camDesired.set(tx, Math.max(topH, p.y + 42), tz + (isShortPlay ? 14 : mapSz * 0.08));
             camera.position.lerp(_camDesired, damp);
             camera.lookAt(tx, isShortPlay ? p.y : 0, tz);
+            if (scene.fog instanceof THREE.Fog) {
+              scene.fog.near = Math.max(cur.visual.fogDistance * 0.42, mapSz * 1.15);
+              scene.fog.far = Math.max(cur.visual.fogDistance, mapSz * 2.8);
+              topFogBoosted = true;
+            }
           } else if (cur.cameraMode === 'cockpit') {
             controls.enabled = false;
             // Hide active player's solid body mesh so NO cab/roof/windshield wall can ever fill the screen!
@@ -10597,9 +10746,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (cur.cameraMode !== 'cockpit') {
             restoreCockpitHidden();
           }
+          if (cur.cameraMode !== 'top' && topFogBoosted) {
+            if (scene.fog instanceof THREE.Fog) {
+              scene.fog.near = Math.max(25, cur.visual.fogDistance * 0.42);
+              scene.fog.far = cur.visual.fogDistance;
+            }
+            topFogBoosted = false;
+          }
         } else {
           sniperSightLine.visible = false;
           restoreCockpitHidden();
+          if (topFogBoosted) {
+            if (scene.fog instanceof THREE.Fog) {
+              scene.fog.near = Math.max(25, cur.visual.fogDistance * 0.42);
+              scene.fog.far = cur.visual.fogDistance;
+            }
+            topFogBoosted = false;
+          }
           // Editor mode camera orbit
           controls.enabled = !isDraggingObj && !isBrushing;
           if (controls.enabled) controls.update();
@@ -10926,6 +11089,50 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         });
         if (emittedAmbientWash) lastWashAmbientAt = clockElapsed;
+
+        // Continuous live animation on Paint Wash Booths (spinning rollers + scrolling paint curtain + pulsing nozzles)
+        const shouldEmitPaintAmbient = clockElapsed - lastPaintAmbientAt > 0.34;
+        let emittedPaintAmbient = false;
+        rigMap.forEach((entry, tid) => {
+          if (entry.meta.assetId !== 'color_tunnel') return;
+          const spec = parsePaintTunnelSpec(entry.meta.decalText);
+          if (!spec) return;
+          const isSpraying = activePaintTunnelIds.has(tid);
+          const spinSpeed = isSpraying ? 7.8 : 1.5;
+          const brushL = entry.rig.bodyGroup.getObjectByName('paint_brush_l');
+          if (brushL) brushL.rotation.y += spinSpeed * dt;
+          const brushR = entry.rig.bodyGroup.getObjectByName('paint_brush_r');
+          if (brushR) brushR.rotation.y -= spinSpeed * dt;
+          const brushTop = entry.rig.bodyGroup.getObjectByName('paint_brush_top');
+          if (brushTop) brushTop.rotation.x += spinSpeed * dt;
+          const curtain = entry.rig.bodyGroup.getObjectByName('paint_curtain') as THREE.Mesh | undefined;
+          if (curtain) {
+            const cm = curtain.material as THREE.MeshBasicMaterial;
+            if (cm.map) {
+              cm.map.offset.y += (isSpraying ? 2.5 : 0.65) * dt;
+              cm.opacity = isSpraying ? 0.72 : 0.50;
+            }
+          }
+          const sprayGroup = entry.rig.bodyGroup.getObjectByName('paint_spray_group');
+          if (sprayGroup) {
+            const pulse = isSpraying
+              ? 1.14 + Math.sin(clockElapsed * 20) * 0.07
+              : 0.94 + Math.sin(clockElapsed * 7) * 0.03;
+            sprayGroup.scale.setScalar(pulse);
+          }
+          if (shouldEmitPaintAmbient && camera.position.distanceTo(entry.rig.root.position) < 110) {
+            emittedPaintAmbient = true;
+            const bp = entry.rig.root.position;
+            const sc = entry.meta.scale;
+            realisticVfx.emitMist(
+              new THREE.Vector3(bp.x + (Math.random() - 0.5) * 4.5 * sc, bp.y + 1.8 * sc, bp.z + (Math.random() - 0.5) * 2.4 * sc),
+              spec.hex,
+              isSpraying ? 3 : 1,
+              (isSpraying ? 1.08 : 0.72) * sc,
+            );
+          }
+        });
+        if (emittedPaintAmbient) lastPaintAmbientAt = clockElapsed;
 
         // Domino chain-reaction tipping + auto-reset upright after 8.5s for endless play
         dominoFallMap.forEach((info, did) => {
@@ -11642,13 +11849,195 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         // Realistic Mud Puddle dirt accumulation + Automatic 3-stage Car Wash (soap -> rinse -> clean & extinguish)
         activeWashBayIds.clear();
+        activePaintTunnelIds.clear();
         const mudPuddles: { id: string; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
         const washBays: { id: string; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
+        const paintTunnels: { id: string; spec: PaintTunnelSpec; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
         rigMap.forEach((e, oid) => {
           if (!e.rig.root.visible || brokenSet.has(oid)) return;
           if (e.meta.assetId === 'mud_puddle') mudPuddles.push({ id: oid, entry: e });
           else if (e.meta.assetId === 'foam_car_wash') washBays.push({ id: oid, entry: e });
+          else if (e.meta.assetId === 'color_tunnel') {
+            const spec = parsePaintTunnelSpec(e.meta.decalText);
+            if (spec) paintTunnels.push({ id: oid, spec, entry: e });
+          }
         });
+
+        // 4-phase Paint Wash Booth cycle: driving -> washing (pause & spin rollers & repaint) -> exiting -> showcase (hero zoom & TTS) -> cruise wide map
+        activeBoothCameraInfo = null;
+        if (paintTunnels.length > 0) {
+          const ctCfg = cur.colorTunnelSettings;
+          const sprayIntensity = Math.max(0.5, Math.min(2.0, ctCfg?.sprayIntensity ?? 1.35));
+          const washDurationSec = Math.max(1.2, Math.min(4.5, ctCfg?.washDurationSec ?? 2.3));
+          const zoomDurationSec = Math.max(1.5, Math.min(4.5, ctCfg?.zoomDurationSec ?? 2.6));
+          const activeLang = ctCfg?.voiceLang ?? (cur.globalLang === 'id' ? 'id' : 'en');
+          const phraseStyle = ctCfg?.phraseStyle ?? 'color';
+          const preferTts = Boolean(ctCfg?.preferTts);
+          const isSingleBooth = paintTunnels.length === 1;
+
+          rigMap.forEach((actor, aid) => {
+            if (
+              !actor.rig.root.visible ||
+              brokenSet.has(aid) ||
+              (actor.meta.interaction !== 'vehicle' && actor.meta.interaction !== 'aircraft' && actor.meta.interaction !== 'character')
+            ) {
+              return;
+            }
+            const ap = actor.rig.root.position;
+            const isPrimaryOrEdu = Boolean(
+              actor.meta.isMainVehicle || (cur.spelling?.tourActorId && aid === cur.spelling.tourActorId),
+            );
+
+            for (const pt of paintTunnels) {
+              const tp = pt.entry.rig.root.position;
+              const sc = pt.entry.meta.scale || 1;
+              const stateKey = `${aid}:${pt.id}`;
+              const pass = computeTunnelSprayProgress(
+                ap.x,
+                ap.z,
+                tp.x,
+                tp.z,
+                pt.entry.meta.rotationY ?? 0,
+                4.3 * sc,
+                5.3 * sc,
+              );
+              let st = paintTunnelStateMap.get(stateKey);
+              const lastExitAt = boothCooldownMap.get(stateKey) ?? -100;
+
+              if (!st || st.phase === 'driving') {
+                // Trigger wash pause once the vehicle reaches the heart of the booth
+                const centeredInBooth = Math.abs(pass.localZ) < 1.95 * sc && Math.abs(pass.localX) < 3.6 * sc;
+                if (centeredInBooth && clockElapsed - lastExitAt > 2.2) {
+                  const palette = ctCfg ? resolveActiveColorList(ctCfg) : [];
+                  const curIdx = Math.max(0, palette.findIndex((c) => c.hex.toLowerCase() === pt.spec.hex.toLowerCase()));
+                  st = {
+                    phase: 'washing',
+                    phaseStartedAt: clockElapsed,
+                    painted: false,
+                    colorIndex: curIdx,
+                    activeSpec: pt.spec,
+                    lastSprayAt: -10,
+                    lastExitAt,
+                    travelDir: pass.localZ >= 0 ? -1 : 1,
+                  };
+                  paintTunnelStateMap.set(stateKey, st);
+                  if (isPrimaryOrEdu) {
+                    cur.audioEngine.playPaintSpraySound(sprayIntensity);
+                  }
+                }
+                if (!st || st.phase === 'driving') continue;
+              }
+
+              if (st.phase === 'washing') {
+                activePaintTunnelIds.add(pt.id);
+                if (isPrimaryOrEdu) {
+                  activeBoothCameraInfo = {
+                    actorId: aid,
+                    phase: 'washing',
+                    boothPos: tp.clone(),
+                    boothRotY: pt.entry.meta.rotationY ?? 0,
+                    boothScale: sc,
+                  };
+                }
+                const elapsed = clockElapsed - st.phaseStartedAt;
+                if (clockElapsed - st.lastSprayAt > Math.max(0.055, 0.11 / sprayIntensity)) {
+                  st.lastSprayAt = clockElapsed;
+                  const sprayOrigin = new THREE.Vector3(ap.x, ap.y + 1.55 * actor.meta.scale, ap.z);
+                  spawnBurst(sprayOrigin, st.activeSpec.hex, Math.max(4, Math.round(7 * sprayIntensity)));
+                  realisticVfx.emitMist(sprayOrigin, st.activeSpec.hex, Math.max(2, Math.round(4 * sprayIntensity)), 1.2 * sc);
+                  if (isPrimaryOrEdu && elapsed > 0.7 && Math.floor(elapsed / 0.85) !== Math.floor((elapsed - dt) / 0.85)) {
+                    cur.audioEngine.playPaintSpraySound(sprayIntensity * 0.85);
+                  }
+                }
+                if (!st.painted && elapsed >= washDurationSec * 0.45) {
+                  st.painted = true;
+                  actor.meta.color = st.activeSpec.hex;
+                  updateRigColor(actor.rig, st.activeSpec.hex);
+                  squashMap.set(aid, 0.56);
+                  spawnBurst(
+                    new THREE.Vector3(ap.x, ap.y + 1.3 * actor.meta.scale, ap.z),
+                    st.activeSpec.hex,
+                    Math.max(12, Math.round(16 * sprayIntensity)),
+                  );
+                }
+                if (elapsed >= washDurationSec) {
+                  if (!st.painted) {
+                    st.painted = true;
+                    actor.meta.color = st.activeSpec.hex;
+                    updateRigColor(actor.rig, st.activeSpec.hex);
+                  }
+                  st.phase = 'exiting';
+                  st.phaseStartedAt = clockElapsed;
+                }
+              } else if (st.phase === 'exiting') {
+                activePaintTunnelIds.add(pt.id);
+                const clearPastExit = !pass.inside && Math.abs(pass.localZ) >= 6.8 * sc;
+                if (clearPastExit) {
+                  // Freshly painted vehicle is completely in open air past the exit arch! Celebrate, zoom in & speak TTS!
+                  spawnBurst(
+                    new THREE.Vector3(ap.x, ap.y + 1.6 * actor.meta.scale, ap.z),
+                    st.activeSpec.hex,
+                    Math.max(16, Math.round(20 * sprayIntensity)),
+                  );
+                  if (isPrimaryOrEdu) {
+                    const phrase = buildColorExitPhrase(
+                      st.activeSpec,
+                      activeLang,
+                      phraseStyle,
+                      actor.meta.name,
+                      actor.meta.name,
+                    );
+                    cur.audioEngine.playPaintColorVoice(st.activeSpec, {
+                      lang: activeLang,
+                      phraseStyle,
+                      assetId: actor.meta.assetId,
+                      fallbackPhrase: phrase,
+                      preferTts,
+                    });
+                    cur.onPaintTunnelExit?.(aid, st.activeSpec, phrase);
+                  }
+                  st.phase = 'showcase';
+                  st.phaseStartedAt = clockElapsed;
+                }
+              } else if (st.phase === 'showcase') {
+                if (isPrimaryOrEdu) {
+                  activeBoothCameraInfo = {
+                    actorId: aid,
+                    phase: 'showcase',
+                    boothPos: tp.clone(),
+                    boothRotY: pt.entry.meta.rotationY ?? 0,
+                    boothScale: sc,
+                  };
+                }
+                if (clockElapsed - st.phaseStartedAt >= zoomDurationSec) {
+                  // Single-booth mode instantly swaps the booth color for the next lap!
+                  if (isSingleBooth && ctCfg) {
+                    const palette = resolveActiveColorList(ctCfg);
+                    const { color: nextOpt, nextIndex } = pickNextBoothColor(
+                      palette,
+                      st.colorIndex,
+                      st.activeSpec.hex,
+                      ctCfg.order,
+                    );
+                    const nextSpec: PaintTunnelSpec = {
+                      id: nextOpt.id,
+                      hex: nextOpt.hex,
+                      nameEn: nextOpt.nameEn,
+                      nameId: nextOpt.nameId,
+                    };
+                    const signLabel = activeLang === 'id' ? nextSpec.nameId : nextSpec.nameEn;
+                    updatePaintBoothColor(pt.entry.rig, nextSpec, signLabel);
+                    pt.entry.meta.color = nextSpec.hex;
+                    pt.entry.meta.decalText = formatPaintTunnelDecal(nextSpec);
+                    st.colorIndex = nextIndex;
+                  }
+                  boothCooldownMap.set(stateKey, clockElapsed);
+                  paintTunnelStateMap.delete(stateKey);
+                }
+              }
+            }
+          });
+        }
 
         if (mudPuddles.length > 0 || washBays.length > 0 || carWashStateMap.size > 0) {
           let emittedMudThisFrame = false;
