@@ -24,53 +24,36 @@ import type {
   VisualSettings,
 } from '../sim/types.ts';
 import {
-  computeSpellingLayout,
   computeSpellingTimeline,
   isPointInSpellingCorridor,
-  parseWordList,
   sampleSpellingPath,
   shortestAngleDelta,
   type SpellingLayout,
   type SpellingRouteArchetype,
 } from '../sim/spelling.ts';
 import type { SpellingHudState } from '../components/SpellingPanel.tsx';
-import { getPreset } from '../sim/catalog.ts';
 import {
   computeBounceSpeed,
   computeCoverCrop,
   computeDayNightPhase,
-  computeTreeToppleState,
   computeVehicleDent,
-  getRecordDimensions,
-  getShapeLabel,
   isHeavyStructure,
   isObjectStuckOrOutOfBounds,
   isSolidObstacle,
-  ALPHABET_LETTERS,
-  SHAPE_DEFS,
   isTreeAsset,
   isWeaponHittable,
-  normalizeAlphabetLetter,
-  normalizeShapeKind,
   pickAutoCameraShot,
 } from '../sim/pluggable.ts';
 import {
-  formatColoredVehicleName,
   getAnimalEduInfo,
   getEcoConfig,
-  getNumberWordEn,
-  normalizeNumberValue,
-  pickRandomTunnelColor,
   pickSpellingCameraShot,
   stepQuizAutoSeek,
 } from '../sim/edu.ts';
 import {
   GLOBAL_LANGUAGES,
-  buildBirthdayBanner,
-  checkColorSortMatch,
   computeRescueStoryFrame,
   createCountingDropState,
-  getBirthdaySafeName,
   getGlobalNumberWord,
   getThemeEffectConfig,
   stepCountingDrop,
@@ -122,14 +105,7 @@ import {
   type LightningState,
   type SlowMoState,
 } from '../sim/realism.ts';
-import {
-  createRainStreakTexture,
-  createRealisticVfxSystem,
-  createScorchTexture,
-  createShockwaveTexture,
-  createSkidTexture,
-  createSmokeTexture,
-} from './realisticFx.ts';
+import { createRealisticVfxSystem } from './realisticFx.ts';
 import {
   SNIPER_WEAPON,
   canFireWeapon,
@@ -217,7 +193,6 @@ import {
 } from '../sim/actorModes.ts';
 import {
   createLivingWanderState,
-  isLivingCreature,
   nudgeOutsideSpellingCorridor,
   shouldLivingCreatureRoam,
   stepLivingCreatureWander,
@@ -231,7 +206,7 @@ import {
   type NaturalMotionState,
 } from '../sim/naturalMotion.ts';
 import { createWeaponVisualSystem } from './weaponFx.ts';
-import { drawStudioOverlaysOnCanvas, type BattleCanvasHudData } from './recordOverlays.ts';
+import type { BattleCanvasHudData } from './recordOverlays.ts';
 import {
   computeCompassHeading,
   formatCallsign,
@@ -268,10 +243,8 @@ import {
   type KothZoneState,
 } from '../sim/battleV4.ts';
 import {
-  applyTerrainBrush,
   computeCirclePush,
   normalizeAngleDeg,
-  sampleRecordedLayer,
   sampleSurfaceHeight,
   sampleTerrainHeight,
   sampleTerrainNormal,
@@ -305,8 +278,6 @@ import {
   computeTreeSway,
 } from '../sim/environmentMotion.ts';
 import {
-  applyDecalToRig,
-  buildSceneObjectRig,
   updateRigColor,
   type ModelRig,
 } from './models.ts';
@@ -322,14 +293,8 @@ import {
   type PaintTunnelSpec,
 } from '../sim/colorTunnel.ts';
 import { updatePaintBoothColor } from '../props/facilities/color_tunnel/model.ts';
-import { getCachedCustomModel } from './modelLoader.ts';
+import { createTerrainDetailTexture } from './proceduralTextures.ts';
 import {
-  createContactShadowTexture,
-  createTerrainDetailTexture,
-} from './proceduralTextures.ts';
-import {
-  getRecordMimeCandidates,
-  pickRecordMimeType,
   resolveActiveEngineAudio,
   type EngineAudioCandidate,
   type StudioAudioEngine,
@@ -357,49 +322,18 @@ import {
   type AutoEduMachineState,
 } from '../sim/eduPhaseMachine.ts';
 import type { EpisodeFormatPreset } from '../sim/eduAutoDirector.ts';
-import { computeNeonPlanksLayout, createNeonPlanksRig } from './neonPlanks.ts';
 import {
-  carveTerrainCrater,
-  computeBorderTreeData,
-  createWorldPropSmash,
-  getBorderTreePose,
   NEON_PLANK_COLLIDER,
-  stepWorldPropSmash,
-  testObbCirclePush,
   testObbProjectileHit,
-  type BorderTreeData,
   type WorldPropSmashState,
 } from '../sim/worldColliders.ts';
 import {
-  DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
-  computeAdBillboardPlacements,
-  createAdBillboardSmash,
-  shouldProtectAdBillboard,
-  stepAdBillboardSmash,
-  type AdBillboardPlacement,
-  type AdBillboardSmashState,
-  type AdBillboardsConfig,
-  type EduBrandingZone,
-  type EduOrderedTarget,
-  type EduStrategicContext,
-  type WashStationTarget,
-} from '../sim/adBillboards.ts';
-import {
-  normalizeAdModeKey,
-  resolveEffectiveAdVideoFormat,
-  validateAdPlacements,
   type AdEffectiveVideoFormat,
   type AdModeKey,
-  type AdValidationReport,
 } from '../sim/adPlatform.ts';
-import { getMapAdSlotsFile } from '../maps/loader.ts';
 import {
-  computeProjectedCoverageRatio,
-  computeShortsNdcClipHalfX,
   createProofOfPlayStore,
   loadProofOfPlayEntries,
-  recordVisibilitySample,
-  saveProofOfPlayEntries,
 } from '../sim/adProofOfPlay.ts';
 import {
   computeAdBillboardZoomCamera,
@@ -408,155 +342,62 @@ import {
   stepAdZoomDirector,
   type AdZoomCandidate,
 } from '../sim/adZoomDirector.ts';
+
 import {
-  createAdBillboardRig,
-  type AdBillboardRig,
-} from './adBillboards3d.ts';
+  detectSoftwareWebGL,
+  type SimulatorViewportHandle,
+  type SimulatorViewportProps,
+} from './viewport/types.ts';
+import { createSkyAtmosphere } from './viewport/skyAtmosphere.ts';
+import { createVfxPools } from './viewport/vfxPools.ts';
+import { createEduStageProps } from './viewport/eduStageProps.ts';
+import { createBirthdayCakeRig } from './viewport/birthdayCakeRig.ts';
+import { createMascotAndFireworks } from './viewport/mascotAndFireworks.ts';
+import { createBattleArenaProps } from './viewport/battleArenaProps.ts';
+import { createPerimeterTrees } from './viewport/perimeterTrees.ts';
+import { createSelectionAndQuizRings } from './viewport/selectionAndQuizRings.ts';
+import { createWeatherAndNeonSetup } from './viewport/weatherAndNeonSetup.ts';
+import { createWaypointTextureCache } from './viewport/waypointTexture.ts';
+import { createRecordOverlayHost } from './viewport/recordOverlayHost.ts';
+import { rebuildTracksGroup } from './viewport/trackBuilder.ts';
+import { applyVisualSettings } from './viewport/visualSync.ts';
+import { applyTerrainSync, type TerrainSyncState } from './viewport/terrainSync.ts';
+import { applyObjectsSync, type SceneRigEntry } from './viewport/objectSync.ts';
+import { createKeyboardController } from './viewport/keyboardController.ts';
+import { createPointerController } from './viewport/pointerController.ts';
+import {
+  createRecordingController,
+  type RecordingControllerHandle,
+} from './viewport/recordingController.ts';
+import { createVehicleInteraction } from './viewport/vehicleInteraction.ts';
+import { createCameraAndCaptureApi } from './viewport/cameraAndCaptureApi.ts';
+import {
+  buildSpellingLaneScene,
+  clearSpellingLaneScene,
+} from './viewport/spellingLaneBuilder.ts';
+import {
+  resetRunVehiclesState,
+  resetWorldDestructibles,
+} from './viewport/worldResetApi.ts';
+import {
+  clearAdBillboardEntries,
+  resetAdBillboardEntryPoses,
+  syncAdBillboardEntries,
+  type AdBillboardEntry,
+} from './viewport/adBillboardsSync.ts';
+import { createDestructibleTriggers, type TreeToppleState } from './viewport/destructibleTriggers.ts';
+import { createWorldPropCollision } from './viewport/worldPropCollision.ts';
+import { triggerSmashLaunchImpl, type SmashFlyState } from './viewport/smashLaunchTrigger.ts';
+import { createPlaygroundTriggers } from './viewport/playgroundTriggers.ts';
+import {
+  applyVehicleFireDamageTick,
+  spawnCrashDebrisPool,
+} from './viewport/fireAndCrashFx.ts';
+import { stepSmashedPropsAndTrees } from './viewport/smashedPropsStep.ts';
+import { stepAdProofOfPlaySampler, type AdProofOfPlayState } from './viewport/adProofOfPlayStep.ts';
+import { stepFrameOverlays } from './viewport/frameOverlaysStep.ts';
 
-export interface SimulatorViewportHandle {
-  focusObject: (id: string) => void;
-  resetCamera: () => void;
-  captureThumbnail: () => string | undefined;
-  captureHighResPng: (w?: number, h?: number) => string | undefined;
-  renderPreviewThumbnail: (customModelKey: string) => string | undefined;
-  snapAllObjectsToGround: () => void;
-  resetDestructibles: () => void;
-  resetRunVehicles: () => void;
-  repairActiveVehicle: () => void;
-  fireActiveWeapon: () => void;
-  enterOrExitVehicle: () => void;
-  switchActiveVehicle: (targetId: string) => void;
-  toggleTrailerHitch: () => void;
-  startVideoRecording: (
-    aspect: '16:9' | '9:16',
-    resolution?: RecordResolution,
-    customName?: string,
-    preferredFormat?: RecordFormat,
-  ) => boolean;
-  stopVideoRecording: () => void;
-  startLayerRecording: () => void;
-  stopLayerRecording: () => RecordedLayer | null;
-  getObjectsLiveSnapshot: () => SceneObject[];
-}
-
-export interface SimulatorViewportProps {
-  mode: AppMode;
-  quality: QualityLevel;
-  terrain: TerrainState;
-  objects: SceneObject[];
-  selectedId: string | null;
-  visual: VisualSettings;
-  audioSettings: AudioSettings;
-  brush: BrushSettings;
-  runSettings: RunSettings;
-  cameraMode: CameraMode;
-  lightMode: LightMode;
-  turnSignal: TurnSignal;
-  hoverActive: boolean;
-  hornPressed: boolean;
-  touchInput: { throttle: number; steer: number; brake: boolean; ascend: number };
-  recordedLayers: RecordedLayer[];
-  audioEngine: StudioAudioEngine;
-  liveSettings?: LiveStudioSettings;
-  libraryVersion?: number;
-  onSelectObject: (id: string | null) => void;
-  onObjectTransform: (id: string, pos: { x: number; y: number; z: number }, rotY: number) => void;
-  onAddWaypoint: (targetId: string, point: { x: number; y: number; z: number }) => void;
-  onTerrainChange: (next: TerrainState) => void;
-  onTelemetry: (t: HudTelemetry) => void;
-  onVideoSaved: (clip: VideoClip) => void;
-  onToast: (msg: string) => void;
-  onFocusedObjectChange?: (obj: SceneObject | null) => void;
-  onAutoStopRun?: () => void;
-  onRequestTogglePlay?: () => void;
-  onLightCycle?: () => void;
-  onHoverToggle?: () => void;
-  onLetterHit?: (letter: string, color: string) => void;
-  onShapeHit?: (shapeLabel: string, color: string) => void;
-  onNumberHit?: (num: number, color: string) => void;
-  onAnimalHit?: (assetId: string) => void;
-  onColorWash?: (objectId: string, newColorHex: string, phrase: string) => void;
-  colorTunnelSettings?: ColorTunnelSettings;
-  onPaintTunnelExit?: (actorId: string, spec: PaintTunnelSpec, phrase: string) => void;
-  quizTargetId?: string | null;
-  onQuizHit?: (objectId: string) => void;
-  ecoMode?: boolean;
-  spelling?: SpellingSettings;
-  onSpellingHud?: (state: SpellingHudState | null) => void;
-  onSpellingWordIndex?: (nextIndex: number) => void;
-  globalLang?: GlobalLangCode;
-  phonicsMode?: boolean;
-  cartoonEyes?: boolean;
-  countingDropActive?: boolean;
-  rescueModeActive?: boolean;
-  themeEffect?: SceneThemeEffect;
-  birthdaySettings?: BirthdaySettings;
-  brandingSettings?: BrandingSettings;
-  adBillboardsConfig?: AdBillboardsConfig;
-  adBillboardsResetNonce?: number;
-  activeStudioSubMode?: string;
-  adSurfaceMode?: 'battle' | 'track' | 'free' | 'manual';
-  onAdValidationReport?: (report: AdValidationReport) => void;
-  onGarageSort?: (colorKey: string, matched: boolean, phrase: string) => void;
-  onCountingTick?: (count: number, word: string) => void;
-  onPlaygroundEvent?: (kind: string, label: string, color: string) => void;
-  onRescueActChange?: (actIndex: 0 | 1 | 2, subtitle: string) => void;
-  onBirthdayFinale?: (word: string) => void;
-  onDriverCta?: (line: string) => void;
-  recordAspect?: '16:9' | '9:16';
-  spellingHud?: SpellingHudState | null;
-  birthdayFinale?: { name: string; message: string; seq: number } | null;
-  driverCtaMsg?: string | null;
-  rescueSubtitle?: string | null;
-  eduPopup?: { tag: string; big: string; label: string; color: string } | null;
-  quizBanner?: { prompt: string; targetLabel: string; targetColor: string; score: number } | null;
-  battleSettings?: BattleSettings;
-  onBattleHud?: (state: BattleHudState | null) => void;
-  onHeroHitMarker?: (kind: 'hit' | 'kill') => void;
-  onWaveCleared?: (waveNumber: number) => void;
-  onAirDropPickup?: () => void;
-  onBossSummonMinions?: (bossPos: { x: number; y: number; z: number }) => void;
-  onHighlightEvent?: (
-    kind: 'ko' | 'explosion' | 'boss_summon' | 'parry' | 'ramming',
-    title: string,
-    detail: string,
-    timeSec: number,
-  ) => void;
-  guessSoundPlan?: GuessSoundEpisodePlan | null;
-  guessSoundFormat?: EpisodeFormatPreset;
-  guessSoundRunSeq?: number;
-  onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
-}
-
-const PAINT_COLORS = [
-  new THREE.Color('#6c9c52'), // 0: base (replaced by preset tint)
-  new THREE.Color('#5a8f46'), // 1: grass
-  new THREE.Color('#8e6e48'), // 2: soil
-  new THREE.Color('#d2b782'), // 3: sand
-  new THREE.Color('#3b424c'), // 4: asphalt
-  new THREE.Color('#8a8c88'), // 5: gravel
-];
-
-function detectSoftwareWebGL(renderer: THREE.WebGLRenderer): boolean {
-  try {
-    const gl = renderer.getContext();
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    if (dbg) {
-      const str = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '');
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(str);
-    }
-  } catch {
-    // ignore
-  }
-  return false;
-}
-
-interface ParticleItem {
-  mesh: THREE.Mesh;
-  vel: THREE.Vector3;
-  life: number;
-  maxLife: number;
-}
+export type { SimulatorViewportHandle, SimulatorViewportProps };
 
 export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorViewportProps>(
   function SimulatorViewport(props, ref) {
@@ -788,71 +629,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       scene.add(waterMesh);
 
       // Perimeter instanced trees for rich outdoor world boundary
-      const borderTreeTrunkGeo = new THREE.CylinderGeometry(0.32, 0.48, 3.0, 6);
-      const borderTreeCrownGeo = new THREE.ConeGeometry(2.5, 5.4, 7);
-      const borderTreeCount = 96;
-      const borderTrunks = new THREE.InstancedMesh(
-        borderTreeTrunkGeo,
-        new THREE.MeshStandardMaterial({ color: '#5c3c22', roughness: 0.95 }),
-        borderTreeCount,
-      );
-      const borderCrowns = new THREE.InstancedMesh(
-        borderTreeCrownGeo,
-        new THREE.MeshStandardMaterial({ color: '#2e6333', roughness: 0.9 }),
-        borderTreeCount,
-      );
-      const dummy = new THREE.Object3D();
-      const tint = new THREE.Color();
-      const _treeQuat = new THREE.Quaternion();
-      const _treeTiltQuat = new THREE.Quaternion();
-      const _treeYawQuat = new THREE.Quaternion();
-      const _treeAxis = new THREE.Vector3();
-      const _treeUp = new THREE.Vector3(0, 1, 0);
-      const _treeOffset = new THREE.Vector3();
-      let borderTrees: BorderTreeData[] = [];
-      let borderTreeDirty = false;
-      const applyBorderTreeInstance = (tree: BorderTreeData, nowSec: number) => {
-        const pose = getBorderTreePose(tree, nowSec);
-        const effScale = tree.scale * pose.scale;
-        _treeYawQuat.setFromAxisAngle(_treeUp, tree.rotY);
-        if (pose.tiltRad > 0.001) {
-          _treeAxis.set(tree.axisX, 0, tree.axisZ).normalize();
-          _treeTiltQuat.setFromAxisAngle(_treeAxis, pose.tiltRad);
-          _treeQuat.multiplyQuaternions(_treeTiltQuat, _treeYawQuat);
-        } else {
-          _treeQuat.copy(_treeYawQuat);
-        }
-        // Trunk centered at local +1.5 * effScale
-        _treeOffset.set(0, 1.5 * effScale, 0).applyQuaternion(_treeQuat);
-        dummy.position.set(tree.x + _treeOffset.x, tree.y + _treeOffset.y, tree.z + _treeOffset.z);
-        dummy.quaternion.copy(_treeQuat);
-        dummy.scale.set(effScale, effScale, effScale);
-        dummy.updateMatrix();
-        borderTrunks.setMatrixAt(tree.index, dummy.matrix);
-
-        // Crown centered at local +4.4 * effScale
-        _treeOffset.set(0, 4.4 * effScale, 0).applyQuaternion(_treeQuat);
-        dummy.position.set(tree.x + _treeOffset.x, tree.y + _treeOffset.y, tree.z + _treeOffset.z);
-        dummy.quaternion.copy(_treeQuat);
-        dummy.scale.set(effScale, effScale, effScale);
-        dummy.updateMatrix();
-        borderCrowns.setMatrixAt(tree.index, dummy.matrix);
-        borderTreeDirty = true;
-      };
-      const layoutPerimeterTrees = (t: TerrainState) => {
-        borderTrees = computeBorderTreeData(borderTreeCount, t.size, (px, pz) => sampleTerrainHeight(t, px, pz));
-        for (let i = 0; i < borderTrees.length; i++) {
-          applyBorderTreeInstance(borderTrees[i], 0);
-          tint.setHSL(0.29 + ((i % 5) - 2) * 0.015, 0.38, 0.28 + ((i % 4) * 0.03));
-          borderCrowns.setColorAt(i, tint);
-        }
-        borderTrunks.instanceMatrix.needsUpdate = true;
-        borderCrowns.instanceMatrix.needsUpdate = true;
-        if (borderCrowns.instanceColor) borderCrowns.instanceColor.needsUpdate = true;
-        borderTreeDirty = false;
-      };
-      layoutPerimeterTrees(initT);
-      scene.add(borderTrunks, borderCrowns);
+      const perimeterTrees = createPerimeterTrees(scene, initT);
+      const { borderTrunks, borderCrowns, applyBorderTreeInstance, layoutPerimeterTrees } = perimeterTrees;
 
       // Base height/paint snapshots so explosive terrain craters cap cleanly and reset on demand
       let terrainBaseHeights: number[] = initT.heights.slice();
@@ -863,219 +641,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const worldBillboardSmash = new Map<'domain' | 'cta', WorldPropSmashState>();
       const studioPropSmash = new Map<'counting_tower' | 'birthday_cake', WorldPropSmashState>();
 
-      // Soft contact shadow decal texture
-      const contactShadowTex = createContactShadowTexture();
+      // Soft contact shadow texture, selection/role rings, and Quiz beacon
+      const {
+        contactShadowTex, selectionRing, primaryRoleRing, secondaryRoleRing,
+        quizBeaconGroup, quizBeam, quizRing, quizDiamond,
+      } = createSelectionAndQuizRings(scene);
 
-      // Selection ring
-      const selectionRing = new THREE.Mesh(
-        new THREE.RingGeometry(1.15, 1.38, 32),
-        new THREE.MeshBasicMaterial({
-          color: '#f59e0b',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.9,
-          depthWrite: false,
-        }),
-      );
-      selectionRing.rotation.x = -Math.PI / 2;
-      selectionRing.visible = false;
-      scene.add(selectionRing);
-
-      // Primary (Objek Utama) & Secondary (Objek Ke-2) halo rings
-      const primaryRoleRing = new THREE.Mesh(
-        new THREE.RingGeometry(1.08, 1.24, 32),
-        new THREE.MeshBasicMaterial({
-          color: '#10b981',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.78,
-          depthWrite: false,
-        }),
-      );
-      primaryRoleRing.rotation.x = -Math.PI / 2;
-      primaryRoleRing.visible = false;
-      scene.add(primaryRoleRing);
-
-      const secondaryRoleRing = new THREE.Mesh(
-        new THREE.RingGeometry(1.08, 1.24, 32),
-        new THREE.MeshBasicMaterial({
-          color: '#0ea5e9',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.78,
-          depthWrite: false,
-        }),
-      );
-      secondaryRoleRing.rotation.x = -Math.PI / 2;
-      secondaryRoleRing.visible = false;
-      scene.add(secondaryRoleRing);
-
-      // Sky cloud deck for the Udara biome
-      const cloudDeckGroup = new THREE.Group();
-      const cloudMat = new THREE.MeshStandardMaterial({
-        color: '#ffffff',
-        roughness: 0.95,
-        metalness: 0,
-        transparent: true,
-        opacity: 0.9,
-      });
-      const cloudPuffGeo = new THREE.SphereGeometry(1, 10, 8);
-      for (let i = 0; i < 24; i++) {
-        const cluster = new THREE.Group();
-        const ang = (i / 24) * Math.PI * 2;
-        const rad = 52 + (i % 4) * 26;
-        cluster.position.set(Math.cos(ang) * rad, -2.5 + (i % 5) * 4.5, Math.sin(ang) * rad);
-        cluster.userData.baseX = cluster.position.x;
-        cluster.userData.baseZ = cluster.position.z;
-        cluster.userData.speed = 0.8 + (i % 3) * 0.5;
-        for (let p = 0; p < 3; p++) {
-          const puff = new THREE.Mesh(cloudPuffGeo, cloudMat);
-          puff.scale.set(6.5 + p * 1.4, 2.5 + (p === 1 ? 1.2 : 0), 4.8 + p * 0.9);
-          puff.position.set((p - 1) * 5.2, p === 1 ? 1.1 : 0, (p % 2) * 1.5);
-          cluster.add(puff);
-        }
-        cloudDeckGroup.add(cluster);
-      }
-      cloudDeckGroup.visible = false;
-      scene.add(cloudDeckGroup);
-
-      // Soft round radial glow sprite shared by stars & fireflies (prevents harsh square WebGL points)
-      const createGlowPointTexture = (): THREE.CanvasTexture => {
-        const size = 64;
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const ctx = c.getContext('2d')!;
-        const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-        g.addColorStop(0, 'rgba(255,255,255,1)');
-        g.addColorStop(0.28, 'rgba(255,255,255,0.85)');
-        g.addColorStop(0.6, 'rgba(255,255,255,0.22)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, size, size);
-        const tex = new THREE.CanvasTexture(c);
-        tex.needsUpdate = true;
-        return tex;
-      };
-      const glowPointTex = createGlowPointTexture();
-
-      // Night sky atmosphere: twinkling starfield + glowing moon (shown whenever timeOfDay === 'malam')
-      const nightSkyGroup = new THREE.Group();
-      nightSkyGroup.visible = false;
-      const starCount = 520;
-      const starPos = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount; i++) {
-        const theta = ((i * 2.399963) % (Math.PI * 2));
-        const phi = Math.acos(0.06 + (((i * 0.618034) % 1) * 0.92));
-        const sr = 215 + (i % 5) * 14;
-        starPos[i * 3] = Math.sin(phi) * Math.cos(theta) * sr;
-        starPos[i * 3 + 1] = Math.cos(phi) * sr;
-        starPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * sr;
-      }
-      const starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      const starMat = new THREE.PointsMaterial({
-        color: '#e0f2fe',
-        size: 3.1,
-        map: glowPointTex,
-        alphaTest: 0.02,
-        sizeAttenuation: true,
-        transparent: true,
-        opacity: 0.92,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        fog: false,
-      });
-      const starPoints = new THREE.Points(starGeo, starMat);
-      nightSkyGroup.add(starPoints);
-
-      const moonMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(8.5, 20, 16),
-        new THREE.MeshBasicMaterial({ color: '#fef9c3', fog: false }),
-      );
-      moonMesh.position.set(-56, 54, -172);
-      nightSkyGroup.add(moonMesh);
-
-      const moonHalo = new THREE.Mesh(
-        new THREE.SphereGeometry(16.5, 16, 12),
-        new THREE.MeshBasicMaterial({
-          color: '#bae6fd',
-          transparent: true,
-          opacity: 0.18,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          fog: false,
-        }),
-      );
-      moonHalo.position.copy(moonMesh.position);
-      nightSkyGroup.add(moonHalo);
-      scene.add(nightSkyGroup);
-
-      // Northern aurora ribbons (visible only on teluk_aurora biome)
-      const auroraGroup = new THREE.Group();
-      auroraGroup.visible = false;
-      const auroraColors = ['#34d399', '#22d3ee', '#a78bfa'];
-      const auroraMats: THREE.MeshBasicMaterial[] = [];
-      for (let i = 0; i < 3; i++) {
-        const curvePts: THREE.Vector3[] = [];
-        for (let s = 0; s <= 12; s++) {
-          const u = s / 12;
-          const x = (u - 0.5) * 260;
-          const y = 30 + i * 9 + Math.sin(u * Math.PI * 2 + i * 1.1) * 7.5;
-          const z = -125 - i * 16 + Math.cos(u * Math.PI * 2.5 + i) * 18;
-          curvePts.push(new THREE.Vector3(x, y, z));
-        }
-        const curve = new THREE.CatmullRomCurve3(curvePts);
-        const tubeGeo = new THREE.TubeGeometry(curve, 40, 5.2 - i * 0.65, 6, false);
-        const aMat = new THREE.MeshBasicMaterial({
-          color: auroraColors[i],
-          transparent: true,
-          opacity: 0.34,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          side: THREE.DoubleSide,
-          fog: false,
-        });
-        auroraMats.push(aMat);
-        const band = new THREE.Mesh(tubeGeo, aMat);
-        band.scale.set(1, 2.1, 0.38);
-        band.userData.baseY = band.position.y;
-        auroraGroup.add(band);
-      }
-      scene.add(auroraGroup);
-
-      // Floating glowing fireflies / festival ember motes (festival_lampion & hutan_kunang)
-      const fireflyCount = 130;
-      const fireflyBase = new Float32Array(fireflyCount * 3);
-      const fireflyPos = new Float32Array(fireflyCount * 3);
-      for (let i = 0; i < fireflyCount; i++) {
-        const fx = Math.sin(i * 12.9898) * 58;
-        const fy = 0.8 + ((i * 0.371) % 1) * 9.5;
-        const fz = Math.cos(i * 78.233) * 58;
-        fireflyBase[i * 3] = fx;
-        fireflyBase[i * 3 + 1] = fy;
-        fireflyBase[i * 3 + 2] = fz;
-        fireflyPos[i * 3] = fx;
-        fireflyPos[i * 3 + 1] = fy;
-        fireflyPos[i * 3 + 2] = fz;
-      }
-      const fireflyGeo = new THREE.BufferGeometry();
-      fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
-      const fireflyMat = new THREE.PointsMaterial({
-        color: '#fde047',
-        size: 1.35,
-        map: glowPointTex,
-        alphaTest: 0.02,
-        sizeAttenuation: true,
-        transparent: true,
-        opacity: 0.92,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const fireflyPoints = new THREE.Points(fireflyGeo, fireflyMat);
-      fireflyPoints.visible = false;
-      fireflyPoints.frustumCulled = false;
-      scene.add(fireflyPoints);
+      const {
+        cloudDeckGroup, cloudMat, glowPointTex, nightSkyGroup, starPoints, starMat, moonMesh, moonHalo,
+        auroraGroup, auroraMats, fireflyCount, fireflyBase, fireflyPos, fireflyGeo, fireflyMat, fireflyPoints,
+      } = createSkyAtmosphere(scene);
 
       // Realistic volumetric VFX system (additive fire/sparks, billowing smoke/steam/mist, continuous pressurized water jet)
       const realisticVfx = createRealisticVfxSystem(scene);
@@ -1084,264 +659,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let manualWaterJetUntil = 0;
       let manualWaterJetOrigin = new THREE.Vector3();
       let manualWaterJetTarget = new THREE.Vector3();
-      const scorchTex = createScorchTexture();
-      const skidTex = createSkidTexture();
-      const shockwaveTex = createShockwaveTexture();
-      const rainStreakTex = createRainStreakTexture();
-      const softSnowTex = createSmokeTexture();
+      const {
+        scorchTex, skidTex, shockwaveTex, rainStreakTex, softSnowTex,
+        shockwaveMat, shockwaveMesh, fireLights, scorchPool, skidPool, debrisPool,
+        brushRing, tracksGroup, ghostsGroup, particles, spawnBurst,
+        rainbowGroup, rainbowMats, bubbles, partyState, triggerPartyEffects,
+      } = createVfxPools(scene, () => ({ ecoMode: Boolean(propsRef.current.ecoMode), quality: propsRef.current.quality }));
 
-      // Explosion shockwave ring & capped fire lights (<= 2 unshadowed lights for GPU budget)
-      const shockwaveMat = new THREE.MeshBasicMaterial({
-        map: shockwaveTex,
-        color: '#ffb870',
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const shockwaveMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), shockwaveMat);
-      shockwaveMesh.rotation.x = -Math.PI / 2;
-      shockwaveMesh.visible = false;
-      scene.add(shockwaveMesh);
-
-      const fireLights = [
-        new THREE.PointLight('#ff7b1a', 0, 22, 1.5),
-        new THREE.PointLight('#ff5a14', 0, 22, 1.5),
-      ];
-      fireLights.forEach((l) => scene.add(l));
-
-      // Pooled feathered charcoal explosion scorch decals beneath burning/exploded vehicles
-      const scorchGeo = new THREE.PlaneGeometry(5.8, 5.8);
-      const scorchPool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; life: number }[] = [];
-      for (let i = 0; i < 10; i++) {
-        const sm = new THREE.MeshBasicMaterial({
-          map: scorchTex,
-          color: '#ffffff',
-          transparent: true,
-          opacity: 0,
-          depthWrite: false,
-        });
-        const mesh = new THREE.Mesh(scorchGeo, sm);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.visible = false;
-        scene.add(mesh);
-        scorchPool.push({ mesh, mat: sm, life: 0 });
-      }
-
-      // Pooled feathered double-ribbed tire skidmark strips laid during hard braking or sharp turns
-      const skidGeo = new THREE.PlaneGeometry(0.44, 1.68);
-      const skidPool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; life: number }[] = [];
-      for (let i = 0; i < 44; i++) {
-        const skm = new THREE.MeshBasicMaterial({
-          map: skidTex,
-          color: '#ffffff',
-          transparent: true,
-          opacity: 0,
-          depthWrite: false,
-        });
-        const mesh = new THREE.Mesh(skidGeo, skm);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.visible = false;
-        scene.add(mesh);
-        skidPool.push({ mesh, mat: skm, life: 0 });
-      }
-
-      // Pooled flying metallic/bumper crash debris chunks
-      const debrisGeo = new THREE.BoxGeometry(0.32, 0.22, 0.42);
-      const debrisPool: {
-        mesh: THREE.Mesh;
-        mat: THREE.MeshStandardMaterial;
-        vel: THREE.Vector3;
-        spin: THREE.Vector3;
-        life: number;
-      }[] = [];
-      for (let i = 0; i < 24; i++) {
-        const dm = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7, metalness: 0.4 });
-        const mesh = new THREE.Mesh(debrisGeo, dm);
-        mesh.visible = false;
-        scene.add(mesh);
-        debrisPool.push({
-          mesh,
-          mat: dm,
-          vel: new THREE.Vector3(),
-          spin: new THREE.Vector3(),
-          life: 0,
-        });
-      }
-
-      // Brush preview ring for SKETCH tool
-      const brushRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.92, 1.0, 36),
-        new THREE.MeshBasicMaterial({
-          color: '#38bdf8',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.85,
-          depthWrite: false,
-        }),
-      );
-      brushRing.rotation.x = -Math.PI / 2;
-      brushRing.visible = false;
-      scene.add(brushRing);
-
-      // Waypoint path lines group
-      const tracksGroup = new THREE.Group();
-      scene.add(tracksGroup);
-
-      // Ghost replay group
-      const ghostsGroup = new THREE.Group();
-      scene.add(ghostsGroup);
-
-      // Particle burst pool (for destructible crates/cones & rainbow confetti, capped by Eco GPU mode)
-      const particleGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
-      const particles: ParticleItem[] = [];
-      const MAX_PARTICLE_POOL = 90;
-      for (let i = 0; i < MAX_PARTICLE_POOL; i++) {
-        const pm = new THREE.Mesh(
-          particleGeo,
-          new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.55 }),
-        );
-        pm.visible = false;
-        scene.add(pm);
-        particles.push({ mesh: pm, vel: new THREE.Vector3(), life: 0, maxLife: 1 });
-      }
-      let particleCursor = 0;
-      const spawnBurst = (pos: THREE.Vector3, colorHex: string, count = 12) => {
-        const eco = getEcoConfig(Boolean(propsRef.current.ecoMode), propsRef.current.quality);
-        const scaledCount = Math.max(2, Math.round(count * eco.confettiScale));
-        const cap = Math.min(particles.length, eco.maxParticles);
-        for (let i = 0; i < scaledCount; i++) {
-          const p = particles[particleCursor % cap];
-          particleCursor++;
-          p.mesh.position.set(pos.x, pos.y + 0.5, pos.z);
-          (p.mesh.material as THREE.MeshStandardMaterial).color.set(colorHex);
-          p.vel.set(
-            (Math.random() - 0.5) * 9.5,
-            3.5 + Math.random() * 6.5,
-            (Math.random() - 0.5) * 9.5,
-          );
-          p.life = 0;
-          p.maxLife = 0.7 + Math.random() * 0.55;
-          p.mesh.scale.setScalar(0.8 + Math.random() * 0.9);
-          p.mesh.visible = true;
-        }
-      };
-
-      // #14 Party Effects: Sky Rainbow Arch + Floating Soap Bubbles pool
-      const rainbowGroup = new THREE.Group();
-      const rainbowMats: THREE.MeshBasicMaterial[] = [];
-      const skyRainbowColors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#6366f1', '#a855f7'];
-      skyRainbowColors.forEach((hex, idx) => {
-        const rm = new THREE.MeshBasicMaterial({
-          color: hex,
-          transparent: true,
-          opacity: 0,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        });
-        rainbowMats.push(rm);
-        const arc = new THREE.Mesh(new THREE.TorusGeometry(68 - idx * 2.2, 1.05, 8, 48, Math.PI), rm);
-        rainbowGroup.add(arc);
-      });
-      rainbowGroup.visible = false;
-      scene.add(rainbowGroup);
-      let partyRainbowTimer = 0;
-
-      const bubbleGeo = new THREE.SphereGeometry(0.45, 10, 8);
-      const bubbles: {
-        mesh: THREE.Mesh;
-        life: number;
-        maxLife: number;
-        vy: number;
-        driftX: number;
-        driftZ: number;
-        phase: number;
-      }[] = [];
-      for (let i = 0; i < 28; i++) {
-        const bm = new THREE.Mesh(
-          bubbleGeo,
-          new THREE.MeshBasicMaterial({
-            color: i % 3 === 0 ? '#bae6fd' : i % 3 === 1 ? '#fbcfe8' : '#fef08a',
-            transparent: true,
-            opacity: 0.55,
-            depthWrite: false,
-          }),
-        );
-        bm.visible = false;
-        scene.add(bm);
-        bubbles.push({ mesh: bm, life: 0, maxLife: 3, vy: 2.5, driftX: 0, driftZ: 0, phase: i * 0.7 });
-      }
-      let bubbleCursor = 0;
-
-      const triggerPartyEffects = (centerPos: THREE.Vector3, includeRainbow = true) => {
-        const eco = getEcoConfig(Boolean(propsRef.current.ecoMode), propsRef.current.quality);
-        if (includeRainbow) {
-          partyRainbowTimer = 8.5;
-          rainbowGroup.position.set(centerPos.x, 4, centerPos.z - 55);
-          rainbowGroup.rotation.y = 0;
-          rainbowGroup.visible = true;
-        }
-        const bCount = Math.min(bubbles.length, eco.bubbleCount);
-        for (let i = 0; i < bCount; i++) {
-          const b = bubbles[bubbleCursor % Math.max(1, eco.bubbleCount)];
-          bubbleCursor++;
-          b.mesh.position.set(
-            centerPos.x + (Math.random() - 0.5) * 14,
-            centerPos.y + 0.8 + Math.random() * 2.5,
-            centerPos.z + (Math.random() - 0.5) * 14,
-          );
-          b.vy = 2.2 + Math.random() * 2.8;
-          b.driftX = (Math.random() - 0.5) * 1.4;
-          b.driftZ = (Math.random() - 0.5) * 1.4;
-          b.life = 0;
-          b.maxLife = 2.8 + Math.random() * 1.8;
-          b.mesh.scale.setScalar(0.55 + Math.random() * 0.95);
-          b.mesh.visible = true;
-        }
-        const partyCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#ec4899', '#a855f7'];
-        partyCols.forEach((col, i) => {
-          spawnBurst(
-            new THREE.Vector3(centerPos.x + (i - 2.5) * 1.1, centerPos.y + 2.8, centerPos.z),
-            col,
-            7,
-          );
-        });
-      };
-
-      // #13 "Find It!" Quiz 3D Spotlight Beacon hovering above target object
-      const quizBeaconGroup = new THREE.Group();
-      const quizBeam = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.2, 3.0, 26, 20, 1, true),
-        new THREE.MeshBasicMaterial({
-          color: '#facc15',
-          transparent: true,
-          opacity: 0.22,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        }),
-      );
-      quizBeam.position.y = 13;
-      const quizRing = new THREE.Mesh(
-        new THREE.RingGeometry(2.4, 3.0, 32),
-        new THREE.MeshBasicMaterial({
-          color: '#fde047',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.92,
-          depthWrite: false,
-        }),
-      );
-      quizRing.rotation.x = -Math.PI / 2;
-      quizRing.position.y = 0.25;
-      const quizDiamond = new THREE.Mesh(
-        new THREE.OctahedronGeometry(1.15, 0),
-        new THREE.MeshBasicMaterial({ color: '#fde047' }),
-      );
-      quizDiamond.position.y = 7.2;
-      quizBeaconGroup.add(quizBeam, quizRing, quizDiamond);
-      quizBeaconGroup.visible = false;
-      scene.add(quizBeaconGroup);
+      // #13 "Find It!" Quiz beacon is initialized above via createSelectionAndQuizRings
 
       const tunnelCooldownMap = new Map<string, number>();
       const paintTunnelStateMap = new Map<string, BoothCycleState>();
@@ -1370,312 +695,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         { hitAt: number; dir: 1 | -1; chainStep: number; nextTriggered: boolean }
       >();
       const squashMap = new Map<string, number>();
-      const eyeRigMap = new Map<
-        string,
-        { group: THREE.Group; leftPupil: THREE.Mesh; rightPupil: THREE.Mesh; blinkTimer: number; nextBlink: number }
-      >();
-
-      // Helper: create expressive blinking cartoon eyes (#22) attached to vehicle windshield
-      const attachCartoonEyes = (entry: { rig: ModelRig; meta: SceneObject }) => {
-        if (eyeRigMap.has(entry.meta.id)) return eyeRigMap.get(entry.meta.id)!;
-        const g = new THREE.Group();
-        const hz = Math.max(1.2, entry.meta.halfExtents.z * 0.72);
-        const hy = Math.max(1.18, entry.meta.halfExtents.y * 0.98);
-        g.position.set(0, hy, hz);
-        const scleraGeo = new THREE.SphereGeometry(0.36, 12, 10);
-        const scleraMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-        const pupilGeo = new THREE.SphereGeometry(0.18, 10, 8);
-        const pupilMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
-        const shineGeo = new THREE.SphereGeometry(0.06, 8, 6);
-        const shineMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-
-        const leftEye = new THREE.Mesh(scleraGeo, scleraMat);
-        leftEye.position.set(-0.48, 0, 0);
-        leftEye.scale.set(1, 1.18, 0.55);
-        const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
-        leftPupil.position.set(0, 0, 0.25);
-        const lShine = new THREE.Mesh(shineGeo, shineMat);
-        lShine.position.set(0.07, 0.08, 0.14);
-        leftPupil.add(lShine);
-        leftEye.add(leftPupil);
-
-        const rightEye = new THREE.Mesh(scleraGeo, scleraMat);
-        rightEye.position.set(0.48, 0, 0);
-        rightEye.scale.set(1, 1.18, 0.55);
-        const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
-        rightPupil.position.set(0, 0, 0.25);
-        const rShine = new THREE.Mesh(shineGeo, shineMat);
-        rShine.position.set(0.07, 0.08, 0.14);
-        rightPupil.add(rShine);
-        rightEye.add(rightPupil);
-
-        g.add(leftEye, rightEye);
-        g.visible = Boolean(propsRef.current.cartoonEyes);
-        entry.rig.bodyGroup.add(g);
-        const rec = { group: g, leftPupil, rightPupil, blinkTimer: 0, nextBlink: 1.8 + Math.random() * 2.5 };
-        eyeRigMap.set(entry.meta.id, rec);
-        return rec;
-      };
-
-      // #24 Counting Physics Drop (1 → 20 transparent acrylic tower + numbered spheres)
-      const countingTowerGroup = new THREE.Group();
-      const towerBaseMeta: SceneObject = {
-        id: '__counting_tower__',
-        name: 'Menara Hitung',
-        assetId: 'counting_tower',
-        category: 'dekorasi',
-        interaction: 'decor',
-        position: { x: 10, y: 0, z: 6 },
-        rotationY: 0,
-        scale: 1,
-        halfExtents: { x: 2.2, y: 6.2, z: 2.2 },
-        color: '#38bdf8',
-        mass: 1600,
-        maxSpeed: 0,
-        visible: true,
-        isMainVehicle: false,
-        waypoints: [],
-      };
-      const towerRig = buildSceneObjectRig(towerBaseMeta);
-      countingTowerGroup.add(towerRig.root);
-      countingTowerGroup.position.set(10, 0, 6);
-      countingTowerGroup.visible = false;
-      scene.add(countingTowerGroup);
-
-      const countingBallPalette = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899', '#a855f7'];
-      const makeNumberTexture = (n: number, bg: string) => {
-        const cv = document.createElement('canvas');
-        cv.width = 128;
-        cv.height = 128;
-        const ctx2 = cv.getContext('2d');
-        if (ctx2) {
-          ctx2.fillStyle = bg;
-          ctx2.fillRect(0, 0, 128, 128);
-          ctx2.fillStyle = '#ffffff';
-          ctx2.beginPath();
-          ctx2.arc(64, 64, 42, 0, Math.PI * 2);
-          ctx2.fill();
-          ctx2.fillStyle = '#0f172a';
-          ctx2.font = 'bold 54px sans-serif';
-          ctx2.textAlign = 'center';
-          ctx2.textBaseline = 'middle';
-          ctx2.fillText(String(n), 64, 68);
-        }
-        return new THREE.CanvasTexture(cv);
-      };
-      const countBallGeo = new THREE.SphereGeometry(0.68, 16, 14);
-      const countingBalls: { mesh: THREE.Mesh; y: number; vy: number; tx: number; tz: number; targetY: number; active: boolean }[] = [];
-      for (let i = 1; i <= 20; i++) {
-        const bMat = new THREE.MeshStandardMaterial({
-          map: makeNumberTexture(i, countingBallPalette[(i - 1) % countingBallPalette.length]),
-          roughness: 0.25,
-          metalness: 0.05,
-        });
-        const bm = new THREE.Mesh(countBallGeo, bMat);
-        bm.visible = false;
-        bm.castShadow = !isSoftwareGl;
-        countingTowerGroup.add(bm);
-        const angle = (i * 2.399) % (Math.PI * 2);
-        const ring = i <= 7 ? 0.95 : i <= 14 ? 1.05 : 0.72;
-        countingBalls.push({
-          mesh: bm,
-          y: 13.5,
-          vy: 0,
-          tx: Math.cos(angle) * ring,
-          tz: Math.sin(angle) * ring,
-          targetY: 1.25 + Math.floor((i - 1) / 4) * 1.12,
-          active: false,
-        });
-      }
-      let countingState = createCountingDropState(false);
-
-      // #26 Mini-Story 3 Babak Otomatis (Rescue Mode)
-      const rescueGroup = new THREE.Group();
-      const strandedRig = buildSceneObjectRig({
-        ...towerBaseMeta,
-        id: '__rescue_suv__',
-        assetId: 'suv_offroad',
-        name: 'SUV',
-        category: 'kendaraan',
-        interaction: 'vehicle',
-        color: '#facc15',
-      });
-      const rescuerRig = buildSceneObjectRig({
-        ...towerBaseMeta,
-        id: '__rescue_truck__',
-        assetId: 'dump_truck',
-        name: 'Rescue Truck',
-        category: 'kendaraan',
-        interaction: 'vehicle',
-        color: '#ef4444',
-      });
-      const rescueBeacon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.42, 12, 10),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8' }),
-      );
-      rescueBeacon.position.set(0, 3.65, 1.2);
-      rescuerRig.root.add(rescueBeacon);
-      const winchGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 1, 0),
-        new THREE.Vector3(1, 1, 0),
-      ]);
-      const winchLine = new THREE.Line(
-        winchGeo,
-        new THREE.LineBasicMaterial({ color: '#fde047', linewidth: 3 }),
-      );
-      winchLine.visible = false;
-      rescueGroup.add(strandedRig.root, rescuerRig.root, winchLine);
-      rescueGroup.visible = false;
-      scene.add(rescueGroup);
+      const {
+        eyeRigMap, attachCartoonEyes, towerBaseMeta, countingTowerGroup, countingBalls,
+        initialCountingState, rescueGroup, strandedRig, rescuerRig, rescueBeacon, winchGeo, winchLine,
+      } = createEduStageProps(scene, isSoftwareGl, () => Boolean(propsRef.current.cartoonEyes));
+      let countingState = initialCountingState;
       let rescueElapsed = 0;
       let lastRescueAct: -1 | 0 | 1 | 2 = -1;
-
-      // #33 Birthday Mode (Giant 3-tier cake + bobbing balloons)
-      const birthdayGroup = new THREE.Group();
-      const cakeRig = buildSceneObjectRig({
-        ...towerBaseMeta,
-        id: '__birthday_cake__',
-        assetId: 'birthday_cake',
-        name: 'Birthday Cake',
-        color: '#f472b6',
-      });
-      cakeRig.root.scale.setScalar(1.35);
-      birthdayGroup.add(cakeRig.root);
-
-      // Dynamic 3D name plaque canvas texture on the cake body & glowing topper
-      const cakeLabelCanvas = document.createElement('canvas');
-      cakeLabelCanvas.width = 512;
-      cakeLabelCanvas.height = 192;
-      const cakeLabelTex = new THREE.CanvasTexture(cakeLabelCanvas);
-      cakeLabelTex.colorSpace = THREE.SRGBColorSpace;
-      const cakeRibbonCanvas = document.createElement('canvas');
-      cakeRibbonCanvas.width = 1024;
-      cakeRibbonCanvas.height = 192;
-      const cakeRibbonTex = new THREE.CanvasTexture(cakeRibbonCanvas);
-      cakeRibbonTex.colorSpace = THREE.SRGBColorSpace;
-      cakeRibbonTex.wrapS = THREE.RepeatWrapping;
-
-      const redrawBirthdayCakeText = (nameRaw: string, msgRaw: string, accentHex: string) => {
-        const safeName = getBirthdaySafeName(nameRaw);
-        const safeMsg = (msgRaw || 'HAPPY BIRTHDAY').trim().toUpperCase().slice(0, 22);
-
-        // Topper plaque (double-sided crisp sign above candles)
-        const ctxT = cakeLabelCanvas.getContext('2d');
-        if (ctxT) {
-          ctxT.clearRect(0, 0, 512, 192);
-          ctxT.fillStyle = '#fffdf5';
-          ctxT.beginPath();
-          ctxT.roundRect(10, 10, 492, 172, 28);
-          ctxT.fill();
-          ctxT.lineWidth = 12;
-          ctxT.strokeStyle = accentHex || '#f472b6';
-          ctxT.stroke();
-          ctxT.fillStyle = '#db2777';
-          ctxT.font = '800 34px sans-serif';
-          ctxT.textAlign = 'center';
-          ctxT.textBaseline = 'middle';
-          ctxT.fillText(safeMsg, 256, 62);
-          ctxT.fillStyle = '#0f172a';
-          const nameSize = safeName.length > 8 ? 62 : safeName.length > 5 ? 76 : 90;
-          ctxT.font = `900 ${nameSize}px sans-serif`;
-          ctxT.fillText(safeName, 256, 126);
-          cakeLabelTex.needsUpdate = true;
-        }
-
-        // Wrap-around ribbon frosting band on Tier 1
-        const ctxR = cakeRibbonCanvas.getContext('2d');
-        if (ctxR) {
-          ctxR.fillStyle = '#fffaf0';
-          ctxR.fillRect(0, 0, 1024, 192);
-          ctxR.fillStyle = accentHex || '#f472b6';
-          ctxR.fillRect(0, 0, 1024, 22);
-          ctxR.fillRect(0, 170, 1024, 22);
-          ctxR.textAlign = 'center';
-          ctxR.textBaseline = 'middle';
-          for (const cx of [256, 768]) {
-            ctxR.fillStyle = '#be185d';
-            ctxR.font = '800 34px sans-serif';
-            ctxR.fillText(safeMsg, cx, 64);
-            ctxR.fillStyle = '#0f172a';
-            const nSz = safeName.length > 8 ? 58 : 74;
-            ctxR.font = `900 ${nSz}px sans-serif`;
-            ctxR.fillText(safeName, cx, 126);
-          }
-          cakeRibbonTex.needsUpdate = true;
-        }
-      };
-
-      // Wrap-around banner cylinder hugging Tier 1 of cakeRig
-      const cakeRibbonMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.96, 3.04, 1.02, 40, 1, true),
-        new THREE.MeshStandardMaterial({
-          map: cakeRibbonTex,
-          roughness: 0.35,
-          metalness: 0.04,
-          emissive: new THREE.Color('#ffffff'),
-          emissiveMap: cakeRibbonTex,
-          emissiveIntensity: 0.14,
-        }),
-      );
-      cakeRibbonMesh.position.y = 1.06;
-      cakeRig.root.add(cakeRibbonMesh);
-
-      // Glowing double-sided cake topper plaque above the candles
-      const topperGroup = new THREE.Group();
-      const stickGeo = new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8);
-      const stickMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.25, metalness: 0.6 });
-      const stickL = new THREE.Mesh(stickGeo, stickMat);
-      stickL.position.set(-1.35, 5.15, 0);
-      const stickR = new THREE.Mesh(stickGeo, stickMat);
-      stickR.position.set(1.35, 5.15, 0);
-      const plaqueFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(3.85, 1.5, 0.16),
-        new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.25, metalness: 0.55 }),
-      );
-      plaqueFrame.position.y = 6.2;
-      const plaqueMat = new THREE.MeshBasicMaterial({ map: cakeLabelTex, transparent: true });
-      const plaqueFront = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.38), plaqueMat);
-      plaqueFront.position.set(0, 6.2, 0.09);
-      const plaqueBack = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.38), plaqueMat);
-      plaqueBack.rotation.y = Math.PI;
-      plaqueBack.position.set(0, 6.2, -0.09);
-      topperGroup.add(stickL, stickR, plaqueFrame, plaqueFront, plaqueBack);
-      cakeRig.root.add(topperGroup);
-
+      const { birthdayGroup, cakeRig, topperGroup, redrawBirthdayCakeText, partyBalloons } = createBirthdayCakeRig(scene, towerBaseMeta);
       let lastCakeTextKey = '';
       let lastCakeColor = '';
-      redrawBirthdayCakeText('ARKA', 'HAPPY BIRTHDAY', '#f472b6');
-
-      const bColors = ['#ef4444', '#facc15', '#38bdf8', '#22c55e', '#a855f7', '#fb7185'];
-      const partyBalloons: { mesh: THREE.Mesh; baseX: number; baseZ: number; phase: number }[] = [];
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2;
-        const bx = Math.cos(ang) * 5.6;
-        const bz = Math.sin(ang) * 5.6;
-        const bal = new THREE.Mesh(
-          new THREE.SphereGeometry(0.95, 14, 12),
-          new THREE.MeshStandardMaterial({
-            color: bColors[i],
-            roughness: 0.22,
-            metalness: 0.08,
-            emissive: new THREE.Color(bColors[i]),
-            emissiveIntensity: 0.16,
-          }),
-        );
-        bal.scale.set(1, 1.22, 1);
-        bal.position.set(bx, 5.5, bz);
-        const str = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.03, 0.03, 4.2, 6),
-          new THREE.MeshBasicMaterial({ color: '#e2e8f0' }),
-        );
-        str.position.y = -2.7;
-        bal.add(str);
-        birthdayGroup.add(bal);
-        partyBalloons.push({ mesh: bal, baseX: bx, baseZ: bz, phase: i * 1.05 });
-      }
-      birthdayGroup.position.set(-10, 0, 6);
-      birthdayGroup.visible = false;
-      scene.add(birthdayGroup);
 
       // Tebak Suara! 3-Gate Mystery Stage (100% Auto Edu Mode #1)
       const guessSoundStage = createGuessSoundStage();
@@ -1687,65 +716,23 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const gsCamPosTarget = new THREE.Vector3();
       const gsCamLookTarget = new THREE.Vector3();
 
-      // #30 Weather & Theme Particle Pool (Snow / Rainbow Rain / Neon Night Party)
-      const WEATHER_COUNT = 220;
-      const weatherPositions = new Float32Array(WEATHER_COUNT * 3);
-      const weatherColors = new Float32Array(WEATHER_COUNT * 3);
-      const weatherSpeeds = new Float32Array(WEATHER_COUNT);
-      for (let i = 0; i < WEATHER_COUNT; i++) {
-        weatherPositions[i * 3] = (Math.random() - 0.5) * 95;
-        weatherPositions[i * 3 + 1] = Math.random() * 38;
-        weatherPositions[i * 3 + 2] = (Math.random() - 0.5) * 95;
-        weatherSpeeds[i] = 4 + Math.random() * 7;
-        weatherColors[i * 3] = 1;
-        weatherColors[i * 3 + 1] = 1;
-        weatherColors[i * 3 + 2] = 1;
-      }
-      const weatherGeo = new THREE.BufferGeometry();
-      weatherGeo.setAttribute('position', new THREE.BufferAttribute(weatherPositions, 3));
-      weatherGeo.setAttribute('color', new THREE.BufferAttribute(weatherColors, 3));
-      const weatherMat = new THREE.PointsMaterial({
-        size: 0.58,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.88,
-        depthWrite: false,
-      });
-      const weatherPoints = new THREE.Points(weatherGeo, weatherMat);
-      weatherPoints.visible = false;
-      scene.add(weatherPoints);
-      const neonStageLight = new THREE.PointLight('#ec4899', 0, 90);
-      neonStageLight.position.set(0, 18, 0);
-      scene.add(neonStageLight);
+      // #30 Weather & Theme Particle Pool + mandatory glowing 3D neon planks
+      const {
+        WEATHER_COUNT, weatherPositions, weatherColors, weatherSpeeds,
+        weatherGeo, weatherMat, weatherPoints, neonStageLight, neonPlanks,
+      } = createWeatherAndNeonSetup(scene, propsRef.current.brandingSettings);
       let appliedWeatherMode: SceneThemeEffect = 'none';
-
-      // Two mandatory glowing 3D neon planks shown on ALL maps (customizable domain + customizable LIKE/COMMENT/SUBSCRIBE channel name)
-      const neonPlanks = createNeonPlanksRig(
-        propsRef.current.brandingSettings?.channelName,
-        propsRef.current.brandingSettings?.domainText,
-        propsRef.current.brandingSettings?.domainGlowColor,
-        propsRef.current.brandingSettings?.neonGlowEnabled !== false,
-      );
-      scene.add(neonPlanks.group);
 
       // Custom Business Ad Billboards ("Reklame Bisnis") — global across ALL maps & ALL modes
       const adBillboardsGroup = new THREE.Group();
       adBillboardsGroup.name = 'custom_ad_billboards';
       scene.add(adBillboardsGroup);
-      interface AdBillboardEntry {
-        rig: AdBillboardRig;
-        placement: AdBillboardPlacement;
-        smash: AdBillboardSmashState | null;
-        wobbleTimer: number;
-      }
       const adBillboardEntries = new Map<string, AdBillboardEntry>();
       let lastAdBillboardSig = '';
       let activeAdModeKey: AdModeKey = 'manual';
       let activeAdVideoFormat: AdEffectiveVideoFormat = '16:9';
       const proofStore = createProofOfPlayStore(loadProofOfPlayEntries());
-      let lastProofSampleAt = -1;
-      let lastProofSaveAt = 0;
-      let proofDirty = false;
+      const adProofState: AdProofOfPlayState = { lastProofSampleAt: -1, lastProofSaveAt: 0, proofDirty: false };
       const _proofCorner = new THREE.Vector3();
       let adZoomState = createAdZoomState();
       let adZoomApplied = false;
@@ -1758,510 +745,36 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const _frameBaseLook = new THREE.Vector3();
       let _frameBaseLookReady = false;
       let _frameAdZoomBlocked = false;
-      const clearAdBillboards = () => {
-        adBillboardEntries.forEach((entry) => {
-          adBillboardsGroup.remove(entry.rig.group);
-          entry.rig.dispose();
-        });
-        adBillboardEntries.clear();
-      };
-      const resetAdBillboardPoses = () => {
-        adBillboardEntries.forEach((entry) => {
-          entry.smash = null;
-          entry.wobbleTimer = 0;
-          entry.rig.group.position.set(entry.placement.x, entry.placement.y, entry.placement.z);
-          entry.rig.group.rotation.set(0, entry.placement.rotationY, 0);
-          entry.rig.group.visible = true;
-        });
-      };
-      const buildEduStrategicContext = (
-        cur: SimulatorViewportProps,
-        activeSpellingLayout: SpellingLayout | null,
-      ): { ctx: EduStrategicContext; sig: string } => {
-        const focalTargets: Array<{ x: number; z: number }> = [];
-        const washStations: WashStationTarget[] = [];
-        let colorTunnelCount = 0;
-        let eduBlockCount = 0;
-        let routeWaypoints: Array<{ x: number; z: number }> = [];
-
-        const planksLayout = computeNeonPlanksLayout(cur.terrain.size);
-        const brandingRadius = Math.min(
-          DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
-          Math.max(24, cur.terrain.size * 0.2),
-        );
-        const brandingZones: EduBrandingZone[] = [
-          { x: planksLayout.leftPlank.x, z: planksLayout.leftPlank.z, radius: brandingRadius },
-          { x: planksLayout.rightPlank.x, z: planksLayout.rightPlank.z, radius: brandingRadius },
-        ];
-
-        const isEduObj = (assetId: string) =>
-          assetId === 'color_tunnel' ||
-          assetId === 'letter_block' ||
-          assetId === 'shape_block' ||
-          assetId === 'number_block' ||
-          assetId === 'color_garage';
-
-        for (const o of cur.objects) {
-          if (o.assetId === 'color_tunnel' || o.assetId === 'foam_car_wash') {
-            washStations.push({
-              id: o.id,
-              assetId: o.assetId,
-              x: o.position.x,
-              y: o.position.y,
-              z: o.position.z,
-              rotationY: o.rotationY ?? 0,
-              scale: o.scale ?? 1,
-            });
-          }
-          if (o.assetId === 'color_tunnel') {
-            colorTunnelCount += 1;
-            focalTargets.push({ x: o.position.x, z: o.position.z });
-          } else if (isEduObj(o.assetId)) {
-            eduBlockCount += 1;
-            focalTargets.push({ x: o.position.x, z: o.position.z });
-          }
-          if (o.waypoints && o.waypoints.length >= 2 && (o.isMainVehicle || routeWaypoints.length === 0)) {
-            routeWaypoints = o.waypoints.map((w) => ({ x: w.x, z: w.z }));
-          }
-        }
-
-        let letterCount = 0;
-        let shapeCount = 0;
-        for (const o of cur.objects) {
-          if (o.assetId === 'letter_block') letterCount += 1;
-          else if (o.assetId === 'shape_block') shapeCount += 1;
-        }
-
-        const isGuessSoundMode = Boolean(cur.guessSoundPlan && cur.guessSoundPlan.rounds.length > 0);
-        const isSpellMode =
-          cur.activeStudioSubMode === 'spell' ||
-          Boolean(cur.spellingHud) ||
-          Boolean(cur.spelling?.active) ||
-          Boolean(activeSpellingLayout);
-        const isQuizMode = cur.activeStudioSubMode === 'quiz' || Boolean(cur.quizBanner);
-        const isColorMode =
-          cur.activeStudioSubMode === 'colors' || Boolean(cur.colorTunnelSettings?.active);
-        const isCountingMode = Boolean(cur.countingDropActive);
-        const sub = cur.activeStudioSubMode;
-
-        let modeTag = 'none';
-        if (isGuessSoundMode || isSpellMode) modeTag = 'spell';
-        else if (isQuizMode) modeTag = 'quiz';
-        else if (isColorMode) modeTag = 'colors';
-        else if (sub === 'shapes') modeTag = 'shapes';
-        else if (sub === 'az') modeTag = 'az';
-        else if (isCountingMode) modeTag = 'count';
-        else if (
-          sub === 'track' ||
-          sub === 'battle' ||
-          sub === 'manual' ||
-          sub === 'play' ||
-          cur.adSurfaceMode === 'battle' ||
-          cur.adSurfaceMode === 'track' ||
-          cur.adSurfaceMode === 'free' ||
-          cur.adSurfaceMode === 'manual'
-        ) {
-          modeTag = 'none';
-        } else if (colorTunnelCount > 0) modeTag = 'colors';
-        else if (shapeCount >= 2 && shapeCount >= letterCount) modeTag = 'shapes';
-        else if (letterCount >= 2) modeTag = 'az';
-        else if (eduBlockCount >= 2) modeTag = 'edu_blocks';
-
-        const hasEduTargets =
-          isGuessSoundMode
-            ? true
-            : modeTag === 'colors'
-              ? washStations.length > 0 || isColorMode
-              : modeTag === 'quiz'
-                ? cur.objects.some(
-                    (o) =>
-                      o.visible !== false &&
-                      (o.assetId === 'letter_block' ||
-                        o.assetId === 'number_block' ||
-                        o.assetId === 'shape_block' ||
-                        o.interaction === 'animal'),
-                  )
-                : eduBlockCount >= 2 || isSpellMode || isCountingMode;
-
-        let orderedTargets: EduOrderedTarget[] = [];
-        if (modeTag === 'spell') {
-          if (isGuessSoundMode && cur.guessSoundPlan) {
-            routeWaypoints = cur.guessSoundPlan.rounds.flatMap((r) => [
-              r.approachPos,
-              r.stopPos,
-              r.exitPos,
-            ]);
-            focalTargets.length = 0;
-            focalTargets.push(...cur.guessSoundPlan.rounds.map((r) => r.stopPos));
-            orderedTargets = cur.guessSoundPlan.rounds.map((r) => ({
-              id: `gs_stop_${r.roundIndex}`,
-              x: r.adAnchorPos.x,
-              z: r.adAnchorPos.z,
-              label: r.winner.labelId,
-              headingRotY: r.headingRotY,
-            }));
-          } else if (activeSpellingLayout && activeSpellingLayout.letters.length > 0) {
-            orderedTargets = activeSpellingLayout.letters.map((l) => ({
-              id: `spell_${l.index}_${l.letter}`,
-              x: l.x,
-              z: l.z,
-              label: l.letter,
-              headingRotY: l.headingRotY,
-            }));
-          } else {
-            orderedTargets = cur.objects
-              .filter((o) => o.visible !== false && o.assetId === 'letter_block')
-              .map((o) => ({
-                id: o.id,
-                x: o.position.x,
-                z: o.position.z,
-                label: normalizeAlphabetLetter(o.decalText ?? o.name) ?? o.name,
-              }));
-          }
-        } else if (modeTag === 'az') {
-          const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'letter_block');
-          const picked: EduOrderedTarget[] = [];
-          const usedIds = new Set<string>();
-          let curX = 0;
-          let curZ = 0;
-          for (const targetCh of ALPHABET_LETTERS) {
-            const matches = blocks.filter(
-              (b) => normalizeAlphabetLetter(b.decalText ?? b.name) === targetCh,
-            );
-            if (matches.length === 0) continue;
-            matches.sort(
-              (a, b) =>
-                Math.hypot(a.position.x - curX, a.position.z - curZ) -
-                Math.hypot(b.position.x - curX, b.position.z - curZ),
-            );
-            const chosen = matches[0];
-            usedIds.add(chosen.id);
-            picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: targetCh });
-            curX = chosen.position.x;
-            curZ = chosen.position.z;
-          }
-          // Append remaining duplicate letter blocks in stable order so every 5th block on the map obeys the rule
-          const extras = blocks.filter((b) => !usedIds.has(b.id));
-          for (const extra of extras) {
-            picked.push({
-              id: extra.id,
-              x: extra.position.x,
-              z: extra.position.z,
-              label: normalizeAlphabetLetter(extra.decalText ?? extra.name) ?? extra.name,
-            });
-          }
-          orderedTargets = picked;
-        } else if (modeTag === 'shapes') {
-          const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'shape_block');
-          const picked: EduOrderedTarget[] = [];
-          const usedIds = new Set<string>();
-          let curX = 0;
-          let curZ = 0;
-          for (const def of SHAPE_DEFS) {
-            const matches = blocks.filter(
-              (b) => normalizeShapeKind(b.decalText ?? b.name) === def.id,
-            );
-            if (matches.length === 0) continue;
-            matches.sort(
-              (a, b) =>
-                Math.hypot(a.position.x - curX, a.position.z - curZ) -
-                Math.hypot(b.position.x - curX, b.position.z - curZ),
-            );
-            const chosen = matches[0];
-            usedIds.add(chosen.id);
-            picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: def.labelEn });
-            curX = chosen.position.x;
-            curZ = chosen.position.z;
-          }
-          // Append remaining duplicate shape blocks in stable order so every 5th shape on the map obeys the rule
-          const extras = blocks.filter((b) => !usedIds.has(b.id));
-          for (const extra of extras) {
-            picked.push({
-              id: extra.id,
-              x: extra.position.x,
-              z: extra.position.z,
-              label: extra.decalText ?? extra.name,
-            });
-          }
-          orderedTargets = picked;
-        } else if (modeTag === 'quiz') {
-          orderedTargets = cur.objects
-            .filter(
-              (o) =>
-                o.visible !== false &&
-                (o.assetId === 'letter_block' ||
-                  o.assetId === 'number_block' ||
-                  o.assetId === 'shape_block' ||
-                  o.interaction === 'animal'),
-            )
-            .slice()
-            .sort((a, b) => {
-              const angA = Math.atan2(a.position.z, a.position.x);
-              const angB = Math.atan2(b.position.z, b.position.x);
-              if (Math.abs(angA - angB) > 1e-4) return angA - angB;
-              return a.id.localeCompare(b.id);
-            })
-            .map((o) => ({ id: o.id, x: o.position.x, z: o.position.z, label: o.decalText ?? o.name }));
-        }
-
-        const active = modeTag !== 'none' && hasEduTargets;
-        const firstWp = routeWaypoints[0];
-        const midWp = routeWaypoints[Math.floor(routeWaypoints.length * 0.5)];
-        const washSig = washStations
-          .map((w) => `${w.id}:${Math.round(w.x)},${Math.round(w.z)},${(w.rotationY ?? 0).toFixed(2)},${(w.scale ?? 1).toFixed(2)}`)
-          .join(';');
-        const spellSig =
-          modeTag === 'spell' && activeSpellingLayout
-            ? `${activeSpellingLayout.word}:${activeSpellingLayout.routeSeed}:${activeSpellingLayout.letters.length}`
-            : '';
-        const gsSig =
-          isGuessSoundMode && cur.guessSoundPlan
-            ? `${cur.guessSoundPlan.seedCode}:${cur.guessSoundPlan.lanePreset}:${cur.guessSoundRunSeq ?? 0}`
-            : '';
-        const ordSig = orderedTargets
-          .map((t) => `${t.id ?? ''}:${Math.round(t.x)},${Math.round(t.z)}`)
-          .join(';');
-        const surfaceMode: 'battle' | 'track' | 'free' | 'manual' | undefined =
-          cur.adSurfaceMode ??
-          (sub === 'battle'
-            ? 'battle'
-            : sub === 'track'
-              ? 'track'
-              : sub === 'manual'
-                ? 'free'
-                : undefined);
-        const mapAdSlots = getMapAdSlotsFile(cur.terrain.presetId)?.slots ?? [];
-        const sig = `${active ? modeTag : 'none'}|sm:${surfaceMode ?? 'none'}|ms:${mapAdSlots.length}|sp:${spellSig}|gs:${gsSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
-
-        return {
-          ctx: {
-            active,
-            modeTag,
-            routeWaypoints: active ? routeWaypoints : [],
-            focalTargets: active ? focalTargets : [],
-            orderedTargets: active ? orderedTargets : [],
-            brandingZones,
-            washStations,
-            surfaceMode,
-            mapAdSlots,
-          },
-          sig,
-        };
-      };
-
+      const clearAdBillboards = () => clearAdBillboardEntries(adBillboardsGroup, adBillboardEntries);
+      const resetAdBillboardPoses = () => resetAdBillboardEntryPoses(adBillboardEntries);
       const syncAdBillboards = (force = false, activeSpellingLayout: SpellingLayout | null = null) => {
-        const cur = propsRef.current;
-        const cfg = cur.adBillboardsConfig;
-        const effFormat = resolveEffectiveAdVideoFormat(cfg?.videoFormat, cur.recordAspect);
-        const { ctx: eduCtx, sig: eduSig } = buildEduStrategicContext(cur, activeSpellingLayout);
-        const sig = cfg
-          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|${eduSig}|${JSON.stringify(cfg)}`
-          : 'none';
-        if (!force && sig === lastAdBillboardSig) return;
-        lastAdBillboardSig = sig;
-        clearAdBillboards();
-        if (!cfg || !cfg.enabled) return;
-
-        const effWater =
-          cur.terrain.customMapWaterLevel !== undefined
-            ? cur.terrain.customMapWaterLevel
-            : getPreset(cur.terrain.presetId).waterLevel;
-        const avoidPoints: Array<{ x: number; z: number; radius: number }> = [
-          { x: 0, z: 0, radius: 18 },
-        ];
-        for (const o of cur.objects) {
-          if (o.assetId === 'color_tunnel') {
-            avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 15 });
-          } else if (
-            o.assetId === 'letter_block' ||
-            o.assetId === 'shape_block' ||
-            o.assetId === 'number_block' ||
-            o.assetId === 'color_garage'
-          ) {
-            avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 8.5 });
-          }
-        }
-        const placements = computeAdBillboardPlacements(
-          cfg,
-          cur.terrain.size,
-          (px, pz) => {
-            const gy = sampleTerrainHeight(cur.terrain, px, pz);
-            return effWater !== null ? Math.max(effWater + 0.35, gy) : gy;
-          },
-          avoidPoints,
-          eduCtx,
-          effFormat,
+        const res = syncAdBillboardEntries(
+          { adBillboardsGroup, adBillboardEntries, getProps: () => propsRef.current },
+          { lastSig: lastAdBillboardSig, activeAdModeKey, activeAdVideoFormat },
+          force,
+          activeSpellingLayout,
         );
-        activeAdModeKey = normalizeAdModeKey(eduCtx.active ? eduCtx.modeTag : 'manual');
-        activeAdVideoFormat = effFormat;
-        const report = validateAdPlacements(
-          placements,
-          cur.terrain.size,
-          eduCtx.brandingZones ?? [],
-          activeAdModeKey,
-          effFormat,
-        );
-        cur.onAdValidationReport?.(report);
-        for (const pl of placements) {
-          const rig = createAdBillboardRig(
-            pl.item,
-            cfg.doubleSided,
-            pl.overhead === true,
-            pl.placementKind ?? 'side',
-            pl.decalW,
-            pl.decalD,
-          );
-          rig.group.position.set(pl.x, pl.y, pl.z);
-          rig.group.rotation.set(0, pl.rotationY, 0);
-          adBillboardsGroup.add(rig.group);
-          adBillboardEntries.set(pl.instanceId, { rig, placement: pl, smash: null, wobbleTimer: 0 });
-        }
+        lastAdBillboardSig = res.sig;
+        activeAdModeKey = res.activeAdModeKey;
+        activeAdVideoFormat = res.activeAdVideoFormat;
       };
 
-      // Waving 3D Rider Mascot ("orang-orangan") riding on the active vehicle during Birthday & Spelling Mode
-      const riderGroup = new THREE.Group();
-      const riderTorso = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.42, 0.58, 6, 12),
-        new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.4 }),
-      );
-      riderTorso.position.y = 0.65;
-      const riderHead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.38, 14, 12),
-        new THREE.MeshStandardMaterial({ color: '#fde68a', roughness: 0.45 }),
-      );
-      riderHead.position.y = 1.48;
-      // Cute smile eyes on front of head
-      const rEyeMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
-      const rEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), rEyeMat);
-      rEyeL.position.set(-0.13, 1.52, 0.34);
-      const rEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), rEyeMat);
-      rEyeR.position.set(0.13, 1.52, 0.34);
-      // Party hat (cone + glowing pom-pom) shown in Birthday Mode
-      const partyHatGroup = new THREE.Group();
-      const hatCone = new THREE.Mesh(
-        new THREE.ConeGeometry(0.32, 0.72, 12),
-        new THREE.MeshStandardMaterial({
-          color: '#ec4899',
-          roughness: 0.35,
-          emissive: new THREE.Color('#ec4899'),
-          emissiveIntensity: 0.25,
-        }),
-      );
-      hatCone.position.y = 2.02;
-      const hatPom = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 10, 8),
-        new THREE.MeshBasicMaterial({ color: '#fde047' }),
-      );
-      hatPom.position.y = 2.42;
-      partyHatGroup.add(hatCone, hatPom);
-      partyHatGroup.visible = false;
-
-      // Waving Arms (pivots at shoulders so arms raise & wave enthusiastically!)
-      const armGeo = new THREE.CapsuleGeometry(0.14, 0.56, 4, 8);
-      const armMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.4 });
-      const leftArmPivot = new THREE.Group();
-      leftArmPivot.position.set(-0.54, 1.0, 0);
-      const leftArmMesh = new THREE.Mesh(armGeo, armMat);
-      leftArmMesh.position.y = 0.28;
-      const leftHand = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 8, 8),
-        new THREE.MeshStandardMaterial({ color: '#fde68a', roughness: 0.45 }),
-      );
-      leftHand.position.y = 0.62;
-      leftArmPivot.add(leftArmMesh, leftHand);
-      leftArmPivot.rotation.z = 0.55;
-
-      const rightArmPivot = new THREE.Group();
-      rightArmPivot.position.set(0.54, 1.0, 0);
-      const rightArmMesh = new THREE.Mesh(armGeo, armMat);
-      rightArmMesh.position.y = 0.28;
-      const rightHand = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 8, 8),
-        new THREE.MeshStandardMaterial({ color: '#fde68a', roughness: 0.45 }),
-      );
-      rightHand.position.y = 0.62;
-      rightArmPivot.add(rightArmMesh, rightHand);
-      rightArmPivot.rotation.z = -0.55;
-
-      riderGroup.add(riderTorso, riderHead, rEyeL, rEyeR, partyHatGroup, leftArmPivot, rightArmPivot);
-      riderGroup.scale.setScalar(1.25);
-      riderGroup.visible = false;
-      scene.add(riderGroup);
+      let recordingController: RecordingControllerHandle | null = null;
+      const isShortRecording = () => {
+        const rs = recordingController?.getState();
+        return Boolean(rs?.mediaRecorder && rs.mediaRecorder.state === 'recording' && rs.recordAspect === '9:16');
+      };
+      const {
+        riderGroup, riderHead, partyHatGroup, leftArmPivot, rightArmPivot,
+        fireworks, queuedFireworks, launchFireworkBurst, triggerGrandFireworks,
+      } = createMascotAndFireworks(scene, {
+        onPlayFireworkBurst: () => propsRef.current.audioEngine.playFireworkBurst(),
+        isShortAspect: () => propsRef.current.recordAspect === '9:16' || recordingController?.getState().recordAspect === '9:16',
+      });
       let riderCelebrateTimer = 0;
 
-      // Real 3D Sky Fireworks Particle Pool (multi-wave exploding spheres!)
-      const FW_COUNT = 150;
-      const fwGeo = new THREE.SphereGeometry(0.32, 6, 6);
-      const fwColors = ['#fde047', '#ec4899', '#38bdf8', '#22c55e', '#a855f7', '#fb923c'];
-      const fireworks: {
-        mesh: THREE.Mesh;
-        vel: THREE.Vector3;
-        life: number;
-        maxLife: number;
-        active: boolean;
-      }[] = [];
-      for (let i = 0; i < FW_COUNT; i++) {
-        const fm = new THREE.Mesh(
-          fwGeo,
-          new THREE.MeshBasicMaterial({ color: fwColors[i % fwColors.length] }),
-        );
-        fm.visible = false;
-        scene.add(fm);
-        fireworks.push({ mesh: fm, vel: new THREE.Vector3(), life: 0, maxLife: 1.5, active: false });
-      }
-      let fwCursor = 0;
-      const launchFireworkBurst = (origin: THREE.Vector3, colorHex: string) => {
-        const burstCount = 30;
-        for (let i = 0; i < burstCount; i++) {
-          const p = fireworks[fwCursor % FW_COUNT];
-          fwCursor++;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const spd = 8 + Math.random() * 14;
-          p.vel.set(
-            Math.sin(phi) * Math.cos(theta) * spd,
-            Math.cos(phi) * spd + 3.5,
-            Math.sin(phi) * Math.sin(theta) * spd,
-          );
-          p.mesh.position.copy(origin);
-          (p.mesh.material as THREE.MeshBasicMaterial).color.set(colorHex);
-          p.mesh.scale.setScalar(1.3);
-          p.mesh.visible = true;
-          p.life = 0;
-          p.maxLife = 1.4 + Math.random() * 0.8;
-          p.active = true;
-        }
-        propsRef.current.audioEngine.playFireworkBurst();
-      };
-      const queuedFireworks: { delay: number; origin: THREE.Vector3; color: string }[] = [];
-      const triggerGrandFireworks = (center: THREE.Vector3) => {
-        const isShort = propsRef.current.recordAspect === '9:16' || recordAspect === '9:16';
-        const offsets = isShort
-          ? [
-              { dx: -4.2, dy: 10.5, dz: -4, col: '#fde047', delay: 0 },
-              { dx: 4.2, dy: 12.2, dz: -5, col: '#ec4899', delay: 0.38 },
-              { dx: 0, dy: 14.2, dz: -6, col: '#38bdf8', delay: 0.78 },
-              { dx: -5.0, dy: 12.8, dz: -5, col: '#22c55e', delay: 1.18 },
-              { dx: 4.8, dy: 11.4, dz: -3, col: '#a855f7', delay: 1.6 },
-            ]
-          : [
-              { dx: -8.5, dy: 13.5, dz: -6, col: '#fde047', delay: 0 },
-              { dx: 8.5, dy: 16.0, dz: -7, col: '#ec4899', delay: 0.4 },
-              { dx: 0, dy: 18.0, dz: -10, col: '#38bdf8', delay: 0.8 },
-              { dx: -10.5, dy: 15.0, dz: -8, col: '#22c55e', delay: 1.2 },
-              { dx: 10.0, dy: 14.5, dz: -4, col: '#a855f7', delay: 1.65 },
-            ];
-        for (const o of offsets) {
-          queuedFireworks.push({
-            delay: o.delay,
-            origin: new THREE.Vector3(center.x + o.dx, center.y + o.dy, center.z + o.dz),
-            color: o.col,
-          });
-        }
-      };
-
       // Object rig map + runtime physics map
-      const rigMap = new Map<string, { rig: ModelRig; shadowDisc: THREE.Mesh; meta: SceneObject; customKeyBuilt?: string }>();
+      const rigMap = new Map<string, SceneRigEntry>();
       const dynMap = new Map<string, VehicleDynState>();
       const chassisDynMap = new Map<string, VehicleChassisState>();
       const getChassisState = (id: string): VehicleChassisState => {
@@ -2414,36 +927,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       };
       let activeBiomeWaterBaseY = -0.35;
       let activeBiomeWaveAmp = 0.08;
-      const smashFlyMap = new Map<
-        string,
-        {
-          vx: number;
-          vy: number;
-          vz: number;
-          yOff: number;
-          spinX: number;
-          spinZ: number;
-          bounces: number;
-          settleAt: number;
-          homeX: number;
-          homeY: number;
-          homeZ: number;
-          homeRotY: number;
-          homeScale: number;
-          isHeavy: boolean;
-        }
-      >();
+      const smashFlyMap = new Map<string, SmashFlyState>();
       const brokenHomeMap = new Map<string, { x: number; y: number; z: number; rotY: number; scale: number }>();
-      const treeToppleMap = new Map<
-        string,
-        {
-          hitAt: number;
-          axisX: number;
-          axisZ: number;
-          homeScale: number;
-          regrowBurstDone: boolean;
-        }
-      >();
+      const treeToppleMap = new Map<string, TreeToppleState>();
       const knockbackMap = new Map<
         string,
         { vx: number; vy: number; vz: number; yOff: number; spinX: number; spinZ: number; recoverAt: number; cooldownUntil: number }
@@ -2454,7 +940,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const runDistMap = new Map<string, number>();
       const ghostRigs = new Map<string, ModelRig>();
       const ballVoiceCooldownMap = new Map<string, number>();
-      const waypointSpriteTexCache = new Map<string, THREE.CanvasTexture>();
+      const waypointTexCache = createWaypointTextureCache();
+      const getWaypointNumberTex = waypointTexCache.getWaypointNumberTex;
       let prevRunActive = propsRef.current.runSettings.active;
       let quizHitSentForId: string | null = null;
 
@@ -2544,138 +1031,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let battleHeroLastShotAt = -99;
       let latestBattleOverlayHud: BattleCanvasHudData | null = null;
 
-      // Hero glowing Aura ring (tinted per HeroSkinPreset)
-      const heroAuraGeo = new THREE.RingGeometry(1.15, 1.85, 32);
-      heroAuraGeo.rotateX(-Math.PI / 2);
-      const heroAuraMat = new THREE.MeshBasicMaterial({
-        color: '#22d3ee',
-        transparent: true,
-        opacity: 0.65,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const heroAuraRing = new THREE.Mesh(heroAuraGeo, heroAuraMat);
-      heroAuraRing.visible = false;
-      scene.add(heroAuraRing);
-
-      // Parachute Air Drop Supply Crate visual group
-      const airDropGroup = new THREE.Group();
-      const adCrateMat = new THREE.MeshStandardMaterial({
-        color: '#38bdf8',
-        emissive: '#0284c7',
-        emissiveIntensity: 0.55,
-        roughness: 0.35,
-        metalness: 0.4,
-      });
-      const adCrate = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.7, 2.1), adCrateMat);
-      adCrate.position.y = 0.85;
-      adCrate.castShadow = true;
-      airDropGroup.add(adCrate);
-      const adCross = new THREE.Mesh(
-        new THREE.BoxGeometry(2.18, 0.35, 2.18),
-        new THREE.MeshBasicMaterial({ color: '#facc15' }),
-      );
-      adCross.position.y = 0.85;
-      airDropGroup.add(adCross);
-      const adCanopy = new THREE.Group();
-      const canopyMat = new THREE.MeshStandardMaterial({
-        color: '#f97316',
-        emissive: '#ea580c',
-        emissiveIntensity: 0.25,
-        side: THREE.DoubleSide,
-        roughness: 0.5,
-      });
-      const canopyDome = new THREE.Mesh(
-        new THREE.SphereGeometry(2.6, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-        canopyMat,
-      );
-      canopyDome.position.y = 4.2;
-      adCanopy.add(canopyDome);
-      const ropeMat = new THREE.LineBasicMaterial({ color: '#e2e8f0' });
-      [
-        [-0.95, 0.95],
-        [0.95, 0.95],
-        [-0.95, -0.95],
-        [0.95, -0.95],
-      ].forEach(([rx, rz]) => {
-        const rg = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(rx, 1.65, rz),
-          new THREE.Vector3(rx * 2.3, 4.4, rz * 2.3),
-        ]);
-        adCanopy.add(new THREE.Line(rg, ropeMat));
-      });
-      airDropGroup.add(adCanopy);
-      const adBeaconMat = new THREE.MeshBasicMaterial({
-        color: '#38bdf8',
-        transparent: true,
-        opacity: 0.72,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const adBeaconRing = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.85, 28), adBeaconMat);
-      adBeaconRing.rotation.x = -Math.PI / 2;
-      adBeaconRing.position.y = 0.14;
-      airDropGroup.add(adBeaconRing);
-      airDropGroup.visible = false;
-      scene.add(airDropGroup);
+      const {
+        heroAuraMat, heroAuraRing, airDropGroup, adCrate, adCrateMat, adCanopy, adBeaconRing, adBeaconMat, airstrikes,
+        teleRingMesh, teleRingMat, teleFillMesh, teleFillMat, teleLaneMesh, teleLaneMat,
+        derbyRingMesh, derbyRingMat, derbyWallMesh, derbyWallMat,
+        kothGroup, kothMat, kothDiscMat, kothBeamMat,
+      } = createBattleArenaProps(scene);
       let activeAirDrop: { x: number; y: number; z: number; groundY: number; landed: boolean; color: string; spawnedAt: number } | null = null;
-
-      // Pool of 4 Meteor / Airstrike warning rings + falling fireballs
-      const airstrikes: Array<{
-        active: boolean;
-        x: number;
-        z: number;
-        groundY: number;
-        radius: number;
-        startAt: number;
-        impactAt: number;
-        ring: THREE.Mesh;
-        ringMat: THREE.MeshBasicMaterial;
-        meteor: THREE.Mesh;
-      }> = [];
-      const strikeRingGeo = new THREE.RingGeometry(0.62, 1.0, 32);
-      strikeRingGeo.rotateX(-Math.PI / 2);
-      const meteorGeo = new THREE.IcosahedronGeometry(1.35, 1);
-      for (let i = 0; i < 4; i++) {
-        const rMat = new THREE.MeshBasicMaterial({
-          color: '#ef4444',
-          transparent: true,
-          opacity: 0.85,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        });
-        const ring = new THREE.Mesh(strikeRingGeo, rMat);
-        ring.visible = false;
-        scene.add(ring);
-        const meteor = new THREE.Mesh(
-          meteorGeo,
-          new THREE.MeshStandardMaterial({
-            color: '#fb923c',
-            emissive: '#ef4444',
-            emissiveIntensity: 2.2,
-            roughness: 0.3,
-          }),
-        );
-        meteor.visible = false;
-        scene.add(meteor);
-        airstrikes.push({
-          active: false,
-          x: 0,
-          z: 0,
-          groundY: 0,
-          radius: 6.5,
-          startAt: 0,
-          impactAt: 0,
-          ring,
-          ringMat: rMat,
-          meteor,
-        });
-      }
-
-      // Battle v4: Weapon Evolution, Destructible Cover, Boss Telegraph Attacks, Derby Ring & KOTH Capture Zone
       let heroEvo: HeroEvolutionState = createHeroEvolutionState();
       const coverStateMap = new Map<string, DestructibleCoverState>();
       let battleLastTelegraphAt = -99;
@@ -2684,115 +1046,6 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let derbyAnchor = { x: 0, z: 0 };
       let kothNeedsAnchor = true;
       let kothZone: KothZoneState = createKothZoneState(0, 0, 13);
-
-      // Boss Telegraph Ground Slam Ring + Fill Disc + Sweep Lane Plane
-      const teleRingGeo = new THREE.RingGeometry(0.84, 1.0, 40);
-      teleRingGeo.rotateX(-Math.PI / 2);
-      const teleRingMat = new THREE.MeshBasicMaterial({
-        color: '#f43f5e',
-        transparent: true,
-        opacity: 0.9,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const teleRingMesh = new THREE.Mesh(teleRingGeo, teleRingMat);
-      teleRingMesh.visible = false;
-      scene.add(teleRingMesh);
-
-      const teleFillGeo = new THREE.CircleGeometry(1.0, 36);
-      teleFillGeo.rotateX(-Math.PI / 2);
-      const teleFillMat = new THREE.MeshBasicMaterial({
-        color: '#ef4444',
-        transparent: true,
-        opacity: 0.3,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const teleFillMesh = new THREE.Mesh(teleFillGeo, teleFillMat);
-      teleFillMesh.visible = false;
-      scene.add(teleFillMesh);
-
-      const teleLaneGeo = new THREE.PlaneGeometry(1, 1);
-      teleLaneGeo.rotateX(-Math.PI / 2);
-      const teleLaneMat = new THREE.MeshBasicMaterial({
-        color: '#f43f5e',
-        transparent: true,
-        opacity: 0.42,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const teleLaneMesh = new THREE.Mesh(teleLaneGeo, teleLaneMat);
-      teleLaneMesh.visible = false;
-      scene.add(teleLaneMesh);
-
-      // Demolition Derby Shrinking Electric Ring
-      const derbyRingGeo = new THREE.RingGeometry(0.955, 1.0, 64);
-      derbyRingGeo.rotateX(-Math.PI / 2);
-      const derbyRingMat = new THREE.MeshBasicMaterial({
-        color: '#d946ef',
-        transparent: true,
-        opacity: 0.85,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const derbyRingMesh = new THREE.Mesh(derbyRingGeo, derbyRingMat);
-      derbyRingMesh.visible = false;
-      scene.add(derbyRingMesh);
-
-      const derbyWallGeo = new THREE.CylinderGeometry(1, 1, 5.5, 48, 1, true);
-      const derbyWallMat = new THREE.MeshBasicMaterial({
-        color: '#e879f9',
-        transparent: true,
-        opacity: 0.14,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const derbyWallMesh = new THREE.Mesh(derbyWallGeo, derbyWallMat);
-      derbyWallMesh.visible = false;
-      scene.add(derbyWallMesh);
-
-      // King of the Hill Capture Zone Beacon
-      const kothGroup = new THREE.Group();
-      const kothFloorGeo = new THREE.RingGeometry(0.78, 1.0, 48);
-      kothFloorGeo.rotateX(-Math.PI / 2);
-      const kothMat = new THREE.MeshBasicMaterial({
-        color: '#10b981',
-        transparent: true,
-        opacity: 0.92,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const kothFloor = new THREE.Mesh(kothFloorGeo, kothMat);
-      kothGroup.add(kothFloor);
-      const kothDiscMat = new THREE.MeshBasicMaterial({
-        color: '#38bdf8',
-        transparent: true,
-        opacity: 0.18,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const kothDisc = new THREE.Mesh(teleFillGeo, kothDiscMat);
-      kothGroup.add(kothDisc);
-      const kothBeamGeo = new THREE.CylinderGeometry(0.98, 0.98, 18, 32, 1, true);
-      const kothBeamMat = new THREE.MeshBasicMaterial({
-        color: '#38bdf8',
-        transparent: true,
-        opacity: 0.12,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const kothBeam = new THREE.Mesh(kothBeamGeo, kothBeamMat);
-      kothBeam.position.y = 9;
-      kothGroup.add(kothBeam);
-      kothGroup.visible = false;
-      scene.add(kothGroup);
 
       const sniperSightGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(),
@@ -2831,21 +1084,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let spellingTargetRing: THREE.Mesh | null = null;
 
       const clearSpellingScene = () => {
-        spellingHiddenIds.forEach((id) => {
-          const e = rigMap.get(id);
-          if (e && !brokenSet.has(id)) {
-            e.rig.root.visible = e.meta.visible;
-            e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
-          }
+        clearSpellingLaneScene({
+          rigMap, brokenSet, spellingHiddenIds, spellingRocketFiredSet,
+          spellingBlastedSet, spellingGroup, spellingGuideArrows, spellingLetterRigs,
         });
-        spellingHiddenIds.clear();
-        spellingRocketFiredSet.clear();
-        spellingBlastedSet.clear();
-        while (spellingGroup.children.length > 0) {
-          spellingGroup.remove(spellingGroup.children[0]);
-        }
-        spellingGuideArrows.length = 0;
-        spellingLetterRigs.length = 0;
         spellingTargetRing = null;
         spellingLayout = null;
         spellingElapsed = 0;
@@ -2858,238 +1100,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
       const rebuildSpellingLane = (cfg: SpellingSettings, terrainState: TerrainState, objs: SceneObject[]) => {
         clearSpellingScene();
-        const words = parseWordList(cfg.rawInput);
-        if (words.length === 0) return;
-        spellingWordsCount = words.length;
-        spellingWordIdx = ((cfg.wordIndex % words.length) + words.length) % words.length;
-        const activeWord = words[spellingWordIdx];
-        const randomSeed =
-          Math.floor(Math.random() * 1e9) +
-          spellingWordIdx * 997 +
-          (cfg.rerollSeed ?? 0) * 7919 +
-          Date.now() % 10000;
-        const layout = computeSpellingLayout(activeWord, {
-          mapSize: terrainState.size,
-          secondsPerLetter: cfg.secondsPerLetter,
-          celebrateSec: cfg.celebrateSec,
-          routeSeed: randomSeed,
-          excludeArchetype: spellingLastArchetype,
-        });
-        spellingLayout = layout;
-        spellingLastArchetype = layout.archetype;
-
-        // 1. Clear ONLY static obstacles sitting directly on the driving trail; keep living creatures & background vehicles visible beside the route!
-        const spellArenaLim = Math.max(78, terrainState.size / 2 - 14);
-        const spellRunnerChosen = resolveTourMainActor(objs, cfg.tourActorId);
-        rigMap.forEach((entry, id) => {
-          if (id === activeControlId || entry.meta.isMainVehicle || id === spellRunnerChosen?.id) return;
-          if (entry.meta.assetId === 'hot_air_balloon') return;
-          if (isPointInSpellingCorridor(entry.meta.position.x, entry.meta.position.z, layout, 10.5)) {
-            if (
-              isLivingCreature(entry.meta) ||
-              entry.meta.interaction === 'vehicle' ||
-              entry.meta.interaction === 'aircraft'
-            ) {
-              const nudged = nudgeOutsideSpellingCorridor(
-                entry.rig.root.position.x,
-                entry.rig.root.position.z,
-                layout,
-                14.5,
-                spellArenaLim,
-                Math.round(hashPhaseSeed(id) * 100),
-              );
-              const ny = sampleWorldGround(terrainState, objs, nudged.x, nudged.z);
-              const isBoatOnWater =
-                entry.meta.assetId === 'kapal_laut' &&
-                waterMesh.visible &&
-                ny < activeBiomeWaterBaseY;
-              const elevY =
-                entry.meta.interaction === 'aircraft'
-                  ? Math.max(ny + 11, entry.meta.position.y)
-                  : isBoatOnWater
-                    ? activeBiomeWaterBaseY - 0.12
-                    : ny;
-              entry.rig.root.position.set(nudged.x, elevY, nudged.z);
-              entry.shadowDisc.position.set(nudged.x, ny + 0.04, nudged.z);
-              entry.rig.root.visible = entry.meta.visible && !brokenSet.has(id);
-              entry.shadowDisc.visible = entry.meta.visible && !brokenSet.has(id);
-              livingAgentMap.delete(id);
-              trafficAgentMap.delete(id);
-            } else {
-              entry.rig.root.visible = false;
-              entry.shadowDisc.visible = false;
-              spellingHiddenIds.add(id);
-            }
-          }
-        });
-
-        // 2. Free-roam terrain-hugging GLOWING ENERGY TRAIL (ZERO boring asphalt, ZERO hill clipping, 100% continuous!)
-        const sampleCount = Math.min(180, Math.max(80, Math.round(layout.totalDriveDist / 2.2)));
-        const curvePts: THREE.Vector3[] = [];
-        for (let i = 0; i <= sampleCount; i++) {
-          const d = (i / sampleCount) * layout.totalDriveDist;
-          const sp = sampleSpellingPath(layout, d);
-          const gy = sampleWorldGround(terrainState, objs, sp.x, sp.z);
-          curvePts.push(new THREE.Vector3(sp.x, gy + 0.48, sp.z));
-        }
-        const smoothCurve = new THREE.CatmullRomCurve3(curvePts, false, 'centripetal', 0.4);
-        const tubeGeo = new THREE.TubeGeometry(smoothCurve, sampleCount, 0.34, 6, false);
-        const tubeMat = new THREE.MeshStandardMaterial({
-          color: '#38bdf8',
-          emissive: '#0ea5e9',
-          emissiveIntensity: 0.75,
-          roughness: 0.25,
-          transparent: true,
-          opacity: 0.78,
-        });
-        spellingGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
-
-        // Floating glowing chevron arrows & rainbow guide orbs along the open terrain!
-        const arrowGeo = new THREE.ConeGeometry(0.68, 1.45, 4);
-        arrowGeo.rotateX(-Math.PI / 2);
-        const arrowMat = new THREE.MeshStandardMaterial({
-          color: '#fde047',
-          emissive: '#f59e0b',
-          emissiveIntensity: 0.85,
-          roughness: 0.2,
-        });
-        const orbGeo = new THREE.SphereGeometry(0.32, 10, 8);
-        for (let d = 6; d < layout.totalDriveDist - 3; d += 11) {
-          const sp = sampleSpellingPath(layout, d);
-          const gy = sampleWorldGround(terrainState, objs, sp.x, sp.z);
-          const nearLetter = layout.letters.some((ln) => Math.abs(ln.distAlongPath - d) < 5.5);
-          if (nearLetter) continue;
-          const arrow = new THREE.Mesh(arrowGeo, arrowMat);
-          arrow.position.set(sp.x, gy + 1.05, sp.z);
-          arrow.rotation.y = sp.rotationY;
-          spellingGroup.add(arrow);
-          spellingGuideArrows.push({ mesh: arrow, baseY: gy + 1.05, phase: d * 0.25 });
-
-          // Pair soft floating side sparkles framing the wild cross-country path
-          const rX = Math.cos(sp.rotationY);
-          const rZ = -Math.sin(sp.rotationY);
-          const sideColor = layout.letters[Math.floor(d / 35) % layout.letters.length]?.color ?? '#facc15';
-          const orbMat = new THREE.MeshBasicMaterial({ color: sideColor, transparent: true, opacity: 0.85 });
-          for (const side of [-4.6, 4.6]) {
-            const ox = sp.x + rX * side;
-            const oz = sp.z + rZ * side;
-            const ogy = sampleWorldGround(terrainState, objs, ox, oz);
-            const orb = new THREE.Mesh(orbGeo, orbMat);
-            orb.position.set(ox, ogy + 0.72, oz);
-            spellingGroup.add(orb);
-            spellingGuideArrows.push({ mesh: orb, baseY: ogy + 0.72, phase: d * 0.22 + side });
-          }
-        }
-
-        // Playful golden hoop gates mid-leg between letters for thrilling arcade sightlines!
-        const gateGeo = new THREE.TorusGeometry(4.4, 0.28, 10, 28);
-        for (let i = 0; i < layout.letters.length - 1; i++) {
-          const midDist = (layout.letters[i].distAlongPath + layout.letters[i + 1].distAlongPath) * 0.5;
-          const sp = sampleSpellingPath(layout, midDist);
-          const gy = sampleWorldGround(terrainState, objs, sp.x, sp.z);
-          const gateMat = new THREE.MeshStandardMaterial({
-            color: layout.letters[i + 1].color,
-            emissive: layout.letters[i + 1].color,
-            emissiveIntensity: 0.45,
-            roughness: 0.25,
-            metalness: 0.35,
-          });
-          const gate = new THREE.Mesh(gateGeo, gateMat);
-          gate.position.set(sp.x, gy + 3.6, sp.z);
-          gate.rotation.y = sp.rotationY;
-          spellingGroup.add(gate);
-        }
-
-        // 3. Giant vivid glossy 3D letter blocks planted directly on the real 3D terrain!
-        layout.letters.forEach((node) => {
-          const gy = sampleWorldGround(terrainState, objs, node.x, node.z);
-          const fakeObj: SceneObject = {
-            id: `spell_${layout.word}_${node.index}`,
-            name: `Letter ${node.letter}`,
-            assetId: 'letter_block',
-            category: 'dekorasi',
-            interaction: 'destructible',
-            position: { x: node.x, y: gy, z: node.z },
-            rotationY: node.headingRotY,
-            scale: 1.9,
-            color: node.color,
-            decalText: node.letter,
-            visible: true,
-            waypoints: [],
-            halfExtents: { x: 1.05, y: 1.05, z: 1.05 },
-            mass: 50,
-            maxSpeed: 0,
-          };
-          const rig = buildSceneObjectRig(fakeObj);
-          rig.root.position.set(node.x, gy + 0.08, node.z);
-          rig.root.rotation.y = node.headingRotY;
-          rig.root.scale.setScalar(1.9);
-          spellingGroup.add(rig.root);
-          spellingLetterRigs.push({
-            rig,
-            x: node.x,
-            y: gy + 0.08,
-            z: node.z,
-            color: node.color,
-            letter: node.letter,
-            fly: null,
-          });
-        });
-
-        // 4. Glowing target ring highlighting the NEXT letter to hit
-        spellingTargetRing = new THREE.Mesh(
-          new THREE.RingGeometry(2.6, 3.55, 32),
-          new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.94 }),
+        const built = buildSpellingLaneScene(
+          {
+            camera, waterMesh, spellingGroup, spellingGuideArrows, spellingLetterRigs,
+            spellingHiddenIds, spellingRocketFiredSet, spellingBlastedSet, spellingCamLook,
+            rigMap, brokenSet, livingAgentMap, trafficAgentMap, activeControlId,
+            activeBiomeWaterBaseY, hashPhaseSeed, sampleWorldGround,
+          },
+          cfg,
+          terrainState,
+          objs,
+          spellingLastArchetype,
         );
-        spellingTargetRing.rotation.x = -Math.PI / 2;
-        if (layout.letters[0]) {
-          const y0 = spellingLetterRigs[0]?.y ?? 0;
-          spellingTargetRing.position.set(layout.letters[0].x, y0 + 0.22, layout.letters[0].z);
-        }
-        spellingGroup.add(spellingTargetRing);
-
-        // 5. Snap camera immediately behind the truck at the start of the wild trail
-        const sp0 = sampleSpellingPath(layout, 0);
-        const gy0 = sampleWorldGround(terrainState, objs, sp0.x, sp0.z);
-        const fX = -Math.sin(sp0.rotationY);
-        const fZ = -Math.cos(sp0.rotationY);
-        spellingSmoothYaw = sp0.rotationY;
-        spellingYawInit = true;
-        camera.position.set(sp0.x - fX * 14.0, gy0 + 5.8, sp0.z - fZ * 14.0);
-        spellingCamLook.set(sp0.x + fX * 14, gy0 + 2.1, sp0.z + fZ * 14);
-        spellingCamInit = true;
-        camera.lookAt(spellingCamLook);
-        spellingBuildKey = `${cfg.rawInput}|${cfg.secondsPerLetter}|${cfg.celebrateSec}|${cfg.wordIndex}|${cfg.rerollSeed ?? 0}|${terrainState.size}`;
+        if (!built) return;
+        spellingLayout = built.layout;
+        spellingLastArchetype = built.lastArchetype;
+        spellingTargetRing = built.targetRing;
+        spellingWordsCount = built.wordsCount;
+        spellingWordIdx = built.wordIdx;
+        spellingSmoothYaw = built.smoothYaw;
+        spellingYawInit = built.yawInit;
+        spellingCamInit = built.camInit;
+        spellingBuildKey = built.buildKey;
       };
 
-      const getWaypointNumberTex = (num: number, isStart: boolean): THREE.CanvasTexture => {
-        const key = `${num}:${isStart ? 's' : 'm'}`;
-        const hit = waypointSpriteTexCache.get(key);
-        if (hit) return hit;
-        const c = document.createElement('canvas');
-        c.width = 96;
-        c.height = 96;
-        const ctx = c.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = isStart ? '#10b981' : '#f59e0b';
-          ctx.beginPath();
-          ctx.arc(48, 48, 40, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.lineWidth = 7;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '900 46px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(num), 48, 51);
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        waypointSpriteTexCache.set(key, tex);
-        return tex;
-      };
+
 
       // Active controlled object ID in Play mode
       let activeControlId: string | null = null;
@@ -3119,828 +1154,139 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let layerReplayElapsed = 0;
 
       // Canvas video recording (offscreen cover-crop compositor prevents 9:16 squish!)
-      let mediaRecorder: MediaRecorder | null = null;
-      let activeRecordSessionId = 0;
-      let recordCanvas: HTMLCanvasElement | null = null;
-      let recordCtx: CanvasRenderingContext2D | null = null;
-      let recordPrevSize: { w: number; h: number; pr: number } | null = null;
-      let recordAspect: '16:9' | '9:16' = '16:9';
-      let brandingLogoImg: HTMLImageElement | null = null;
-      let brandingLogoSrc = '';
-
-      // Helper: stamp #31 Auto Branding watermark onto recording canvas
-      const drawBrandingOverlay = (ctx2: CanvasRenderingContext2D, w: number, h: number) => {
-        const br = propsRef.current.brandingSettings;
-        if (!br || !br.enabled) return;
-        const targetSrc = br.logoDataUrl ?? '';
-        if (targetSrc !== brandingLogoSrc) {
-          brandingLogoSrc = targetSrc;
-          if (targetSrc) {
-            const img = new Image();
-            img.src = targetSrc;
-            brandingLogoImg = img;
-          } else {
-            brandingLogoImg = null;
+      const { drawAllRecordOverlays } = createRecordOverlayHost(
+        () => propsRef.current,
+        () => latestBattleOverlayHud,
+      );
+      recordingController = createRecordingController({
+        renderer,
+        scene,
+        camera,
+        canvas,
+        isSoftwareGl,
+        getProps: () => propsRef.current,
+        drawAllRecordOverlays,
+        onBattleHookRearm: () => {
+          if (propsRef.current.battleSettings?.active && propsRef.current.battleSettings.openingHook !== false) {
+            battleHookDone = false;
+            battleHookTriggerAt = clockElapsed - battleStartElapsed + 0.25;
           }
-        }
-        const isPortrait = h > w;
-        const scale = Math.max(0.55, Math.min(2.0, (isPortrait ? w : h) / 1080));
-        const pad = (isPortrait ? 32 : 26) * scale;
-        const badgeH = (isPortrait ? 46 : 56) * scale;
-        const text = (br.channelName || 'FLOW KIDS TV').toUpperCase();
-        ctx2.save();
-        ctx2.font = `800 ${Math.round((isPortrait ? 20 : 24) * scale)}px sans-serif`;
-        const tw = ctx2.measureText(text).width;
-        const logoW = brandingLogoImg && brandingLogoImg.complete ? (isPortrait ? 36 : 44) * scale : 0;
-        const pillW = tw + logoW + 42 * scale;
-        ctx2.fillStyle = 'rgba(13, 19, 28, 0.82)';
-        ctx2.beginPath();
-        ctx2.roundRect(pad, pad, pillW, badgeH, 12 * scale);
-        ctx2.fill();
-        ctx2.fillStyle = br.accentColor || '#f59e0b';
-        ctx2.fillRect(pad, pad + 8 * scale, 6 * scale, badgeH - 16 * scale);
-        if (brandingLogoImg && brandingLogoImg.complete && logoW > 0) {
-          ctx2.drawImage(brandingLogoImg, pad + 14 * scale, pad + 6 * scale, badgeH - 12 * scale, badgeH - 12 * scale);
-        }
-        ctx2.fillStyle = '#f8fafc';
-        ctx2.textBaseline = 'middle';
-        ctx2.fillText(text, pad + 22 * scale + logoW, pad + badgeH / 2 + 1);
-        if (br.showCta && br.ctaText) {
-          const cta = br.ctaText.toUpperCase();
-          ctx2.font = `800 ${Math.round((isPortrait ? 18 : 22) * scale)}px sans-serif`;
-          const cw = ctx2.measureText(cta).width + 32 * scale;
-          const ctaX = w - pad - cw;
-          // In 9:16 portrait mode, pin CTA chip cleanly at top-right so it never clashes with bottom Driver Speech Bubble
-          const ctaY = isPortrait ? pad : h - pad - badgeH;
-          ctx2.fillStyle = br.accentColor || '#f59e0b';
-          ctx2.beginPath();
-          ctx2.roundRect(ctaX, ctaY, cw, badgeH, 12 * scale);
-          ctx2.fill();
-          ctx2.fillStyle = '#0f172a';
-          ctx2.textAlign = 'center';
-          ctx2.fillText(cta, ctaX + cw / 2, ctaY + badgeH / 2 + 1);
-        }
-        ctx2.restore();
-      };
-
-      // Composite ALL live studio overlays (WordBuilderHUD, Birthday Banner, Finale Card, Driver CTA Bubble, Quiz, Edu, Rescue)
-      const drawAllRecordOverlays = (ctx2: CanvasRenderingContext2D, w: number, h: number) => {
-        drawBrandingOverlay(ctx2, w, h);
-        const curP = propsRef.current;
-        const lang: GlobalLangCode = curP.globalLang ?? (curP.spelling?.voiceLang === 'id' ? 'id' : 'en');
-        const bSet = curP.birthdaySettings;
-        const bannerText = bSet?.active ? buildBirthdayBanner(bSet, lang) : '';
-        const finale = curP.birthdayFinale
-          ? {
-              name: curP.birthdayFinale.name,
-              message: curP.birthdayFinale.message,
-              wishLine: GLOBAL_LANGUAGES[lang].birthdayTemplate(curP.birthdayFinale.name),
-            }
-          : null;
-        drawStudioOverlaysOnCanvas(ctx2, w, h, {
-          isPortrait: h > w,
-          spellingActive: Boolean(curP.spelling?.active),
-          spellingHud: curP.spellingHud ?? null,
-          birthdayActive: Boolean(bSet?.active),
-          birthdayBannerText: bannerText,
-          birthdayFinale: finale,
-          driverCtaMsg: curP.driverCtaMsg ?? null,
-          rescueSubtitle: curP.rescueModeActive ? curP.rescueSubtitle ?? null : null,
-          eduPopup: curP.eduPopup ?? null,
-          quizBanner: curP.quizBanner ?? null,
-          battleHud:
-            curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false
-              ? latestBattleOverlayHud
-              : null,
-        });
-      };
+        },
+      });
 
       // Keyboard state
-      const keys = new Set<string>();
-      let pendingSpaceJump = false;
-      const onKeyDown = (e: KeyboardEvent) => {
-        const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        keys.add(e.code);
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'PageUp', 'PageDown'].includes(e.code)) {
-          if (propsRef.current.mode === 'play') e.preventDefault();
-        }
-        if (propsRef.current.mode === 'play') {
-          if (e.code === 'Space' && !e.repeat) pendingSpaceJump = true;
-          if (e.code === 'KeyF') sceneApiRef.current?.enterOrExitVehicle();
-          if (e.code === 'KeyC') {
-            const active = activeControlId ? rigMap.get(activeControlId)?.meta : undefined;
-            if (active && active.interaction !== 'aircraft') {
-              sceneApiRef.current?.toggleTrailerHitch();
-            }
-          }
-          if (e.code === 'KeyK') propsRef.current.onLightCycle?.();
-          if (e.code === 'KeyR') sceneApiRef.current?.repairActiveVehicle();
-          if (e.code === 'KeyE') sceneApiRef.current?.fireActiveWeapon();
-          if (e.code === 'KeyV') propsRef.current.onHoverToggle?.();
-          if (e.code === 'KeyB') propsRef.current.audioEngine.setHorn(true);
-        }
-      };
-      const onKeyUp = (e: KeyboardEvent) => {
-        keys.delete(e.code);
-        if (e.code === 'KeyB') propsRef.current.audioEngine.setHorn(false);
-      };
-      const clearInputs = () => {
-        keys.clear();
-        pendingSpaceJump = false;
-        propsRef.current.audioEngine.setHorn(false);
-      };
-      window.addEventListener('keydown', onKeyDown);
-      window.addEventListener('keyup', onKeyUp);
-      window.addEventListener('blur', clearInputs);
-      document.addEventListener('visibilitychange', clearInputs);
+      const keyboardCtrl = createKeyboardController({
+        getProps: () => propsRef.current,
+        getApi: () => sceneApiRef.current,
+        getActiveControlId: () => activeControlId,
+        rigMap,
+      });
+      const { keys, clearInputs } = keyboardCtrl;
 
       // Sync terrain geometry + vertex colors
       const syncTerrain = (t: TerrainState) => {
-        const preset = getPreset(t.presetId);
-        const needed = t.res * t.res;
-        let geoToUse = terrainMesh.geometry as THREE.PlaneGeometry;
-        const sizeChanged = currentTerrainSize !== t.size;
-        const resChanged = currentTerrainRes !== t.res;
-        if (sizeChanged || resChanged) {
-          const next = new THREE.PlaneGeometry(t.size, t.size, t.res - 1, t.res - 1);
-          next.rotateX(-Math.PI / 2);
-          terrainMesh.geometry.dispose();
-          terrainMesh.geometry = next;
-          geoToUse = next;
-          currentTerrainSize = t.size;
-          currentTerrainRes = t.res;
-
-          const rep = Math.max(22, t.size / 7.5);
-          terrainTex.map.repeat.set(rep, rep);
-          terrainTex.bumpMap.repeat.set(rep, rep);
-
-          horizonApron.geometry.dispose();
-          horizonApron.geometry = new THREE.RingGeometry(t.size * 0.48, t.size * 3.0, 48);
-          waterMesh.geometry.dispose();
-          waterMesh.geometry = new THREE.PlaneGeometry(t.size * 3.2, t.size * 3.2);
-          camera.far = Math.max(1200, t.size * 3.5);
-          camera.updateProjectionMatrix();
-          controls.maxDistance = Math.max(260, t.size * 0.85);
-        }
-        const posAttr = geoToUse.attributes.position as THREE.BufferAttribute;
-        const colors = new Float32Array(needed * 3);
-        const baseCol = new THREE.Color(t.groundTint || preset.groundTint);
-        const tmp = new THREE.Color();
-
-        for (let i = 0; i < needed; i++) {
-          const h = t.heights[i] ?? 0;
-          posAttr.setY(i, h);
-          const pCode = t.paint[i] ?? 0;
-          if (pCode === 0) {
-            tmp.copy(baseCol);
-          } else {
-            tmp.copy(PAINT_COLORS[pCode] ?? baseCol);
-          }
-          // Subtle height shading
-          const shade = Math.max(0.84, Math.min(1.12, 0.96 + h * 0.015));
-          colors[i * 3] = tmp.r * shade;
-          colors[i * 3 + 1] = tmp.g * shade;
-          colors[i * 3 + 2] = tmp.b * shade;
-        }
-        posAttr.needsUpdate = true;
-        geoToUse.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        geoToUse.computeVertexNormals();
-        if (sizeChanged || resChanged) {
-          layoutPerimeterTrees(t);
-        }
-
-        // Sync custom pluggable 3D map overlay mesh (real collision raycast)
-        const desiredMapKey = t.customMapKey ?? null;
-        if (desiredMapKey !== loadedCustomMapKey || (desiredMapKey && !customMapGroup)) {
-          if (customMapGroup) {
-            scene.remove(customMapGroup);
-            customMapGroup = null;
-          }
-          loadedCustomMapKey = desiredMapKey;
-          if (desiredMapKey) {
-            const mapMesh = getCachedCustomModel(desiredMapKey);
-            if (mapMesh) {
-              mapMesh.traverse((c) => {
-                if ((c as THREE.Mesh).isMesh) {
-                  c.receiveShadow = true;
-                }
-              });
-              scene.add(mapMesh);
-              customMapGroup = mapMesh;
-              terrainMesh.visible = false;
-              borderTrunks.visible = false;
-              borderCrowns.visible = false;
-            } else {
-              terrainMesh.visible = true;
-              borderTrunks.visible = true;
-              borderCrowns.visible = true;
-            }
-          } else {
-            terrainMesh.visible = true;
-            borderTrunks.visible = true;
-            borderCrowns.visible = true;
-          }
-        }
-
-        // Update water, sky clouds, border biome foliage & apron colors
-        const biomeCfg = getBiomeVisualConfig(preset.id);
-        activeBiomeWaveAmp = biomeCfg.waterWaveAmp;
-        waterMat.color.set(biomeCfg.waterColor);
-        waterMat.opacity = biomeCfg.waterOpacity;
-        if (biomeCfg.waterEmissive) {
-          waterMat.emissive.set(biomeCfg.waterEmissive);
-          waterMat.emissiveIntensity = biomeCfg.waterEmissiveIntensity ?? 0.65;
-        } else {
-          waterMat.emissive.set('#000000');
-          waterMat.emissiveIntensity = 0;
-        }
-        cloudDeckGroup.visible = biomeCfg.hasFloatingClouds;
-        auroraGroup.visible = t.presetId === 'teluk_aurora';
-        if (t.presetId === 'festival_lampion') {
-          fireflyPoints.visible = true;
-          fireflyMat.color.set('#fbbf24');
-          fireflyMat.size = 1.55;
-        } else if (t.presetId === 'hutan_kunang') {
-          fireflyPoints.visible = true;
-          fireflyMat.color.set('#5eead4');
-          fireflyMat.size = 1.45;
-        } else {
-          fireflyPoints.visible = false;
-        }
-
-        const effWater =
-          t.customMapWaterLevel !== undefined
-            ? t.customMapWaterLevel
-            : preset.waterLevel;
-        if (effWater !== null) {
-          waterMesh.visible = true;
-          activeBiomeWaterBaseY = effWater;
-          waterMesh.position.y = effWater;
-        } else {
-          waterMesh.visible = false;
-        }
-        (horizonApron.material as THREE.MeshStandardMaterial).color.set(biomeCfg.apronColor);
-        if (!desiredMapKey) {
-          const showTrees = !biomeCfg.hideBorderTrees;
-          borderTrunks.visible = showTrees;
-          borderCrowns.visible = showTrees;
-          (borderTrunks.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderTrunkColor);
-          (borderCrowns.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderCrownColor);
-        }
-
-        const nextPresetKey = `${t.presetId}:${t.size}:${t.res}`;
-        if (nextPresetKey !== lastTerrainPresetKey || sizeChanged || resChanged) {
-          const presetChanged = lastTerrainPresetKey !== '' && nextPresetKey !== lastTerrainPresetKey;
-          lastTerrainPresetKey = nextPresetKey;
-          terrainBaseHeights = t.heights.slice();
-          terrainBasePaint = t.paint.slice();
-          worldBillboardSmash.clear();
-          studioPropSmash.clear();
-          if (presetChanged) {
-            dynMap.clear();
-            trafficAgentMap.clear();
-            runDistMap.clear();
-            actorAirHopMap.clear();
-            smashFlyMap.clear();
-            knockbackMap.clear();
-            ballVelMap.clear();
-            fireStateMap.clear();
-            damageMap.clear();
-            squashMap.clear();
-            battleSmoothYMap.clear();
-            battleRepelVelMap.clear();
-            activeControlId = null;
-            driverCharacterId = null;
-            boardedVehicleId = null;
-            objectsSyncRef.current.dirty = true;
-          }
-          neonPlanks.domainPlank.visible = true;
-          neonPlanks.ctaPlank.visible = true;
-          neonPlanks.domainPlank.rotation.set(0, 0, 0);
-          neonPlanks.ctaPlank.rotation.set(0, 0, 0);
-          layoutPerimeterTrees(t);
-        }
-
-        // Always ground both mandatory neon planks solidly above terrain & water/lava on every map
-        if (!worldBillboardSmash.has('domain') && !worldBillboardSmash.has('cta')) {
-          neonPlanks.updatePlacement(t.size, (px, pz) => {
-            const gy = sampleTerrainHeight(t, px, pz);
-            return effWater !== null ? Math.max(effWater + 0.4, gy) : gy;
-          });
-        }
+        const ts: TerrainSyncState = {
+          currentTerrainSize,
+          currentTerrainRes,
+          loadedCustomMapKey,
+          customMapGroup,
+          activeBiomeWaveAmp,
+          activeBiomeWaterBaseY,
+          lastTerrainPresetKey,
+          terrainBaseHeights,
+          terrainBasePaint,
+        };
+        applyTerrainSync(
+          {
+            scene, camera, controls, terrainMesh, terrainTex, horizonApron, waterMesh, waterMat,
+            borderTrunks, borderCrowns, cloudDeckGroup, auroraGroup, fireflyPoints, fireflyMat,
+            neonPlanks, worldBillboardSmash, studioPropSmash, layoutPerimeterTrees,
+            onPresetChanged: () => {
+              dynMap.clear();
+              trafficAgentMap.clear();
+              runDistMap.clear();
+              actorAirHopMap.clear();
+              smashFlyMap.clear();
+              knockbackMap.clear();
+              ballVelMap.clear();
+              fireStateMap.clear();
+              damageMap.clear();
+              squashMap.clear();
+              battleSmoothYMap.clear();
+              battleRepelVelMap.clear();
+              activeControlId = null;
+              driverCharacterId = null;
+              boardedVehicleId = null;
+              objectsSyncRef.current.dirty = true;
+            },
+          },
+          ts,
+          t,
+        );
+        currentTerrainSize = ts.currentTerrainSize;
+        currentTerrainRes = ts.currentTerrainRes;
+        loadedCustomMapKey = ts.loadedCustomMapKey;
+        customMapGroup = ts.customMapGroup as THREE.Group | null;
+        activeBiomeWaveAmp = ts.activeBiomeWaveAmp;
+        activeBiomeWaterBaseY = ts.activeBiomeWaterBaseY;
+        lastTerrainPresetKey = ts.lastTerrainPresetKey;
+        terrainBaseHeights = ts.terrainBaseHeights;
+        terrainBasePaint = ts.terrainBasePaint;
       };
 
       // Sync visual lighting / atmosphere
       const syncVisual = (v: VisualSettings, presetId: TerrainState['presetId']) => {
-        const preset = getPreset(presetId);
-        renderer.toneMappingExposure = v.exposure;
-        canvas.style.filter = `contrast(${v.contrast}) saturate(${v.saturation})`;
-
-        const az = THREE.MathUtils.degToRad(v.sunAzimuth);
-        const el = THREE.MathUtils.degToRad(v.sunElevation);
-        const r = 75;
-        sun.position.set(
-          Math.cos(el) * Math.sin(az) * r,
-          Math.sin(el) * r,
-          Math.cos(el) * Math.cos(az) * r,
-        );
-
-        let skyHex = preset.skyHorizon;
-        let sunHex = '#fff4da';
-        let hemiSky = '#c8e4ff';
-        let hemiGround = '#6b624d';
-        let hemiInt = 0.85;
-
-        if (v.timeOfDay === 'sore') {
-          skyHex = '#efc89b';
-          sunHex = '#ffd29d';
-          hemiSky = '#ffddb8';
-          hemiInt = 0.72;
-        } else if (v.timeOfDay === 'senja') {
-          skyHex = '#a96e7d';
-          sunHex = '#ff9a62';
-          hemiSky = '#c2838c';
-          hemiGround = '#3e3540';
-          hemiInt = 0.56;
-        } else if (v.timeOfDay === 'malam') {
-          // Respect each native night map's own atmospheric horizon tint
-          skyHex = preset.defaultTimeOfDay === 'malam' ? preset.skyHorizon : '#0f1729';
-          sunHex = preset.id === 'festival_lampion' ? '#e8c49a' : preset.id === 'teluk_aurora' ? '#66d6d0' : preset.id === 'hutan_kunang' ? '#6de0c6' : '#9ab8eb';
-          hemiSky = preset.id === 'festival_lampion' ? '#2c2052' : preset.id === 'teluk_aurora' ? '#11414f' : preset.id === 'hutan_kunang' ? '#123935' : '#283d6b';
-          hemiGround = preset.id === 'festival_lampion' ? '#181120' : preset.id === 'teluk_aurora' ? '#0d1a24' : '#0b161a';
-          hemiInt = preset.defaultTimeOfDay === 'malam' ? 0.46 : 0.42;
-        }
-
-        nightSkyGroup.visible = v.timeOfDay === 'malam';
-
-        if (v.weather === 'mendung' && v.timeOfDay !== 'malam') {
-          skyHex = '#9aa6b5';
-          sunHex = '#e2e8f0';
-          hemiSky = '#aeb8c7';
-          hemiInt = 0.9;
-        }
-
-        scene.background = new THREE.Color(skyHex);
-        scene.fog = new THREE.Fog(skyHex, Math.max(25, v.fogDistance * 0.42), v.fogDistance);
-        sun.color.set(sunHex);
-        const effSunIntensity =
-          v.timeOfDay === 'malam' && preset.defaultTimeOfDay === 'malam'
-            ? Math.max(0.62, Math.min(0.88, v.sunIntensity + 0.18))
-            : v.sunIntensity;
-        sun.intensity = v.weather === 'mendung' ? effSunIntensity * 0.55 : effSunIntensity;
-        sun.shadow.radius = v.shadowSoftness;
-        hemi.color.set(hemiSky);
-        hemi.groundColor.set(hemiGround);
-        hemi.intensity = hemiInt;
-
-        // Toggle street lamps emissive based on time of day
-        const nightFactor = v.timeOfDay === 'malam' ? 2.6 : v.timeOfDay === 'senja' ? 1.5 : 0.18;
-        rigMap.forEach(({ rig }) => {
-          for (const bulb of rig.lampBulbMeshes) {
-            (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = nightFactor;
-          }
-        });
+        applyVisualSettings({ renderer, canvas, scene, sun, hemi, nightSkyGroup, rigMap }, v, presetId);
       };
 
       // Sync track waypoint visualizers
       const rebuildTracks = (objs: SceneObject[], selectedId: string | null) => {
-        const disposedGeos = new Set<THREE.BufferGeometry>();
-        const disposedMats = new Set<THREE.Material>();
-        while (tracksGroup.children.length > 0) {
-          const child = tracksGroup.children.pop()!;
-          const obj3 = child as THREE.Mesh | THREE.Line;
-          if (obj3.geometry && !disposedGeos.has(obj3.geometry)) {
-            disposedGeos.add(obj3.geometry);
-            obj3.geometry.dispose();
-          }
-          const mat = obj3.material;
-          if (Array.isArray(mat)) {
-            mat.forEach((m) => {
-              if (!disposedMats.has(m)) {
-                disposedMats.add(m);
-                m.dispose();
-              }
-            });
-          } else if (mat && !disposedMats.has(mat)) {
-            disposedMats.add(mat);
-            mat.dispose();
-          }
-          tracksGroup.remove(child);
-        }
-        const terrain = propsRef.current.terrain;
-        for (const obj of objs) {
-          if (obj.waypoints.length < 1) continue;
-          const isSel = obj.id === selectedId;
-          const pts = obj.waypoints.map(
-            (w) => new THREE.Vector3(w.x, sampleTerrainHeight(terrain, w.x, w.z) + 0.35, w.z),
-          );
-          if (pts.length >= 2) {
-            const lineGeo = new THREE.BufferGeometry().setFromPoints(
-              propsRef.current.runSettings.loop && pts.length >= 2 ? [...pts, pts[0]] : pts,
-            );
-            const lineMat = new THREE.LineBasicMaterial({
-              color: isSel ? '#f59e0b' : '#10b981',
-              linewidth: 2,
-            });
-            tracksGroup.add(new THREE.Line(lineGeo, lineMat));
-          }
-          // Numbered node discs + crisp floating order badges (1, 2, 3...)
-          const nodeGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.14, 14);
-          pts.forEach((p, idx) => {
-            const isStart = idx === 0;
-            const nodeMat = new THREE.MeshBasicMaterial({
-              color: isStart ? '#10b981' : isSel ? '#fbbf24' : '#34d399',
-            });
-            const m = new THREE.Mesh(nodeGeo, nodeMat);
-            m.position.copy(p);
-            if (isStart) m.scale.set(1.35, 1.4, 1.35);
-            tracksGroup.add(m);
-
-            const spriteMat = new THREE.SpriteMaterial({
-              map: getWaypointNumberTex(idx + 1, isStart),
-              depthTest: false,
-            });
-            const sprite = new THREE.Sprite(spriteMat);
-            sprite.position.set(p.x, p.y + 1.85, p.z);
-            sprite.scale.set(1.45, 1.45, 1);
-            sprite.renderOrder = 20;
-            tracksGroup.add(sprite);
-          });
-        }
+        rebuildTracksGroup(
+          {
+            tracksGroup,
+            terrain: propsRef.current.terrain,
+            loop: propsRef.current.runSettings.loop,
+            getWaypointNumberTex,
+          },
+          objs,
+          selectedId,
+        );
       };
 
       // Sync scene objects
       const syncObjects = (objs: SceneObject[], selectedId: string | null) => {
-        const keep = new Set(objs.map((o) => o.id));
-        for (const [id, entry] of rigMap.entries()) {
-          if (!keep.has(id)) {
-            scene.remove(entry.rig.root);
-            scene.remove(entry.shadowDisc);
-            rigMap.delete(id);
-            dynMap.delete(id);
-            runDistMap.delete(id);
-            runSmoothSpeedMap.delete(id);
-            runSmoothYawMap.delete(id);
-          }
-        }
-
-        const terrain = propsRef.current.terrain;
-        for (const obj of objs) {
-          let entry = rigMap.get(obj.id);
-          const customAvailable = obj.customModelKey ? Boolean(getCachedCustomModel(obj.customModelKey)) : false;
-          const customKeyMarker = obj.assetId === 'letter_block'
-            ? `letter:${normalizeAlphabetLetter(obj.decalText ?? obj.name)}:${obj.color}`
-            : obj.assetId === 'number_block'
-              ? `number:${normalizeNumberValue(obj.decalText ?? obj.name)}:${obj.color}`
-              : obj.assetId === 'shape_block'
-                ? `shape:${normalizeShapeKind(obj.decalText ?? obj.name)}:${obj.color}`
-                : obj.assetId === 'color_tunnel'
-                  ? `tunnel:${parsePaintTunnelSpec(obj.decalText) ? 'paint_booth' : 'rainbow'}`
-                  : obj.customModelKey
-                    ? `${obj.customModelKey}:${customAvailable ? '1' : '0'}`
-                    : undefined;
-          if (
-            !entry ||
-            entry.meta.assetId !== obj.assetId ||
-            entry.customKeyBuilt !== customKeyMarker
-          ) {
-            if (entry) {
-              scene.remove(entry.rig.root);
-              scene.remove(entry.shadowDisc);
-            }
-            let rig: ModelRig;
-            try {
-              rig = buildSceneObjectRig(obj);
-            } catch {
-              rig = buildSceneObjectRig({ ...obj, assetId: 'crate', customModelKey: undefined });
-              propsRef.current.onToast(`Gagal menampilkan aset "${obj.name}", memakai placeholder.`);
-            }
-            rig.root.userData.objectId = obj.id;
-            rig.root.traverse((c) => { c.userData.objectId = obj.id; });
-            scene.add(rig.root);
-
-            const shadowSize = Math.max(obj.halfExtents.x, obj.halfExtents.z) * 2.5;
-            const shadowDisc = new THREE.Mesh(
-              new THREE.PlaneGeometry(shadowSize, shadowSize),
-              new THREE.MeshBasicMaterial({
-                map: contactShadowTex,
-                transparent: true,
-                depthWrite: false,
-                opacity: obj.assetId === 'road_strip' || obj.assetId === 'hot_air_balloon' ? 0 : 0.65,
-              }),
-            );
-            shadowDisc.rotation.x = -Math.PI / 2;
-            scene.add(shadowDisc);
-
-            entry = { rig, shadowDisc, meta: { ...obj }, customKeyBuilt: customKeyMarker };
-            rigMap.set(obj.id, entry);
-          }
-
-          const isLivePaintBooth =
-            Boolean(entry) &&
-            entry.meta.assetId === 'color_tunnel' &&
-            obj.assetId === 'color_tunnel' &&
-            Boolean(parsePaintTunnelSpec(entry.meta.decalText)) &&
-            Boolean(parsePaintTunnelSpec(obj.decalText)) &&
-            Boolean(propsRef.current.runSettings.active);
-          const preservedColor = isLivePaintBooth ? entry.meta.color : obj.color;
-          const preservedDecal = isLivePaintBooth ? entry.meta.decalText : obj.decalText;
-          entry.meta = {
-            ...obj,
-            color: preservedColor,
-            decalText: preservedDecal,
-            position: { ...obj.position },
-            waypoints: obj.waypoints.map((w) => ({ ...w })),
-          };
-          if (!isLivePaintBooth) {
-            updateRigColor(entry.rig, obj.color);
-            applyDecalToRig(entry.rig, obj.decalText ?? '');
-          }
-          entry.rig.root.visible =
-            obj.visible && !brokenSet.has(obj.id) && !sandboxHiddenIds.has(obj.id);
-          entry.rig.root.scale.setScalar(obj.scale);
-          entry.shadowDisc.scale.setScalar(obj.scale);
-          entry.shadowDisc.visible = entry.rig.root.visible && obj.assetId !== 'road_strip';
-
-          // Don't snap controlled vehicle back to props position during Play or Battle mode
-          const preserveDyn =
-            (propsRef.current.mode === 'play' || Boolean(propsRef.current.battleSettings?.active)) &&
-            dynMap.has(obj.id);
-          if (!preserveDyn) {
-            actorAirHopMap.delete(obj.id);
-            knockbackMap.delete(obj.id);
-            const terrainY = sampleTerrainHeight(terrain, obj.position.x, obj.position.z);
-            const isBoatOnWater =
-              obj.assetId === 'kapal_laut' &&
-              waterMesh.visible &&
-              terrainY < activeBiomeWaterBaseY;
-            const isAerialKeepY =
-              obj.assetId === 'hot_air_balloon' ||
-              obj.assetId === 'ring_gate' ||
-              (obj.interaction === 'aircraft' && !obj.isParked && obj.position.y > terrainY + 0.5);
-            const isStackOrSurface =
-              obj.interaction === 'surface' || obj.assetId === 'crate';
-            const groundY = isAerialKeepY
-              ? obj.position.y
-              : isBoatOnWater
-                ? activeBiomeWaterBaseY - 0.12
-                : isStackOrSurface
-                  ? Math.max(obj.position.y, terrainY)
-                  : terrainY;
-            entry.rig.root.position.set(obj.position.x, groundY, obj.position.z);
-            entry.rig.root.rotation.y = obj.rotationY;
-            entry.shadowDisc.position.set(
-              obj.position.x,
-              (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : terrainY) + 0.04,
-              obj.position.z,
-            );
-            dynMap.set(obj.id, {
-              position: { x: obj.position.x, y: groundY, z: obj.position.z },
-              rotationY: obj.rotationY,
-              speed: 0,
-              steerAngle: 0,
-              wheelSpin: 0,
-              pitch: 0,
-              roll: 0,
-              verticalVel: 0,
-            });
-          }
-        }
-
-        // Choose main Character in normal Play/Editor (exempting Eja Kata / Auto A-Z / Shape Tour which honor chosen vehicle/aircraft)
-        const mainObj =
-          propsRef.current.spelling?.active || propsRef.current.runSettings.active
-            ? resolveTourMainActor(objs, propsRef.current.spelling?.tourActorId)
-            : (pickPlayMainCharacter(objs) ?? pickFallbackMainActor(objs));
-        if (!activeControlId || !rigMap.has(activeControlId)) {
-          activeControlId = mainObj?.id ?? null;
-        } else if (propsRef.current.mode === 'editor' && mainObj && rigMap.has(mainObj.id) && !driverCharacterId) {
-          activeControlId = mainObj.id;
-        }
-
-        // Update selection ring
-        if (selectedId && rigMap.has(selectedId) && propsRef.current.mode === 'editor') {
-          const sel = rigMap.get(selectedId)!;
-          const r = Math.max(sel.meta.halfExtents.x, sel.meta.halfExtents.z) * sel.meta.scale * 1.15;
-          selectionRing.visible = true;
-          selectionRing.scale.set(r, r, 1);
-          selectionRing.position.set(
-            sel.rig.root.position.x,
-            sel.rig.root.position.y + 0.14,
-            sel.rig.root.position.z,
-          );
-        } else {
-          selectionRing.visible = false;
-        }
-
-        rebuildTracks(objs, selectedId);
+        applyObjectsSync(
+          {
+            scene, rigMap, dynMap, runDistMap, runSmoothSpeedMap, runSmoothYawMap,
+            brokenSet, sandboxHiddenIds, actorAirHopMap, knockbackMap, contactShadowTex,
+            selectionRing, waterMesh,
+            getActiveBiomeWaterBaseY: () => activeBiomeWaterBaseY,
+            getActiveControlId: () => activeControlId,
+            setActiveControlId: (id) => { activeControlId = id; },
+            getDriverCharacterId: () => driverCharacterId,
+            getProps: () => propsRef.current,
+            rebuildTracks,
+          },
+          objs,
+          selectedId,
+        );
       };
 
       // Raycasting & pointer interaction (select / drag / sculpt / paint / draw track)
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
-      let isDraggingObj = false;
-      let dragObjId: string | null = null;
-      let isBrushing = false;
-      let pointerDownPos = { x: 0, y: 0 };
-      let flattenAnchorY: number | undefined;
-      let lastBrushEmit = 0;
+      const pointerCtrl = createPointerController({
+        canvas, camera, controls, terrainMesh, brushRing, selectionRing,
+        rigMap, runDistMap,
+        getActiveControlId: () => activeControlId,
+        getProps: () => propsRef.current,
+        getApi: () => sceneApiRef.current,
+      });
 
-      const updatePointer = (ev: PointerEvent) => {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-      };
-
-      const onPointerDown = (ev: PointerEvent) => {
-        if (ev.button !== 0) return;
-        propsRef.current.audioEngine.unlock();
-        updatePointer(ev);
-        pointerDownPos = { x: ev.clientX, y: ev.clientY };
-
-        const cur = propsRef.current;
-        if (
-          cur.mode === 'play' &&
-          cur.battleSettings?.active &&
-          (cur.battleSettings.sniperMode || cur.battleSettings.cameraPreset === 'sniper')
-        ) {
-          sceneApiRef.current?.fireActiveWeapon();
-          return;
-        }
-        if (cur.mode === 'editor') {
-          raycaster.setFromCamera(pointer, camera);
-
-          // 1. Drawing RUN waypoints (snaps EXACTLY onto clicked letters/shapes/balls/objects!)
-          if (cur.runSettings.drawingTrack) {
-            const selEntry = cur.selectedId ? rigMap.get(cur.selectedId) : undefined;
-            const selIsMovable =
-              selEntry &&
-              (selEntry.meta.interaction === 'vehicle' ||
-                selEntry.meta.interaction === 'aircraft' ||
-                selEntry.meta.interaction === 'character' ||
-                selEntry.meta.interaction === 'animal');
-            const targetId = selIsMovable
-              ? selEntry.meta.id
-              : activeControlId ?? cur.objects.find((o) => o.interaction === 'vehicle')?.id;
-            if (!targetId) {
-              cur.onToast('Pilih kendaraan dulu untuk menggambar lintasan.');
-              return;
-            }
-            const targetObj = cur.objects.find((o) => o.id === targetId);
-            const nextNum = (targetObj?.waypoints.length ?? 0) + 1;
-
-            // Check 3D objects first so clicking directly on Letter A / C / Triangle snaps to exact center!
-            const snapRoots = Array.from(rigMap.values())
-              .filter((v) => v.rig.root.visible && v.meta.id !== targetId && v.meta.assetId !== 'road_strip')
-              .map((v) => v.rig.root);
-            const objHit = raycaster.intersectObjects(snapRoots, true)[0];
-            if (objHit) {
-              const hitId = objHit.object.userData.objectId as string | undefined;
-              const hitEntry = hitId ? rigMap.get(hitId) : undefined;
-              if (hitEntry) {
-                const hx = Number(hitEntry.rig.root.position.x.toFixed(2));
-                const hz = Number(hitEntry.rig.root.position.z.toFixed(2));
-                const hy = Number(sampleTerrainHeight(cur.terrain, hx, hz).toFixed(2));
-                if (!cur.runSettings.active) runDistMap.delete(targetId);
-                cur.onAddWaypoint(targetId, { x: hx, y: hy, z: hz });
-                cur.onToast(`Titik #${nextNum} tepat di "${hitEntry.meta.name}"!`);
-                return;
-              }
-            }
-
-            const hit = raycaster.intersectObject(terrainMesh, false)[0];
-            if (hit) {
-              if (!cur.runSettings.active) runDistMap.delete(targetId);
-              cur.onAddWaypoint(targetId, {
-                x: Number(hit.point.x.toFixed(2)),
-                y: Number(hit.point.y.toFixed(2)),
-                z: Number(hit.point.z.toFixed(2)),
-              });
-            }
-            return;
-          }
-
-          // 2. Terrain brush sculpting/painting
-          if (cur.brush.tool !== 'none') {
-            const hit = raycaster.intersectObject(terrainMesh, false)[0];
-            if (hit) {
-              isBrushing = true;
-              controls.enabled = false;
-              flattenAnchorY = sampleTerrainHeight(cur.terrain, hit.point.x, hit.point.z);
-              const nextT = applyTerrainBrush(cur.terrain, hit.point.x, hit.point.z, cur.brush, 0.08, flattenAnchorY);
-              cur.onTerrainChange(nextT);
-              lastBrushEmit = performance.now();
-            }
-            return;
-          }
-
-          // 3. Select / drag existing object
-          const roots = Array.from(rigMap.values())
-            .filter((v) => v.rig.root.visible)
-            .map((v) => v.rig.root);
-          const hits = raycaster.intersectObjects(roots, true);
-          if (hits.length > 0) {
-            const objId = hits[0].object.userData.objectId as string | undefined;
-            if (objId) {
-              cur.onSelectObject(objId);
-              if (objId === cur.selectedId) {
-                isDraggingObj = true;
-                dragObjId = objId;
-                controls.enabled = false;
-              }
-              return;
-            }
-          }
-        }
-      };
-
-      const onPointerMove = (ev: PointerEvent) => {
-        updatePointer(ev);
-        const cur = propsRef.current;
-
-        if (cur.mode === 'editor' && cur.brush.tool !== 'none') {
-          raycaster.setFromCamera(pointer, camera);
-          const hit = raycaster.intersectObject(terrainMesh, false)[0];
-          if (hit) {
-            brushRing.visible = true;
-            brushRing.position.set(hit.point.x, hit.point.y + 0.16, hit.point.z);
-            brushRing.scale.set(cur.brush.radius, cur.brush.radius, 1);
-            if (isBrushing && performance.now() - lastBrushEmit > 55) {
-              const nextT = applyTerrainBrush(cur.terrain, hit.point.x, hit.point.z, cur.brush, 0.08, flattenAnchorY);
-              cur.onTerrainChange(nextT);
-              lastBrushEmit = performance.now();
-            }
-          } else {
-            brushRing.visible = false;
-          }
-          return;
-        }
-        brushRing.visible = false;
-
-        if (isDraggingObj && dragObjId) {
-          raycaster.setFromCamera(pointer, camera);
-          const hit = raycaster.intersectObject(terrainMesh, false)[0];
-          if (hit) {
-            const entry = rigMap.get(dragObjId);
-            if (entry) {
-              const y =
-                entry.meta.assetId === 'hot_air_balloon' || entry.meta.assetId === 'ring_gate'
-                  ? entry.meta.position.y
-                  : hit.point.y;
-              entry.rig.root.position.set(hit.point.x, y, hit.point.z);
-              entry.shadowDisc.position.set(hit.point.x, hit.point.y + 0.04, hit.point.z);
-              selectionRing.position.set(hit.point.x, y + 0.14, hit.point.z);
-            }
-          }
-        }
-      };
-
-      const onPointerUp = (ev: PointerEvent) => {
-        if (isBrushing) {
-          isBrushing = false;
-          controls.enabled = true;
-          flattenAnchorY = undefined;
-        }
-        if (isDraggingObj && dragObjId) {
-          isDraggingObj = false;
-          controls.enabled = true;
-          const entry = rigMap.get(dragObjId);
-          if (entry) {
-            propsRef.current.onObjectTransform(
-              dragObjId,
-              {
-                x: Number(entry.rig.root.position.x.toFixed(2)),
-                y: Number(entry.rig.root.position.y.toFixed(2)),
-                z: Number(entry.rig.root.position.z.toFixed(2)),
-              },
-              entry.rig.root.rotation.y,
-            );
-          }
-          dragObjId = null;
-          return;
-        }
-
-        // Deselect on empty ground click (short click, not orbit drag)
-        const moved = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
-        if (moved < 5 && propsRef.current.mode === 'editor' && !propsRef.current.runSettings.drawingTrack && propsRef.current.brush.tool === 'none') {
-          updatePointer(ev);
-          raycaster.setFromCamera(pointer, camera);
-          const roots = Array.from(rigMap.values()).map((v) => v.rig.root);
-          const hits = raycaster.intersectObjects(roots, true);
-          if (hits.length === 0) {
-            propsRef.current.onSelectObject(null);
-          }
-        }
-      };
-
-      canvas.addEventListener('pointerdown', onPointerDown);
-      canvas.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUp);
-
-      // Expose imperative API
-      sceneApiRef.current = {
-        focusObject: (id: string) => {
+      const cameraCaptureApi = createCameraAndCaptureApi({
+        container, renderer, scene, camera, controls, canvas, waterMesh,
+        rigMap, dynMap, actorAirHopMap,
+        getActiveBiomeWaterBaseY: () => activeBiomeWaterBaseY,
+        sampleWorldGround,
+        flushPendingSyncs: () => {
           if (terrainSyncRef.current.dirty) {
             terrainSyncRef.current.dirty = false;
             syncTerrain(propsRef.current.terrain);
@@ -3955,268 +1301,55 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             objectsSyncRef.current.dirty = false;
             syncObjects(propsRef.current.objects, propsRef.current.selectedId);
           }
-          const entry = rigMap.get(id);
-          if (!entry) return;
-          const p = entry.rig.root.position;
-          const yaw = entry.rig.root.rotation.y || 0;
-          const radius = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z, 1.2) * (entry.meta.scale || 1);
-          const isChar = entry.meta.interaction === 'character';
-          const dist = isChar
-            ? Math.max(5.5, Math.min(9.5, radius * 4.4))
-            : Math.max(7.2, Math.min(18, radius * 3.1));
-          const heightOffset = isChar ? 2.4 : Math.max(3.2, radius * 1.15);
-          const targetY = p.y + (isChar ? 1.45 : Math.max(1.0, radius * 0.4));
-          // 3/4 front-right angle so the character/vehicle face is clearly framed
-          const camYaw = yaw + 0.52;
-          controls.target.set(p.x, targetY, p.z);
-          camera.position.set(
-            p.x - Math.sin(camYaw) * dist,
-            p.y + heightOffset,
-            p.z - Math.cos(camYaw) * dist,
-          );
-          controls.update();
-          renderer.render(scene, camera);
         },
-        resetCamera: () => {
-          controls.target.set(0, 1.5, -2);
-          camera.position.set(18, 13, 28);
-          controls.update();
-        },
-        captureThumbnail: () => {
-          try {
-            renderer.render(scene, camera);
-            return canvas.toDataURL('image/jpeg', 0.6);
-          } catch {
-            return undefined;
-          }
-        },
-        captureHighResPng: (w = 1920, h = 1080) => {
-          try {
-            const prevW = container.clientWidth || window.innerWidth;
-            const prevH = container.clientHeight || window.innerHeight;
-            const prevPr = renderer.getPixelRatio();
-            renderer.setPixelRatio(1);
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-            renderer.render(scene, camera);
-            const dataUrl = canvas.toDataURL('image/png');
-            renderer.setPixelRatio(prevPr);
-            renderer.setSize(prevW, prevH, false);
-            camera.aspect = prevW / prevH;
-            camera.updateProjectionMatrix();
-            renderer.render(scene, camera);
-            return dataUrl;
-          } catch {
-            return undefined;
-          }
-        },
-        renderPreviewThumbnail: (customModelKey: string) => {
-          try {
-            const preview = getCachedCustomModel(customModelKey);
-            if (!preview) return undefined;
-            const miniScene = new THREE.Scene();
-            miniScene.background = new THREE.Color('#131b29');
-            miniScene.add(new THREE.HemisphereLight('#ffffff', '#334155', 1.4));
-            const dir = new THREE.DirectionalLight('#fff2cc', 2.0);
-            dir.position.set(8, 12, 10);
-            miniScene.add(dir);
-            miniScene.add(preview);
-            const box = new THREE.Box3().setFromObject(preview);
-            const center = new THREE.Vector3();
-            const size = new THREE.Vector3();
-            box.getCenter(center);
-            box.getSize(size);
-            const maxDim = Math.max(size.x, size.y, size.z, 1);
-            const miniCam = new THREE.PerspectiveCamera(42, 1, 0.1, maxDim * 20);
-            miniCam.position.set(center.x + maxDim * 1.15, center.y + maxDim * 0.75, center.z + maxDim * 1.25);
-            miniCam.lookAt(center);
+        getProps: () => propsRef.current,
+      });
 
-            const prevW = container.clientWidth || window.innerWidth;
-            const prevH = container.clientHeight || window.innerHeight;
-            renderer.setSize(256, 256, false);
-            renderer.render(miniScene, miniCam);
-            const thumb = canvas.toDataURL('image/jpeg', 0.8);
-            renderer.setSize(prevW, prevH, false);
-            renderer.render(scene, camera);
-            return thumb;
-          } catch {
-            return undefined;
-          }
-        },
-        snapAllObjectsToGround: () => {
-          const t = propsRef.current.terrain;
-          const all = propsRef.current.objects;
-          actorAirHopMap.clear();
-          rigMap.forEach((entry, id) => {
-            if (entry.meta.assetId === 'hot_air_balloon' || entry.meta.assetId === 'ring_gate') return;
-            const gy = sampleWorldGround(t, all, entry.rig.root.position.x, entry.rig.root.position.z);
-            if (entry.meta.interaction === 'aircraft' && !entry.meta.isParked && entry.rig.root.position.y > gy + 0.5) return;
-            const isBoatOnWater =
-              entry.meta.assetId === 'kapal_laut' &&
-              waterMesh.visible &&
-              gy < activeBiomeWaterBaseY;
-            const targetY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : gy;
-            entry.rig.root.position.y = targetY;
-            entry.shadowDisc.position.set(entry.rig.root.position.x, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : gy) + 0.04, entry.rig.root.position.z);
-            entry.shadowDisc.scale.setScalar(entry.meta.scale);
-            const ds = dynMap.get(id);
-            if (ds) ds.position.y = targetY;
-          });
-        },
+      const vehicleInteraction = createVehicleInteraction({
+        rigMap, dynMap, battleAgentMap, damageMap, fireStateMap,
+        vehicleDirtMap, lastPaintedDirtMap, carWashStateMap, realisticVfx,
+        getClockElapsed: () => clockElapsed,
+        getActiveControlId: () => activeControlId,
+        setActiveControlId: (id) => { activeControlId = id; },
+        getDriverCharacterId: () => driverCharacterId,
+        setDriverCharacterId: (id) => { driverCharacterId = id; },
+        setBoardedVehicleId: (id) => { boardedVehicleId = id; },
+        getProps: () => propsRef.current,
+      });
+
+      // Expose imperative API
+      sceneApiRef.current = {
+        ...cameraCaptureApi,
         resetDestructibles: () => {
-          brokenSet.clear();
-          brokenAtMap.clear();
-          smashFlyMap.forEach((info, oid) => {
-            const e = rigMap.get(oid);
-            if (e) {
-              e.rig.root.position.set(info.homeX, info.homeY, info.homeZ);
-              e.rig.root.rotation.set(0, info.homeRotY, 0);
-              e.rig.root.scale.setScalar(info.homeScale);
-              e.rig.bodyGroup.rotation.set(0, 0, 0);
-              e.rig.root.visible = e.meta.visible;
-              e.shadowDisc.position.set(info.homeX, info.homeY + 0.04, info.homeZ);
-              e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
-            }
+          resetWorldDestructibles({
+            rigMap, dynMap, brokenSet, brokenAtMap, smashFlyMap, brokenHomeMap,
+            treeToppleMap, dominoFallMap, wobbleBridgeMap, swingGateMap,
+            trampolineBounceMap, actorAirHopMap, fireStateMap, damageMap,
+            vehicleDirtMap, lastPaintedDirtMap, carWashStateMap, activeWashBayIds,
+            vehiclePairCrashCooldown, battleAgentMap, runDistMap, trafficAgentMap,
+            shockwaveMesh, realisticVfx, weaponFx, scorchPool, skidPool, debrisPool,
+            perimeterTrees, worldBillboardSmash, studioPropSmash, neonPlanks,
+            resetAdBillboardPoses,
+            getTerrainBaseHeights: () => terrainBaseHeights,
+            getTerrainBasePaint: () => terrainBasePaint,
+            syncTerrain,
+            onResetRuntimeScalars: () => {
+              shockwaveTimer = 0;
+              manualWaterJetUntil = 0;
+              slowMoState = { remainingSec: 0, durationSec: 1.25, timeScale: 1, targetPos: null };
+              lastCrashSpot = null;
+            },
+            getProps: () => propsRef.current,
           });
-          smashFlyMap.clear();
-          brokenHomeMap.forEach((home, oid) => {
-            const e = rigMap.get(oid);
-            if (e) {
-              e.rig.root.position.set(home.x, home.y, home.z);
-              e.rig.root.rotation.set(0, home.rotY, 0);
-              e.rig.root.scale.setScalar(home.scale);
-              e.rig.bodyGroup.rotation.set(0, 0, 0);
-              e.shadowDisc.position.set(home.x, home.y + 0.04, home.z);
-            }
-          });
-          brokenHomeMap.clear();
-          treeToppleMap.forEach((info, oid) => {
-            const e = rigMap.get(oid);
-            if (e) {
-              e.rig.root.rotation.set(0, e.meta.rotationY, 0);
-              e.rig.root.scale.setScalar(info.homeScale);
-              e.rig.bodyGroup.rotation.set(0, 0, 0);
-            }
-          });
-          treeToppleMap.clear();
-          dominoFallMap.forEach((_, oid) => {
-            const e = rigMap.get(oid);
-            if (e) e.rig.bodyGroup.rotation.set(0, 0, 0);
-          });
-          dominoFallMap.clear();
-          wobbleBridgeMap.clear();
-          swingGateMap.clear();
-          trampolineBounceMap.clear();
-          actorAirHopMap.clear();
-          fireStateMap.clear();
-          damageMap.clear();
-          vehicleDirtMap.clear();
-          lastPaintedDirtMap.clear();
-          carWashStateMap.clear();
-          activeWashBayIds.clear();
-          vehiclePairCrashCooldown.clear();
-          battleAgentMap.clear();
-          shockwaveTimer = 0;
-          shockwaveMesh.visible = false;
-          realisticVfx.clear();
-          weaponFx.clear();
-          manualWaterJetUntil = 0;
-          slowMoState = { remainingSec: 0, durationSec: 1.25, timeScale: 1, targetPos: null };
-          lastCrashSpot = null;
-          scorchPool.forEach((s) => { s.life = 0; s.mesh.visible = false; });
-          skidPool.forEach((s) => { s.life = 0; s.mesh.visible = false; });
-          debrisPool.forEach((d) => { d.life = 0; d.mesh.visible = false; });
-          // Restore perimeter trees, neon billboards, studio props, and cratered terrain
-          for (const bt of borderTrees) {
-            if (bt.hitAt !== null) {
-              bt.hitAt = null;
-              bt.regrowBurstDone = false;
-              applyBorderTreeInstance(bt, 0);
-            }
-          }
-          if (borderTreeDirty) {
-            borderTrunks.instanceMatrix.needsUpdate = true;
-            borderCrowns.instanceMatrix.needsUpdate = true;
-            borderTreeDirty = false;
-          }
-          worldBillboardSmash.clear();
-          studioPropSmash.clear();
-          resetAdBillboardPoses();
-          neonPlanks.domainPlank.visible = true;
-          neonPlanks.ctaPlank.visible = true;
-          const resetCur = propsRef.current;
-          const resetEffWater =
-            resetCur.terrain.customMapWaterLevel !== undefined
-              ? resetCur.terrain.customMapWaterLevel
-              : getPreset(resetCur.terrain.presetId).waterLevel;
-          neonPlanks.updatePlacement(resetCur.terrain.size, (px, pz) => {
-            const gy = sampleTerrainHeight(resetCur.terrain, px, pz);
-            return resetEffWater !== null ? Math.max(resetEffWater + 0.4, gy) : gy;
-          });
-          if (terrainBaseHeights.length === resetCur.terrain.heights.length) {
-            for (let i = 0; i < terrainBaseHeights.length; i++) {
-              resetCur.terrain.heights[i] = terrainBaseHeights[i];
-              resetCur.terrain.paint[i] = terrainBasePaint[i];
-            }
-            syncTerrain(resetCur.terrain);
-          }
-          rigMap.forEach((e) => {
-            e.rig.root.visible = e.meta.visible;
-            e.rig.bodyGroup.scale.set(1, 1, 1);
-            e.rig.bodyGroup.rotation.set(0, 0, 0);
-            updateRigColor(e.rig, e.meta.color);
-            e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
-          });
-          propsRef.current.onToast('Semua objek hancur, pohon batasan, plang, dan kawah tanah dipulihkan.');
         },
         resetRunVehicles: () => {
-          runDistMap.clear();
-          trafficAgentMap.clear();
-          fireStateMap.clear();
-          damageMap.clear();
-          vehicleDirtMap.clear();
-          lastPaintedDirtMap.clear();
-          carWashStateMap.clear();
-          activeWashBayIds.clear();
-          rigMap.forEach((e, id) => {
-            e.rig.bodyGroup.scale.set(1, 1, 1);
-            e.rig.bodyGroup.rotation.set(0, 0, 0);
-            updateRigColor(e.rig, e.meta.color);
-            if (e.meta.waypoints.length > 0) {
-              const first = e.meta.waypoints[0];
-              const gy = sampleTerrainHeight(propsRef.current.terrain, first.x, first.z);
-              const s = dynMap.get(id);
-              if (s) {
-                s.position = { x: first.x, y: gy, z: first.z };
-                s.speed = 0;
-              }
-              e.rig.root.position.set(first.x, gy, first.z);
-            }
+          resetRunVehiclesState({
+            rigMap, dynMap, runDistMap, trafficAgentMap, fireStateMap, damageMap,
+            vehicleDirtMap, lastPaintedDirtMap, carWashStateMap, activeWashBayIds,
+            getProps: () => propsRef.current,
           });
-          propsRef.current.onToast('Kendaraan RUN disusun ulang ke titik awal.');
         },
-        repairActiveVehicle: () => {
-          const targetId = activeControlId ?? propsRef.current.selectedId;
-          if (!targetId) return;
-          const entry = rigMap.get(targetId);
-          if (!entry) return;
-          damageMap.delete(targetId);
-          fireStateMap.delete(targetId);
-          vehicleDirtMap.delete(targetId);
-          lastPaintedDirtMap.delete(targetId);
-          carWashStateMap.delete(targetId);
-          entry.rig.bodyGroup.scale.set(1, 1, 1);
-          entry.rig.bodyGroup.rotation.set(0, 0, 0);
-          updateRigColor(entry.rig, entry.meta.color);
-          const bag = battleAgentMap.get(targetId);
-          if (bag && bag.respawnAt === null) {
-            bag.hp = 1.0;
-          }
-          realisticVfx.emitMist(entry.rig.root.position, '#bae6fd', 6, 1.15);
-          propsRef.current.audioEngine.playPop();
-          propsRef.current.onToast(`${entry.meta.name} diperbaiki 100%!`);
-        },
+        repairActiveVehicle: vehicleInteraction.repairActiveVehicle,
         fireActiveWeapon: () => {
           const curP = propsRef.current;
           if (curP.mode !== 'play') return;
@@ -4739,302 +1872,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             cameraShake = Math.max(cameraShake, spec.damage > 0.35 ? 0.16 : 0.06);
           }
         },
-        switchActiveVehicle: (targetId: string) => {
-          const entry = rigMap.get(targetId);
-          if (!entry) return;
-          activeControlId = targetId;
-          propsRef.current.onFocusedObjectChange?.(entry.meta);
-          propsRef.current.onToast(`Mengemudikan: ${entry.meta.name}`);
-        },
-        enterOrExitVehicle: () => {
-          const active = activeControlId ? rigMap.get(activeControlId) : null;
-          if (!active) return;
-
-          if (active.meta.interaction === 'character') {
-            // Look for nearest vehicle/aircraft within 7m
-            let bestId: string | null = null;
-            let bestDist = 7.5;
-            rigMap.forEach((cand, id) => {
-              if (cand.meta.interaction === 'vehicle' || cand.meta.interaction === 'aircraft') {
-                const dist = cand.rig.root.position.distanceTo(active.rig.root.position);
-                if (dist < bestDist) {
-                  bestDist = dist;
-                  bestId = id;
-                }
-              }
-            });
-            if (bestId) {
-              const vehEntry = rigMap.get(bestId);
-              driverCharacterId = active.meta.id;
-              boardedVehicleId = bestId;
-              active.rig.root.visible = false;
-              active.shadowDisc.visible = false;
-              activeControlId = bestId;
-              if (propsRef.current.battleSettings?.active) {
-                const existingBag = battleAgentMap.get(bestId);
-                if (!existingBag) {
-                  battleAgentMap.set(bestId, {
-                    targetId: null,
-                    patrolX: vehEntry?.rig.root.position.x ?? 0,
-                    patrolZ: vehEntry?.rig.root.position.z ?? 0,
-                    strafeDir: 1,
-                    retargetAt: clockElapsed,
-                    lastShotAt: clockElapsed - 2,
-                    strafeSwitchAt: clockElapsed + 2,
-                    hp: 1.0,
-                    respawnAt: null,
-                  });
-                } else if (existingBag.respawnAt !== null) {
-                  existingBag.hp = 1.0;
-                  existingBag.respawnAt = null;
-                }
-              }
-              if (vehEntry) propsRef.current.onFocusedObjectChange?.(vehEntry.meta);
-              propsRef.current.onToast(`Entered ${vehEntry?.meta.name ?? 'vehicle'}`);
-            } else {
-              propsRef.current.onToast('Move closer to a vehicle (< 7.5m) to enter.');
-            }
-          } else {
-            // Exit vehicle back to driver character (making character the primary object again)
-            let charEntry = driverCharacterId ? rigMap.get(driverCharacterId) : undefined;
-            if (!charEntry) {
-              for (const v of rigMap.values()) {
-                if (v.meta.interaction === 'character') { charEntry = v; break; }
-              }
-            }
-            if (charEntry) {
-              const p = active.rig.root.position;
-              const sideX = Math.cos(active.rig.root.rotation.y) * 2.8;
-              const sideZ = -Math.sin(active.rig.root.rotation.y) * 2.8;
-              const ex = p.x + sideX;
-              const ez = p.z + sideZ;
-              const ey = sampleTerrainHeight(propsRef.current.terrain, ex, ez);
-              charEntry.rig.root.position.set(ex, ey, ez);
-              charEntry.rig.root.visible = true;
-              charEntry.shadowDisc.visible = true;
-              const ds = dynMap.get(charEntry.meta.id);
-              if (ds) ds.position = { x: ex, y: ey, z: ez };
-              activeControlId = charEntry.meta.id;
-              driverCharacterId = null;
-              boardedVehicleId = null;
-              propsRef.current.onFocusedObjectChange?.(charEntry.meta);
-              propsRef.current.onToast(`Exited ${active.meta.name}`);
-            } else {
-              propsRef.current.onToast('Add a character in the KARAKTER tab to exit vehicles.');
-            }
-          }
-        },
-        toggleTrailerHitch: () => {
-          const active = activeControlId ? rigMap.get(activeControlId) : null;
-          if (!active || active.meta.interaction !== 'vehicle') return;
-          // Check if a trailer is currently hitched to this vehicle
-          let hitchedEntry: { meta: SceneObject } | null = null;
-          rigMap.forEach((v) => {
-            if (v.meta.interaction === 'trailer' && v.meta.hitchedToId === active.meta.id) {
-              hitchedEntry = v;
-            }
-          });
-          if (hitchedEntry) {
-            (hitchedEntry as { meta: SceneObject }).meta.hitchedToId = null;
-            propsRef.current.onToast('Trailer dilepas.');
-            return;
-          }
-          // Find nearest unhitched trailer within 8.5m
-          let best: { meta: SceneObject } | null = null;
-          let bestDist = 9.0;
-          rigMap.forEach((v) => {
-            if (v.meta.interaction === 'trailer' && !v.meta.hitchedToId) {
-              const dist = v.rig.root.position.distanceTo(active.rig.root.position);
-              if (dist < bestDist) {
-                bestDist = dist;
-                best = v;
-              }
-            }
-          });
-          if (best) {
-            (best as { meta: SceneObject }).meta.hitchedToId = active.meta.id;
-            propsRef.current.onToast(`Trailer tersambung ke ${active.meta.name}`);
-          } else {
-            propsRef.current.onToast('Tidak ada trailer di dekat kendaraan.');
-          }
-        },
-        startVideoRecording: (aspect, resolution = '1080p', customName, preferredFormat = 'mp4') => {
-          if (typeof MediaRecorder === 'undefined') {
-            propsRef.current.onToast('Browser tidak mendukung rekam video kanvas.');
-            return false;
-          }
-          const sessionId = ++activeRecordSessionId;
-          try {
-            const maxDim = Math.max(1920, (renderer.capabilities as unknown as { maxTextureSize?: number }).maxTextureSize ?? 4096);
-            const dims = getRecordDimensions(aspect, resolution, Math.min(maxDim, 4096));
-            const localChunks: Blob[] = [];
-            const localAspect = aspect;
-            const localResolution = resolution;
-            const localWidth = dims.width;
-            const localHeight = dims.height;
-            const localCustomName = customName;
-            recordAspect = localAspect;
-
-            // Composite onto an offscreen canvas with EXACT cover-crop (ZERO stretch/squish on 9:16!)
-            // Keep main WebGL canvas & camera matched to the real viewport so live preview is NEVER distorted!
-            const offCanvas = document.createElement('canvas');
-            offCanvas.width = localWidth;
-            offCanvas.height = localHeight;
-            const offCtx = offCanvas.getContext('2d');
-            if (!offCtx || !offCanvas.captureStream) {
-              propsRef.current.onToast('Browser tidak mendukung rekam video kanvas.');
-              return false;
-            }
-            recordCanvas = offCanvas;
-            recordCtx = offCtx;
-
-            // Initial blit frame before MediaRecorder starts
-            renderer.render(scene, camera);
-            const crop = computeCoverCrop(canvas.width, canvas.height, offCanvas.width, offCanvas.height);
-            offCtx.drawImage(canvas, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, offCanvas.width, offCanvas.height);
-            drawAllRecordOverlays(offCtx, offCanvas.width, offCanvas.height);
-
-            // Unlock Web Audio, keep recording stream active, and mux fresh cloned audio tracks (screams, SFX, music) with video!
-            propsRef.current.audioEngine.setRecordingActive(true);
-            const videoStream = offCanvas.captureStream(30);
-            const localVideoTracks = videoStream.getVideoTracks();
-            const rawAudioTracks = propsRef.current.audioEngine.getRecordingAudioTracks(true);
-            const sharedDestTracks = new Set(propsRef.current.audioEngine.getRecordingAudioTracks(false));
-            const clonedAudioTracks = rawAudioTracks.filter((t) => !sharedDestTracks.has(t));
-            const stopLocalSessionTracks = () => {
-              localVideoTracks.forEach((t) => {
-                try {
-                  t.stop();
-                } catch {
-                  // ignore
-                }
-              });
-              clonedAudioTracks.forEach((t) => {
-                try {
-                  t.stop();
-                } catch {
-                  // ignore
-                }
-              });
-            };
-            const stream = new MediaStream([
-              ...localVideoTracks,
-              ...rawAudioTracks,
-            ]);
-            const candidates = getRecordMimeCandidates(preferredFormat, rawAudioTracks.length > 0).filter((m) =>
-              MediaRecorder.isTypeSupported(m),
-            );
-            const fallbackMime = pickRecordMimeType((m) => MediaRecorder.isTypeSupported(m));
-            const tryList = candidates.length > 0 ? candidates : [fallbackMime];
-            let chosenRecorder: MediaRecorder | null = null;
-            let chosenMime = 'video/webm';
-            for (const candidate of tryList) {
-              try {
-                const recorderOpts: MediaRecorderOptions = {
-                  mimeType: candidate,
-                  videoBitsPerSecond: dims.bitrate,
-                };
-                if (rawAudioTracks.length > 0) {
-                  recorderOpts.audioBitsPerSecond = 128_000;
-                }
-                chosenRecorder = new MediaRecorder(stream, recorderOpts);
-                chosenMime = candidate;
-                break;
-              } catch {
-                // Try next codec candidate (e.g. if video-only avc1 rejects audio track)
-              }
-            }
-            if (!chosenRecorder) {
-              chosenRecorder = new MediaRecorder(stream, { videoBitsPerSecond: dims.bitrate });
-              chosenMime = chosenRecorder.mimeType || 'video/webm';
-            }
-            const localRecorder = chosenRecorder;
-            const localMimeType = chosenMime;
-            const localFormat: RecordFormat = localMimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
-            const localStartMs = Date.now();
-            mediaRecorder = localRecorder;
-            localRecorder.ondataavailable = (ev) => {
-              if (ev.data.size > 0) localChunks.push(ev.data);
-            };
-            localRecorder.onstop = () => {
-              const actualType = localMimeType.startsWith('video/mp4') ? 'video/mp4' : 'video/webm';
-              const actualFmt: RecordFormat = actualType === 'video/mp4' ? 'mp4' : 'webm';
-              const blob = new Blob(localChunks, { type: actualType });
-              const url = URL.createObjectURL(blob);
-              const durationSec = Math.max(1, Math.round((Date.now() - localStartMs) / 1000));
-              const isLatestSession = sessionId === activeRecordSessionId;
-              stopLocalSessionTracks();
-              if (isLatestSession) {
-                recordCanvas = null;
-                recordCtx = null;
-                if (!mediaRecorder || mediaRecorder === localRecorder) {
-                  mediaRecorder = null;
-                  propsRef.current.audioEngine.setRecordingActive(false);
-                }
-                if (recordPrevSize) {
-                  renderer.setPixelRatio(recordPrevSize.pr);
-                  renderer.setSize(recordPrevSize.w, recordPrevSize.h, false);
-                  camera.aspect = recordPrevSize.w / recordPrevSize.h;
-                  camera.updateProjectionMatrix();
-                  recordPrevSize = null;
-                }
-              }
-              propsRef.current.audioEngine.ensureRunning();
-              propsRef.current.onVideoSaved({
-                id: `clip_${Date.now().toString(36)}_${sessionId}`,
-                name: localCustomName || `Rekaman ${localResolution.toUpperCase()} ${new Date().toLocaleTimeString('id-ID')}`,
-                url,
-                aspect: localAspect,
-                resolution: localResolution,
-                format: actualFmt,
-                mimeType: localMimeType,
-                width: localWidth,
-                height: localHeight,
-                durationSec,
-                sizeBytes: blob.size,
-                createdAt: new Date().toISOString(),
-              });
-            };
-            // Re-arm opening hook blast slightly after recording begins so frame 0-1s captures the explosion!
-            if (propsRef.current.battleSettings?.active && propsRef.current.battleSettings.openingHook !== false) {
-              battleHookDone = false;
-              battleHookTriggerAt = clockElapsed - battleStartElapsed + 0.25;
-            }
-            localRecorder.start(250);
-            const resLabel = localResolution.toUpperCase();
-            const fmtLabel = localFormat.toUpperCase();
-            const fellBack = preferredFormat === 'mp4' && localFormat !== 'mp4';
-            propsRef.current.onToast(
-              fellBack
-                ? `Browser belum mendukung MP4 langsung — rekam ${resLabel} (${localAspect}) sebagai WebM.`
-                : dims.clamped || isSoftwareGl
-                  ? `Rekam ${fmtLabel} ${resLabel} (${localAspect}) dimulai.`
-                  : `Rekam ${fmtLabel} ${resLabel} (${localWidth}×${localHeight}) dimulai!`,
-            );
-            return true;
-          } catch {
-            if (sessionId === activeRecordSessionId) {
-              propsRef.current.audioEngine.setRecordingActive(false);
-              recordCanvas = null;
-              recordCtx = null;
-              if (recordPrevSize) {
-                renderer.setPixelRatio(recordPrevSize.pr);
-                renderer.setSize(recordPrevSize.w, recordPrevSize.h, false);
-                camera.aspect = recordPrevSize.w / recordPrevSize.h;
-                camera.updateProjectionMatrix();
-                recordPrevSize = null;
-              }
-            }
-            propsRef.current.onToast('Gagal memulai perekaman video.');
-            return false;
-          }
-        },
+        switchActiveVehicle: vehicleInteraction.switchActiveVehicle,
+        enterOrExitVehicle: vehicleInteraction.enterOrExitVehicle,
+        toggleTrailerHitch: vehicleInteraction.toggleTrailerHitch,
+        startVideoRecording: (aspect, resolution = '1080p', customName, preferredFormat = 'mp4') =>
+          recordingController ? recordingController.startVideoRecording(aspect, resolution, customName, preferredFormat) : false,
         stopVideoRecording: () => {
-          const rec = mediaRecorder;
-          if (rec && rec.state !== 'inactive') {
-            mediaRecorder = null;
-            rec.stop();
-          }
+          recordingController?.stopVideoRecording();
         },
         startLayerRecording: () => {
           layerFrames = [];
@@ -5517,367 +2361,33 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         });
 
-        // Helper: trigger tree topple sideways away from hit normal (then regrow automatically)
-        const triggerTreeTopple = (oid: string, nx: number, nz: number, impactSpd: number) => {
-          if (treeToppleMap.has(oid)) return;
-          const entry = rigMap.get(oid);
-          if (!entry) return;
-          const len = Math.hypot(nx, nz) || 1;
-          const ux = nx / len;
-          const uz = nz / len;
-          // Transform world hit normal into tree root's local frame so tree ALWAYS falls away from car
-          const c = Math.cos(-entry.meta.rotationY);
-          const s = Math.sin(-entry.meta.rotationY);
-          const lx = ux * c - uz * s;
-          const lz = ux * s + uz * c;
-          treeToppleMap.set(oid, {
-            hitAt: clockElapsed,
-            axisX: lz,
-            axisZ: -lx,
-            homeScale: entry.meta.scale,
-            regrowBurstDone: false,
-          });
-          spawnBurst(
-            new THREE.Vector3(entry.rig.root.position.x, entry.rig.root.position.y + 3.2 * entry.meta.scale, entry.rig.root.position.z),
-            '#4ade80',
-            16,
-          );
-          realisticVfx.emitSmoke(entry.rig.root.position, '#7c5f42', 4, 1.05, 0.48);
-          cur.audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
-        };
+        const {
+          triggerTreeTopple,
+          triggerBorderTreeTopple,
+          triggerWorldBillboardSmash,
+          triggerAdBillboardSmash,
+          triggerStudioPropSmash,
+          applyTerrainCraterAt,
+        } = createDestructibleTriggers({
+          rigMap, treeToppleMap, worldBillboardSmash, studioPropSmash, neonPlanks,
+          countingTowerGroup, birthdayGroup, terrainMesh,
+          hasCustomMap: () => Boolean(customMapGroup),
+          getTerrainBaseHeights: () => terrainBaseHeights,
+          getActiveAdModeKey: () => activeAdModeKey,
+          getClockElapsed: () => clockElapsed,
+          getProps: () => propsRef.current,
+          spawnBurst, realisticVfx, weaponFx,
+        });
 
-        // Helper: trigger topple on instanced perimeter tree ("pohon batasan")
-        const triggerBorderTreeTopple = (tree: BorderTreeData, nx: number, nz: number, impactSpd: number) => {
-          if (tree.hitAt !== null) return;
-          const len = Math.hypot(nx, nz) || 1;
-          const ux = nx / len;
-          const uz = nz / len;
-          tree.hitAt = clockElapsed;
-          tree.axisX = uz;
-          tree.axisZ = -ux;
-          tree.regrowBurstDone = false;
-          spawnBurst(new THREE.Vector3(tree.x, tree.y + 3.2 * tree.scale, tree.z), '#4ade80', 14);
-          realisticVfx.emitSmoke(new THREE.Vector3(tree.x, tree.y + 0.5, tree.z), '#7c5f42', 4, 1.0, 0.45);
-          cur.audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
-        };
+        const { collideActorWithWorldProps, blastWorldProps } = createWorldPropCollision({
+          borderTrunks,
+          getBorderTrees: () => perimeterTrees.getBorderTrees(),
+          neonPlanks, worldBillboardSmash, adBillboardEntries,
+          countingTowerGroup, birthdayGroup, studioPropSmash,
+          rescueGroup, strandedRig, rescuerRig,
+          triggerBorderTreeTopple, triggerWorldBillboardSmash, triggerAdBillboardSmash, triggerStudioPropSmash,
+        });
 
-        // Helper: trigger smash/launch on neon billboards (floworkos.com / SUBSCRIBE)
-        const triggerWorldBillboardSmash = (key: 'domain' | 'cta', nx: number, nz: number, impactSpd: number) => {
-          if (worldBillboardSmash.has(key)) return;
-          const plankObj = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
-          const accentColor = key === 'domain' ? (cur.brandingSettings?.domainGlowColor || '#00f0ff') : '#ff2bd6';
-          worldBillboardSmash.set(
-            key,
-            createWorldPropSmash(
-              { x: plankObj.position.x, y: plankObj.position.y, z: plankObj.position.z },
-              plankObj.rotation.y,
-              nx,
-              nz,
-              impactSpd,
-              clockElapsed,
-              true,
-            ),
-          );
-          const center = new THREE.Vector3(plankObj.position.x, plankObj.position.y + 5.2, plankObj.position.z);
-          spawnBurst(center, accentColor, 26);
-          realisticVfx.emitSparks(center, 26, 1.6);
-          realisticVfx.emitExplosionPlume(center);
-          weaponFx.spawnWave(new THREE.Vector3(plankObj.position.x, plankObj.position.y + 0.4, plankObj.position.z), 12, 0.55, accentColor);
-          cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
-        };
-
-        // Helper: break off & topple/fall a custom Reklame Bisnis billboard when hit
-        const triggerAdBillboardSmash = (
-          entry: AdBillboardEntry,
-          nx: number,
-          nz: number,
-          impactSpd: number,
-        ) => {
-          if (entry.smash) return;
-          const cfg = cur.adBillboardsConfig;
-          // Protected Sponsor Slot: stay upright and wobble gently so commercial branding stays intact!
-          if (cfg && shouldProtectAdBillboard(entry.rig.item, cfg, activeAdModeKey)) {
-            entry.wobbleTimer = Math.max(entry.wobbleTimer, 0.55);
-            const center = new THREE.Vector3(
-              entry.placement.x,
-              entry.placement.y + entry.rig.collider.boardCenterY,
-              entry.placement.z,
-            );
-            spawnBurst(center, entry.placement.item.frameColor || '#fbbf24', 10);
-            return;
-          }
-          const respawnDelay = cfg?.respawnOnHit ? Math.max(3, cfg.respawnDelaySec || 10) : null;
-          entry.smash = createAdBillboardSmash(
-            { x: entry.placement.x, y: entry.placement.y, z: entry.placement.z },
-            entry.placement.rotationY,
-            nx,
-            nz,
-            impactSpd,
-            clockElapsed,
-            entry.rig.collider.thickness,
-            respawnDelay,
-          );
-          const center = new THREE.Vector3(
-            entry.placement.x,
-            entry.placement.y + entry.rig.collider.boardCenterY,
-            entry.placement.z,
-          );
-          spawnBurst(center, entry.placement.item.frameColor || '#f59e0b', 24);
-          realisticVfx.emitSparks(center, 22, 1.45);
-          realisticVfx.emitSmoke(
-            new THREE.Vector3(entry.placement.x, entry.placement.y + 0.8, entry.placement.z),
-            '#94a3b8',
-            5,
-            1.1,
-            0.55,
-          );
-          cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.42, impactSpd / 15)));
-        };
-
-        // Helper: trigger smash/launch on studio mode props (countingTowerGroup / birthdayGroup)
-        const triggerStudioPropSmash = (key: 'counting_tower' | 'birthday_cake', nx: number, nz: number, impactSpd: number) => {
-          if (studioPropSmash.has(key)) return;
-          const grp = key === 'counting_tower' ? countingTowerGroup : birthdayGroup;
-          if (!grp.visible) return;
-          studioPropSmash.set(
-            key,
-            createWorldPropSmash(
-              { x: grp.position.x, y: grp.position.y, z: grp.position.z },
-              grp.rotation.y,
-              nx,
-              nz,
-              impactSpd,
-              clockElapsed,
-              true,
-            ),
-          );
-          const col = key === 'counting_tower' ? '#38bdf8' : '#f472b6';
-          spawnBurst(new THREE.Vector3(grp.position.x, grp.position.y + 3.0, grp.position.z), col, 22);
-          realisticVfx.emitSparks(grp.position, 18, 1.3);
-          cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.45, impactSpd / 16)));
-        };
-
-        // Helper: carve visible capped crater + scorched soil directly into tanah (terrain)
-        const applyTerrainCraterAt = (x: number, z: number, radius: number, depth: number) => {
-          if (customMapGroup) return;
-          const cr = carveTerrainCrater(cur.terrain, terrainBaseHeights, x, z, radius, depth, 2.6, 2);
-          if (!cr.changed) return;
-          const geo = terrainMesh.geometry as THREE.PlaneGeometry;
-          const posAttr = geo.attributes.position as THREE.BufferAttribute;
-          let colAttr = geo.attributes.color as THREE.BufferAttribute | undefined;
-          const baseCol = new THREE.Color(cur.terrain.groundTint || getPreset(cur.terrain.presetId).groundTint);
-          const soilCol = new THREE.Color('#4b3d30');
-          const res = cur.terrain.res;
-          const padMinX = Math.max(0, cr.minGx - 1);
-          const padMaxX = Math.min(res - 1, cr.maxGx + 1);
-          const padMinZ = Math.max(0, cr.minGz - 1);
-          const padMaxZ = Math.min(res - 1, cr.maxGz + 1);
-          for (let gz = padMinZ; gz <= padMaxZ; gz++) {
-            for (let gx = padMinX; gx <= padMaxX; gx++) {
-              const idx = gz * res + gx;
-              const h = cur.terrain.heights[idx] ?? 0;
-              posAttr.setY(idx, h);
-              if (colAttr) {
-                const pCode = cur.terrain.paint[idx] ?? 0;
-                const src = pCode === 2 ? soilCol : pCode === 0 ? baseCol : (PAINT_COLORS[pCode] ?? baseCol);
-                const shade = Math.max(0.76, Math.min(1.12, 0.96 + h * 0.015));
-                colAttr.setXYZ(idx, src.r * shade, src.g * shade, src.b * shade);
-              }
-            }
-          }
-          posAttr.needsUpdate = true;
-          if (colAttr) colAttr.needsUpdate = true;
-          geo.computeVertexNormals();
-        };
-
-        // Helper: unified solid collision + destruction check against ALL non-rigMap world props
-        const collideActorWithWorldProps = (
-          pos: { x: number; y: number; z: number },
-          actorRadius: number,
-          impactSpd: number,
-          isRoblox: boolean,
-          onPush: (dx: number, dz: number) => void,
-          onHitHeavy: (isBillboardOrTower: boolean) => void,
-        ) => {
-          // 1) Perimeter instanced trees ("pohon batasan")
-          if (borderTrunks.visible) {
-            for (let i = 0; i < borderTrees.length; i++) {
-              const bt = borderTrees[i];
-              if (bt.hitAt !== null) continue;
-              const hit = computeCirclePush(pos, actorRadius, bt, bt.radius);
-              if (!hit.colliding) continue;
-              if (isRoblox || impactSpd > 1.2) {
-                triggerBorderTreeTopple(bt, hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
-                if (!isRoblox) {
-                  onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
-                  onHitHeavy(false);
-                }
-              } else {
-                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
-                onHitHeavy(false);
-              }
-            }
-          }
-          // 2) Neon billboards: floworkos.com & PLEASE LIKE, COMMENT & SUBSCRIBE
-          for (const key of ['domain', 'cta'] as const) {
-            if (worldBillboardSmash.has(key)) continue;
-            const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
-            if (!plank.visible) continue;
-            if (pos.y > plank.position.y + NEON_PLANK_COLLIDER.boardMaxY + 0.2) continue;
-            const hit = testObbCirclePush(
-              pos,
-              actorRadius,
-              plank.position,
-              plank.rotation.y,
-              NEON_PLANK_COLLIDER.halfW,
-              NEON_PLANK_COLLIDER.halfD,
-            );
-            if (!hit.colliding) continue;
-            if (isRoblox || impactSpd > 2.0) {
-              triggerWorldBillboardSmash(key, hit.nx, hit.nz, isRoblox ? 20 : impactSpd);
-              if (!isRoblox) {
-                onPush(-hit.nx * (hit.overlap + 0.1), -hit.nz * (hit.overlap + 0.1));
-                onHitHeavy(true);
-              }
-            } else {
-              onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-              onHitHeavy(false);
-            }
-          }
-          // 2b) Custom Business Ad Billboards (break & fall flat when rammed!)
-          adBillboardEntries.forEach((entry) => {
-            if (entry.smash) return;
-            if (!entry.rig.group.visible) return;
-            if (entry.placement.placementKind === 'road_decal') return;
-            if (pos.y > entry.placement.y + entry.rig.collider.maxY + 0.3) return;
-            // Let vehicles drive cleanly underneath overhead edu arches to hit the target block inside
-            if (entry.placement.overhead) {
-              const dx = pos.x - entry.rig.group.position.x;
-              const dz = pos.z - entry.rig.group.position.z;
-              const cosR = Math.cos(entry.placement.rotationY);
-              const sinR = Math.sin(entry.placement.rotationY);
-              const localX = cosR * dx - sinR * dz;
-              const clearHalfGap = (entry.placement.poleHalfSpan ?? 4.0) - actorRadius * 0.7 - 0.55;
-              if (Math.abs(localX) < clearHalfGap) return;
-            }
-            const hit = testObbCirclePush(
-              pos,
-              actorRadius,
-              entry.rig.group.position,
-              entry.placement.rotationY,
-              entry.rig.collider.halfW,
-              entry.rig.collider.halfD,
-            );
-            if (!hit.colliding) return;
-            if (isRoblox || impactSpd > 1.2) {
-              triggerAdBillboardSmash(entry, hit.nx, hit.nz, isRoblox ? 20 : Math.max(8, impactSpd));
-              if (!isRoblox) {
-                onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-                onHitHeavy(true);
-              }
-            } else {
-              onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
-              onHitHeavy(false);
-            }
-          });
-          // 3) Hardcoded Studio Props (Counting Tower, Birthday Cake, Rescue Trucks)
-          if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
-            const hit = computeCirclePush(pos, actorRadius, countingTowerGroup.position, 2.5);
-            if (hit.colliding) {
-              if (isRoblox || impactSpd > 2.0) {
-                triggerStudioPropSmash('counting_tower', hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
-                if (!isRoblox) {
-                  onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-                  onHitHeavy(true);
-                }
-              } else {
-                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
-              }
-            }
-          }
-          if (birthdayGroup.visible && !studioPropSmash.has('birthday_cake')) {
-            const hit = computeCirclePush(pos, actorRadius, birthdayGroup.position, 3.8);
-            if (hit.colliding) {
-              if (isRoblox || impactSpd > 2.0) {
-                triggerStudioPropSmash('birthday_cake', hit.nx, hit.nz, isRoblox ? 18 : impactSpd);
-                if (!isRoblox) {
-                  onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-                  onHitHeavy(true);
-                }
-              } else {
-                onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
-              }
-            }
-          }
-          if (rescueGroup.visible) {
-            for (const rr of [strandedRig, rescuerRig]) {
-              const hit = computeCirclePush(pos, actorRadius, rr.root.position, 2.1);
-              if (hit.colliding) {
-                onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-                onHitHeavy(false);
-              }
-            }
-          }
-        };
-
-        // Helper: apply blast destruction to ALL non-rigMap world props (boundary trees, billboards, studio props)
-        const blastWorldProps = (origin: { x: number; y: number; z: number }, radius: number, impactSpd: number) => {
-          if (borderTrunks.visible) {
-            for (let i = 0; i < borderTrees.length; i++) {
-              const bt = borderTrees[i];
-              if (bt.hitAt !== null) continue;
-              const d = Math.hypot(bt.x - origin.x, bt.z - origin.z);
-              if (d <= radius + bt.radius) {
-                triggerBorderTreeTopple(bt, bt.x - origin.x, bt.z - origin.z, impactSpd);
-              }
-            }
-          }
-          for (const key of ['domain', 'cta'] as const) {
-            if (worldBillboardSmash.has(key)) continue;
-            const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
-            if (!plank.visible) continue;
-            const hit = testObbCirclePush(
-              origin,
-              radius,
-              plank.position,
-              plank.rotation.y,
-              NEON_PLANK_COLLIDER.halfW,
-              NEON_PLANK_COLLIDER.halfD,
-            );
-            if (hit.colliding) {
-              triggerWorldBillboardSmash(key, -hit.nx, -hit.nz, impactSpd);
-            }
-          }
-          adBillboardEntries.forEach((entry) => {
-            if (entry.smash || !entry.rig.group.visible) return;
-            if (entry.placement.placementKind === 'road_decal') return;
-            const hit = testObbCirclePush(
-              origin,
-              radius,
-              entry.rig.group.position,
-              entry.placement.rotationY,
-              entry.rig.collider.halfW,
-              entry.rig.collider.halfD,
-            );
-            if (hit.colliding) {
-              triggerAdBillboardSmash(entry, -hit.nx, -hit.nz, impactSpd);
-            }
-          });
-          if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
-            const d = Math.hypot(countingTowerGroup.position.x - origin.x, countingTowerGroup.position.z - origin.z);
-            if (d <= radius + 2.5) {
-              triggerStudioPropSmash('counting_tower', countingTowerGroup.position.x - origin.x, countingTowerGroup.position.z - origin.z, impactSpd);
-            }
-          }
-          if (birthdayGroup.visible && !studioPropSmash.has('birthday_cake')) {
-            const d = Math.hypot(birthdayGroup.position.x - origin.x, birthdayGroup.position.z - origin.z);
-            if (d <= radius + 3.8) {
-              triggerStudioPropSmash('birthday_cake', birthdayGroup.position.x - origin.x, birthdayGroup.position.z - origin.z, impactSpd);
-            }
-          }
-        };
-
-        // Helper: launch ANY hit destructible or solid obstacle flying & tumbling outward before respawning
         const triggerSmashLaunch = (
           oid: string,
           nx: number,
@@ -5885,245 +2395,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           impactSpd: number,
           isHeavy: boolean,
           triggerEdu = false,
-        ) => {
-          if (smashFlyMap.has(oid) || brokenSet.has(oid)) return;
-          const entry = rigMap.get(oid);
-          if (!entry) return;
-          const len = Math.hypot(nx, nz) || 1;
-          const ux = nx / len;
-          const uz = nz / len;
-          const launchSpd = isHeavy
-            ? Math.max(7.5, Math.min(18, impactSpd * 0.9))
-            : Math.max(10, Math.min(26, impactSpd * 1.45));
-          const homeY = sampleWorldGround(cur.terrain, objs, entry.meta.position.x, entry.meta.position.z);
-          smashFlyMap.set(oid, {
-            vx: ux * launchSpd + (Math.random() - 0.5) * 3.5,
-            vy: isHeavy ? 8.5 + Math.min(5, impactSpd * 0.25) : 10.5 + Math.min(6, impactSpd * 0.35),
-            vz: uz * launchSpd + (Math.random() - 0.5) * 3.5,
-            yOff: 0.1,
-            spinX: (Math.random() > 0.5 ? 1 : -1) * (isHeavy ? 3.8 : 8.5),
-            spinZ: (Math.random() - 0.5) * (isHeavy ? 3.2 : 7.5),
-            bounces: 0,
-            settleAt: clockElapsed + (isHeavy ? 2.4 : 2.1),
-            homeX: entry.meta.position.x,
-            homeY: Math.max(entry.meta.position.y, homeY),
-            homeZ: entry.meta.position.z,
-            homeRotY: entry.meta.rotationY,
-            homeScale: entry.meta.scale,
-            isHeavy,
-          });
-          spawnBurst(
-            new THREE.Vector3(entry.rig.root.position.x, entry.rig.root.position.y + 1.2, entry.rig.root.position.z),
-            entry.meta.color,
-            isHeavy ? 20 : 14,
+        ) =>
+          triggerSmashLaunchImpl(
+            {
+              rigMap, smashFlyMap, brokenSet,
+              getClockElapsed: () => clockElapsed,
+              getProps: () => propsRef.current,
+              sampleWorldGround, spawnBurst, triggerPartyEffects, realisticVfx,
+            },
+            objs, oid, nx, nz, impactSpd, isHeavy, triggerEdu,
           );
-          const isQuizTargetHit = Boolean(triggerEdu && cur.quizTargetId && oid === cur.quizTargetId);
-          if (isQuizTargetHit) {
-            cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
-            triggerPartyEffects(entry.rig.root.position, true);
-            cur.onQuizHit?.(oid);
-          } else if (triggerEdu && cur.quizTargetId) {
-            cur.audioEngine.playPop();
-          } else if (triggerEdu && entry.meta.assetId === 'letter_block') {
-            const letter = normalizeAlphabetLetter(entry.meta.decalText ?? entry.meta.name);
-            const activeVoiceLang = cur.spelling?.voiceLang ?? 'en';
-            if (cur.phonicsMode) {
-              cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? activeVoiceLang);
-            } else {
-              cur.audioEngine.playLetterVoice(letter, activeVoiceLang);
-            }
-            cur.onLetterHit?.(letter, entry.meta.color);
-            if (letter === 'Z' && cur.runSettings.active && !cur.spelling?.active) {
-              triggerPartyEffects(entry.rig.root.position, true);
-              window.setTimeout(() => {
-                propsRef.current.audioEngine.playQuizSuccessFanfare();
-              }, 1000);
-            }
-          } else if (triggerEdu && entry.meta.assetId === 'number_block') {
-            const num = normalizeNumberValue(entry.meta.decalText ?? entry.meta.name);
-            const activeLang: GlobalLangCode = cur.globalLang ?? (cur.spelling?.voiceLang === 'id' ? 'id' : 'en');
-            cur.audioEngine.playCountPopChime(num);
-            cur.audioEngine.playNumberVoice(num, activeLang, { skipChime: true });
-            cur.onNumberHit?.(num, entry.meta.color);
-          } else if (triggerEdu && entry.meta.assetId === 'shape_block') {
-            const shapeLabel = getShapeLabel(entry.meta.decalText ?? entry.meta.name);
-            const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
-            cur.audioEngine.playShapeVoice(shapeLabel, shapeLang);
-            cur.onShapeHit?.(shapeLabel, entry.meta.color);
-          } else if (triggerEdu && entry.meta.assetId === 'crate') {
-            const shapeLang = cur.globalLang === 'id' || cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
-            cur.audioEngine.playShapeVoice('cube', shapeLang);
-            cur.onShapeHit?.('Cube', entry.meta.color);
-          } else if (isHeavy) {
-            realisticVfx.emitSparks(entry.rig.root.position, 14, 1.15);
-            realisticVfx.emitSmoke(entry.rig.root.position, '#52525b', 4, 1.35, 0.55);
-            cur.audioEngine.playCrash(Math.min(1, Math.max(0.5, impactSpd / 16)));
-            if (impactSpd >= 12) {
-              cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.72 });
-            }
-          } else if (triggerEdu) {
-            cur.audioEngine.playPop();
-          }
-        };
 
-        // Helper: pass-through Color Tunnel / Car Wash repaint
-        const handleColorTunnelPass = (
-          actorEntry: { rig: ModelRig; meta: SceneObject },
-          tunnelEntry: { rig: ModelRig; meta: SceneObject },
-        ) => {
-          // Dedicated PAINT: tunnels are handled by the continuous 3-stage spray/repaint/exit-TTS loop
-          if (parsePaintTunnelSpec(tunnelEntry.meta.decalText)) return;
-          const cdKey = `${actorEntry.meta.id}:${tunnelEntry.meta.id}`;
-          const lastWash = tunnelCooldownMap.get(cdKey) ?? -99;
-          if (clockElapsed - lastWash < 3.6) return;
-          const dist = actorEntry.rig.root.position.distanceTo(tunnelEntry.rig.root.position);
-          if (dist > 4.4 * tunnelEntry.meta.scale) return;
-          tunnelCooldownMap.set(cdKey, clockElapsed);
-          squashMap.set(actorEntry.meta.id, 0.52);
-          const nextCol = pickRandomTunnelColor(actorEntry.meta.color);
-          actorEntry.meta.color = nextCol.hex;
-          updateRigColor(actorEntry.rig, nextCol.hex);
-          const activeLang: GlobalLangCode = cur.globalLang ?? (cur.spelling?.voiceLang === 'id' ? 'id' : 'en');
-          const phrase = formatColoredVehicleName(
-            actorEntry.meta.assetId,
-            actorEntry.meta.name,
-            nextCol.hex,
-            activeLang === 'id' ? 'id' : 'en',
-          );
-          if (actorEntry.meta.isMainVehicle) {
-            cur.audioEngine.playTunnelWashChime();
-            cur.audioEngine.playColoredVehicleVoice(actorEntry.meta.assetId, nextCol.hex, phrase, activeLang);
-            cur.onColorWash?.(actorEntry.meta.id, nextCol.hex, phrase);
-          }
-          triggerPartyEffects(tunnelEntry.rig.root.position, false);
-        };
-
-        // Helper: #23 Color Sorting Garage pass-through check
-        const handleColorGaragePass = (
-          actorEntry: { rig: ModelRig; meta: SceneObject },
-          garageEntry: { rig: ModelRig; meta: SceneObject },
-        ) => {
-          const cdKey = `${actorEntry.meta.id}:${garageEntry.meta.id}`;
-          const lastSort = garageCooldownMap.get(cdKey) ?? -99;
-          if (clockElapsed - lastSort < 3.8) return;
-          const dist = actorEntry.rig.root.position.distanceTo(garageEntry.rig.root.position);
-          if (dist > 4.8 * garageEntry.meta.scale) return;
-          garageCooldownMap.set(cdKey, clockElapsed);
-          squashMap.set(actorEntry.meta.id, 0.6);
-          const { matched, colorKey } = checkColorSortMatch(garageEntry.meta.color, actorEntry.meta.color);
-          const activeLang: GlobalLangCode = cur.globalLang ?? 'en';
-          const langDef = GLOBAL_LANGUAGES[activeLang];
-          const colorLabel = langDef.colorNames[colorKey] ?? colorKey;
-          const phrase = matched
-            ? langDef.garageSortTemplate(colorLabel)
-            : `${colorLabel}!`;
-          if (actorEntry.meta.isMainVehicle) {
-            if (matched) {
-              cur.audioEngine.playGarageSuccessChime();
-              triggerPartyEffects(garageEntry.rig.root.position, true);
-            } else {
-              cur.audioEngine.playPop();
-            }
-            cur.audioEngine.playGarageSortVoice(colorKey, matched, phrase, activeLang);
-            cur.onGarageSort?.(colorKey, matched, phrase);
-          }
-        };
-
-        // Helper: Physics Playground interactions (Wobble Bridge, Swing Gate, Trampoline, Foam Car Wash, Domino Chain)
-        const triggerDominoHit = (
-          domEntry: { rig: ModelRig; meta: SceneObject },
-          dir: 1 | -1,
-          chainStep: number,
-        ) => {
-          if (dominoFallMap.has(domEntry.meta.id)) return;
-          dominoFallMap.set(domEntry.meta.id, {
-            hitAt: clockElapsed,
-            dir,
-            chainStep,
-            nextTriggered: false,
-          });
-          cur.audioEngine.playDominoClack(chainStep);
-          spawnBurst(domEntry.rig.root.position, domEntry.meta.color, 6);
-          if (chainStep === 0) {
-            cur.onPlaygroundEvent?.('DOMINO', `DOMINO ${domEntry.meta.decalText || '!'}`, domEntry.meta.color);
-          }
-        };
-
-        const handlePlaygroundInteraction = (
-          actorEntry: { rig: ModelRig; meta: SceneObject },
-          otherEntry: { rig: ModelRig; meta: SceneObject },
-          actorSpeed: number,
-        ): boolean => {
-          const aid = actorEntry.meta.id;
-          const oid = otherEntry.meta.id;
-          const assetId = otherEntry.meta.assetId;
-          const dist = actorEntry.rig.root.position.distanceTo(otherEntry.rig.root.position);
-
-          if (assetId === 'wobble_bridge') {
-            if (dist < 6.2 * otherEntry.meta.scale) {
-              const prev = wobbleBridgeMap.get(oid);
-              if (!prev || clockElapsed - prev.hitAt > 0.45) {
-                wobbleBridgeMap.set(oid, {
-                  hitAt: clockElapsed,
-                  intensity: Math.max(0.65, Math.min(1.6, Math.abs(actorSpeed) / 11)),
-                });
-              }
-            }
-            return true;
-          }
-          if (assetId === 'swing_gate') {
-            if (dist < 3.8 * otherEntry.meta.scale) {
-              const prev = swingGateMap.get(oid);
-              if (!prev || clockElapsed >= prev.cooldownUntil) {
-                // Determine push direction relative to gate local forward (-Z)
-                const fwdX = -Math.sin(actorEntry.rig.root.rotation.y);
-                const fwdZ = -Math.cos(actorEntry.rig.root.rotation.y);
-                const gateFwdX = -Math.sin(otherEntry.rig.root.rotation.y);
-                const gateFwdZ = -Math.cos(otherEntry.rig.root.rotation.y);
-                const sign = fwdX * gateFwdX + fwdZ * gateFwdZ >= 0 ? 1 : -1;
-                swingGateMap.set(oid, {
-                  angle: prev?.angle ?? 0,
-                  vel: sign * Math.max(7.5, Math.min(14, Math.abs(actorSpeed) * 0.9)),
-                  cooldownUntil: clockElapsed + 1.1,
-                });
-                cur.audioEngine.playSwingGateWhoosh();
-                spawnBurst(otherEntry.rig.root.position, '#ec4899', 8);
-                cur.onPlaygroundEvent?.('GATE', 'SWING GATE!', '#ec4899');
-              }
-            }
-            return true;
-          }
-          if (assetId === 'trampoline') {
-            const cdKey = `${aid}:${oid}`;
-            const lastJump = trampolineCooldownMap.get(cdKey) ?? -99;
-            if (dist < 3.0 * otherEntry.meta.scale && clockElapsed - lastJump > 1.25) {
-              trampolineCooldownMap.set(cdKey, clockElapsed);
-              trampolineBounceMap.set(oid, clockElapsed);
-              actorAirHopMap.set(aid, { vy: 15.5, yOff: Math.max(0.15, actorAirHopMap.get(aid)?.yOff ?? 0) });
-              squashMap.set(aid, 0.72);
-              cur.audioEngine.playTrampolineBoing();
-              spawnBurst(otherEntry.rig.root.position, '#facc15', 14);
-              cur.onPlaygroundEvent?.('BOING', 'BOING! JUMP!', '#22c55e');
-            }
-            return true;
-          }
-          if (assetId === 'foam_car_wash') {
-            // Handled continuously by the automatic 3-stage soap -> spray rinse -> clean & extinguish loop
-            return true;
-          }
-          if (assetId === 'domino_block') {
-            if (!dominoFallMap.has(oid) && dist < 2.5 * otherEntry.meta.scale) {
-              const fwdX = -Math.sin(actorEntry.rig.root.rotation.y);
-              const fwdZ = -Math.cos(actorEntry.rig.root.rotation.y);
-              const domFwdX = -Math.sin(otherEntry.rig.root.rotation.y);
-              const domFwdZ = -Math.cos(otherEntry.rig.root.rotation.y);
-              const dir: 1 | -1 = fwdX * domFwdX + fwdZ * domFwdZ >= 0 ? 1 : -1;
-              triggerDominoHit(otherEntry, dir, 0);
-            }
-            return true;
-          }
-          return false;
-        };
+        const {
+          handleColorTunnelPass,
+          handleColorGaragePass,
+          triggerDominoHit,
+          handlePlaygroundInteraction,
+        } = createPlaygroundTriggers({
+          tunnelCooldownMap, garageCooldownMap, trampolineCooldownMap,
+          wobbleBridgeMap, swingGateMap, trampolineBounceMap,
+          actorAirHopMap, dominoFallMap, squashMap,
+          getClockElapsed: () => clockElapsed,
+          getProps: () => propsRef.current,
+          spawnBurst, triggerPartyEffects,
+        });
 
         // Auto-Reset smashed objects after configured interval (active by default so live streams stay endless)
         const live = cur.liveSettings;
@@ -7266,100 +3561,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         const primaryVehicleId =
           cur.objects.find((o) => o.isMainVehicle)?.id ?? null;
 
-        // Autonomous traffic & fire damage helper
         const applyVehicleFireDamage = (vid: string, deltaDmg: number) => {
-          const entry = rigMap.get(vid);
-          if (!entry || (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'aircraft')) return;
-          const { next, justCaughtFire, justExploded } = applyDamageTick(
-            fireStateMap.get(vid),
-            deltaDmg,
-            clockElapsed,
+          const fcState = { scorchIdx, debrisIdx, lastCrashSpot, shockwaveTimer, cameraShake, slowMoState };
+          applyVehicleFireDamageTick(
+            {
+              rigMap, dynMap, fireStateMap, damageMap, actorAirHopMap,
+              scorchPool, debrisPool, shockwaveMesh, camera, realisticVfx,
+              sampleWorldGround,
+              getClockElapsed: () => clockElapsed,
+              getProps: () => propsRef.current,
+            },
+            fcState, objs, primaryVehicleId, vid, deltaDmg,
           );
-          fireStateMap.set(vid, next);
-          damageMap.set(vid, next.damage);
-
-          if (justCaughtFire) {
-            realisticVfx.emitFlame(entry.rig.root.position, 1.35, 1.1);
-            realisticVfx.emitSmoke(entry.rig.root.position, '#272b33', 4, 1.2, 0.65);
-            realisticVfx.emitSparks(entry.rig.root.position, 12, 1.0);
-            const sc = scorchPool[scorchIdx++ % scorchPool.length];
-            const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-            sc.mesh.position.set(entry.rig.root.position.x, gy + 0.06, entry.rig.root.position.z);
-            sc.mesh.scale.setScalar(0.95);
-            sc.mesh.visible = true;
-            sc.mat.opacity = 0.72;
-            sc.life = 16;
-            lastCrashSpot = { x: entry.rig.root.position.x, z: entry.rig.root.position.z, at: clockElapsed };
-            cur.audioEngine.playFireCrackle();
-            if (!cur.battleSettings?.active) {
-              cur.onPlaygroundEvent?.('fire', `${entry.meta.name} TERBAKAR!`, '#f97316');
-            }
-          }
-          if (justExploded) {
-            // Cinematic volumetric fireball + billowing dark soot + hot spark shower + debris + shockwave + slow-mo!
-            realisticVfx.emitExplosionPlume(entry.rig.root.position);
-            spawnCrashDebris(entry.rig.root.position, 10, entry.meta.color);
-            const sc = scorchPool[scorchIdx++ % scorchPool.length];
-            const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-            sc.mesh.position.set(entry.rig.root.position.x, gy + 0.06, entry.rig.root.position.z);
-            sc.mesh.scale.setScalar(1.45);
-            sc.mesh.visible = true;
-            sc.mat.opacity = 0.72;
-            sc.life = 18;
-            lastCrashSpot = { x: entry.rig.root.position.x, z: entry.rig.root.position.z, at: clockElapsed };
-            shockwaveMesh.position.set(
-              entry.rig.root.position.x,
-              entry.rig.root.position.y + 0.45,
-              entry.rig.root.position.z,
-            );
-            shockwaveMesh.scale.setScalar(0.8);
-            shockwaveMesh.visible = true;
-            shockwaveTimer = 0.72;
-            updateRigColor(entry.rig, '#2b2d30');
-            actorAirHopMap.set(vid, { vy: 8.6, yOff: 0.2 });
-            if (shouldTriggerCameraShake([vid], primaryVehicleId)) {
-              cameraShake = Math.max(cameraShake, 0.85);
-              if (cur.runSettings.crashSlowMo ?? true) {
-                slowMoState = triggerSlowMo(entry.rig.root.position, 1.35);
-              }
-            }
-            const expDist = camera.position.distanceTo(entry.rig.root.position);
-            if (expDist < 85) {
-              cur.audioEngine.playExplosion(0.8, {
-                priority: expDist < 28,
-                distanceScale: Math.max(0.12, 1 - expDist / 90),
-              });
-            }
-            if (!cur.battleSettings?.active) {
-              cur.onPlaygroundEvent?.('boom', `BOOM! ${entry.meta.name}!`, '#ef4444');
-            }
-            const ds = dynMap.get(vid);
-            if (ds) ds.speed *= 0.15;
-          }
+          scorchIdx = fcState.scorchIdx;
+          debrisIdx = fcState.debrisIdx;
+          lastCrashSpot = fcState.lastCrashSpot;
+          shockwaveTimer = fcState.shockwaveTimer;
+          cameraShake = fcState.cameraShake;
+          slowMoState = fcState.slowMoState;
         };
 
         const spawnCrashDebris = (pos: THREE.Vector3, count: number, colorHex: string) => {
-          for (let i = 0; i < count; i++) {
-            const d = debrisPool[debrisIdx++ % debrisPool.length];
-            d.mesh.position.set(
-              pos.x + (Math.random() - 0.5) * 1.4,
-              pos.y + 0.9 + Math.random() * 0.8,
-              pos.z + (Math.random() - 0.5) * 1.4,
-            );
-            d.vel.set(
-              (Math.random() - 0.5) * 14,
-              6 + Math.random() * 9,
-              (Math.random() - 0.5) * 14,
-            );
-            d.spin.set(
-              (Math.random() - 0.5) * 12,
-              (Math.random() - 0.5) * 12,
-              (Math.random() - 0.5) * 12,
-            );
-            d.mat.color.set(i % 2 === 0 ? colorHex : '#1f2937');
-            d.life = 2.6 + Math.random() * 1.4;
-            d.mesh.visible = true;
-          }
+          const dState = { debrisIdx };
+          spawnCrashDebrisPool(debrisPool, dState, pos, count, colorHex);
+          debrisIdx = dState.debrisIdx;
         };
 
         // Animate ocean waves, drifting cloud deck, and Primary/Secondary role halo rings
@@ -10295,8 +6520,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 }
               }
               const ny = sampleWorldGround(cur.terrain, objs, nx, nz);
-              const wantCharJump = (pendingSpaceJump || keys.has('Space')) && manualLeapY <= 0.01;
-              pendingSpaceJump = false;
+              const wantCharJump = (keyboardCtrl.consumePendingSpaceJump() || keys.has('Space')) && manualLeapY <= 0.01;
               const charJump = stepGroundJump(
                 Math.max(ny, ds.position.y - (manualLeapY > 0 ? manualLeapY : 0)),
                 ny,
@@ -10357,8 +6581,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 waterMesh.visible &&
                 nyRaw < activeBiomeWaterBaseY;
               const targetGroundY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : nyRaw;
-              const wantVehJump = pendingSpaceJump || keys.has('Space');
-              pendingSpaceJump = false;
+              const wantVehJump = keyboardCtrl.consumePendingSpaceJump() || keys.has('Space');
               const vehJump = stepGroundJump(
                 ds.position.y,
                 targetGroundY,
@@ -10978,9 +7201,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         if (spellingActiveNow && spellingFocusEntry) {
           controls.enabled = false;
           _frameAdZoomBlocked = true;
-          const isShortFrame =
-            cur.recordAspect === '9:16' ||
-            (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16');
+          const isShortFrame = cur.recordAspect === '9:16' || isShortRecording();
           const fp = spellingFocusEntry.rig.root.position;
           const fry = spellingFocusEntry.rig.root.rotation.y;
           _fwd.set(-Math.sin(fry), 0, -Math.cos(fry));
@@ -11083,9 +7304,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           camera.lookAt(spellingCamLook);
         } else if (battleActiveNow && battleHeroEntry && cur.cameraMode !== 'orbit') {
           controls.enabled = false;
-          const isShortFrame =
-            cur.recordAspect === '9:16' ||
-            (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16');
+          const isShortFrame = cur.recordAspect === '9:16' || isShortRecording();
           const fp = battleHeroEntry.rig.root.position;
           const fry = battleHeroEntry.rig.root.rotation.y;
           _fwd.set(-Math.sin(fry), 0, -Math.cos(fry));
@@ -11319,9 +7538,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               _camDesired.set(fp.x + _fwd.x * 14 + _right.x * 3.5, fp.y + 2.4, fp.z + _fwd.z * 14 + _right.z * 3.5);
               _lookTarget.set(fp.x, fp.y + 1.4, fp.z);
             }
-            const isShortLive =
-              cur.recordAspect === '9:16' ||
-              (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16');
+            const isShortLive = cur.recordAspect === '9:16' || isShortRecording();
             if (isShortLive) {
               _lookTarget.set(fp.x, fp.y + 1.6, fp.z);
               if (shot === 'wide_scenic') {
@@ -11339,9 +7556,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         } else if (cur.mode === 'play' && activeEntry) {
           sniperSightLine.visible = false;
           // Camera tracking in Play mode
-          const isShortPlay =
-            cur.recordAspect === '9:16' ||
-            (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16');
+          const isShortPlay = cur.recordAspect === '9:16' || isShortRecording();
           const p = activeEntry.rig.root.position;
           const ry = activeEntry.rig.root.rotation.y;
           _fwd.set(-Math.sin(ry), 0, -Math.cos(ry));
@@ -11489,7 +7704,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             topFogBoosted = false;
           }
           // Editor mode camera orbit
-          controls.enabled = !isDraggingObj && !isBrushing;
+          controls.enabled = !pointerCtrl.isDraggingObject() && !pointerCtrl.isBrushingTerrain();
           if (controls.enabled) controls.update();
         }
 
@@ -11549,10 +7764,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (adZoomState.phase === 'zooming' && adZoomState.blend > 0.001 && adZoomFocusPos) {
             const targetCand = adZoomCandidates.find((c) => c.instanceId === adZoomState.targetInstanceId);
             if (targetCand) {
-              const isShortZoom = Boolean(
-                cur.recordAspect === '9:16' ||
-                  (mediaRecorder && mediaRecorder.state === 'recording' && recordAspect === '9:16'),
-              );
+              const isShortZoom = Boolean(cur.recordAspect === '9:16' || isShortRecording());
               const zoomPose = computeAdBillboardZoomCamera(targetCand, adZoomFocusPos, camera.fov, isShortZoom);
               const groundFloor =
                 sampleWorldGround(cur.terrain, objs, zoomPose.camPos.x, zoomPose.camPos.z) + 1.8;
@@ -11574,279 +7786,28 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
-        // Update dynamic physics balls (centered pivot = NEVER sinks underground + bouncy long roll!)
-        ballVelMap.forEach((vel, bid) => {
-          const entry = rigMap.get(bid);
-          if (!entry) return;
-          entry.rig.root.position.x = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.x + vel.vx * dt));
-          entry.rig.root.position.z = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.z + vel.vz * dt));
-          vel.vy -= 21 * dt;
-          vel.yOff += vel.vy * dt;
-          if (vel.yOff < 0) {
-            vel.yOff = 0;
-            if (Math.abs(vel.vy) > 1.8) {
-              vel.vy = -vel.vy * 0.64;
-            } else {
-              vel.vy = 0;
-            }
-          }
-          const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-          entry.rig.root.position.y = gy + vel.yOff;
-          // Roll ball around its own center (bodyGroup.position.y = 1.0 in models.ts)
-          entry.rig.bodyGroup.rotation.x += (vel.vz * dt) / Math.max(0.4, entry.meta.scale);
-          entry.rig.bodyGroup.rotation.z -= (vel.vx * dt) / Math.max(0.4, entry.meta.scale);
-          entry.shadowDisc.position.set(entry.rig.root.position.x, gy + 0.04, entry.rig.root.position.z);
-          vel.vx *= Math.max(0, 1 - dt * 0.72);
-          vel.vz *= Math.max(0, 1 - dt * 0.72);
-          if (Math.hypot(vel.vx, vel.vz) < 0.08 && vel.yOff === 0 && Math.abs(vel.vy) < 0.1) {
-            ballVelMap.delete(bid);
-          }
-        });
+        stepSmashedPropsAndTrees(
+          {
+            rigMap, ballVelMap, smashFlyMap, brokenHomeMap, brokenSet, brokenAtMap,
+            treeToppleMap, worldBillboardSmash, studioPropSmash, adBillboardEntries,
+            neonPlanks, countingTowerGroup, birthdayGroup, borderTrunks, borderCrowns,
+            getBorderTrees: () => perimeterTrees.getBorderTrees(),
+            isBorderDirty: () => perimeterTrees.isDirty(),
+            clearBorderDirty: () => perimeterTrees.clearDirty(),
+            applyBorderTreeInstance,
+            sampleWorldGround,
+            spawnBurst,
+            onPlayPop: () => cur.audioEngine.playPop(),
+          },
+          cur.terrain, objs, boundsHalf, dt, clockElapsed,
+          activeModeProfile.id === 'edu_counting_drop',
+          Boolean(cur.birthdaySettings?.active),
+        );
 
-        // Update flying/tumbling smashed objects (crates, cones, barriers, lamps, rocks, houses, barns)
-        smashFlyMap.forEach((info, sid) => {
-          const entry = rigMap.get(sid);
-          if (!entry) {
-            smashFlyMap.delete(sid);
-            return;
-          }
-          entry.rig.root.position.x = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.x + info.vx * dt));
-          entry.rig.root.position.z = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.z + info.vz * dt));
-          info.vy -= 24 * dt;
-          info.yOff += info.vy * dt;
-          if (info.yOff < 0) {
-            info.yOff = 0;
-            if (Math.abs(info.vy) > 2.2) {
-              info.vy = -info.vy * (info.isHeavy ? 0.36 : 0.48);
-              info.vx *= 0.68;
-              info.vz *= 0.68;
-              info.spinX *= 0.6;
-              info.spinZ *= 0.6;
-              if (info.bounces < 2) {
-                info.bounces += 1;
-                spawnBurst(entry.rig.root.position, entry.meta.color, 6);
-              }
-            } else {
-              info.vy = 0;
-            }
-          }
-          const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-          entry.rig.root.position.y = gy + info.yOff;
-          entry.rig.bodyGroup.rotation.x += info.spinX * dt;
-          entry.rig.bodyGroup.rotation.z += info.spinZ * dt;
-          entry.shadowDisc.position.set(entry.rig.root.position.x, gy + 0.04, entry.rig.root.position.z);
-          if (clockElapsed >= info.settleAt) {
-            spawnBurst(entry.rig.root.position, entry.meta.color, 12);
-            entry.rig.root.visible = false;
-            entry.shadowDisc.visible = false;
-            brokenHomeMap.set(sid, {
-              x: info.homeX,
-              y: info.homeY,
-              z: info.homeZ,
-              rotY: info.homeRotY,
-              scale: info.homeScale,
-            });
-            brokenSet.add(sid);
-            brokenAtMap.set(sid, clockElapsed);
-            smashFlyMap.delete(sid);
-          }
-        });
-
-        // Update toppling trees -> lie fallen -> shrink -> sprout & regrow upright!
-        treeToppleMap.forEach((info, tid) => {
-          const entry = rigMap.get(tid);
-          if (!entry) {
-            treeToppleMap.delete(tid);
-            return;
-          }
-          const st = computeTreeToppleState(clockElapsed - info.hitAt, 0.75, 7.0, 1.4);
-          if (st.phase === 'standing') {
-            entry.rig.root.rotation.set(0, entry.meta.rotationY, 0);
-            entry.rig.root.scale.setScalar(info.homeScale);
-            entry.rig.bodyGroup.rotation.set(0, 0, 0);
-            treeToppleMap.delete(tid);
-            return;
-          }
-          if (st.phase === 'regrowing' && !info.regrowBurstDone) {
-            info.regrowBurstDone = true;
-            spawnBurst(entry.rig.root.position, '#4ade80', 10);
-            cur.audioEngine.playPop();
-          }
-          entry.rig.root.scale.setScalar(info.homeScale * st.scale);
-          entry.rig.bodyGroup.rotation.set(info.axisX * st.tiltRad, 0, info.axisZ * st.tiltRad);
-        });
-
-        // Animate toppling & regrowing instanced perimeter trees ("pohon batasan")
-        for (let i = 0; i < borderTrees.length; i++) {
-          const bt = borderTrees[i];
-          if (bt.hitAt === null) continue;
-          const pose = getBorderTreePose(bt, clockElapsed);
-          if (pose.phase === 'standing') {
-            bt.hitAt = null;
-            bt.regrowBurstDone = false;
-            applyBorderTreeInstance(bt, clockElapsed);
-          } else {
-            if (pose.phase === 'regrowing' && !bt.regrowBurstDone) {
-              bt.regrowBurstDone = true;
-              spawnBurst(new THREE.Vector3(bt.x, bt.y + 1.5, bt.z), '#4ade80', 8);
-            }
-            applyBorderTreeInstance(bt, clockElapsed);
-          }
-        }
-        if (borderTreeDirty) {
-          borderTrunks.instanceMatrix.needsUpdate = true;
-          borderCrowns.instanceMatrix.needsUpdate = true;
-          borderTreeDirty = false;
-        }
-
-        // Animate flying/tumbling/respawning neon billboards (floworkos.com & SUBSCRIBE)
-        for (const key of ['domain', 'cta'] as const) {
-          const ws = worldBillboardSmash.get(key);
-          if (!ws) continue;
-          const plankObj = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
-          const gy = sampleWorldGround(cur.terrain, objs, ws.x, ws.z);
-          const status = stepWorldPropSmash(ws, dt, gy, boundsHalf, clockElapsed);
-          if (status === 'flying') {
-            plankObj.position.set(ws.x, ws.y, ws.z);
-            plankObj.rotation.set(ws.rotX, ws.rotY, ws.rotZ);
-          } else if (status === 'hidden') {
-            if (plankObj.visible) {
-              spawnBurst(new THREE.Vector3(ws.x, ws.y + 3.0, ws.z), key === 'domain' ? '#00f0ff' : '#ff2bd6', 16);
-              plankObj.visible = false;
-            }
-          } else if (status === 'respawned') {
-            plankObj.position.set(ws.homeX, ws.homeY, ws.homeZ);
-            plankObj.rotation.set(0, ws.homeRotY, 0);
-            plankObj.visible = true;
-            spawnBurst(new THREE.Vector3(ws.homeX, ws.homeY + 4.5, ws.homeZ), '#fef08a', 14);
-            worldBillboardSmash.delete(key);
-          }
-        }
-
-        // Animate toppling/falling custom Reklame Bisnis billboards (or protective sponsor wobble!)
-        adBillboardEntries.forEach((entry) => {
-          const s = entry.smash;
-          if (!s) {
-            if (entry.wobbleTimer > 0) {
-              entry.wobbleTimer = Math.max(0, entry.wobbleTimer - dt);
-              const env = entry.wobbleTimer / 0.55;
-              const shake = Math.sin(clockElapsed * 28) * 0.08 * env;
-              entry.rig.group.rotation.set(shake, entry.placement.rotationY, shake * 0.5);
-              if (entry.wobbleTimer === 0) {
-                entry.rig.group.rotation.set(0, entry.placement.rotationY, 0);
-              }
-            }
-            return;
-          }
-          const gy = sampleWorldGround(cur.terrain, objs, s.x, s.z);
-          const status = stepAdBillboardSmash(s, dt, gy, boundsHalf, clockElapsed);
-          if (status === 'falling' || status === 'fallen') {
-            entry.rig.group.position.set(s.x, s.y, s.z);
-            entry.rig.group.rotation.set(s.tiltRad, s.homeRotY, s.rollRad);
-          } else if (status === 'respawned') {
-            entry.smash = null;
-            entry.rig.group.position.set(s.homeX, s.homeY, s.homeZ);
-            entry.rig.group.rotation.set(0, s.homeRotY, 0);
-            spawnBurst(
-              new THREE.Vector3(s.homeX, s.homeY + entry.rig.collider.boardCenterY, s.homeZ),
-              entry.placement.item.frameColor || '#f59e0b',
-              12,
-            );
-          }
-        });
-
-        // IAB / MRC Proof of Play viewability sampler (~4Hz, zero React setState inside RAF)
-        if (adBillboardEntries.size > 0 && clockElapsed - lastProofSampleAt >= 0.25) {
-          const sampleDt = lastProofSampleAt < 0 ? 0.25 : Math.min(0.6, clockElapsed - lastProofSampleAt);
-          lastProofSampleAt = clockElapsed;
-          const mapId = cur.terrain.customMapName || cur.terrain.presetId || 'map';
-          const clipHalfX =
-            activeAdVideoFormat === '9:16' ? computeShortsNdcClipHalfX(camera.aspect || 16 / 9) : 1;
-          adBillboardEntries.forEach((entry) => {
-            if (!entry.rig.group.visible || entry.smash) return;
-            const col = entry.rig.collider;
-            const cx = entry.placement.x;
-            const cy = entry.placement.y + col.boardCenterY;
-            const cz = entry.placement.z;
-            const distSq = camera.position.distanceToSquared(_proofCorner.set(cx, cy, cz));
-            if (distSq > 165 * 165) return;
-            const ry = entry.placement.rotationY;
-            const hw = col.boardW * 0.5;
-            const hh = col.boardH * 0.5;
-            const cosR = Math.cos(ry);
-            const sinR = Math.sin(ry);
-            let minX = Infinity;
-            let maxX = -Infinity;
-            let minY = Infinity;
-            let maxY = -Infinity;
-            let anyInFront = false;
-            if (entry.placement.placementKind === 'road_decal') {
-              for (const sx of [-1, 1]) {
-                for (const sz of [-1, 1]) {
-                  const lx = sx * hw;
-                  const lz = sz * hh;
-                  _proofCorner.set(cx + cosR * lx + sinR * lz, entry.placement.y + 0.085, cz - sinR * lx + cosR * lz);
-                  _proofCorner.project(camera);
-                  if (_proofCorner.z >= -1 && _proofCorner.z <= 1) anyInFront = true;
-                  if (_proofCorner.x < minX) minX = _proofCorner.x;
-                  if (_proofCorner.x > maxX) maxX = _proofCorner.x;
-                  if (_proofCorner.y < minY) minY = _proofCorner.y;
-                  if (_proofCorner.y > maxY) maxY = _proofCorner.y;
-                }
-              }
-            } else {
-              for (const sx of [-1, 1]) {
-                for (const sy of [-1, 1]) {
-                  _proofCorner.set(cx + cosR * sx * hw, cy + sy * hh, cz - sinR * sx * hw);
-                  _proofCorner.project(camera);
-                  if (_proofCorner.z >= -1 && _proofCorner.z <= 1) anyInFront = true;
-                  if (_proofCorner.x < minX) minX = _proofCorner.x;
-                  if (_proofCorner.x > maxX) maxX = _proofCorner.x;
-                  if (_proofCorner.y < minY) minY = _proofCorner.y;
-                  if (_proofCorner.y > maxY) maxY = _proofCorner.y;
-                }
-              }
-            }
-            const cov = computeProjectedCoverageRatio(minX, maxX, minY, maxY, !anyInFront, clipHalfX);
-            if (cov > 0) {
-              recordVisibilitySample(proofStore, {
-                instanceId: entry.placement.instanceId,
-                campaignId: entry.placement.item.campaignId || entry.placement.item.id,
-                label: entry.placement.item.text || entry.placement.item.mediaName || 'Reklame',
-                mode: activeAdModeKey,
-                mapId,
-                coverageRatio: cov,
-                dtSec: sampleDt,
-              });
-              proofDirty = true;
-            }
-          });
-          if (proofDirty && clockElapsed - lastProofSaveAt >= 4.0) {
-            saveProofOfPlayEntries(proofStore.entries);
-            lastProofSaveAt = clockElapsed;
-            proofDirty = false;
-          }
-        }
-
-        // Animate flying/tumbling/respawning hardcoded studio props (countingTowerGroup & birthdayGroup)
-        for (const key of ['counting_tower', 'birthday_cake'] as const) {
-          const ws = studioPropSmash.get(key);
-          if (!ws) continue;
-          const grp = key === 'counting_tower' ? countingTowerGroup : birthdayGroup;
-          const gy = sampleWorldGround(cur.terrain, objs, ws.x, ws.z);
-          const status = stepWorldPropSmash(ws, dt, gy, boundsHalf, clockElapsed);
-          if (status === 'flying') {
-            grp.position.set(ws.x, ws.y, ws.z);
-            grp.rotation.set(ws.rotX, ws.rotY, ws.rotZ);
-          } else if (status === 'hidden') {
-            grp.visible = false;
-          } else if (status === 'respawned') {
-            grp.position.set(ws.homeX, ws.homeY, ws.homeZ);
-            grp.rotation.set(0, ws.homeRotY, 0);
-            grp.visible = key === 'counting_tower' ? activeModeProfile.id === 'edu_counting_drop' : Boolean(cur.birthdaySettings?.active);
-            studioPropSmash.delete(key);
-          }
-        }
+        stepAdProofOfPlaySampler(
+          adBillboardEntries, camera, cur.terrain, activeAdModeKey,
+          activeAdVideoFormat, proofStore, _proofCorner, adProofState, clockElapsed,
+        );
 
         // Update Physics Playground objects (Wobble Bridge, Swing Gate, Trampoline, Foam Car Wash, Domino Chain)
         actorAirHopMap.forEach((hop, aid) => {
@@ -12306,6 +8267,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           // Also check projectile hits against perimeter trees, neon billboards (floworkos.com / SUBSCRIBE) & studio props
           let hitWorldProp = false;
           if (!hitObjId && borderTrunks.visible) {
+            const borderTrees = perimeterTrees.getBorderTrees();
             for (let i = 0; i < borderTrees.length; i++) {
               const bt = borderTrees[i];
               if (bt.hitAt !== null) continue;
@@ -13220,129 +9182,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cameraShake = 0;
         }
 
-        // Update Multi-Layer Ghost Replays
-        if (cur.recordedLayers.length > 0 && cur.mode === 'play') {
-          layerReplayElapsed += dt;
-          const keepGhosts = new Set(cur.recordedLayers.map((l) => l.id));
-          ghostRigs.forEach((g, gid) => {
-            if (!keepGhosts.has(gid)) {
-              ghostsGroup.remove(g.root);
-              ghostRigs.delete(gid);
-            }
-          });
-          for (const layer of cur.recordedLayers) {
-            let g = ghostRigs.get(layer.id);
-            if (!g) {
-              const dummyMeta: SceneObject = {
-                id: layer.id,
-                name: layer.name,
-                assetId: layer.assetId,
-                category: 'kendaraan',
-                interaction: 'vehicle',
-                position: { x: 0, y: 0, z: 0 },
-                rotationY: 0,
-                scale: 1,
-                color: layer.color,
-                visible: true,
-                waypoints: [],
-                halfExtents: { x: 1, y: 1, z: 2 },
-                mass: 1000,
-                maxSpeed: 20,
-              };
-              g = buildSceneObjectRig(dummyMeta);
-              g.root.traverse((c) => {
-                if ((c as THREE.Mesh).isMesh) {
-                  const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial;
-                  if (m && 'transparent' in m) {
-                    const cloned = m.clone();
-                    cloned.transparent = true;
-                    cloned.opacity = 0.58;
-                    (c as THREE.Mesh).material = cloned;
-                  }
-                }
-              });
-              ghostsGroup.add(g.root);
-              ghostRigs.set(layer.id, g);
-            }
-            const sample = sampleRecordedLayer(layer.frames, layerReplayElapsed, true);
-            if (sample) {
-              g.root.position.set(sample.x, sample.y, sample.z);
-              g.root.rotation.y = sample.rotY;
-              g.bodyGroup.rotation.set(sample.pitch, 0, sample.roll);
-              g.wheels.forEach((w) => { w.rotation.x -= (sample.speed * dt) / 0.48; });
-            }
-          }
-        } else if (ghostRigs.size > 0) {
-          ghostRigs.forEach((g) => ghostsGroup.remove(g.root));
-          ghostRigs.clear();
-          layerReplayElapsed = 0;
-        }
-
-        // Update particles
-        for (const p of particles) {
-          if (!p.mesh.visible) continue;
-          p.life += dt;
-          if (p.life >= p.maxLife) {
-            p.mesh.visible = false;
-            continue;
-          }
-          p.vel.y -= 18 * dt;
-          p.mesh.position.addScaledVector(p.vel, dt);
-          p.mesh.rotation.x += 5 * dt;
-          p.mesh.rotation.y += 4 * dt;
-          const s = 1 - p.life / p.maxLife;
-          p.mesh.scale.setScalar(Math.max(0.05, s));
-        }
-
-        // Update #14 floating soap bubbles
-        for (const b of bubbles) {
-          if (!b.mesh.visible) continue;
-          b.life += dt;
-          if (b.life >= b.maxLife) {
-            b.mesh.visible = false;
-            continue;
-          }
-          b.mesh.position.y += b.vy * dt;
-          b.mesh.position.x += (b.driftX + Math.sin(clockElapsed * 2.2 + b.phase) * 0.6) * dt;
-          b.mesh.position.z += (b.driftZ + Math.cos(clockElapsed * 1.9 + b.phase) * 0.6) * dt;
-          const fade = b.life > b.maxLife - 0.5 ? (b.maxLife - b.life) / 0.5 : 1;
-          (b.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.55 * fade);
-        }
-
-        // Update #14 Sky Rainbow Arch fade in/out
-        if (partyRainbowTimer > 0) {
-          partyRainbowTimer = Math.max(0, partyRainbowTimer - dt);
-          const alpha =
-            partyRainbowTimer > 7.5
-              ? (8.5 - partyRainbowTimer) * 0.68
-              : partyRainbowTimer < 2.0
-                ? (partyRainbowTimer / 2.0) * 0.68
-                : 0.68;
-          for (const rm of rainbowMats) {
-            rm.opacity = alpha;
-          }
-          if (partyRainbowTimer <= 0) {
-            rainbowGroup.visible = false;
-          }
-        }
-
-        // Update #13 "Find It!" Quiz 3D Spotlight Beacon
-        if (cur.quizTargetId) {
-          const targetEntry = rigMap.get(cur.quizTargetId);
-          if (targetEntry && targetEntry.rig.root.visible) {
-            quizBeaconGroup.visible = true;
-            const tp = targetEntry.rig.root.position;
-            quizBeaconGroup.position.set(tp.x, tp.y, tp.z);
-            const pulse = 1 + Math.sin(clockElapsed * 5.2) * 0.14;
-            quizRing.scale.set(pulse, pulse, 1);
-            quizDiamond.rotation.y += 2.2 * dt;
-            quizDiamond.position.y = 6.6 + Math.sin(clockElapsed * 3.8) * 0.6;
-          } else {
-            quizBeaconGroup.visible = false;
-          }
-        } else {
-          quizBeaconGroup.visible = false;
-        }
+        layerReplayElapsed = stepFrameOverlays(
+          {
+            ghostsGroup, ghostRigs, particles, bubbles, partyState,
+            rainbowMats, rainbowGroup, rigMap, quizBeaconGroup, quizRing, quizDiamond,
+          },
+          cur.recordedLayers, cur.mode, cur.quizTargetId, layerReplayElapsed, dt, clockElapsed,
+        );
 
         // #22 Expressive Cartoon Eyes (blinking + subtle gaze) & spring Squash & Stretch
         rigMap.forEach((entry, vid) => {
@@ -13898,10 +9744,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         renderer.render(scene, camera);
 
         // Blit to offscreen record canvas using exact cover-crop so 9:16 NEVER squishes!
-        if (mediaRecorder && mediaRecorder.state === 'recording' && recordCtx && recordCanvas) {
-          const crop = computeCoverCrop(canvas.width, canvas.height, recordCanvas.width, recordCanvas.height);
-          recordCtx.drawImage(canvas, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, recordCanvas.width, recordCanvas.height);
-          drawAllRecordOverlays(recordCtx, recordCanvas.width, recordCanvas.height);
+        const recState = recordingController?.getState();
+        if (recState?.mediaRecorder && recState.mediaRecorder.state === 'recording' && recState.recordCtx && recState.recordCanvas) {
+          const crop = computeCoverCrop(canvas.width, canvas.height, recState.recordCanvas.width, recState.recordCanvas.height);
+          recState.recordCtx.drawImage(canvas, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, recState.recordCanvas.width, recState.recordCanvas.height);
+          drawAllRecordOverlays(recState.recordCtx, recState.recordCanvas.width, recState.recordCanvas.height);
         }
 
         // Throttled HUD telemetry (~10Hz)
@@ -13989,20 +9836,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         cancelAnimationFrame(rafId);
         clearTimeout(timerId);
         ro.disconnect();
-        canvas.removeEventListener('pointerdown', onPointerDown);
-        canvas.removeEventListener('pointermove', onPointerMove);
+        pointerCtrl.dispose();
         canvas.removeEventListener('webglcontextlost', onContextLost);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('blur', clearInputs);
-        document.removeEventListener('visibilitychange', clearInputs);
+        keyboardCtrl.dispose();
         controls.dispose();
         terrainGeo.dispose();
         terrainMat.dispose();
         terrainTex.map.dispose();
         terrainTex.bumpMap.dispose();
         contactShadowTex.dispose();
+        waypointTexCache.dispose();
         realisticVfx.dispose();
         weaponFx.dispose();
         sniperSightGeo.dispose();

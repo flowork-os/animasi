@@ -7,7 +7,7 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`355` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`390` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
@@ -41,8 +41,43 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`35
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **14.030 baris | 3 exp | 641 KB**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 4 selesai (`14.030` → `9.873` baris | −4.157 baris | 35 nano-modul `<= 239` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
+- [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
+- [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
+- [x] `viewport/vfxPools.ts` (`189`) — shockwave ring, fire lights, scorch decals, skidmarks, debris, brush ring, particle bursts, pelangi & gelembung sabun
+- [x] `viewport/eduStageProps.ts` (`135`) — rig mata kartun (`eyeRigMap`), menara hitung & rig penyelamatan (winch)
+- [x] `viewport/birthdayCakeRig.ts` (`119`) — kue ulang tahun 3D, topper dinamis, teks pita & 6 balon terbang
+- [x] `viewport/mascotAndFireworks.ts` (`116`) — maskot rider melambai (`riderHead`, topi pesta) & pool kembang api 150 partikel
+- [x] `viewport/battleArenaProps.ts` (`114`) — aura hero, air drop crate, 4 airstrike meteor, boss telegraph, ring derby & KOTH beacon
+- [x] `viewport/perimeterTrees.ts` (`107`) — 96 pohon perimeter instanced (`borderTrunks`, `borderCrowns`, topple & regrow)
+- [x] `viewport/selectionAndQuizRings.ts` (`107`) — tekstur bayangan kontak, ring seleksi/role & beacon kuis *Find It!*
+- [x] `viewport/weatherAndNeonSetup.ts` (`73`) — pool partikel cuaca, lampu panggung neon & init `neonPlanks`
+- [x] `viewport/eduStrategicTargets.ts` (`143`) — pengurutan target edukasi (`spell`, `az`, `shapes`, `quiz`) untuk reklame
+- [x] `viewport/eduStrategicContext.ts` (`178`) — builder konteks strategis & signature mode edu untuk reklame
+- [x] `viewport/waypointTexture.ts` (`49`) — cache tekstur badge angka waypoint (`1, 2, 3...`)
+- [x] `viewport/recordOverlayHost.ts` (`113`) — watermark branding & kompositor overlay rekaman kanvas
+- [x] `viewport/trackBuilder.ts` (`83`) — builder jalur waypoint, node start & sprite angka
+- [x] `viewport/visualSync.ts` (`108`) — sinkron pencahayaan, langit, kabut & emissive lampu jalan
+- [x] `viewport/terrainSync.ts` (`203`) — sinkron geometri terrain, warna vertex, air/lava bioma, custom map & grounding plang neon
+- [x] `viewport/objectSync.ts` (`223`) — sinkron rig objek, bayangan kontak, ring seleksi & aktor utama
+- [x] `viewport/keyboardController.ts` (`86`) — handler keyboard global, lompat spasi & pembersihan input
+- [x] `viewport/pointerController.ts` (`238`) — raycast pointer, snap waypoint, brush sculpt/paint terrain & drag objek
+- [x] `viewport/recordingController.ts` (`229`) — kompositor offscreen cover-crop & siklus `MediaRecorder`
+- [x] `viewport/vehicleInteraction.ts` (`204`) — ganti kendaraan aktif, naik/turun (`F`), hitch trailer & repair (`R`)
+- [x] `viewport/cameraAndCaptureApi.ts` (`168`) — fokus objek, reset kamera, thumbnail, ekspor PNG & snap ke tanah
+- [x] `viewport/spellingLaneProps.ts` (`171`) — jalur energi, chevron, orb pelangi, gerbang cincin emas & balok huruf 3D
+- [x] `viewport/spellingLaneBuilder.ts` (`180`) — clear/rebuild koridor Eja Kata, dorong rintangan & snap kamera
+- [x] `viewport/worldResetApi.ts` (`214`) — reset objek rusak/terbang & reset status seluruh kendaraan
+- [x] `viewport/adBillboardsSync.ts` (`159`) — clear, reset pose & sinkronisasi placement reklame bisnis
+- [x] `viewport/destructibleTriggers.ts` (`189`) — trigger roboh pohon/perimeter, smash billboard/prop studio & kawah terrain
+- [x] `viewport/worldPropCollision.ts` (`222`) — kolisi solid & ledakan area terhadap pohon perimeter, billboard & prop studio
+- [x] `viewport/smashLaunchTrigger.ts` (`129`) — peluncuran terbang objek hancur & suara/event edukasi (huruf/angka/bentuk/kuis)
+- [x] `viewport/playgroundTriggers.ts` (`195`) — color tunnel, sorting garage, domino chain, trampolin, swing gate & jembatan goyang
+- [x] `viewport/fireAndCrashFx.ts` (`162`) — kerusakan api kendaraan, ledakan, scorch, shockwave, slow-mo & puing tabrakan
+- [x] `viewport/smashedPropsStep.ts` (`239`) — animasi bola fisika, puing terbang, pohon tumbang/tumbuh, billboard & prop studio
+- [x] `viewport/adProofOfPlayStep.ts` (`101`) — sampler visibilitas *Proof of Play* IAB/MRC (4Hz)
+- [x] `viewport/frameOverlaysStep.ts` (`165`) — replay ghost layer, partikel konfeti, gelembung sabun, pelangi & beacon kuis
 - [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
 - [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
 - [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)

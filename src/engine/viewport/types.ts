@@ -1,0 +1,160 @@
+import * as THREE from 'three';
+import type {
+  AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
+  QualityLevel, RecordFormat, RecordResolution, RecordedLayer, RunSettings, SceneObject,
+  SpellingSettings, TerrainState, TurnSignal, VideoClip, VisualSettings,
+} from '../../sim/types.ts';
+import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
+import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
+import type { BattleHudState, BattleSettings } from '../../sim/battle.ts';
+import type { ColorTunnelSettings, PaintTunnelSpec } from '../../sim/colorTunnel.ts';
+import type { StudioAudioEngine } from '../audio.ts';
+import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
+import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
+import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
+import type { AdValidationReport } from '../../sim/adPlatform.ts';
+
+export interface SimulatorViewportHandle {
+  focusObject: (id: string) => void;
+  resetCamera: () => void;
+  captureThumbnail: () => string | undefined;
+  captureHighResPng: (w?: number, h?: number) => string | undefined;
+  renderPreviewThumbnail: (customModelKey: string) => string | undefined;
+  snapAllObjectsToGround: () => void;
+  resetDestructibles: () => void;
+  resetRunVehicles: () => void;
+  repairActiveVehicle: () => void;
+  fireActiveWeapon: () => void;
+  enterOrExitVehicle: () => void;
+  switchActiveVehicle: (targetId: string) => void;
+  toggleTrailerHitch: () => void;
+  startVideoRecording: (
+    aspect: '16:9' | '9:16',
+    resolution?: RecordResolution,
+    customName?: string,
+    preferredFormat?: RecordFormat,
+  ) => boolean;
+  stopVideoRecording: () => void;
+  startLayerRecording: () => void;
+  stopLayerRecording: () => RecordedLayer | null;
+  getObjectsLiveSnapshot: () => SceneObject[];
+}
+
+export interface SimulatorViewportProps {
+  mode: AppMode;
+  quality: QualityLevel;
+  terrain: TerrainState;
+  objects: SceneObject[];
+  selectedId: string | null;
+  visual: VisualSettings;
+  audioSettings: AudioSettings;
+  brush: BrushSettings;
+  runSettings: RunSettings;
+  cameraMode: CameraMode;
+  lightMode: LightMode;
+  turnSignal: TurnSignal;
+  hoverActive: boolean;
+  hornPressed: boolean;
+  touchInput: { throttle: number; steer: number; brake: boolean; ascend: number };
+  recordedLayers: RecordedLayer[];
+  audioEngine: StudioAudioEngine;
+  liveSettings?: LiveStudioSettings;
+  libraryVersion?: number;
+  onSelectObject: (id: string | null) => void;
+  onObjectTransform: (id: string, pos: { x: number; y: number; z: number }, rotY: number) => void;
+  onAddWaypoint: (targetId: string, point: { x: number; y: number; z: number }) => void;
+  onTerrainChange: (next: TerrainState) => void;
+  onTelemetry: (t: HudTelemetry) => void;
+  onVideoSaved: (clip: VideoClip) => void;
+  onToast: (msg: string) => void;
+  onFocusedObjectChange?: (obj: SceneObject | null) => void;
+  onAutoStopRun?: () => void;
+  onRequestTogglePlay?: () => void;
+  onLightCycle?: () => void;
+  onHoverToggle?: () => void;
+  onLetterHit?: (letter: string, color: string) => void;
+  onShapeHit?: (shapeLabel: string, color: string) => void;
+  onNumberHit?: (num: number, color: string) => void;
+  onAnimalHit?: (assetId: string) => void;
+  onColorWash?: (objectId: string, newColorHex: string, phrase: string) => void;
+  colorTunnelSettings?: ColorTunnelSettings;
+  onPaintTunnelExit?: (actorId: string, spec: PaintTunnelSpec, phrase: string) => void;
+  quizTargetId?: string | null;
+  onQuizHit?: (objectId: string) => void;
+  ecoMode?: boolean;
+  spelling?: SpellingSettings;
+  onSpellingHud?: (state: SpellingHudState | null) => void;
+  onSpellingWordIndex?: (nextIndex: number) => void;
+  globalLang?: GlobalLangCode;
+  phonicsMode?: boolean;
+  cartoonEyes?: boolean;
+  countingDropActive?: boolean;
+  rescueModeActive?: boolean;
+  themeEffect?: SceneThemeEffect;
+  birthdaySettings?: BirthdaySettings;
+  brandingSettings?: BrandingSettings;
+  adBillboardsConfig?: AdBillboardsConfig;
+  adBillboardsResetNonce?: number;
+  activeStudioSubMode?: string;
+  adSurfaceMode?: 'battle' | 'track' | 'free' | 'manual';
+  onAdValidationReport?: (report: AdValidationReport) => void;
+  onGarageSort?: (colorKey: string, matched: boolean, phrase: string) => void;
+  onCountingTick?: (count: number, word: string) => void;
+  onPlaygroundEvent?: (kind: string, label: string, color: string) => void;
+  onRescueActChange?: (actIndex: 0 | 1 | 2, subtitle: string) => void;
+  onBirthdayFinale?: (word: string) => void;
+  onDriverCta?: (line: string) => void;
+  recordAspect?: '16:9' | '9:16';
+  spellingHud?: SpellingHudState | null;
+  birthdayFinale?: { name: string; message: string; seq: number } | null;
+  driverCtaMsg?: string | null;
+  rescueSubtitle?: string | null;
+  eduPopup?: { tag: string; big: string; label: string; color: string } | null;
+  quizBanner?: { prompt: string; targetLabel: string; targetColor: string; score: number } | null;
+  battleSettings?: BattleSettings;
+  onBattleHud?: (state: BattleHudState | null) => void;
+  onHeroHitMarker?: (kind: 'hit' | 'kill') => void;
+  onWaveCleared?: (waveNumber: number) => void;
+  onAirDropPickup?: () => void;
+  onBossSummonMinions?: (bossPos: { x: number; y: number; z: number }) => void;
+  onHighlightEvent?: (
+    kind: 'ko' | 'explosion' | 'boss_summon' | 'parry' | 'ramming',
+    title: string,
+    detail: string,
+    timeSec: number,
+  ) => void;
+  guessSoundPlan?: GuessSoundEpisodePlan | null;
+  guessSoundFormat?: EpisodeFormatPreset;
+  guessSoundRunSeq?: number;
+  onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
+}
+
+export const PAINT_COLORS = [
+  new THREE.Color('#6c9c52'),
+  new THREE.Color('#5a8f46'),
+  new THREE.Color('#8e6e48'),
+  new THREE.Color('#d2b782'),
+  new THREE.Color('#3b424c'),
+  new THREE.Color('#8a8c88'),
+];
+
+export function detectSoftwareWebGL(renderer: THREE.WebGLRenderer): boolean {
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    if (dbg) {
+      const str = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '');
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(str);
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+export interface ParticleItem {
+  mesh: THREE.Mesh;
+  vel: THREE.Vector3;
+  life: number;
+  maxLife: number;
+}
