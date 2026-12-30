@@ -13,17 +13,47 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AD_MEDIA_FORMAT_TIP,
   AD_STYLE_DIMS,
+  DEFAULT_EMPTY_WASH_AD_EMAIL,
   MAX_COPIES_PER_AD,
   MAX_TOTAL_AD_BILLBOARDS,
   countTotalAdInstances,
   createDefaultAdItem,
+  evaluateMediaFit,
   type AdBillboardItem,
   type AdBillboardsConfig,
   type AdFrameStyle,
+  type AdMediaFit,
   type AdSpreadPattern,
 } from '../sim/adBillboards.ts';
 import { deleteAdMediaBlob, resolveAdMediaUrl, saveAdMediaBlob } from '../engine/adMediaStore.ts';
+
+function readMediaDimensions(file: File, kind: 'image' | 'video'): Promise<{ width?: number; height?: number }> {
+  return new Promise((resolve) => {
+    if (typeof URL === 'undefined') {
+      resolve({});
+      return;
+    }
+    const tmpUrl = URL.createObjectURL(file);
+    const done = (w?: number, h?: number) => {
+      URL.revokeObjectURL(tmpUrl);
+      resolve({ width: w && w > 0 ? Math.round(w) : undefined, height: h && h > 0 ? Math.round(h) : undefined });
+    };
+    if (kind === 'image') {
+      const img = new Image();
+      img.onload = () => done(img.naturalWidth, img.naturalHeight);
+      img.onerror = () => done();
+      img.src = tmpUrl;
+    } else {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => done(v.videoWidth, v.videoHeight);
+      v.onerror = () => done();
+      v.src = tmpUrl;
+    }
+  });
+}
 
 interface AdBillboardsModalProps {
   open: boolean;
@@ -55,14 +85,15 @@ function AdPreviewBox({ item }: { item: AdBillboardItem }) {
 
   const isPortrait = item.style === 'totem';
   const boxCls = isPortrait ? 'w-20 h-28' : 'w-32 h-20';
+  const fitCls = item.fitMode === 'contain' ? 'object-contain' : 'object-cover';
 
   if (item.kind === 'image' && url) {
     return (
       <div
-        className={`${boxCls} rounded-md overflow-hidden shrink-0 border-2 bg-slate-950`}
-        style={{ borderColor: item.frameColor }}
+        className={`${boxCls} rounded-md overflow-hidden shrink-0 border-2`}
+        style={{ borderColor: item.frameColor, backgroundColor: item.bgColor }}
       >
-        <img src={url} alt={item.text || 'Preview gambar reklame'} className="w-full h-full object-cover" />
+        <img src={url} alt={item.text || 'Preview gambar reklame'} className={`w-full h-full ${fitCls}`} />
       </div>
     );
   }
@@ -70,8 +101,8 @@ function AdPreviewBox({ item }: { item: AdBillboardItem }) {
   if (item.kind === 'video' && url) {
     return (
       <div
-        className={`${boxCls} rounded-md overflow-hidden shrink-0 border-2 bg-slate-950 relative`}
-        style={{ borderColor: item.frameColor }}
+        className={`${boxCls} rounded-md overflow-hidden shrink-0 border-2 relative`}
+        style={{ borderColor: item.frameColor, backgroundColor: item.bgColor }}
       >
         <video
           src={url}
@@ -79,7 +110,7 @@ function AdPreviewBox({ item }: { item: AdBillboardItem }) {
           loop
           autoPlay
           playsInline
-          className="w-full h-full object-cover"
+          className={`w-full h-full ${fitCls}`}
         />
         <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/75 text-[9px] font-bold text-white uppercase">
           VID
@@ -160,17 +191,35 @@ export function AdBillboardsModal({
     setBusy(true);
     try {
       const mediaId = `admedia_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e5).toString(36)}`;
+      const dims = await readMediaDimensions(file, kind);
       await saveAdMediaBlob(mediaId, file);
       const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || (kind === 'video' ? 'Video Iklan' : 'Gambar Iklan');
+      // Auto-pick ideal frame orientation based on uploaded media aspect ratio!
+      const autoStyle: AdFrameStyle =
+        dims.width && dims.height
+          ? dims.width / dims.height < 0.85
+            ? 'totem'
+            : dims.width / dims.height >= 2.05
+              ? 'billboard'
+              : 'videotron'
+          : kind === 'video'
+            ? 'videotron'
+            : 'billboard';
       const nextItem = createDefaultAdItem(kind, {
         text: cleanName,
         mediaId,
         mediaName: file.name,
         mediaMime: file.type || (kind === 'video' ? 'video/mp4' : 'image/png'),
+        mediaWidth: dims.width,
+        mediaHeight: dims.height,
+        style: autoStyle,
+        fitMode: 'cover',
         frameColor: kind === 'video' ? '#a855f7' : '#38bdf8',
       });
       onChange({ ...config, enabled: true, items: [...config.items, nextItem] });
-      onNotify?.(`Reklame ${kind === 'video' ? 'video' : 'gambar'} "${file.name}" ditambahkan.`);
+      onNotify?.(
+        `Reklame ${kind === 'video' ? 'video' : 'gambar'} ditambahkan${dims.width && dims.height ? ` (${dims.width}×${dims.height} px · ${AD_STYLE_DIMS[autoStyle].label})` : ''}.`,
+      );
     } catch {
       onNotify?.('Gagal menyimpan file reklame (kapasitas browser penuh?).');
     } finally {
@@ -191,6 +240,7 @@ export function AdBillboardsModal({
         const stillUsed = config.items.some((it) => it.id !== targetId && it.mediaId === target.mediaId);
         if (!stillUsed) await deleteAdMediaBlob(target.mediaId);
       }
+      const dims = await readMediaDimensions(file, isVideo ? 'video' : 'image');
       const mediaId = `admedia_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e5).toString(36)}`;
       await saveAdMediaBlob(mediaId, file);
       updateItem(targetId, {
@@ -198,6 +248,8 @@ export function AdBillboardsModal({
         mediaId,
         mediaName: file.name,
         mediaMime: file.type || (isVideo ? 'video/mp4' : 'image/png'),
+        mediaWidth: dims.width,
+        mediaHeight: dims.height,
       });
       onNotify?.(`Media reklame diganti: ${file.name}`);
     } catch {
@@ -253,7 +305,7 @@ export function AdBillboardsModal({
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                1 reklame = 1 iklan tetap · Aktif di semua map & mode · Patah & jatuh saat ditabrak
+                Bebas area branding neon floworkos.com &amp; FLOW KIDS TV · Eja Kata: tiap huruf kanan→kiri · A→Z &amp; Shape: tiap ke-5 di bawah billboard · Warna: samping tiap terowongan · Find It!: 1 ya, 2–3 tidak (loop)
               </div>
             </div>
           </div>
@@ -276,12 +328,13 @@ export function AdBillboardsModal({
               onChange={(e) => onChange({ ...config, enabled: e.target.checked })}
               className="accent-amber-500"
             />
-            <span>Aktif di Semua Map</span>
+            <span>Aktif</span>
           </label>
 
           <div className="flex items-center rounded-md border border-slate-600/40 bg-slate-800/60 p-0.5 text-[11px]">
             {(
               [
+                ['wash_only', 'Alat Pencucian'],
                 ['random_all', 'Acak Merata'],
                 ['center_cluster', 'Area Tengah'],
                 ['ring', 'Keliling'],
@@ -290,7 +343,7 @@ export function AdBillboardsModal({
               <button
                 key={val}
                 type="button"
-                onClick={() => onChange({ ...config, pattern: val })}
+                onClick={() => onChange({ ...config, pattern: val, modeVersion: 2 })}
                 className={`px-2 py-1 rounded font-semibold transition-colors cursor-pointer ${
                   config.pattern === val
                     ? 'bg-amber-500 text-slate-950'
@@ -302,7 +355,22 @@ export function AdBillboardsModal({
             ))}
           </div>
 
-          <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800/60 border border-slate-600/40 text-[11px] font-medium cursor-pointer select-none">
+          {config.pattern !== 'wash_only' && (
+            <label
+              title="Di semua mode Edukasi (Eja Kata, A→Z, Shape, Warna, Find It!), reklame otomatis dipasang strategis di pinggir jalur & dekat blok"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-semibold text-emerald-200 cursor-pointer select-none"
+            >
+              <input
+                type="checkbox"
+                checked={config.autoEduStrategic}
+                onChange={(e) => onChange({ ...config, autoEduStrategic: e.target.checked })}
+                className="accent-emerald-400"
+              />
+              <span>Strategis Edukasi</span>
+            </label>
+          )}
+
+          <label className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-slate-800/60 border border-slate-600/40 text-[11px] font-medium cursor-pointer select-none">
             <input
               type="checkbox"
               checked={config.doubleSided}
@@ -314,7 +382,7 @@ export function AdBillboardsModal({
 
           <label
             title="Jika mati, reklame yang ditabrak akan tetap tergeletak jatuh di tanah"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800/60 border border-slate-600/40 text-[11px] font-medium cursor-pointer select-none"
+            className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-slate-800/60 border border-slate-600/40 text-[11px] font-medium cursor-pointer select-none"
           >
             <input
               type="checkbox"
@@ -326,18 +394,20 @@ export function AdBillboardsModal({
           </label>
 
           <div className="flex items-center gap-1.5 ml-auto">
-            <button
-              type="button"
-              onClick={() => {
-                onChange({ ...config, seed: Math.floor(Math.random() * 1e6) + 1 });
-                onResetFallen();
-                onNotify?.('Sebaran reklame diacak ulang!');
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-sky-300 cursor-pointer"
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>Acak Sebaran</span>
-            </button>
+            {config.pattern !== 'wash_only' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange({ ...config, seed: Math.floor(Math.random() * 1e6) + 1 });
+                  onResetFallen();
+                  onNotify?.('Sebaran reklame diacak ulang!');
+                }}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-sky-300 cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Acak Sebaran</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -418,15 +488,52 @@ export function AdBillboardsModal({
           {busy && <span className="text-[11px] text-amber-300 ml-auto">Menyimpan file...</span>}
         </div>
 
+        {/* Recommended Image & Video Size Guide */}
+        <div className="px-4 py-2 border-b border-slate-800/90 bg-slate-950/60">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
+            {(Object.keys(AD_STYLE_DIMS) as AdFrameStyle[]).map((st) => {
+              const info = AD_STYLE_DIMS[st];
+              return (
+                <div
+                  key={st}
+                  className="px-2.5 py-1.5 rounded-md bg-slate-900/80 border border-slate-700/60 flex flex-col gap-0.5"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-bold text-slate-200">{info.label}</span>
+                    <span className="font-mono-num text-amber-300">{info.recommendedPx}</span>
+                  </div>
+                  <div className="text-slate-400">
+                    {info.ratioLabel} · HD: {info.altPx}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="text-[10px] text-slate-400 mt-1.5">
+            {AD_MEDIA_FORMAT_TIP}
+          </div>
+        </div>
+
         {/* Items List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {config.items.length === 0 ? (
             <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-slate-700 rounded-xl bg-slate-900/30">
               <Megaphone className="w-9 h-9 text-slate-600 mb-2.5" />
-              <div className="text-sm font-semibold text-slate-300">Belum ada reklame dipasang</div>
-              <div className="text-xs text-slate-400 mt-1 max-w-sm">
-                Tambahkan teks promo, upload gambar banner, atau video iklan. Semua reklame akan
-                otomatis tersebar di seluruh map dan jatuh saat ditabrak.
+              <div className="text-sm font-semibold text-slate-300">
+                {config.pattern === 'wash_only' ? 'Slot Reklame Default Aktif' : 'Belum ada reklame dipasang'}
+              </div>
+              <div className="text-xs text-slate-400 mt-1 max-w-md">
+                {config.pattern === 'wash_only' ? (
+                  <>
+                    Setiap alat pencucian dan seluruh jalur mode Edukasi (<strong>A→Z, Eja Kata, Shape, Warna, Find It!</strong>) sudah 1 paket dengan plang reklame berjarak anti-spam bertuliskan{' '}
+                    <span className="text-amber-300 font-semibold">
+                      &ldquo;ADVERTISE HERE — To place an advertisement, contact {DEFAULT_EMPTY_WASH_AD_EMAIL}&rdquo;
+                    </span>
+                    . Tambahkan iklan teks, gambar, atau video di atas untuk menggantinya!
+                  </>
+                ) : (
+                  'Tambahkan teks promo, upload gambar banner, atau video iklan. Semua reklame dijaga jarak minimal anti-spam otomatis dan jatuh saat ditabrak.'
+                )}
               </div>
               <button
                 type="button"
@@ -494,24 +601,63 @@ export function AdBillboardsModal({
                         className="px-2.5 py-1.5 rounded-md bg-slate-950/90 border border-slate-600/50 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
                       />
                     </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          replaceTargetRef.current = item.id;
-                          replaceInputRef.current?.click();
-                        }}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 cursor-pointer"
-                      >
-                        <Upload className="w-3 h-3" />
-                        <span>Ganti File Gambar / Video</span>
-                      </button>
-                      <span className="text-[11px] text-slate-400 truncate">
-                        Diputar tetap di plang ini saja
-                      </span>
-                    </div>
-                  )}
+                  ) : (() => {
+                    const fitInfo = evaluateMediaFit(item.mediaWidth, item.mediaHeight, item.style);
+                    const badgeCls =
+                      fitInfo.status === 'ideal'
+                        ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/35'
+                        : fitInfo.status === 'mismatch'
+                          ? 'text-amber-200 bg-amber-500/15 border-amber-400/40'
+                          : 'text-sky-200 bg-sky-500/15 border-sky-400/30';
+                    return (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            replaceTargetRef.current = item.id;
+                            replaceInputRef.current?.click();
+                          }}
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 cursor-pointer"
+                        >
+                          <Upload className="w-3 h-3" />
+                          <span>Ganti File</span>
+                        </button>
+                        <div className="flex items-center rounded-md bg-slate-950/80 border border-slate-700/60 p-0.5 text-[10px]">
+                          {(
+                            [
+                              ['cover', 'Penuh (Crop)'],
+                              ['contain', 'Utuh (Pas)'],
+                            ] as Array<[AdMediaFit, string]>
+                          ).map(([val, lbl]) => (
+                            <button
+                              key={val}
+                              type="button"
+                              onClick={() => updateItem(item.id, { fitMode: val })}
+                              className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${
+                                (item.fitMode ?? 'cover') === val
+                                  ? 'bg-sky-500/30 text-sky-200'
+                                  : 'text-slate-400 hover:text-slate-200'
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          ))}
+                        </div>
+                        <span className={`px-2 py-0.5 rounded border text-[10px] font-medium ${badgeCls}`}>
+                          {fitInfo.message}
+                        </span>
+                        {fitInfo.status === 'mismatch' && fitInfo.suggestedStyle !== item.style && (
+                          <button
+                            type="button"
+                            onClick={() => updateItem(item.id, { style: fitInfo.suggestedStyle })}
+                            className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 cursor-pointer"
+                          >
+                            Pakai {AD_STYLE_DIMS[fitInfo.suggestedStyle].label}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Frame Style, Color, Scale, Copies */}
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -609,7 +755,7 @@ export function AdBillboardsModal({
         {/* Footer */}
         <div className="px-4 py-2.5 border-t border-slate-700/60 bg-slate-900/70 flex items-center justify-between text-[11px] text-slate-400">
           <span>
-            Tersimpan otomatis di browser (termasuk gambar & video) — otomatis muncul di semua map.
+            Tersimpan otomatis di browser · Jarak visual psikologis dikunci otomatis agar tidak nyepam.
           </span>
           <button
             type="button"

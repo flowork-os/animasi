@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {
   AD_STYLE_DIMS,
+  computeMediaContainScale,
+  computeMediaCoverUv,
   getAdBillboardCollider,
   type AdBillboardCollider,
   type AdBillboardItem,
@@ -102,11 +104,24 @@ function paintTextAdCanvas(canvas: HTMLCanvasElement, item: AdBillboardItem): vo
 
   if (sub) {
     ctx.shadowBlur = 8;
-    const subSize = isPortrait ? 32 : 40;
-    ctx.font = `700 ${subSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    let subSize = isPortrait ? 30 : 38;
+    let subLines: string[] = [];
+    const maxSubLines = isPortrait ? 4 : 2;
+    while (subSize >= 20) {
+      ctx.font = `700 ${subSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      subLines = wrapLines(ctx, sub.slice(0, 96), maxTextW, maxSubLines);
+      const widest = Math.max(...subLines.map((l) => ctx.measureText(l).width));
+      if (widest <= maxTextW) break;
+      subSize -= 2;
+    }
     ctx.fillStyle = item.frameColor;
-    const subY = startY + (lines.length - 1) * lineH + lineH * 0.78;
-    ctx.fillText(sub.slice(0, 64), w / 2, Math.min(h - 68, subY));
+    const subLineH = subSize * 1.24;
+    const rawSubStart = startY + (lines.length - 1) * lineH + lineH * 0.78;
+    const maxBottom = h - 54 - (subLines.length - 1) * subLineH;
+    const subStartY = Math.min(maxBottom, rawSubStart);
+    subLines.forEach((sLine, idx) => {
+      ctx.fillText(sLine, w / 2, subStartY + idx * subLineH);
+    });
   }
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
@@ -132,7 +147,12 @@ function paintPlaceholderCanvas(canvas: HTMLCanvasElement, item: AdBillboardItem
   ctx.fillText((item.mediaName || item.text || '').slice(0, 32), w / 2, h / 2 + 34);
 }
 
-function drawCoverImage(canvas: HTMLCanvasElement, img: HTMLImageElement, bg: string): void {
+function drawFittedImage(
+  canvas: HTMLCanvasElement,
+  img: HTMLImageElement,
+  bg: string,
+  fitMode: 'cover' | 'contain',
+): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const cw = canvas.width;
@@ -147,8 +167,7 @@ function drawCoverImage(canvas: HTMLCanvasElement, img: HTMLImageElement, bg: st
   let dh = ch;
   let dx = 0;
   let dy = 0;
-  // Cover when aspect ratios are reasonably close; contain otherwise so logos never crop harshly
-  if (Math.abs(iAspect - cAspect) < 0.75) {
+  if (fitMode === 'cover') {
     if (iAspect > cAspect) {
       dh = ch;
       dw = dh * iAspect;
@@ -339,21 +358,37 @@ export function createAdBillboardRig(
   botTrim.position.set(0, boardCenterY - d.boardH * 0.5 - 0.28, 0);
   bodyScaleGrp.add(botTrim);
 
-  // Screen faces (+Z front, and -Z back if doubleSided)
+  // Solid backing face prevents transparent borders when media uses 'contain'
+  const backPlateMat = new THREE.MeshStandardMaterial({
+    color: item.bgColor,
+    roughness: 0.75,
+    metalness: 0.05,
+  });
   const screenGeo = trackGeo(new THREE.PlaneGeometry(d.boardW, d.boardH));
+  const frontBack = new THREE.Mesh(screenGeo, backPlateMat);
+  frontBack.position.set(0, boardCenterY, d.depth * 0.5 + 0.04);
+  bodyScaleGrp.add(frontBack);
+
   const frontMesh = new THREE.Mesh(screenGeo, screenMat);
-  frontMesh.position.set(0, boardCenterY, d.depth * 0.5 + 0.05);
+  frontMesh.position.set(0, boardCenterY, d.depth * 0.5 + 0.055);
   bodyScaleGrp.add(frontMesh);
 
+  let backMesh: THREE.Mesh | null = null;
   if (doubleSided) {
-    const backMesh = new THREE.Mesh(screenGeo, screenMat);
-    backMesh.position.set(0, boardCenterY, -(d.depth * 0.5 + 0.05));
+    const rearBack = new THREE.Mesh(screenGeo, backPlateMat);
+    rearBack.position.set(0, boardCenterY, -(d.depth * 0.5 + 0.04));
+    rearBack.rotation.y = Math.PI;
+    bodyScaleGrp.add(rearBack);
+
+    backMesh = new THREE.Mesh(screenGeo, screenMat);
+    backMesh.position.set(0, boardCenterY, -(d.depth * 0.5 + 0.055));
     backMesh.rotation.y = Math.PI;
     bodyScaleGrp.add(backMesh);
   }
 
   let disposed = false;
   let videoEl: HTMLVideoElement | null = null;
+  const fitMode = item.fitMode === 'contain' ? 'contain' : 'cover';
 
   // Load image / video blob asynchronously from IndexedDB without blocking frame creation
   if (item.kind === 'image' && item.mediaId) {
@@ -362,7 +397,7 @@ export function createAdBillboardRig(
       const img = new Image();
       img.onload = () => {
         if (disposed) return;
-        drawCoverImage(canvas, img, item.bgColor);
+        drawFittedImage(canvas, img, item.bgColor, fitMode);
         activeTex.needsUpdate = true;
       };
       img.src = url;
@@ -378,14 +413,33 @@ export function createAdBillboardRig(
       v.autoplay = true;
       v.crossOrigin = 'anonymous';
       v.setAttribute('playsinline', '');
-      v.play().catch(() => {
-        // Autoplay might wait for first gesture; still displays first frame once decoded
-      });
       const vTex = new THREE.VideoTexture(v);
       vTex.colorSpace = THREE.SRGBColorSpace;
       vTex.minFilter = THREE.LinearFilter;
       vTex.magFilter = THREE.LinearFilter;
+
+      const applyVideoFit = () => {
+        if (disposed || !v.videoWidth || !v.videoHeight) return;
+        if (fitMode === 'contain') {
+          const { sx, sy } = computeMediaContainScale(v.videoWidth, v.videoHeight, d.boardW, d.boardH);
+          frontMesh.scale.set(sx, sy, 1);
+          if (backMesh) backMesh.scale.set(sx, sy, 1);
+          vTex.repeat.set(1, 1);
+          vTex.offset.set(0, 0);
+        } else {
+          frontMesh.scale.set(1, 1, 1);
+          if (backMesh) backMesh.scale.set(1, 1, 1);
+          const uv = computeMediaCoverUv(v.videoWidth, v.videoHeight, d.boardW, d.boardH);
+          vTex.repeat.set(uv.repeatX, uv.repeatY);
+          vTex.offset.set(uv.offsetX, uv.offsetY);
+        }
+      };
+      v.addEventListener('loadedmetadata', applyVideoFit);
+      v.play().catch(() => {
+        // Autoplay might wait for first gesture; still displays first frame once decoded
+      });
       if (disposed) {
+        v.removeEventListener('loadedmetadata', applyVideoFit);
         v.pause();
         v.src = '';
         vTex.dispose();
@@ -398,6 +452,7 @@ export function createAdBillboardRig(
       screenMat.needsUpdate = true;
       old.dispose();
       videoEl = v;
+      if (v.readyState >= 1) applyVideoFit();
     });
   }
 
@@ -417,6 +472,7 @@ export function createAdBillboardRig(
     }
     activeTex.dispose();
     screenMat.dispose();
+    backPlateMat.dispose();
     steelMat.dispose();
     footingMat.dispose();
     trimMat.dispose();

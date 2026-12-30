@@ -46,6 +46,8 @@ import {
   isHeavyStructure,
   isObjectStuckOrOutOfBounds,
   isSolidObstacle,
+  ALPHABET_LETTERS,
+  SHAPE_DEFS,
   isTreeAsset,
   isWeaponHittable,
   normalizeAlphabetLetter,
@@ -331,7 +333,7 @@ import {
   type EngineAudioCandidate,
   type StudioAudioEngine,
 } from './audio.ts';
-import { createNeonPlanksRig } from './neonPlanks.ts';
+import { computeNeonPlanksLayout, createNeonPlanksRig } from './neonPlanks.ts';
 import {
   carveTerrainCrater,
   computeBorderTreeData,
@@ -345,12 +347,17 @@ import {
   type WorldPropSmashState,
 } from '../sim/worldColliders.ts';
 import {
+  DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
   computeAdBillboardPlacements,
   createAdBillboardSmash,
   stepAdBillboardSmash,
   type AdBillboardPlacement,
   type AdBillboardSmashState,
   type AdBillboardsConfig,
+  type EduBrandingZone,
+  type EduOrderedTarget,
+  type EduStrategicContext,
+  type WashStationTarget,
 } from '../sim/adBillboards.ts';
 import {
   createAdBillboardRig,
@@ -1674,16 +1681,195 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           entry.rig.group.visible = true;
         });
       };
-      const syncAdBillboards = (force = false) => {
+      const buildEduStrategicContext = (
+        cur: SimulatorViewportProps,
+        activeSpellingLayout: SpellingLayout | null,
+      ): { ctx: EduStrategicContext; sig: string } => {
+        const focalTargets: Array<{ x: number; z: number }> = [];
+        const washStations: WashStationTarget[] = [];
+        let colorTunnelCount = 0;
+        let eduBlockCount = 0;
+        let routeWaypoints: Array<{ x: number; z: number }> = [];
+
+        const planksLayout = computeNeonPlanksLayout(cur.terrain.size);
+        const brandingRadius = Math.min(
+          DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
+          Math.max(24, cur.terrain.size * 0.2),
+        );
+        const brandingZones: EduBrandingZone[] = [
+          { x: planksLayout.leftPlank.x, z: planksLayout.leftPlank.z, radius: brandingRadius },
+          { x: planksLayout.rightPlank.x, z: planksLayout.rightPlank.z, radius: brandingRadius },
+        ];
+
+        const isEduObj = (assetId: string) =>
+          assetId === 'color_tunnel' ||
+          assetId === 'letter_block' ||
+          assetId === 'shape_block' ||
+          assetId === 'number_block' ||
+          assetId === 'color_garage';
+
+        for (const o of cur.objects) {
+          if (o.assetId === 'color_tunnel' || o.assetId === 'foam_car_wash') {
+            washStations.push({
+              id: o.id,
+              assetId: o.assetId,
+              x: o.position.x,
+              y: o.position.y,
+              z: o.position.z,
+              rotationY: o.rotationY ?? 0,
+              scale: o.scale ?? 1,
+            });
+          }
+          if (o.assetId === 'color_tunnel') {
+            colorTunnelCount += 1;
+            focalTargets.push({ x: o.position.x, z: o.position.z });
+          } else if (isEduObj(o.assetId)) {
+            eduBlockCount += 1;
+            focalTargets.push({ x: o.position.x, z: o.position.z });
+          }
+          if (o.waypoints && o.waypoints.length >= 2 && (o.isMainVehicle || routeWaypoints.length === 0)) {
+            routeWaypoints = o.waypoints.map((w) => ({ x: w.x, z: w.z }));
+          }
+        }
+
+        let letterCount = 0;
+        let shapeCount = 0;
+        for (const o of cur.objects) {
+          if (o.assetId === 'letter_block') letterCount += 1;
+          else if (o.assetId === 'shape_block') shapeCount += 1;
+        }
+
+        const isSpellMode = Boolean(cur.spellingHud) || Boolean(cur.spelling?.active) || Boolean(activeSpellingLayout);
+        const isQuizMode = Boolean(cur.quizBanner);
+        const isColorMode = Boolean(cur.colorTunnelSettings?.active) || colorTunnelCount > 0;
+        const isCountingMode = Boolean(cur.countingDropActive);
+        const hasEduTargets = eduBlockCount >= 2 || isColorMode || isSpellMode || isQuizMode || isCountingMode;
+
+        let modeTag = 'none';
+        if (isSpellMode) modeTag = 'spell';
+        else if (isQuizMode) modeTag = 'quiz';
+        else if (isColorMode) modeTag = 'colors';
+        else if (isCountingMode) modeTag = 'count';
+        else if (shapeCount >= 2 && shapeCount >= letterCount) modeTag = 'shapes';
+        else if (letterCount >= 2) modeTag = 'az';
+        else if (eduBlockCount >= 2) modeTag = 'edu_blocks';
+
+        let orderedTargets: EduOrderedTarget[] = [];
+        if (modeTag === 'spell') {
+          if (activeSpellingLayout && activeSpellingLayout.letters.length > 0) {
+            orderedTargets = activeSpellingLayout.letters.map((l) => ({
+              id: `spell_${l.index}_${l.letter}`,
+              x: l.x,
+              z: l.z,
+              label: l.letter,
+              headingRotY: l.headingRotY,
+            }));
+          } else {
+            orderedTargets = cur.objects
+              .filter((o) => o.visible !== false && o.assetId === 'letter_block')
+              .map((o) => ({
+                id: o.id,
+                x: o.position.x,
+                z: o.position.z,
+                label: normalizeAlphabetLetter(o.decalText ?? o.name) ?? o.name,
+              }));
+          }
+        } else if (modeTag === 'az') {
+          const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'letter_block');
+          const picked: EduOrderedTarget[] = [];
+          let curX = 0;
+          let curZ = 0;
+          for (const targetCh of ALPHABET_LETTERS) {
+            const matches = blocks.filter(
+              (b) => normalizeAlphabetLetter(b.decalText ?? b.name) === targetCh,
+            );
+            if (matches.length === 0) continue;
+            matches.sort(
+              (a, b) =>
+                Math.hypot(a.position.x - curX, a.position.z - curZ) -
+                Math.hypot(b.position.x - curX, b.position.z - curZ),
+            );
+            const chosen = matches[0];
+            picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: targetCh });
+            curX = chosen.position.x;
+            curZ = chosen.position.z;
+          }
+          orderedTargets = picked;
+        } else if (modeTag === 'shapes') {
+          const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'shape_block');
+          const picked: EduOrderedTarget[] = [];
+          let curX = 0;
+          let curZ = 0;
+          for (const def of SHAPE_DEFS) {
+            const matches = blocks.filter(
+              (b) => normalizeShapeKind(b.decalText ?? b.name) === def.id,
+            );
+            if (matches.length === 0) continue;
+            matches.sort(
+              (a, b) =>
+                Math.hypot(a.position.x - curX, a.position.z - curZ) -
+                Math.hypot(b.position.x - curX, b.position.z - curZ),
+            );
+            const chosen = matches[0];
+            picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: def.labelEn });
+            curX = chosen.position.x;
+            curZ = chosen.position.z;
+          }
+          orderedTargets = picked;
+        } else if (modeTag === 'quiz') {
+          orderedTargets = cur.objects
+            .filter((o) => o.visible !== false && isEduObj(o.assetId))
+            .slice()
+            .sort((a, b) => {
+              const angA = Math.atan2(a.position.z, a.position.x);
+              const angB = Math.atan2(b.position.z, b.position.x);
+              if (Math.abs(angA - angB) > 1e-4) return angA - angB;
+              return a.id.localeCompare(b.id);
+            })
+            .map((o) => ({ id: o.id, x: o.position.x, z: o.position.z, label: o.decalText ?? o.name }));
+        }
+
+        const active = modeTag !== 'none' && hasEduTargets;
+        const firstWp = routeWaypoints[0];
+        const midWp = routeWaypoints[Math.floor(routeWaypoints.length * 0.5)];
+        const washSig = washStations
+          .map((w) => `${w.id}:${Math.round(w.x)},${Math.round(w.z)},${(w.rotationY ?? 0).toFixed(2)},${(w.scale ?? 1).toFixed(2)}`)
+          .join(';');
+        const spellSig =
+          modeTag === 'spell' && activeSpellingLayout
+            ? `${activeSpellingLayout.word}:${activeSpellingLayout.routeSeed}:${activeSpellingLayout.letters.length}`
+            : '';
+        const ordSig = orderedTargets
+          .map((t) => `${t.id ?? ''}:${Math.round(t.x)},${Math.round(t.z)}`)
+          .join(';');
+        const sig = `${active ? modeTag : 'none'}|sp:${spellSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
+
+        return {
+          ctx: {
+            active,
+            modeTag,
+            routeWaypoints: active ? routeWaypoints : [],
+            focalTargets: active ? focalTargets : [],
+            orderedTargets: active ? orderedTargets : [],
+            brandingZones,
+            washStations,
+          },
+          sig,
+        };
+      };
+
+      const syncAdBillboards = (force = false, activeSpellingLayout: SpellingLayout | null = null) => {
         const cur = propsRef.current;
         const cfg = cur.adBillboardsConfig;
+        const { ctx: eduCtx, sig: eduSig } = buildEduStrategicContext(cur, activeSpellingLayout);
         const sig = cfg
-          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${JSON.stringify(cfg)}`
+          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${eduSig}|${JSON.stringify(cfg)}`
           : 'none';
         if (!force && sig === lastAdBillboardSig) return;
         lastAdBillboardSig = sig;
         clearAdBillboards();
-        if (!cfg || !cfg.enabled || cfg.items.length === 0) return;
+        if (!cfg || !cfg.enabled) return;
+        if (cfg.pattern !== 'wash_only' && !eduCtx.active && cfg.items.length === 0) return;
 
         const effWater =
           cur.terrain.customMapWaterLevel !== undefined
@@ -1695,6 +1881,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         for (const o of cur.objects) {
           if (o.assetId === 'color_tunnel') {
             avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 15 });
+          } else if (
+            o.assetId === 'letter_block' ||
+            o.assetId === 'shape_block' ||
+            o.assetId === 'number_block' ||
+            o.assetId === 'color_garage'
+          ) {
+            avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 8.5 });
           }
         }
         const placements = computeAdBillboardPlacements(
@@ -1705,6 +1898,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             return effWater !== null ? Math.max(effWater + 0.35, gy) : gy;
           },
           avoidPoints,
+          eduCtx,
         );
         for (const pl of placements) {
           const rig = createAdBillboardRig(pl.item, cfg.doubleSided);
@@ -12928,7 +13122,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cur.brandingSettings?.neonGlowEnabled !== false,
         );
         neonPlanks.updatePulse(clockElapsed);
-        syncAdBillboards();
+        syncAdBillboards(false, spellingLayout);
         const adNightFactor = cur.visual.timeOfDay === 'malam' ? 1 : cur.visual.timeOfDay === 'senja' ? 0.55 : 0.08;
         adBillboardEntries.forEach((entry) => {
           entry.rig.setLitBoost(adNightFactor);
