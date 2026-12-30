@@ -62,12 +62,15 @@ export function runTickPostAndPresent(
     st, cur, objs, wantCount, wantRescue, dt, clockElapsed,
   );
 
-  if (s.guessSoundStage.root.visible) s.guessSoundStage.root.visible = false;
+  if (!eduRes.guessSoundActiveNow && s.guessSoundStage.root.visible) {
+    s.guessSoundStage.root.visible = false;
+  }
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
     paused: Boolean(cur.runSettings.paused) || !activeModeProfile.audio.engine,
-    guessSoundActive: false,
+    guessSoundActive: eduRes.guessSoundActiveNow,
+    guessSoundHost: eduRes.guessSoundHostCandidate,
     spellingActive: spellingActiveNow,
     spellingRunner: spellingEngineCandidate,
     rescueActive: wantRescue,

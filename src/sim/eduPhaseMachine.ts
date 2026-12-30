@@ -39,13 +39,13 @@ export interface AutoEduMachineState {
 
 const PHASE_DURATIONS: Record<AutoEduPhase, number> = {
   IDLE: 0,
-  HOOK: 1.8,
-  SETUP: 2.2,
-  ACTION: 3.4,
-  COUNTDOWN: 3.2,
-  REVEAL: 2.8,
-  CELEBRATE: 1.8,
-  CTA: 2.2,
+  HOOK: 2.8,
+  SETUP: 4.8,
+  ACTION: 4.2,
+  COUNTDOWN: 3.4,
+  REVEAL: 3.4,
+  CELEBRATE: 3.8,
+  CTA: 2.6,
   DONE: 0,
 };
 

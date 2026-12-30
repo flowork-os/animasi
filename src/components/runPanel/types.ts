@@ -1,5 +1,7 @@
 import type { MapPresetId, QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../../sim/types.ts';
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
+import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
+import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -72,4 +74,15 @@ export interface RunPanelProps {
   onSelectBattleHero?: (id: string) => void;
   onSpawnBattleHero?: (assetId: string) => void;
   onResetBattleHeroRandom?: () => void;
+  guessSoundActive?: boolean;
+  guessSoundTheme?: SoundQuizTheme;
+  guessSoundLang?: EpisodeLang;
+  guessSoundFormat?: EpisodeFormatPreset;
+  guessSoundAutoLoop?: boolean;
+  onGuessSoundTheme?: (theme: SoundQuizTheme) => void;
+  onGuessSoundLang?: (lang: EpisodeLang) => void;
+  onGuessSoundFormat?: (format: EpisodeFormatPreset) => void;
+  onToggleGuessSoundAutoLoop?: () => void;
+  onStartGuessSound?: () => void;
+  onStopGuessSound?: () => void;
 }

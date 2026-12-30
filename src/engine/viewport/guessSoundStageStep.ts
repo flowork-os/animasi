@@ -10,6 +10,7 @@ import {
   type AutoEduMachineState,
 } from '../../sim/eduPhaseMachine.ts';
 import { sampleTerrainHeight } from '../../sim/physics.ts';
+import type { EngineAudioCandidate } from '../audio.ts';
 import type { createGuessSoundStage } from '../guessSound3d.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -38,8 +39,9 @@ export function stepGuessSoundStage(
   gsPlan: GuessSoundEpisodePlan | null,
   dt: number,
   clockElapsed: number,
-): void {
+): EngineAudioCandidate | null {
   const gsSeq = cur.guessSoundRunSeq ?? 0;
+  let hostEngineCandidate: EngineAudioCandidate | null = null;
   if (gsPlan && cur.mode === 'play') {
     const sampleGroundGs = (x: number, z: number) => sampleTerrainHeight(cur.terrain, x, z);
     let snapCamera = false;
@@ -47,6 +49,7 @@ export function stepGuessSoundStage(
       state.boundSeq = gsSeq;
       state.countdownVal = 0;
       snapCamera = true;
+      deps.controls.enabled = false;
       deps.stage.root.visible = true;
       deps.stage.root.position.set(0, 0, 0);
       const initM = createAutoEduMachine({
@@ -77,10 +80,15 @@ export function stepGuessSoundStage(
           cur.audioEngine.playCountdownTick(ev.countdownValue);
           if (ev.countdownValue === 2 && activeRound) {
             cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+          } else {
+            cur.audioEngine.playBlackboxMysterySound(ev.countdownValue === 1 ? 0.9 : 0.7);
           }
         } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
           state.countdownVal = 0;
-          cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang);
+          cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang, {
+            label: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
+            kind: activeRound.winner.kind,
+          });
           const fx = -Math.sin(activeRound.headingRotY);
           const fz = -Math.cos(activeRound.headingRotY);
           const burstX = activeRound.stopPos.x - fx * 6.5;
@@ -104,11 +112,47 @@ export function stepGuessSoundStage(
         const dPose = computeGuessSoundDrivePose(state.machine.phase, pProg);
         deps.stage.updatePose(activeRound, dPose, clockElapsed, dt, sampleGroundGs, gsPlan.lang);
 
-        const isPortrait = cur.recordAspect === '9:16' || cur.guessSoundFormat === 'short_9_16';
+        const isPortrait = cur.recordAspect === '9:16' || deps.camera.aspect < 0.85;
         const fx = -Math.sin(activeRound.headingRotY);
         const fz = -Math.cos(activeRound.headingRotY);
         const actorPos = deps.stage.getActorWorldPos();
         const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
+
+        const hostMeta = deps.stage.getHostMeta();
+        if (!dPose.stoppedAtGarage && dPose.speedNorm > 0.08 && !cur.runSettings.paused) {
+          const hostSpeed = dPose.speedNorm * 16;
+          const soundClass = hostMeta.isCharacter
+            ? 'foot'
+            : /tank/i.test(hostMeta.assetId)
+              ? 'tank'
+              : /truck|bus|fire|dump|cargo/i.test(hostMeta.assetId)
+                ? 'truck'
+                : /tractor/i.test(hostMeta.assetId)
+                  ? 'tractor'
+                  : /heli/i.test(hostMeta.assetId)
+                    ? 'heli'
+                    : /plane|jet/i.test(hostMeta.assetId)
+                      ? 'plane'
+                      : 'sedan';
+          hostEngineCandidate = {
+            assetId: hostMeta.assetId,
+            soundClass,
+            speedAbs: hostSpeed,
+            maxSpeed: 18,
+            isCharacter: hostMeta.isCharacter,
+            distanceScale: 0.92,
+            worldPos: { x: actorPos.x, y: actorPos.y, z: actorPos.z },
+          };
+          if (hostMeta.isCharacter) {
+            cur.audioEngine.tickMovementStep(hostMeta.assetId, hostSpeed, 18, clockElapsed);
+          } else if (
+            hostMeta.assetId === 'police_car' ||
+            hostMeta.assetId === 'fire_truck' ||
+            hostMeta.assetId === 'ambulance'
+          ) {
+            cur.audioEngine.tickMovingSiren(hostMeta.assetId, clockElapsed, false, 0.7);
+          }
+        }
 
         const camStyleLift = gsPlan.cameraStyle === 'high_arc' ? 1.2 : gsPlan.cameraStyle === 'low_hero' ? -0.6 : 0;
         const isTightShot =
@@ -117,48 +161,52 @@ export function stepGuessSoundStage(
           state.machine.phase === 'REVEAL';
 
         if (state.machine.phase === 'HOOK' || state.machine.phase === 'SETUP') {
-          // Straight-on rear chase directly behind host looking forward at the closed garage
+          // Smooth elevated rear chase behind host looking ahead toward the mystery garage
           const toGx = activeRound.stopPos.x - actorPos.x;
           const toGz = activeRound.stopPos.z - actorPos.z;
           const toGLen = Math.hypot(toGx, toGz);
           const dfx = toGLen > 1 ? toGx / toGLen : fx;
           const dfz = toGLen > 1 ? toGz / toGLen : fz;
-          const backDist = isPortrait ? 13.5 : 11.5;
-          const lookAhead = Math.min(toGLen, isPortrait ? 20 : 22);
-          deps.camLookTarget.set(actorPos.x + dfx * lookAhead, actorPos.y + 2.8, actorPos.z + dfz * lookAhead);
+          const backDist = isPortrait ? 20.5 : 18.5;
+          const lookAhead = Math.min(toGLen, isPortrait ? 22 : 24);
+          deps.camLookTarget.set(actorPos.x + dfx * lookAhead, actorPos.y + 3.0, actorPos.z + dfz * lookAhead);
           deps.camPosTarget.set(
             actorPos.x - dfx * backDist,
-            actorPos.y + (isPortrait ? 5.2 : 4.2) + camStyleLift * 0.5,
+            actorPos.y + (isPortrait ? 6.4 : 5.4) + camStyleLift * 0.5,
             actorPos.z - dfz * backDist,
           );
         } else if (state.machine.phase === 'ACTION' || state.machine.phase === 'COUNTDOWN') {
-          // Straight-on front close-up directly facing the closed vibrating garage shutter
-          const backDist = isPortrait ? 15.5 : 11.8;
-          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 3.0, activeRound.stopPos.z);
+          // Wide front framing keeping full garage, marquee, and pad inside the 9:16 Shorts crop
+          const backDist = isPortrait ? 34.5 : 27.5;
+          deps.camLookTarget.set(
+            activeRound.stopPos.x,
+            stopGy + (isPortrait ? 2.4 : 3.2),
+            activeRound.stopPos.z,
+          );
           deps.camPosTarget.set(
             activeRound.stopPos.x - fx * backDist,
-            stopGy + (isPortrait ? 4.2 : 3.5) + camStyleLift * 0.35,
+            stopGy + (isPortrait ? 6.6 : 5.0) + camStyleLift * 0.35,
             activeRound.stopPos.z - fz * backDist,
           );
         } else if (state.machine.phase === 'REVEAL') {
-          // Straight-on tight hero close-up directly in front of the emerging object
+          // Wide hero framing keeping open garage + emerging actor cleanly inside 9:16 Shorts crop
           const emergeX = activeRound.stopPos.x - fx * 7.8;
           const emergeZ = activeRound.stopPos.z - fz * 7.8;
           const emergeGy = sampleGroundGs(emergeX, emergeZ);
-          const backDist = isPortrait ? 14.2 : 12.2;
-          deps.camLookTarget.set(emergeX, emergeGy + 1.8, emergeZ);
+          const backDist = isPortrait ? 30.5 : 24.0;
+          deps.camLookTarget.set(emergeX, emergeGy + (isPortrait ? 1.8 : 2.5), emergeZ);
           deps.camPosTarget.set(
             activeRound.stopPos.x - fx * backDist,
-            emergeGy + (isPortrait ? 2.8 : 2.3),
+            emergeGy + (isPortrait ? 5.2 : 3.8),
             activeRound.stopPos.z - fz * backDist,
           );
         } else {
-          // Straight-on centered follow while cruising to the next scattered garage
-          const backDist = isPortrait ? 15.0 : 12.5;
-          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.2, actorPos.z);
+          // Calm smooth follow while host curves smoothly away to the next garage
+          const backDist = isPortrait ? 22.5 : 20.0;
+          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.6, actorPos.z);
           deps.camPosTarget.set(
             actorPos.x - fx * backDist,
-            actorPos.y + (isPortrait ? 5.2 : 4.2) + camStyleLift * 0.4,
+            actorPos.y + (isPortrait ? 6.2 : 5.2) + camStyleLift * 0.4,
             actorPos.z - fz * backDist,
           );
         }
@@ -167,8 +215,8 @@ export function stepGuessSoundStage(
           deps.camera.position.copy(deps.camPosTarget);
           deps.controls.target.copy(deps.camLookTarget);
         } else {
-          const posRate = isTightShot ? 8.0 : 5.5;
-          const lookRate = isTightShot ? 9.0 : 6.2;
+          const posRate = isTightShot ? 3.2 : 2.2;
+          const lookRate = isTightShot ? 3.8 : 2.8;
           deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-posRate * dt));
           deps.controls.target.lerp(deps.camLookTarget, 1 - Math.exp(-lookRate * dt));
         }
@@ -216,4 +264,5 @@ export function stepGuessSoundStage(
     cur.onGuessSoundHud?.(null);
     deps.syncAdBillboards(true);
   }
+  return hostEngineCandidate;
 }

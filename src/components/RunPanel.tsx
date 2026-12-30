@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
+import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import {
   AUTO_SUB_TABS,
   MANUAL_SUB_TABS,
@@ -37,7 +38,10 @@ export function RunPanel(props: RunPanelProps) {
     onChangeRecordAspect, onOpenAudioPanel, onModeChange, currentMapPresetId,
     mapSelection = 'random', onSelectMap, onLoadPreset, battleHeroId,
     battleHeroSelection = 'random', onSelectBattleHero, onSpawnBattleHero,
-    onResetBattleHeroRandom,
+    onResetBattleHeroRandom, guessSoundActive = false, guessSoundTheme = 'mixed',
+    guessSoundLang = 'id', guessSoundFormat = 'short_9_16', guessSoundAutoLoop = true,
+    onGuessSoundTheme, onGuessSoundLang, onGuessSoundFormat, onToggleGuessSoundAutoLoop,
+    onStartGuessSound, onStopGuessSound,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -124,7 +128,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -164,6 +168,21 @@ export function RunPanel(props: RunPanelProps) {
                 onDeletePlaylist={onDeletePlaylist} onStartAutoTour={onStartAutoTour} onToggleQuiz={onToggleQuiz}
               />
             )}
+          {activeTab === 'guess_sound' && onGuessSoundTheme && onGuessSoundLang && onGuessSoundFormat && onToggleGuessSoundAutoLoop && onStartGuessSound && onStopGuessSound && (
+            <GuessSoundPanel
+              active={guessSoundActive}
+              theme={guessSoundTheme}
+              lang={guessSoundLang}
+              format={guessSoundFormat}
+              autoLoop={guessSoundAutoLoop}
+              onChangeTheme={onGuessSoundTheme}
+              onChangeLang={onGuessSoundLang}
+              onChangeFormat={onGuessSoundFormat}
+              onToggleAutoLoop={onToggleGuessSoundAutoLoop}
+              onStart={onStartGuessSound}
+              onStop={onStopGuessSound}
+            />
+          )}
           {activeTab === 'track' && (
             <TrackRunSection run={run} waypointCount={waypointCount} lockDrawingTrack={true} onUpdate={onUpdate} onStartTrackRun={onStartTrackRun} onUndoPoint={onUndoPoint} onClearTrack={onClearTrack} onResetRunVehicles={onResetRunVehicles} />
           )}

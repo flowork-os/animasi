@@ -509,6 +509,10 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     },
     "audio": {
       "eduQuiz": true,
+      "engine": true,
+      "siren": true,
+      "movementStep": true,
+      "worldSfx": true,
       "music": true,
       "ui": true
     },

@@ -201,6 +201,7 @@ export function playGuessSoundReveal(
   playQuizSuccess: (opts?: { skipPraise?: boolean }) => void,
   assetId: string,
   lang: 'en' | 'id' = 'id',
+  revealMeta?: { label?: string; kind?: 'animal' | 'vehicle' },
 ): void {
   clearChannelTimers(rt, 'edu_quiz');
   if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
@@ -212,30 +213,38 @@ export function playGuessSoundReveal(
       ? null
       : `edu/kendaraan_${lang}/${assetId}`;
   const praiseFolder = lang === 'en' ? 'edu/pujian_en' : 'edu/pujian_id';
+  const speakPraise = () => {
+    if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
+    const cleanLabel = revealMeta?.label?.trim();
+    if (cleanLabel && !rt.ttsSuppressed && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const phrase =
+        lang === 'en'
+          ? `Great job! That sound is ${cleanLabel}!`
+          : `Hebat! Ini suara ${cleanLabel}!`;
+      speakEdu(rt, phrase, lang, 'hybrid', {
+        rate: 0.94,
+        pitch: 1.08,
+        minDuckMs: 1400,
+        allowEvenIfNoTts: true,
+      });
+      return;
+    }
+    playSfxFromFolders(rt, ensureReady, [praiseFolder], { gain: 0.88, echoMix: 0.12, isEduVoice: true, channel: 'edu_quiz' });
+  };
   scheduleScopedTimer(
     rt,
     'edu_quiz',
     () => {
       if (creature && !creature.hasVoiceClip) {
         playCreatureVoice(rt, ensureReady, assetId);
-        scheduleScopedTimer(
-          rt,
-          'edu_quiz',
-          () => playSfxFromFolders(rt, ensureReady, [praiseFolder], { gain: 0.86, echoMix: 0.12, isEduVoice: true }),
-          1650,
-        );
+        scheduleScopedTimer(rt, 'edu_quiz', speakPraise, 1400);
         return;
       }
-      if (!clipFolder || !playSfxFromFolders(rt, ensureReady, [clipFolder], { gain: 0.95, echoMix: 0.08, isEduVoice: true })) {
-        playSfxFromFolders(rt, ensureReady, [praiseFolder], { gain: 0.9, echoMix: 0.12, isEduVoice: true });
+      if (!clipFolder || !playSfxFromFolders(rt, ensureReady, [clipFolder], { gain: 0.95, echoMix: 0.08, isEduVoice: true, channel: 'edu_quiz' })) {
+        speakPraise();
         return;
       }
-      scheduleScopedTimer(
-        rt,
-        'edu_quiz',
-        () => playSfxFromFolders(rt, ensureReady, [praiseFolder], { gain: 0.86, echoMix: 0.12, isEduVoice: true }),
-        900,
-      );
+      scheduleScopedTimer(rt, 'edu_quiz', speakPraise, 900);
     },
     260,
   );
@@ -255,6 +264,47 @@ export function playGuessSoundPrompt(
   });
 }
 
+export function playBlackboxMysterySound(
+  rt: AudioRuntime,
+  ensureReady: () => boolean,
+  intensity = 1,
+): void {
+  if (rt.muted || !isChannelAllowed(rt, 'edu_quiz') || !ensureReady() || !rt.ctx || !rt.masterGain) {
+    return;
+  }
+  const now = rt.ctx.currentTime;
+  const bus = getChannelBus(rt, 'edu_quiz');
+  const vol = Math.min(1, Math.max(0.25, intensity)) * Math.max(0.55, rt.sfxVol) * getChimeDuckFactor(rt);
+
+  // Deep pulsing mystery box rumble / thump
+  const subOsc = rt.ctx.createOscillator();
+  const subGain = rt.ctx.createGain();
+  subOsc.type = 'triangle';
+  subOsc.frequency.setValueAtTime(108, now);
+  subOsc.frequency.exponentialRampToValueAtTime(42, now + 0.34);
+  subGain.gain.setValueAtTime(0.001, now);
+  subGain.gain.linearRampToValueAtTime(0.28 * vol, now + 0.03);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+  subOsc.connect(subGain);
+  subGain.connect(bus);
+  subOsc.start(now);
+  subOsc.stop(now + 0.42);
+
+  // Soft sonar/mystery knock ping
+  const pingOsc = rt.ctx.createOscillator();
+  const pingGain = rt.ctx.createGain();
+  pingOsc.type = 'sine';
+  pingOsc.frequency.setValueAtTime(520, now + 0.06);
+  pingOsc.frequency.exponentialRampToValueAtTime(310, now + 0.32);
+  pingGain.gain.setValueAtTime(0.001, now + 0.06);
+  pingGain.gain.linearRampToValueAtTime(0.14 * vol, now + 0.09);
+  pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+  pingOsc.connect(pingGain);
+  pingGain.connect(bus);
+  pingOsc.start(now + 0.06);
+  pingOsc.stop(now + 0.4);
+}
+
 export function playGuessSoundPromptThenClue(
   rt: AudioRuntime,
   deps: GuessSoundAudioDeps,
@@ -263,6 +313,7 @@ export function playGuessSoundPromptThenClue(
 ): void {
   stopGuessSoundAudio(rt);
   if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
+  playBlackboxMysterySound(rt, deps.ensureReady, 1.0);
   playGuessSoundPrompt(rt, lang);
   scheduleScopedTimer(
     rt,
@@ -272,7 +323,7 @@ export function playGuessSoundPromptThenClue(
         playGuessSoundClue(rt, deps, assetId, { skipStop: true });
       }
     },
-    1300,
+    1050,
   );
 }
 

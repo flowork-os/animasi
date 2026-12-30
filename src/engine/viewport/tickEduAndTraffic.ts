@@ -7,6 +7,7 @@ import type { EngineAudioCandidate } from '../audio.ts';
 import type { ModelRig } from '../models.ts';
 import { stepAmbientSkyAndRoles } from './ambientSkyAndRolesStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
+import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -45,6 +46,36 @@ export function runTickEduAndTraffic(
     );
   };
 
+  const guessSoundActiveNow = activeModeProfile.id === 'edu_guess_sound' && Boolean(cur.guessSoundPlan);
+  const gsState = {
+    machine: st.guessSoundMachine,
+    boundSeq: st.guessSoundBoundSeq,
+    loopTriggeredSeq: st.guessSoundLoopTriggeredSeq,
+    lastHudPushAt: st.guessSoundLastHudPushAt,
+    countdownVal: st.guessSoundCountdownVal,
+  };
+  const guessSoundHostCandidate = stepGuessSoundStage(
+    {
+      stage: s.guessSoundStage,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      camLookTarget: st.lookTarget,
+      syncAdBillboards: h.syncAdBillboards,
+      triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+    },
+    gsState,
+    cur,
+    guessSoundActiveNow ? (cur.guessSoundPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.guessSoundMachine = gsState.machine;
+  st.guessSoundBoundSeq = gsState.boundSeq;
+  st.guessSoundLoopTriggeredSeq = gsState.loopTriggeredSeq;
+  st.guessSoundLastHudPushAt = gsState.lastHudPushAt;
+  st.guessSoundCountdownVal = gsState.countdownVal;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -56,39 +87,41 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  stepSpellingTrack(
-    {
-      rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
-      spellingGuideArrows: st.spellingGuideArrows, spellingLetterRigs: st.spellingLetterRigs,
-      spellingBlastedSet: st.spellingBlastedSet, birthdayGroup: s.birthday.birthdayGroup,
-      hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, animateRobloxWalkPose,
-      spawnBurst: s.vfxPools.spawnBurst, getSpellingTargetRing: () => st.spellingTargetRing,
-      getSpellingLayout: () => st.spellingLayout, getSpellingBuildKey: () => st.spellingBuildKey,
-      getSpellingWordIdx: () => st.spellingWordIdx, getSpellingWordsCount: () => st.spellingWordsCount,
-      getLatestProps: getProps, rebuildSpellingLane: h.rebuildSpellingLane,
-      clearSpellingScene: h.clearSpellingScene, triggerPartyEffects: s.vfxPools.triggerPartyEffects,
-      triggerGrandFireworks: s.mascot.triggerGrandFireworks,
-    },
-    spState, cur, objs, activeModeProfile.id, st.activeControlId, st.activeBiomeWaterBaseY, dt, clockElapsed,
-  );
-  st.spellingPendingWordIndex = spState.spellingPendingWordIndex;
-  if (spState.spellingDidReset) {
-    st.spellingElapsed = 0;
-    st.spellingLastHitCount = 0;
-    st.spellingCelebrated = false;
-    st.spellingYawInit = false;
-    st.spellingLastHudEmit = -10;
-  } else {
-    st.spellingElapsed = spState.spellingElapsed;
-    st.spellingSmoothYaw = spState.spellingSmoothYaw;
-    st.spellingYawInit = spState.spellingYawInit;
-    st.spellingLastTrailDust = spState.spellingLastTrailDust;
-    st.spellingLastHitCount = spState.spellingLastHitCount;
-    st.spellingCelebrated = spState.spellingCelebrated;
-    st.spellingLastHudEmit = spState.spellingLastHudEmit;
+  if (!guessSoundActiveNow) {
+    stepSpellingTrack(
+      {
+        rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
+        spellingGuideArrows: st.spellingGuideArrows, spellingLetterRigs: st.spellingLetterRigs,
+        spellingBlastedSet: st.spellingBlastedSet, birthdayGroup: s.birthday.birthdayGroup,
+        hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, animateRobloxWalkPose,
+        spawnBurst: s.vfxPools.spawnBurst, getSpellingTargetRing: () => st.spellingTargetRing,
+        getSpellingLayout: () => st.spellingLayout, getSpellingBuildKey: () => st.spellingBuildKey,
+        getSpellingWordIdx: () => st.spellingWordIdx, getSpellingWordsCount: () => st.spellingWordsCount,
+        getLatestProps: getProps, rebuildSpellingLane: h.rebuildSpellingLane,
+        clearSpellingScene: h.clearSpellingScene, triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+        triggerGrandFireworks: s.mascot.triggerGrandFireworks,
+      },
+      spState, cur, objs, activeModeProfile.id, st.activeControlId, st.activeBiomeWaterBaseY, dt, clockElapsed,
+    );
+    st.spellingPendingWordIndex = spState.spellingPendingWordIndex;
+    if (spState.spellingDidReset) {
+      st.spellingElapsed = 0;
+      st.spellingLastHitCount = 0;
+      st.spellingCelebrated = false;
+      st.spellingYawInit = false;
+      st.spellingLastHudEmit = -10;
+    } else {
+      st.spellingElapsed = spState.spellingElapsed;
+      st.spellingSmoothYaw = spState.spellingSmoothYaw;
+      st.spellingYawInit = spState.spellingYawInit;
+      st.spellingLastTrailDust = spState.spellingLastTrailDust;
+      st.spellingLastHitCount = spState.spellingLastHitCount;
+      st.spellingCelebrated = spState.spellingCelebrated;
+      st.spellingLastHudEmit = spState.spellingLastHudEmit;
+    }
+    st.riderCelebrateTimer = spState.riderCelebrateTimer;
+    st.cameraShake = spState.cameraShake;
   }
-  st.riderCelebrateTimer = spState.riderCelebrateTimer;
-  st.cameraShake = spState.cameraShake;
 
   const { spellingZoomFactor, spellingActiveNow, spellingFocusEntry, spellingEngineCandidate } = spState;
   const autoRunEngineMovers: EngineAudioCandidate[] = [];
@@ -101,20 +134,22 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = stepQuizAutoSeekFrame(
-    {
-      rigMap: st.rigMap, dynMap: st.dynMap, knockbackMap: st.knockbackMap, waterMesh: s.waterMesh,
-      hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, getChassisState: h.getChassisState,
-      animateRobloxWalkPose, triggerSmashLaunch, spawnBurst: s.vfxPools.spawnBurst,
-      triggerPartyEffects: s.vfxPools.triggerPartyEffects,
-    },
-    qState, cur, objs, activeModeProfile.id, spellingActiveNow, st.activeBiomeWaterBaseY,
-    boundsHalf, dt, clockElapsed, autoRunEngineMovers,
-  );
+  const quizAutoActiveNow = guessSoundActiveNow
+    ? false
+    : stepQuizAutoSeekFrame(
+        {
+          rigMap: st.rigMap, dynMap: st.dynMap, knockbackMap: st.knockbackMap, waterMesh: s.waterMesh,
+          hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, getChassisState: h.getChassisState,
+          animateRobloxWalkPose, triggerSmashLaunch, spawnBurst: s.vfxPools.spawnBurst,
+          triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+        },
+        qState, cur, objs, activeModeProfile.id, spellingActiveNow, st.activeBiomeWaterBaseY,
+        boundsHalf, dt, clockElapsed, autoRunEngineMovers,
+      );
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     stepRunWaypoints(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, paintTunnelStateMap: st.paintTunnelStateMap,
@@ -229,19 +264,21 @@ export function runTickEduAndTraffic(
     }
   }
 
-  stepLivingWorldRoam(
-    {
-      rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
-      smashFlyMap: st.smashFlyMap, spellingHiddenIds: st.spellingHiddenIds, brokenSet: st.brokenSet,
-      waterMesh: s.waterMesh, hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround,
-      animateRobloxWalkPose,
-    },
-    cur, objs, spellingActiveNow, st.spellingLayout, spellingFocusEntry,
-    st.activeControlId, st.activeBiomeWaterBaseY, boundsHalf, dt, clockElapsed,
-  );
+  if (!guessSoundActiveNow) {
+    stepLivingWorldRoam(
+      {
+        rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
+        smashFlyMap: st.smashFlyMap, spellingHiddenIds: st.spellingHiddenIds, brokenSet: st.brokenSet,
+        waterMesh: s.waterMesh, hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround,
+        animateRobloxWalkPose,
+      },
+      cur, objs, spellingActiveNow, st.spellingLayout, spellingFocusEntry,
+      st.activeControlId, st.activeBiomeWaterBaseY, boundsHalf, dt, clockElapsed,
+    );
+  }
 
   return {
-    animateRobloxWalkPose, spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
+    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,
   };

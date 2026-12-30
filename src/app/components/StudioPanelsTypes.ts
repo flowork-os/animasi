@@ -3,6 +3,8 @@ import type { AutoViewMode, StudioMainMode, StudioSubMode } from '../../componen
 import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
+import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
+import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -79,4 +81,15 @@ export interface StudioPanelsHostProps {
   handleDuplicateObj: (id: string) => void; handleArrayDuplicate: (id: string) => void;
   handleSetVehicleRole: (id: string, role: 'primary' | 'secondary') => void;
   handleDeleteObj: (id: string) => void; handleCycleLight: () => void; handleToggleRecordLayer: () => void;
+  guessSoundActive: boolean;
+  guessSoundTheme: SoundQuizTheme;
+  guessSoundLang: EpisodeLang;
+  guessSoundFormat: EpisodeFormatPreset;
+  guessSoundAutoLoop: boolean;
+  onGuessSoundTheme: (theme: SoundQuizTheme) => void;
+  onGuessSoundLang: (lang: EpisodeLang) => void;
+  onGuessSoundFormat: (format: EpisodeFormatPreset) => void;
+  onToggleGuessSoundAutoLoop: () => void;
+  onStartGuessSound: () => void;
+  onStopGuessSound: () => void;
 }

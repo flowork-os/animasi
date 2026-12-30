@@ -1,4 +1,4 @@
-import type { AutoEduSingleModeId, EpisodeFormatPreset } from '../eduAutoDirector.ts';
+import type { AutoEduSingleMode, EpisodeFormatPreset } from '../eduAutoDirector.ts';
 
 export type AutoEduPhase =
   | 'IDLE'
@@ -52,7 +52,7 @@ export interface AutoEduPhaseEvent {
     | 'episode_complete';
   phase: AutoEduPhase;
   roundIndex: number;
-  activeSubMode: AutoEduSingleModeId;
+  activeSubMode: AutoEduSingleMode;
   countdownValue?: 3 | 2 | 1;
 }
 
@@ -63,8 +63,8 @@ export interface AutoEduMachineState {
   timing: PhaseTimingConfig;
   roundCount: number;
   roundIndex: number;
-  activeModes: AutoEduSingleModeId[];
-  activeSubMode: AutoEduSingleModeId;
+  activeModes: AutoEduSingleMode[];
+  activeSubMode: AutoEduSingleMode;
   phaseElapsedSec: number;
   phaseDurationSec: number;
   totalElapsedSec: number;

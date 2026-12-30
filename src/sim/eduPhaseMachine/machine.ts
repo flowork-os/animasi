@@ -1,4 +1,4 @@
-import type { AutoEduSingleModeId, EpisodeSpec } from '../eduAutoDirector.ts';
+import type { AutoEduSingleMode, GeneratedEpisodeSpec } from '../eduAutoDirector.ts';
 import {
   PHASE_TIMING_PRESETS,
   type AutoEduMachineState,
@@ -43,15 +43,15 @@ function getPhaseDuration(phase: AutoEduPhase, timing: PhaseTimingConfig): numbe
 }
 
 function resolveSubModeForRound(
-  activeModes: readonly AutoEduSingleModeId[],
+  activeModes: readonly AutoEduSingleMode[],
   roundIndex: number,
-): AutoEduSingleModeId {
+): AutoEduSingleMode {
   if (activeModes.length === 0) return 'guess_sound';
   return activeModes[Math.abs(roundIndex) % activeModes.length];
 }
 
 export function createAutoEduMachine(
-  spec: Pick<EpisodeSpec, 'format' | 'roundCount' | 'activeModes'>,
+  spec: Pick<GeneratedEpisodeSpec, 'format' | 'roundCount' | 'activeModes'>,
   timingOverride?: Partial<PhaseTimingConfig>,
 ): AutoEduMachineState {
   const timing: PhaseTimingConfig = {
@@ -59,7 +59,7 @@ export function createAutoEduMachine(
     ...timingOverride,
   };
   const roundCount = Math.max(1, spec.roundCount);
-  const activeModes = spec.activeModes.length > 0 ? [...spec.activeModes] : ['guess_sound' as AutoEduSingleModeId];
+  const activeModes = spec.activeModes.length > 0 ? [...spec.activeModes] : ['guess_sound' as AutoEduSingleMode];
   return {
     phase: 'IDLE',
     paused: false,

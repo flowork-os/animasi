@@ -36,9 +36,10 @@ test('edu_quiz and edu_spell read engine, siren, and movementStep from manifests
 
   const guess = getModeProfile('edu_guess_sound');
   assert.equal(shouldHideBackgroundMovers(guess), true);
-  assert.equal(guess.audio.engine, false);
-  assert.equal(guess.audio.siren, false);
-  assert.equal(guess.audio.movementStep, false);
+  assert.equal(guess.audio.engine, true);
+  assert.equal(guess.audio.siren, true);
+  assert.equal(guess.audio.movementStep, true);
+  assert.equal(guess.audio.vocalReaction, false);
 });
 
 test('buildQuizPraiseInfo names found letter, shape, number, and animal in ID and EN', () => {

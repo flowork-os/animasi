@@ -34,7 +34,18 @@ export interface GuessSoundStageHandle {
     lang: EpisodeLang,
   ) => void;
   getActorWorldPos: () => THREE.Vector3;
+  getHostMeta: () => { assetId: string; isCharacter: boolean };
   disposeActors: () => void;
+}
+
+const CHARACTER_HOST_IDS = new Set([
+  'citizen', 'robot_unit', 'roblox_avatar', 'ninja_unit', 'monster_titan',
+  'satria_bintang', 'penjaga_lampion', 'penjelajah_aurora', 'siluman_rubah',
+]);
+
+function lerpAngleRad(from: number, to: number, alpha: number): number {
+  const diff = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + diff * Math.max(0, Math.min(1, alpha));
 }
 
 function makeTempSceneObject(assetId: string, color: string, idx: number): SceneObject {
@@ -83,6 +94,11 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
   let hostVehicleColor: string | null = null;
   let hostVehicleBaseYOffset = 0;
   let activeLang: EpisodeLang = 'id';
+  let smoothHostYaw = 0;
+  let hostYawInit = false;
+  let lastSpeedNorm = 0;
+  let smoothPitch = 0;
+  let smoothRoll = 0;
   const hostWorldPos = new THREE.Vector3();
 
   const ensureHostVehicle = (assetId = 'suv_offroad', color = '#f59e0b') => {
@@ -202,8 +218,16 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     hiddenActorContainer.visible = false;
 
     const appGy = groundSampler(round.driveFromPos.x, round.driveFromPos.z);
+    const startDx = round.curveCtrlPos.x - round.driveFromPos.x;
+    const startDz = round.curveCtrlPos.z - round.driveFromPos.z;
+    const startYaw = Math.hypot(startDx, startDz) > 0.2 ? Math.atan2(-startDx, -startDz) : round.headingRotY;
+    smoothHostYaw = startYaw;
+    hostYawInit = true;
+    lastSpeedNorm = 0;
+    smoothPitch = 0;
+    smoothRoll = 0;
     hostVehicleContainer.position.set(round.driveFromPos.x, appGy + hostVehicleBaseYOffset, round.driveFromPos.z);
-    hostVehicleContainer.rotation.set(0, round.headingRotY, 0);
+    hostVehicleContainer.rotation.set(0, startYaw, 0);
     hostWorldPos.copy(hostVehicleContainer.position);
 
     const bay = bays.find((b) => b.roundIndex === round.roundIndex);
@@ -252,7 +276,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
 
     let hx = hostStopX;
     let hz = hostStopZ;
-    let hYaw = round.headingRotY;
+    let targetYaw = round.headingRotY;
     if (pose.trackT <= 1) {
       const t = Math.max(0, Math.min(1, pose.trackT));
       const u = 1 - t;
@@ -263,36 +287,55 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
       const tx = 2 * u * (p1.x - p0.x) + 2 * t * (hostStopX - p1.x);
       const tz = 2 * u * (p1.z - p0.z) + 2 * t * (hostStopZ - p1.z);
       const tanYaw = Math.hypot(tx, tz) > 0.05 ? Math.atan2(-tx, -tz) : round.headingRotY;
-      // Smoothly align yaw to face the closed garage door as the host brakes to a stop
-      const alignBlend = t > 0.78 ? (t - 0.78) / 0.22 : 0;
-      const diff = Math.atan2(Math.sin(round.headingRotY - tanYaw), Math.cos(round.headingRotY - tanYaw));
-      hYaw = tanYaw + diff * alignBlend;
+      // Smoothly align yaw to face the closed garage door as the host gently brakes
+      const alignBlend = t > 0.65 ? (t - 0.65) / 0.35 : 0;
+      targetYaw = lerpAngleRad(tanYaw, round.headingRotY, alignBlend * alignBlend);
     } else {
-      const t = Math.min(1, pose.trackT - 1);
-      // Swing around the side of the garage toward the exit heading to the next scattered garage
-      const passX = round.stopPos.x + rx * 11.5 * round.cameraSide;
-      const passZ = round.stopPos.z + rz * 11.5 * round.cameraSide;
-      if (t < 0.5) {
-        const u = t * 2;
-        hx = hostStopX + (passX - hostStopX) * u;
-        hz = hostStopZ + (passZ - hostStopZ) * u;
-        hYaw = Math.atan2(-(passX - hostStopX), -(passZ - hostStopZ));
-      } else {
-        const u = (t - 0.5) * 2;
-        hx = passX + (round.exitPos.x - passX) * u;
-        hz = passZ + (round.exitPos.z - passZ) * u;
-        hYaw = Math.atan2(-(round.exitPos.x - passX), -(round.exitPos.z - passZ));
-      }
+      // Smooth single quadratic Bezier arc around the side of the garage toward exitPos
+      const t = Math.max(0, Math.min(1, pose.trackT - 1));
+      const u = 1 - t;
+      const p0x = hostStopX;
+      const p0z = hostStopZ;
+      const p1x = round.stopPos.x + rx * 14.5 * round.cameraSide - fx * 3.0;
+      const p1z = round.stopPos.z + rz * 14.5 * round.cameraSide - fz * 3.0;
+      const p2x = round.exitPos.x;
+      const p2z = round.exitPos.z;
+      hx = u * u * p0x + 2 * u * t * p1x + t * t * p2x;
+      hz = u * u * p0z + 2 * u * t * p1z + t * t * p2z;
+      const tx = 2 * u * (p1x - p0x) + 2 * t * (p2x - p1x);
+      const tz = 2 * u * (p1z - p0z) + 2 * t * (p2z - p1z);
+      targetYaw = Math.hypot(tx, tz) > 0.05 ? Math.atan2(-tx, -tz) : round.headingRotY;
     }
+
+    const safeDt = Math.max(0.001, Math.min(0.05, dt));
+    if (!hostYawInit) {
+      smoothHostYaw = targetYaw;
+      hostYawInit = true;
+    }
+    const prevYaw = smoothHostYaw;
+    smoothHostYaw = lerpAngleRad(smoothHostYaw, targetYaw, 1 - Math.exp(-5.2 * safeDt));
+    const yawRate = Math.atan2(Math.sin(smoothHostYaw - prevYaw), Math.cos(smoothHostYaw - prevYaw)) / safeDt;
+    const accel = (pose.speedNorm - lastSpeedNorm) / safeDt;
+    lastSpeedNorm = pose.speedNorm;
+    const targetPitch = Math.max(-0.07, Math.min(0.07, -accel * 0.045));
+    const targetRoll = Math.max(-0.09, Math.min(0.09, yawRate * pose.speedNorm * 0.055));
+    smoothPitch += (targetPitch - smoothPitch) * (1 - Math.exp(-6.0 * safeDt));
+    smoothRoll += (targetRoll - smoothRoll) * (1 - Math.exp(-6.0 * safeDt));
+
     const hGy = groundSampler(hx, hz);
-    const driveBounce = !pose.stoppedAtGarage && pose.speedNorm > 0.05 ? Math.abs(Math.sin(clockSec * 9)) * 0.05 * pose.speedNorm : 0;
+    const driveBounce = !pose.stoppedAtGarage && pose.speedNorm > 0.05 ? Math.abs(Math.sin(clockSec * 7.5)) * 0.04 * pose.speedNorm : 0;
     hostVehicleContainer.position.set(hx, hGy + hostVehicleBaseYOffset + driveBounce, hz);
-    hostVehicleContainer.rotation.set(0, hYaw, 0);
+    hostVehicleContainer.rotation.set(smoothPitch, smoothHostYaw, smoothRoll);
     hostWorldPos.copy(hostVehicleContainer.position);
 
     if (hostVehicleRig) {
-      const spinRate = pose.speedNorm * 8.5 * dt;
+      const spinRate = pose.speedNorm * 7.2 * safeDt;
       if (spinRate > 0.0001) hostVehicleRig.wheels.forEach((w) => { w.rotation.x += spinRate; });
+      if (hostVehicleRig.limbs.length > 0 && !pose.stoppedAtGarage && pose.speedNorm > 0.05) {
+        hostVehicleRig.limbs.forEach((limb, idx) => {
+          limb.rotation.x = Math.sin(clockSec * 8.0 + idx * Math.PI) * 0.45 * pose.speedNorm;
+        });
+      }
     }
 
     // Animate revealed mystery actor emerging OUT of the open garage onto the front pad
@@ -386,6 +429,10 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     setActiveRound,
     updatePose,
     getActorWorldPos: () => hostWorldPos.clone(),
+    getHostMeta: () => {
+      const assetId = hostVehicleAssetId ?? 'suv_offroad';
+      return { assetId, isCharacter: CHARACTER_HOST_IDS.has(assetId) };
+    },
     disposeActors,
   };
 }

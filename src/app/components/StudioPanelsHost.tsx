@@ -140,6 +140,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
             }
           }} currentMapPresetId={p.terrain.presetId} mapSelection={p.mapSelection} onSelectMap={p.handleSelectMap} onLoadPreset={p.handleLoadPreset}
           battleHeroId={p.mainRobloxObj?.id ?? null} battleHeroSelection={p.battleHeroSelection} onSelectBattleHero={p.handleSelectBattleHero} onSpawnBattleHero={p.handleSpawnBattleHero} onResetBattleHeroRandom={p.handleResetBattleHeroRandom}
+          guessSoundActive={p.guessSoundActive}
+          guessSoundTheme={p.guessSoundTheme}
+          guessSoundLang={p.guessSoundLang}
+          guessSoundFormat={p.guessSoundFormat}
+          guessSoundAutoLoop={p.guessSoundAutoLoop}
+          onGuessSoundTheme={p.onGuessSoundTheme}
+          onGuessSoundLang={p.onGuessSoundLang}
+          onGuessSoundFormat={p.onGuessSoundFormat}
+          onToggleGuessSoundAutoLoop={p.onToggleGuessSoundAutoLoop}
+          onStartGuessSound={p.onStartGuessSound}
+          onStopGuessSound={p.onStopGuessSound}
         />
       )}
 
@@ -156,7 +167,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

@@ -7,6 +7,8 @@ import type { BattleHudState, BattleSettings, BattleZoneId } from '../../sim/bat
 import type { HighlightEventKind } from '../../sim/highlightReel.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { StudioMainMode, StudioSubMode } from '../../components/RunPanel.tsx';
+import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
+import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -95,5 +97,12 @@ export interface StudioViewportSectionProps {
   handleHighlightEvent: (kind: HighlightEventKind, title: string, detail: string, timeSec: number) => void;
   handleStopBattle: () => void;
   handleShuffleBattleZone: (zoneOverride?: BattleZoneId) => void;
+  guessSoundPlan: GuessSoundEpisodePlan | null;
+  guessSoundFormat: EpisodeFormatPreset;
+  guessSoundRunSeq: number;
+  guessSoundHud: GuessSoundHudSnapshot | null;
+  setGuessSoundHud: Dispatch<SetStateAction<GuessSoundHudSnapshot | null>>;
+  handleGuessSoundLoopNext: () => void;
+  handleStopGuessSound: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

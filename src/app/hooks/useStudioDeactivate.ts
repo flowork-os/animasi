@@ -5,6 +5,7 @@ import type { BirthdaySettings } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { BrushSettings, QuizState, RunSettings, SpellingSettings } from '../../sim/types.ts';
 import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
+import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -22,6 +23,8 @@ interface UseStudioDeactivateParams {
   setElimRace: Dispatch<SetStateAction<{ active: boolean; racerIds: string[]; headingYaw: number; secLeft: number }>>;
   setBrush: Dispatch<SetStateAction<BrushSettings>>;
   setRunSettings: Dispatch<SetStateAction<RunSettings>>;
+  setGuessSoundPlan: Dispatch<SetStateAction<GuessSoundEpisodePlan | null>>;
+  setGuessSoundHud: Dispatch<SetStateAction<GuessSoundHudSnapshot | null>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -37,6 +40,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'battle') { p.setBattleSettings((b) => (b.active ? { ...b, active: false } : b)); p.setBattleHud(null); p.setHeroHitMarker(null); }
       if (keep !== 'edu_counting_drop') p.setCountingDropActive(false);
       if (keep !== 'edu_rescue') { p.setRescueModeActive(false); p.setRescueSubtitle(null); }
+      if (keep !== 'edu_guess_sound') { p.audioEngine.stopGuessSoundAudio(); p.setGuessSoundPlan(null); p.setGuessSoundHud(null); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

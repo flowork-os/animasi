@@ -143,6 +143,7 @@ export function resolveActiveEngineAudio(input: {
   mode: 'editor' | 'play';
   paused: boolean;
   guessSoundActive?: boolean;
+  guessSoundHost?: EngineAudioCandidate | null;
   spellingActive: boolean;
   spellingRunner?: EngineAudioCandidate | null;
   rescueActive: boolean;
@@ -151,11 +152,25 @@ export function resolveActiveEngineAudio(input: {
   autoRunMovers: EngineAudioCandidate[];
   manualVehicle?: EngineAudioCandidate | null;
 }): ActiveEngineDecision {
-  // Strict Audio Sandbox: never emit engine sound in Editor, Paused, or Tebak Suara!
-  if (input.mode !== 'play' || input.paused || input.guessSoundActive) {
+  // Strict Audio Sandbox: never emit engine sound in Editor or Paused
+  if (input.mode !== 'play' || input.paused) {
     return { active: false, soundClass: 'truck', speedAbs: 0, maxSpeed: 20 };
   }
   const MIN_MOVE_SPEED = 0.25;
+  if (input.guessSoundActive) {
+    if (input.guessSoundHost && !input.guessSoundHost.isCharacter && Math.abs(input.guessSoundHost.speedAbs) >= MIN_MOVE_SPEED) {
+      return {
+        active: true,
+        assetId: input.guessSoundHost.assetId,
+        soundClass: input.guessSoundHost.soundClass,
+        speedAbs: Math.abs(input.guessSoundHost.speedAbs),
+        maxSpeed: Math.max(5, input.guessSoundHost.maxSpeed),
+        distanceScale: input.guessSoundHost.distanceScale,
+        worldPos: input.guessSoundHost.worldPos,
+      };
+    }
+    return { active: false, soundClass: 'truck', speedAbs: 0, maxSpeed: 20 };
+  }
   if (input.spellingActive && input.spellingRunner) {
     const moving = !input.spellingRunner.isCharacter && Math.abs(input.spellingRunner.speedAbs) >= MIN_MOVE_SPEED;
     return {

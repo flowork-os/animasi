@@ -72,7 +72,7 @@ import {
   playQuizSuccessFanfare,
   playTunnelWashChime,
 } from './audio/eduChimes.ts';
-import { playCreatureVoice, playEduCta, playGuessSoundClue, playGuessSoundPrompt, playGuessSoundPromptThenClue, playGuessSoundReveal } from './audio/guessSound.ts';
+import { playBlackboxMysterySound, playCreatureVoice, playEduCta, playGuessSoundClue, playGuessSoundPrompt, playGuessSoundPromptThenClue, playGuessSoundReveal } from './audio/guessSound.ts';
 
 export {
   formatLetterTtsText,
@@ -212,6 +212,9 @@ export class StudioAudioEngine {
   public playQuizSuccessFanfare(opts?: { skipPraise?: boolean }): void { this.quizFanfare(opts); }
   public playCountdownTick(value: 1 | 2 | 3): void { playCountdownTick(this.rt, this.ensureReady, value); }
   public playCreatureVoice(assetId: string): boolean { return playCreatureVoice(this.rt, this.ensureReady, assetId); }
+  public playBlackboxMysterySound(intensity = 1): void {
+    playBlackboxMysterySound(this.rt, this.ensureReady, intensity);
+  }
   public playGuessSoundPrompt(lang: 'en' | 'id' = 'id'): void {
     playGuessSoundPrompt(this.rt, lang);
   }
@@ -221,8 +224,12 @@ export class StudioAudioEngine {
   public playGuessSoundClue(assetId: string, _lang: 'en' | 'id' = 'id'): void {
     playGuessSoundClue(this.rt, { ensureReady: this.ensureReady, tickStep: this.step, playSiren: this.siren }, assetId);
   }
-  public playGuessSoundReveal(assetId: string, lang: 'en' | 'id' = 'id'): void {
-    playGuessSoundReveal(this.rt, this.ensureReady, this.quizFanfare, assetId, lang);
+  public playGuessSoundReveal(
+    assetId: string,
+    lang: 'en' | 'id' = 'id',
+    revealMeta?: { label?: string; kind?: 'animal' | 'vehicle' },
+  ): void {
+    playGuessSoundReveal(this.rt, this.ensureReady, this.quizFanfare, assetId, lang, revealMeta);
   }
   public playEduCta(lang: 'en' | 'id' = 'id'): void { playEduCta(this.rt, this.ensureReady, lang); }
   public playGlobalSpeech(text: string, langCode: GlobalLangCode = 'en', mode: EduVoiceMode = 'clip'): void {

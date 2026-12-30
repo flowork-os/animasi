@@ -5,11 +5,12 @@ import {
   Shapes,
   Swords,
   Type,
+  Volume2,
 } from 'lucide-react';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -113,6 +114,14 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: HelpCircle,
     activeClass: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/80',
     hint: 'Map otomatis bersih — objek utama berjalan sendiri mencari target kuis yang disorot.',
+  },
+  {
+    id: 'guess_sound',
+    label: 'Tebak Suara',
+    title: 'Kuis Tebak Suara! Garasi Misteri',
+    icon: Volume2,
+    activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
+    hint: 'Garasi misteri tertutup memutar suara asli, lalu hitung mundur 3-2-1 dan terungkap!',
   },
 ];
 

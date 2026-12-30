@@ -163,7 +163,7 @@ export function getSoundQuizLabel(meta: SoundQuizActorMeta, lang: EpisodeLang): 
 
 export function getGuessSoundLaneLabel(lanePreset: string | number, lang: EpisodeLang = 'en'): string {
   if (typeof lanePreset === 'number') {
-    return lanePreset === 0 ? 'A' : lanePreset === 1 ? 'B' : 'C';
+    return lanePreset === 0 ? 'LIKE' : lanePreset === 1 ? 'SHARE' : 'COMMENT';
   }
   if (lang === 'id') return lanePreset === 'straight' ? 'Jalur Lurus' : 'Jalur Garasi';
   return lanePreset === 'straight' ? 'Straight Lane' : 'Garage Lane';
@@ -360,16 +360,38 @@ export function buildGuessSoundEpisodePlan(opts: {
   };
 }
 
+function smooth01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
 export function computeGuessSoundDrivePose(
   phase: GuessSoundPhase,
   phaseProgress: number,
 ): GuessSoundDrivePose {
   const p = Math.max(0, Math.min(1, phaseProgress));
   if (phase === 'HOOK') {
-    return { trackT: 0.15 * p, speedNorm: 0.35, stoppedAtGarage: false, revealed: false, glowPulse: 0.5 };
+    const e = smooth01(p);
+    return {
+      trackT: 0.22 * e,
+      speedNorm: Math.min(0.65, Math.sin(p * Math.PI * 0.5) * 0.65),
+      stoppedAtGarage: false,
+      revealed: false,
+      glowPulse: 0.5,
+    };
   }
   if (phase === 'SETUP') {
-    return { trackT: 0.15 + 0.85 * p, speedNorm: Math.max(0.05, 1 - p * 0.7), stoppedAtGarage: p > 0.96, revealed: false, glowPulse: 0.65 };
+    const e = smooth01(p);
+    // Smooth cruise into gentle brake right up to the stop pad
+    const speedCurve = Math.sin(Math.min(1, p * 1.05) * Math.PI);
+    const speedNorm = p > 0.96 ? 0 : Math.max(0.06, 0.2 + speedCurve * 0.72);
+    return {
+      trackT: 0.22 + 0.78 * e,
+      speedNorm,
+      stoppedAtGarage: p > 0.96,
+      revealed: false,
+      glowPulse: 0.65,
+    };
   }
   if (phase === 'ACTION' || phase === 'COUNTDOWN') {
     return {
@@ -384,7 +406,15 @@ export function computeGuessSoundDrivePose(
     return { trackT: 1, speedNorm: 0, stoppedAtGarage: true, revealed: true, glowPulse: 1.3 };
   }
   if (phase === 'CELEBRATE' || phase === 'CTA' || phase === 'DONE') {
-    return { trackT: 1 + p, speedNorm: 0.75, stoppedAtGarage: false, revealed: true, glowPulse: 1.0 };
+    const e = smooth01(p);
+    const speedNorm = Math.sin(p * Math.PI) * 0.72;
+    return {
+      trackT: 1 + e,
+      speedNorm: Math.max(0.08, speedNorm),
+      stoppedAtGarage: false,
+      revealed: true,
+      glowPulse: 1.0,
+    };
   }
   return { trackT: 0, speedNorm: 0, stoppedAtGarage: false, revealed: false, glowPulse: 0.4 };
 }

@@ -1,5 +1,6 @@
 import { SimulatorViewport } from '../../engine/SimulatorViewport.tsx';
 import { QuizHUD, WordBuilderHUD } from '../../components/SpellingPanel.tsx';
+import { GuessSoundHUD } from '../../components/GuessSoundHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
 import type { StudioViewportSectionProps } from './StudioViewportTypes.ts';
@@ -16,9 +17,11 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
               p.studioSubMode !== 'spell' &&
               p.studioSubMode !== 'az' &&
               p.studioSubMode !== 'shapes' &&
-              p.studioSubMode !== 'quiz')
+              p.studioSubMode !== 'quiz' &&
+              p.studioSubMode !== 'guess_sound')
           ? 'free'
           : undefined;
+  const guessSoundActive = Boolean(p.guessSoundPlan && p.mode === 'play');
 
   return (
     <>
@@ -90,8 +93,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         birthdayFinale={p.birthdayFinale}
         driverCtaMsg={p.driverCtaMsg}
         rescueSubtitle={p.rescueSubtitle}
-        eduPopup={p.eduPopup && !p.spelling.active ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
-        quizBanner={p.quiz.active && !p.spelling.active && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
         battleSettings={p.battleSettings}
         onBattleHud={p.setBattleHud}
         onHeroHitMarker={p.triggerHeroHitMarker}
@@ -99,6 +102,11 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         onAirDropPickup={p.handleAirDropPickup}
         onBossSummonMinions={p.handleBossSummonMinions}
         onHighlightEvent={p.handleHighlightEvent}
+        guessSoundPlan={p.guessSoundPlan}
+        guessSoundFormat={p.guessSoundFormat}
+        guessSoundRunSeq={p.guessSoundRunSeq}
+        onGuessSoundHud={p.setGuessSoundHud}
+        onGuessSoundLoopNext={p.handleGuessSoundLoopNext}
       />
 
       {p.visual.tiltShift && (
@@ -108,8 +116,16 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         />
       )}
 
-      {p.spelling.active && p.spellingHud && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {p.spelling.active && p.spellingHud && !guessSoundActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && !guessSoundActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {guessSoundActive && p.guessSoundHud && (
+        <GuessSoundHUD
+          hud={p.guessSoundHud}
+          shortMode={p.recordAspect === '9:16'}
+          compactTop={p.hideAllUiForLive || p.isRecordingVideo}
+          onStop={p.hideAllUiForLive || p.isRecordingVideo ? undefined : p.handleStopGuessSound}
+        />
+      )}
 
       {p.mode === 'play' && p.battleSettings.active && p.battleHud && (
         <BattleViewportOverlays

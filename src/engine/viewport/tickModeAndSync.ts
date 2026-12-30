@@ -26,10 +26,11 @@ export function runTickModeAndSync(
   const objs = cur.objects;
   const boundsHalf = cur.terrain.size / 2;
 
+  const guessSoundActive = Boolean(cur.guessSoundPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
-    guessSoundActive: false,
+    guessSoundActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive: false,
@@ -138,7 +139,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);
