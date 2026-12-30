@@ -4655,9 +4655,17 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         adSurfaceMode={
           battleSettings.active || studioSubMode === 'battle'
             ? 'battle'
-            : studioMainMode === 'auto' && studioSubMode === 'track'
+            : studioSubMode === 'track'
               ? 'track'
-              : studioMainMode === 'manual'
+              : studioMainMode === 'manual' ||
+                  studioSubMode === 'play' ||
+                  (liveSettings.active &&
+                    studioSubMode !== 'spell' &&
+                    studioSubMode !== 'az' &&
+                    studioSubMode !== 'shapes' &&
+                    studioSubMode !== 'colors' &&
+                    studioSubMode !== 'quiz' &&
+                    studioSubMode !== 'guess_sound')
                 ? 'free'
                 : undefined
         }

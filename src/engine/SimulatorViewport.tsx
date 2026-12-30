@@ -1850,9 +1850,19 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         else if (isColorMode) modeTag = 'colors';
         else if (sub === 'shapes') modeTag = 'shapes';
         else if (sub === 'az') modeTag = 'az';
-        else if (sub === 'track' || sub === 'battle') modeTag = 'none';
         else if (isCountingMode) modeTag = 'count';
-        else if (colorTunnelCount > 0) modeTag = 'colors';
+        else if (
+          sub === 'track' ||
+          sub === 'battle' ||
+          sub === 'manual' ||
+          sub === 'play' ||
+          cur.adSurfaceMode === 'battle' ||
+          cur.adSurfaceMode === 'track' ||
+          cur.adSurfaceMode === 'free' ||
+          cur.adSurfaceMode === 'manual'
+        ) {
+          modeTag = 'none';
+        } else if (colorTunnelCount > 0) modeTag = 'colors';
         else if (shapeCount >= 2 && shapeCount >= letterCount) modeTag = 'shapes';
         else if (letterCount >= 2) modeTag = 'az';
         else if (eduBlockCount >= 2) modeTag = 'edu_blocks';

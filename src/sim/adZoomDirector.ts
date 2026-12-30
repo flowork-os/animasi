@@ -49,14 +49,14 @@ export interface AdZoomCameraPose {
 }
 
 /** First ad zoom waits so the opening hook and action establish first. */
-export const INITIAL_AD_ZOOM_DELAY_SEC = 14;
+export const INITIAL_AD_ZOOM_DELAY_SEC = 10;
 /** Random-feeling interval bounds between occasional sponsor billboard zooms. */
-export const MIN_AD_ZOOM_INTERVAL_SEC = 22;
-export const MAX_AD_ZOOM_INTERVAL_SEC = 34;
+export const MIN_AD_ZOOM_INTERVAL_SEC = 18;
+export const MAX_AD_ZOOM_INTERVAL_SEC = 28;
 /** Smooth ease-in / ease-out glide duration (each way). */
 export const AD_ZOOM_TRANSITION_SEC = 0.65;
 /** Crisp readable hold (exceeds 1.0s IAB/MRC viewable impression threshold). */
-export const AD_ZOOM_HOLD_SEC = 1.6;
+export const AD_ZOOM_HOLD_SEC = 2.0;
 export const AD_ZOOM_TOTAL_SEC = AD_ZOOM_TRANSITION_SEC * 2 + AD_ZOOM_HOLD_SEC;
 export const AD_ZOOM_MAX_SEARCH_DIST_M = 175;
 

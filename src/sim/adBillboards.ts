@@ -1620,6 +1620,69 @@ export function computeCalibratedSlotPlacements(
  * - When `videoFormat === '9:16'`, automatically switches every mode to centered pass-through
  *   `shorts_gate` + flat `road_decal` banners so ads stay 100% readable in vertical YouTube Shorts!
  */
+function resolveSurfaceSlotPlacements(
+  config: AdBillboardsConfig,
+  terrainSize: number,
+  sampleY: (x: number, z: number) => number,
+  brandingZones: ReadonlyArray<EduBrandingZone>,
+  videoFormat: AdEffectiveVideoFormat,
+  surfMode: MapAdMode,
+  eduContext?: EduStrategicContext | null,
+): AdBillboardPlacement[] {
+  const mapSlots = eduContext?.mapAdSlots ?? [];
+  if (mapSlots.length > 0) {
+    const safeHalfSlot = Math.max(48, terrainSize * 0.44);
+    const calibrated = computeCalibratedSlotPlacements(
+      config,
+      mapSlots,
+      sampleY,
+      brandingZones,
+      videoFormat,
+      surfMode,
+      safeHalfSlot,
+    );
+    if (calibrated.length > 0) return calibrated;
+  }
+
+  const stations = eduContext?.washStations ?? [];
+  if (stations.length > 0) {
+    const activeCfg: AdBillboardsConfig = {
+      ...config,
+      items: config.items.filter((it) => isAdCampaignActive(it, Date.now(), 'manual')),
+    };
+    const washPlaced = computeWashStationPlacements(activeCfg, stations, terrainSize, sampleY, brandingZones, videoFormat);
+    if (washPlaced.length > 0) return washPlaced;
+  }
+
+  // Fallback for custom maps without adSlots.json: spawn 4 clean ring slots using default pool
+  const fallbackPool = buildAdPoolOrDefault(config, 'manual').pool;
+  if (fallbackPool.length > 0) {
+    const safeHalfFb = Math.max(48, terrainSize * 0.41);
+    const ringR = Math.max(38, safeHalfFb * 0.62);
+    const fallbackPlaced: AdBillboardPlacement[] = [];
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const fx = Math.cos(ang) * ringR;
+      const fz = Math.sin(ang) * ringR;
+      if (isInsideBrandingZone(fx, fz, brandingZones)) continue;
+      const inst = fallbackPool[i % fallbackPool.length];
+      const gm = videoFormat === '9:16' ? computeShortsGateMetrics(inst.item) : null;
+      fallbackPlaced.push({
+        instanceId: `surface_fb_${surfMode}_${i}__${inst.item.id}`,
+        item: inst.item,
+        x: Number(fx.toFixed(2)),
+        y: sampleY(fx, fz),
+        z: Number(fz.toFixed(2)),
+        rotationY: Math.atan2(-fx, -fz),
+        placementKind: videoFormat === '9:16' ? 'shorts_gate' : 'side',
+        ...(gm ? { overhead: true, poleHalfSpan: gm.poleHalfSpan } : {}),
+      });
+    }
+    return fallbackPlaced;
+  }
+  return [];
+}
+
 export function computeAdBillboardPlacements(
   config: AdBillboardsConfig,
   terrainSize: number,
@@ -1631,6 +1694,7 @@ export function computeAdBillboardPlacements(
   if (!config.enabled) return [];
 
   const brandingZones = eduContext?.brandingZones ?? [];
+  const surfMode = eduContext?.surfaceMode;
   const isEduActive =
     Boolean(eduContext?.active) &&
     ((eduContext?.routeWaypoints.length ?? 0) >= 2 ||
@@ -1652,64 +1716,27 @@ export function computeAdBillboardPlacements(
       config.seed,
       videoFormat,
     );
+    if (strategic.length > 0) return strategic;
+    // Never return 0 billboards in battle/track/free/manual if all edu anchors were blocked by branding zones!
+    if (surfMode) {
+      return resolveSurfaceSlotPlacements(config, terrainSize, sampleY, brandingZones, videoFormat, surfMode, eduContext);
+    }
     return strategic;
   }
 
   if (config.pattern === 'wash_only') {
+    // In Tempur (`battle`), Jalur (`track`), and Bebas (`free`/`manual`), prefer calibrated precision
+    // map adSlots (4× 16:9 side billboards or 2× 9:16 Shorts overhead gates + road decals) so ads are
+    // ALWAYS clearly visible across the arena/route instead of vanishing behind branding exclusion zones!
+    if (surfMode) {
+      return resolveSurfaceSlotPlacements(config, terrainSize, sampleY, brandingZones, videoFormat, surfMode, eduContext);
+    }
     const stations = eduContext?.washStations ?? [];
     const activeCfg: AdBillboardsConfig = {
       ...config,
       items: config.items.filter((it) => isAdCampaignActive(it, Date.now(), 'manual')),
     };
-    const washPlaced = computeWashStationPlacements(activeCfg, stations, terrainSize, sampleY, brandingZones, videoFormat);
-    if (washPlaced.length > 0) return washPlaced;
-
-    // FIX: In Tempur (`battle`), Jalur (`track`), and Bebas (`free`/`manual`), ALWAYS mount
-    // calibrated map adSlots (or fallback arena ring) even when no car wash tunnel sits on the map!
-    const surfMode = eduContext?.surfaceMode;
-    if (surfMode) {
-      const mapSlots = eduContext?.mapAdSlots ?? [];
-      if (mapSlots.length > 0) {
-        const safeHalfSlot = Math.max(48, terrainSize * 0.44);
-        const calibrated = computeCalibratedSlotPlacements(
-          config,
-          mapSlots,
-          sampleY,
-          brandingZones,
-          videoFormat,
-          surfMode,
-          safeHalfSlot,
-        );
-        if (calibrated.length > 0) return calibrated;
-      }
-      // Fallback for custom maps without adSlots.json: spawn 4 clean ring slots using default pool
-      const fallbackPool = buildAdPoolOrDefault(config, 'manual').pool;
-      if (fallbackPool.length > 0) {
-        const safeHalfFb = Math.max(48, terrainSize * 0.41);
-        const ringR = Math.max(38, safeHalfFb * 0.62);
-        const fallbackPlaced: AdBillboardPlacement[] = [];
-        for (let i = 0; i < 4; i++) {
-          const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-          const fx = Math.cos(ang) * ringR;
-          const fz = Math.sin(ang) * ringR;
-          if (isInsideBrandingZone(fx, fz, brandingZones)) continue;
-          const inst = fallbackPool[i % fallbackPool.length];
-          const gm = videoFormat === '9:16' ? computeShortsGateMetrics(inst.item) : null;
-          fallbackPlaced.push({
-            instanceId: `surface_fb_${surfMode}_${i}__${inst.item.id}`,
-            item: inst.item,
-            x: Number(fx.toFixed(2)),
-            y: sampleY(fx, fz),
-            z: Number(fz.toFixed(2)),
-            rotationY: Math.atan2(-fx, -fz),
-            placementKind: videoFormat === '9:16' ? 'shorts_gate' : 'side',
-            ...(gm ? { overhead: true, poleHalfSpan: gm.poleHalfSpan } : {}),
-          });
-        }
-        return fallbackPlaced;
-      }
-    }
-    return washPlaced;
+    return computeWashStationPlacements(activeCfg, stations, terrainSize, sampleY, brandingZones, videoFormat);
   }
 
   // Non-wash patterns (`random_all`, `center_cluster`, `ring`): fall back to default ad slot when items is empty

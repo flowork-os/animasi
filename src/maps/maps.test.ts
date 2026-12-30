@@ -115,4 +115,55 @@ describe('All 25 Isolated Map Bundles & Precision Reklame', () => {
       }
     }
   });
+
+  it('never returns 0 billboards across all 21 standard maps even when map color_tunnel sits in branding zone', () => {
+    for (const map of STANDARD_MAP_PLUGINS) {
+      const size = map.preset.terrainSize;
+      const planks = computeNeonPlanksLayout(size);
+      const br = Math.min(46, Math.max(24, size * 0.2));
+      const brandingZones = [
+        { x: planks.leftPlank.x, z: planks.leftPlank.z, radius: br },
+        { x: planks.rightPlank.x, z: planks.rightPlank.z, radius: br },
+      ];
+      const objs = map.buildObjects();
+      const washStations = objs
+        .filter((o) => o.assetId === 'color_tunnel' || o.assetId === 'foam_car_wash')
+        .map((o) => ({
+          id: o.id,
+          assetId: o.assetId as 'color_tunnel' | 'foam_car_wash',
+          x: o.position.x,
+          y: o.position.y,
+          z: o.position.z,
+          rotationY: o.rotationY ?? 0,
+          scale: o.scale ?? 1,
+        }));
+      const slots = getMapAdSlotsFile(map.id)?.slots ?? [];
+
+      for (const surfaceMode of ['battle', 'track', 'free', 'manual'] as const) {
+        for (const fmt of ['16:9', '9:16'] as const) {
+          // Case 1: clean surfaceMode ('none')
+          const placedClean = computeAdBillboardPlacements(
+            { ...DEFAULT_AD_BILLBOARDS_CONFIG, enabled: true, pattern: 'wash_only', items: [] },
+            size,
+            () => 0,
+            [],
+            { active: false, modeTag: 'none', routeWaypoints: [], focalTargets: [], washStations, brandingZones, surfaceMode, mapAdSlots: slots },
+            fmt,
+          );
+          assert.ok(placedClean.length >= 2, `${map.id}/${surfaceMode}/${fmt} returned only ${placedClean.length}`);
+
+          // Case 2: even if edu active=true modeTag='colors' yields empty wash stations, falls back to calibrated slots
+          const placedFallback = computeAdBillboardPlacements(
+            { ...DEFAULT_AD_BILLBOARDS_CONFIG, enabled: true, pattern: 'wash_only', items: [] },
+            size,
+            () => 0,
+            [],
+            { active: true, modeTag: 'colors', routeWaypoints: [], focalTargets: [], washStations, brandingZones, surfaceMode, mapAdSlots: slots },
+            fmt,
+          );
+          assert.ok(placedFallback.length >= 2, `${map.id}/${surfaceMode}/${fmt} edu fallback returned only ${placedFallback.length}`);
+        }
+      }
+    }
+  });
 });
