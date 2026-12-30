@@ -73,9 +73,10 @@ export function enrichKidsPreset(
     objs.push(spawnObj('letter_block', { x: spot.x, y: bilinearHeight(terrain, spot.x, spot.z), z: spot.z }, { name: `Huruf ${ch}`, decalText: ch, color: RAINBOW_HEX[i % RAINBOW_HEX.length], eduColorName: `HURUF ${ch}`, eduLabelEn: `LETTER ${ch}`, rotationY: (i * 0.5) % (Math.PI * 2) }));
   });
 
+  const wideR = Math.max(trackRx + 18, terrain.size * 0.28);
   for (let i = 0; i < 4; i++) {
-    const ch = ALPHABET_LETTERS[i], a = (i / 4) * Math.PI * 2 + 0.08, offset = i % 2 === 0 ? 5.2 : -5.2;
-    const spot = findClearSpot(Math.cos(a) * (trackRx + offset), Math.sin(a) * (trackRz + offset), 1.8);
+    const ch = ALPHABET_LETTERS[i], a = (i / 4) * Math.PI * 2 + 0.35;
+    const spot = findClearSpot(Number((Math.cos(a) * wideR).toFixed(1)), Number((Math.sin(a) * wideR).toFixed(1)), 2.0);
     objs.push(spawnObj('letter_block', { x: spot.x, y: bilinearHeight(terrain, spot.x, spot.z), z: spot.z }, { name: `Huruf ${ch}`, decalText: ch, color: RAINBOW_HEX[(i * 2) % RAINBOW_HEX.length], eduColorName: `HURUF ${ch}`, eduLabelEn: `LETTER ${ch}`, scale: 1.15 }));
   }
 
@@ -87,8 +88,8 @@ export function enrichKidsPreset(
 
   ['triangle', 'star', 'diamond', 'heart'].forEach((sid, i) => {
     const def = SHAPE_DEFS.find((d) => d.id === sid) ?? SHAPE_DEFS[0];
-    const a = (i / 4) * Math.PI * 2 + 0.45, offset = i % 2 === 0 ? -5.0 : 5.0;
-    const spot = findClearSpot(Math.cos(a) * (trackRx + offset), Math.sin(a) * (trackRz + offset), 1.9);
+    const a = (i / 4) * Math.PI * 2 + 1.05;
+    const spot = findClearSpot(Number((Math.cos(a) * wideR * 0.92).toFixed(1)), Number((Math.sin(a) * wideR * 0.92).toFixed(1)), 2.0);
     objs.push(spawnObj('shape_block', { x: spot.x, y: bilinearHeight(terrain, spot.x, spot.z), z: spot.z }, { name: def.labelEn, decalText: def.id, color: def.defaultColor, eduColorName: def.labelId.toUpperCase(), eduLabelEn: def.labelEn.toUpperCase(), scale: 1.2 }));
   });
 

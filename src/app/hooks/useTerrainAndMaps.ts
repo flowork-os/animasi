@@ -68,17 +68,42 @@ export function useTerrainAndMaps(p: UseTerrainAndMapsParams) {
     p.showToast(`Peta "${name}" disimpan ke daftar.`);
   }, [p.objects, p.terrain, p.visual, p.runSettings.speed, p.viewportRef, p.setMapName, p.setSaveMapOpen, p.showToast]);
 
-  const applyLoadedPreset = useCallback((id: MapPresetId, silent = false) => {
+  const focusTimersRef = useRef<number[]>([]);
+  const clearFocusTimers = useCallback(() => {
+    for (const id of focusTimersRef.current) window.clearTimeout(id);
+    focusTimersRef.current = [];
+  }, []);
+
+  const focusActorSoon = useCallback((actorId: string | null | undefined, delayMs = 180) => {
+    clearFocusTimers();
+    if (!actorId) return;
+    const t1 = window.setTimeout(() => {
+      p.viewportRef.current?.switchActiveVehicle(actorId);
+      p.viewportRef.current?.focusObject(actorId);
+    }, delayMs);
+    // Retry once after rig sync in case a newly loaded map mounted meshes slightly later
+    const t2 = window.setTimeout(() => {
+      p.viewportRef.current?.focusObject(actorId);
+    }, delayMs + 220);
+    focusTimersRef.current = [t1, t2];
+  }, [p.viewportRef, clearFocusTimers]);
+
+  const applyLoadedPreset = useCallback((id: MapPresetId, silent = false, opts?: { skipAutoFocus?: boolean }) => {
     const preset = getPreset(id); const nextTerrain = createTerrainForPreset(id); const nextObjects = buildPresetObjects(id);
     p.setTerrain(nextTerrain); p.setObjects(nextObjects);
     if (preset.defaultTimeOfDay) p.setVisual((v) => ({ ...v, timeOfDay: preset.defaultTimeOfDay!, ...TIME_OF_DAY_PRESETS[preset.defaultTimeOfDay!] }));
     else p.setVisual((v) => (v.timeOfDay === 'malam' ? { ...v, timeOfDay: DEFAULT_VISUAL_SETTINGS.timeOfDay, ...TIME_OF_DAY_PRESETS[DEFAULT_VISUAL_SETTINGS.timeOfDay] } : v));
-    p.setMapName(preset.name); p.setSelectedId(null);
-    p.setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
+    const mainActor = pickFallbackMainActor(nextObjects);
+    p.setMapName(preset.name);
+    p.setSelectedId(opts?.skipAutoFocus ? null : (mainActor?.id ?? null));
+    p.setRunSettings((r) => ({ ...r, active: false, paused: false }));
     terrainUndoRef.current = []; setUndoCount(0);
+    if (!opts?.skipAutoFocus && mainActor) {
+      focusActorSoon(mainActor.id, 200);
+    }
     if (!silent) p.showToast(`Peta "${preset.name}" dimuat.`);
     return { preset, nextTerrain, nextObjects };
-  }, [p.setTerrain, p.setObjects, p.setVisual, p.setMapName, p.setSelectedId, p.setRunSettings, p.showToast]);
+  }, [p.setTerrain, p.setObjects, p.setVisual, p.setMapName, p.setSelectedId, p.setRunSettings, p.showToast, focusActorSoon]);
 
   const handleLoadPreset = useCallback((id: MapPresetId) => { p.setMapSelection(id); applyLoadedPreset(id); }, [p.setMapSelection, applyLoadedPreset]);
 
@@ -96,7 +121,7 @@ export function useTerrainAndMaps(p: UseTerrainAndMapsParams) {
       (subMode === 'quiz' && !nextObjects.some((o) => o.assetId === 'letter_block' || o.assetId === 'number_block' || o.assetId === 'shape_block' || o.interaction === 'animal')) ||
       (subMode === 'battle' && !nextObjects.some((o) => o.interaction === 'character'));
     if (p.mapSelection === 'random' && (modeNeedsCheck || ['free', 'track', 'spell', 'battle', 'az', 'shapes', 'quiz'].includes(subMode))) {
-      const loaded = applyLoadedPreset(pickRandomPresetId(p.terrain.presetId, subMode), true);
+      const loaded = applyLoadedPreset(pickRandomPresetId(p.terrain.presetId, subMode), true, { skipAutoFocus: true });
       nextTerrain = loaded.nextTerrain; nextObjects = loaded.nextObjects; mapChanged = true;
     }
     const actorKind = subMode === 'battle' ? 'character' : 'any';
@@ -108,18 +133,19 @@ export function useTerrainAndMaps(p: UseTerrainAndMapsParams) {
       if (subMode === 'battle') { if (pickedActor.interaction === 'character') { nextObjects = applyVehicleRole(nextObjects, pickedActor.id, 'primary'); p.setObjects(nextObjects); } }
       else { p.setSpelling((s) => ({ ...s, tourActorId: pickedActor.id })); if (isPrimaryRoleEligible(pickedActor)) { nextObjects = applyVehicleRole(nextObjects, pickedActor.id, 'primary'); p.setObjects(nextObjects); } }
       p.setSelectedId(pickedActor.id);
-      const focusId = pickedActor.id;
-      window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(focusId); p.viewportRef.current?.focusObject(focusId); }, mapChanged ? 160 : 60);
+      focusActorSoon(pickedActor.id, mapChanged ? 200 : 80);
     }
     return { nextTerrain, nextObjects, pickedActor, mapChanged };
-  }, [p.terrain, p.objects, p.mapSelection, p.battleHeroSelection, p.tourActorSelection, applyLoadedPreset, p.setObjects, p.setSpelling, p.setSelectedId, p.viewportRef]);
+  }, [p.terrain, p.objects, p.mapSelection, p.battleHeroSelection, p.tourActorSelection, applyLoadedPreset, p.setObjects, p.setSpelling, p.setSelectedId, focusActorSoon]);
 
   const handleLoadSavedMap = useCallback((slot: SavedMapSlot) => {
+    const mainActor = pickFallbackMainActor(slot.data.objects);
     p.setTerrain(slot.data.terrain); p.setVisual(slot.data.visual); p.setObjects(slot.data.objects);
-    p.setMapName(slot.name); p.setSelectedId(null);
+    p.setMapName(slot.name); p.setSelectedId(mainActor?.id ?? null);
     p.setRunSettings((r) => ({ ...r, active: false, paused: false, speed: slot.data.runSpeed }));
+    focusActorSoon(mainActor?.id, 200);
     p.showToast(`Peta "${slot.name}" dimuat.`);
-  }, [p.setTerrain, p.setVisual, p.setObjects, p.setMapName, p.setSelectedId, p.setRunSettings, p.showToast]);
+  }, [p.setTerrain, p.setVisual, p.setObjects, p.setMapName, p.setSelectedId, p.setRunSettings, p.showToast, focusActorSoon]);
 
   const handleResetMap = useCallback(() => { applyLoadedPreset(p.terrain.presetId); }, [applyLoadedPreset, p.terrain.presetId]);
 
@@ -134,10 +160,12 @@ export function useTerrainAndMaps(p: UseTerrainAndMapsParams) {
   const handleImportBackup = useCallback(async (file: File) => {
     const parsed = parseBackupPayload(await file.text());
     if (!parsed) { p.showToast('File JSON cadangan tidak valid.'); return; }
+    const mainActor = pickFallbackMainActor(parsed.objects);
     p.setTerrain(parsed.terrain); p.setVisual(parsed.visual); p.setObjects(parsed.objects);
-    p.setMapName(parsed.name); p.setRunSettings((r) => ({ ...r, speed: parsed.runSpeed, active: false })); p.setSelectedId(null);
+    p.setMapName(parsed.name); p.setRunSettings((r) => ({ ...r, speed: parsed.runSpeed, active: false })); p.setSelectedId(mainActor?.id ?? null);
+    focusActorSoon(mainActor?.id, 200);
     p.showToast(`Cadangan "${parsed.name}" dipulihkan.`);
-  }, [p.setTerrain, p.setVisual, p.setObjects, p.setMapName, p.setRunSettings, p.setSelectedId, p.showToast]);
+  }, [p.setTerrain, p.setVisual, p.setObjects, p.setMapName, p.setRunSettings, p.setSelectedId, p.showToast, focusActorSoon]);
 
   return {
     undoCount, savedMaps, storageBytes, handleTerrainChange, handleUndoTerrain, handleResizeTerrain,

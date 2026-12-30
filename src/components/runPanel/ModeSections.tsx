@@ -62,6 +62,7 @@ export function FreePlaySection({
 export function TrackRunSection({
   run,
   waypointCount,
+  lockDrawingTrack = false,
   onUpdate,
   onStartTrackRun,
   onUndoPoint,
@@ -70,6 +71,7 @@ export function TrackRunSection({
 }: {
   run: RunSettings;
   waypointCount: number;
+  lockDrawingTrack?: boolean;
   onUpdate: (patch: Partial<RunSettings>) => void;
   onStartTrackRun?: () => void;
   onUndoPoint: () => void;
@@ -77,6 +79,7 @@ export function TrackRunSection({
   onResetRunVehicles: () => void;
 }) {
   const kmh = Math.round(run.speed * 3.6);
+  const drawOn = lockDrawingTrack ? true : run.drawingTrack;
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between text-[10px] text-slate-400">
@@ -87,16 +90,24 @@ export function TrackRunSection({
       <div className="grid grid-cols-3 gap-1">
         <button
           type="button"
-          onClick={() => onUpdate({ drawingTrack: !run.drawingTrack })}
-          className={`flex items-center justify-center gap-1 py-1.5 px-1 rounded text-[11px] font-semibold cursor-pointer transition-colors ${
-            run.drawingTrack
+          onClick={() => {
+            if (lockDrawingTrack) {
+              onUpdate({ drawingTrack: true, loop: true });
+              return;
+            }
+            onUpdate({ drawingTrack: !run.drawingTrack });
+          }}
+          className={`flex items-center justify-center gap-1 py-1.5 px-1 rounded text-[11px] font-semibold transition-colors ${
+            lockDrawingTrack ? 'cursor-default' : 'cursor-pointer'
+          } ${
+            drawOn
               ? 'bg-sky-500 text-slate-950'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/40'
           }`}
-          title="Klik tanah untuk menambah titik lintasan"
+          title={lockDrawingTrack ? 'Mode jalur selalu aktif — klik tanah untuk menambah titik lintasan' : 'Klik tanah untuk menambah titik lintasan'}
         >
           <Route className="w-3 h-3" />
-          <span>{run.drawingTrack ? 'Aktif' : 'Jalur'}</span>
+          <span>{drawOn ? 'Aktif' : 'Jalur'}</span>
         </button>
         <button
           type="button"

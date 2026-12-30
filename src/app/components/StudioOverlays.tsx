@@ -32,6 +32,7 @@ interface StudioOverlaysProps {
   autoRecStatus: { active: boolean; remainingSec: number; clipNum: number; looping: boolean };
   elimRace: { active: boolean; racerIds: string[]; headingYaw: number; secLeft: number };
   runSettings: RunSettings;
+  isTrackMode?: boolean;
   toastMsg: string | null;
   setLiveSettings: Dispatch<SetStateAction<LiveStudioSettings>>;
   setLiveModalOpen: Dispatch<SetStateAction<boolean>>;
@@ -183,7 +184,9 @@ export function StudioOverlays(p: StudioOverlaysProps) {
       {p.runSettings.drawingTrack && p.mode === 'editor' && !p.liveSettings.active && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold shadow-xl flex items-center gap-3 pointer-events-auto">
           <span>Mode Gambar Lintasan: Klik tanah untuk menambah titik</span>
-          <button type="button" onClick={() => p.setRunSettings((r) => ({ ...r, drawingTrack: false }))} className="px-2 py-0.5 rounded bg-slate-950 text-white text-[10px] cursor-pointer">Selesai</button>
+          {!p.isTrackMode && (
+            <button type="button" onClick={() => p.setRunSettings((r) => ({ ...r, drawingTrack: false }))} className="px-2 py-0.5 rounded bg-slate-950 text-white text-[10px] cursor-pointer">Selesai</button>
+          )}
         </div>
       )}
 

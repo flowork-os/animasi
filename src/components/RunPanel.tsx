@@ -183,7 +183,7 @@ export function RunPanel(props: RunPanelProps) {
             />
           )}
           {activeTab === 'track' && (
-            <TrackRunSection run={run} waypointCount={waypointCount} onUpdate={onUpdate} onStartTrackRun={onStartTrackRun} onUndoPoint={onUndoPoint} onClearTrack={onClearTrack} onResetRunVehicles={onResetRunVehicles} />
+            <TrackRunSection run={run} waypointCount={waypointCount} lockDrawingTrack={true} onUpdate={onUpdate} onStartTrackRun={onStartTrackRun} onUndoPoint={onUndoPoint} onClearTrack={onClearTrack} onResetRunVehicles={onResetRunVehicles} />
           )}
         </div>
       )}

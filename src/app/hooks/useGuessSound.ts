@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type Dispatch, type SetStateAction } fro
 import { TIME_OF_DAY_PRESETS } from '../../sim/catalog.ts';
 import { EpisodeHistoryLedger, generateUniqueEpisodeSpec, type EpisodeFormatPreset, type EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import { buildGuessSoundEpisodePlan, getGuessSoundLaneLabel, type GuessSoundEpisodePlan, type GuessSoundHudSnapshot, type SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
-import type { ModeId } from '../../sim/modeSandbox.ts';
+import { getModeProfile, type ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { AppMode, MapPresetId, MusicTrackItem, RunSettings, TerrainState, VisualSettings } from '../../sim/types.ts';
 
@@ -13,7 +13,7 @@ interface UseGuessSoundParams {
   setRunSettings: Dispatch<SetStateAction<RunSettings>>;
   setRecordAspect: Dispatch<SetStateAction<'16:9' | '9:16'>>;
   setMode: Dispatch<SetStateAction<AppMode>>;
-  applyLoadedPreset: (id: MapPresetId, silent?: boolean) => { nextTerrain: TerrainState };
+  applyLoadedPreset: (id: MapPresetId, silent?: boolean, opts?: { skipAutoFocus?: boolean }) => { nextTerrain: TerrainState };
   deactivateAllModesExcept: (keep: ModeId | 'none') => void;
   showToast: (msg: string, durationMs?: number) => void;
 }
@@ -59,16 +59,18 @@ export function useGuessSound(p: UseGuessSoundParams) {
     setGuessSoundHistoryCount(ledger.count());
     setGuessSoundLastSeedCode(spec.seedCode);
     setGuessSoundLastTitle(spec.title);
-    const loaded = p.applyLoadedPreset(spec.mapId, true);
+    const loaded = p.applyLoadedPreset(spec.mapId, true, { skipAutoFocus: true });
     const plan = buildGuessSoundEpisodePlan({
       seed: spec.seed,
       lang: guessSoundLang,
       format: guessSoundFormat,
       theme: guessSoundTheme,
+      mapSize: loaded.nextTerrain.size,
     });
     p.setVisual((v) => ({ ...v, timeOfDay: spec.timeOfDay, weather: spec.weather, ...TIME_OF_DAY_PRESETS[spec.timeOfDay] }));
     p.deactivateAllModesExcept('edu_guess_sound');
     p.audioEngine.setSandboxScope('play_guess_sound');
+    p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_guess_sound').audio);
     p.setRecordAspect(guessSoundFormat === 'short_9_16' ? '9:16' : '16:9');
     setGuessSoundPlan(plan);
     setGuessSoundRunSeq((n) => n + 1);

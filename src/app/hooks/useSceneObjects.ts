@@ -39,8 +39,15 @@ export function useSceneObjects(p: UseSceneObjectsParams) {
     const created = createSceneObjectFromCatalog(item.id, { x, y, z });
     p.setObjects((prev) => (role ? applyVehicleRole([...prev, created], created.id, role) : [...prev, created]));
     p.setSelectedId(created.id);
+    if (role === 'primary' || created.interaction === 'vehicle' || created.interaction === 'aircraft' || created.interaction === 'character') {
+      const targetId = created.id;
+      window.setTimeout(() => {
+        if (role === 'primary') p.viewportRef.current?.switchActiveVehicle(targetId);
+        p.viewportRef.current?.focusObject(targetId);
+      }, 120);
+    }
     p.showToast(role === 'primary' ? `${item.name} ditambahkan sebagai Objek Utama!` : role === 'secondary' ? `${item.name} ditambahkan sebagai Objek Ke-2!` : `${item.name} ditambahkan ke peta.`);
-  }, [p.objects, p.terrain, p.audioEngine, p.setObjects, p.setSelectedId, p.showToast]);
+  }, [p.objects, p.terrain, p.audioEngine, p.setObjects, p.setSelectedId, p.viewportRef, p.showToast]);
 
   const handleUpdateObject = useCallback((id: string, patch: Partial<SceneObject>) => {
     p.setObjects((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));

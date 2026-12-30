@@ -17,13 +17,27 @@ export function buildAutoTourWaypoints(
   let curX = startPos?.x ?? 0;
   let curZ = startPos?.z ?? 0;
 
+  const pickSpreadMatch = (matches: SceneObject[], fallbackX: number, fallbackZ: number): SceneObject => {
+    const minSpread = 42;
+    const spreadOut = matches.filter((m) => Math.hypot(m.position.x - fallbackX, m.position.z - fallbackZ) >= minSpread);
+    const pool = spreadOut.length > 0 ? spreadOut : matches;
+    pool.sort((a, b) => {
+      const da = Math.hypot(a.position.x - fallbackX, a.position.z - fallbackZ);
+      const db = Math.hypot(b.position.x - fallbackX, b.position.z - fallbackZ);
+      const distCenterA = Math.hypot(a.position.x, a.position.z);
+      const distCenterB = Math.hypot(b.position.x, b.position.z);
+      // Prefer moderate-to-wide map routes that avoid staying huddled at (0,0)
+      return (da - distCenterA * 0.25) - (db - distCenterB * 0.25);
+    });
+    return pool[0];
+  };
+
   if (kind === 'az') {
     const blocks = objects.filter((o) => o.visible && o.assetId === 'letter_block');
     for (const targetCh of ALPHABET_LETTERS) {
       const matches = blocks.filter((b) => normalizeAlphabetLetter(b.decalText ?? b.name) === targetCh);
       if (matches.length === 0) continue;
-      matches.sort((a, b) => Math.hypot(a.position.x - curX, a.position.z - curZ) - Math.hypot(b.position.x - curX, b.position.z - curZ));
-      const chosen = matches[0];
+      const chosen = pickSpreadMatch(matches, curX, curZ);
       waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
       visitedLabels.push(targetCh);
       curX = chosen.position.x; curZ = chosen.position.z;
@@ -33,8 +47,7 @@ export function buildAutoTourWaypoints(
     for (const def of SHAPE_DEFS) {
       const matches = blocks.filter((b) => normalizeShapeKind(b.decalText ?? b.name) === def.id);
       if (matches.length === 0) continue;
-      matches.sort((a, b) => Math.hypot(a.position.x - curX, a.position.z - curZ) - Math.hypot(b.position.x - curX, b.position.z - curZ));
-      const chosen = matches[0];
+      const chosen = pickSpreadMatch(matches, curX, curZ);
       waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
       visitedLabels.push(def.labelEn);
       curX = chosen.position.x; curZ = chosen.position.z;

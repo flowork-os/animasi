@@ -23,50 +23,47 @@ export function rotationYFromForward(fx: number, fz: number): number {
 export function generateSpreadBoothPoints(
   count: number,
   safeHalf: number,
-  minSpacing: number,
+  _minSpacing: number,
   rng: () => number,
 ): Array<{ x: number; z: number }> {
   const pts: Array<{ x: number; z: number }> = [];
   if (count <= 0) return pts;
+  const baseRadius = Math.max(70, safeHalf * 0.72);
+  const startAngle = randRange(0, Math.PI * 2, rng);
   const limit = safeHalf * 0.90;
-  let effectiveMinDist = Math.max(46, Math.min(minSpacing, (safeHalf * 1.1) / Math.max(1, Math.sqrt(count))));
 
   for (let idx = 0; idx < count; idx++) {
-    let best: { x: number; z: number } | null = null;
-    let bestScore = -1;
-    for (let attempt = 0; attempt < 48; attempt++) {
-      const candX = randRange(-limit, limit, rng);
-      const candZ = randRange(-limit, limit, rng);
-      if (pts.length === 0) { best = { x: candX, z: candZ }; break; }
-      let nearest = Infinity;
-      for (const p of pts) nearest = Math.min(nearest, Math.hypot(candX - p.x, candZ - p.z));
-      if (nearest >= effectiveMinDist) { best = { x: candX, z: candZ }; break; }
-      if (nearest > bestScore) { bestScore = nearest; best = { x: candX, z: candZ }; }
-    }
-    if (best) pts.push(best);
-    if (pts.length >= 2 && effectiveMinDist > 42) effectiveMinDist *= 0.985;
+    const sector = (idx / count) * Math.PI * 2;
+    const angleJitter = randRange(-0.12, 0.12, rng) * Math.min(1, 6 / Math.max(3, count));
+    const ang = startAngle + sector + angleJitter;
+    const radiusScale = idx % 2 === 0 ? randRange(0.92, 1.06, rng) : randRange(0.76, 0.92, rng);
+    const r = Math.min(limit, baseRadius * radiusScale);
+    pts.push({
+      x: Number(clampCoord(Math.cos(ang) * r, limit).toFixed(2)),
+      z: Number(clampCoord(Math.sin(ang) * r, limit).toFixed(2)),
+    });
   }
   return pts;
 }
 
 export function orderBoothsOrganically(
   pts: ReadonlyArray<{ x: number; z: number }>,
-  rng: () => number,
+  _rng: () => number,
 ): Array<{ x: number; z: number }> {
   if (pts.length <= 2) return [...pts];
-  const remaining = pts.map((p) => ({ x: p.x, z: p.z }));
-  const startIdx = Math.floor(Math.max(0, Math.min(0.9999, rng())) * remaining.length);
-  const ordered: Array<{ x: number; z: number }> = [remaining.splice(startIdx, 1)[0]];
-  while (remaining.length > 0) {
-    const cur = ordered[ordered.length - 1];
-    remaining.sort((a, b) => Math.hypot(a.x - cur.x, a.z - cur.z) - Math.hypot(b.x - cur.x, b.z - cur.z));
-    let pickIdx = 0;
-    if (remaining.length > 1 && rng() < 0.35) {
-      pickIdx = Math.min(remaining.length - 1, 1 + Math.floor(rng() * Math.min(2, remaining.length - 1)));
-    }
-    ordered.push(remaining.splice(pickIdx, 1)[0]);
+  // Polar-angle order around centroid guarantees a smooth, non-self-intersecting loop
+  let cx = 0;
+  let cz = 0;
+  for (const p of pts) {
+    cx += p.x;
+    cz += p.z;
   }
-  return ordered;
+  cx /= pts.length;
+  cz /= pts.length;
+  return [...pts]
+    .map((p) => ({ x: p.x, z: p.z, ang: Math.atan2(p.z - cz, p.x - cx) }))
+    .sort((a, b) => a.ang - b.ang)
+    .map(({ x, z }) => ({ x, z }));
 }
 
 export function smoothClosedWaypointsCatmullRom(

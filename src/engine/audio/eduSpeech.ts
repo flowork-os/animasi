@@ -232,12 +232,46 @@ export function playEduSequence(
       return true;
     }
   }
+  if (rt.sfxLoadPromise) {
+    let playedAfterLoad = false;
+    void rt.sfxLoadPromise.then(() => {
+      if (rt.muted || !ensureReady() || !rt.ctx || !rt.masterGain) return;
+      const resolvedRetry: AudioBuffer[] = [];
+      let allRetry = true;
+      for (const step of steps) {
+        const candidates = step.folders?.length ? step.folders : step.folder ? [step.folder] : [];
+        const buf = candidates.length > 0 ? resolveSfxBuffer(rt, candidates) : null;
+        if (!buf) { allRetry = false; break; }
+        resolvedRetry.push(buf);
+      }
+      if (allRetry && resolvedRetry.length === steps.length) {
+        playedAfterLoad = true;
+        const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 95) / 1000));
+        let cursor = rt.ctx.currentTime + 0.015;
+        let totalSec = 0;
+        for (let i = 0; i < resolvedRetry.length; i++) {
+          const dur = scheduleBufferAt(rt, resolvedRetry[i], cursor, {
+            gain: opts.gain ?? 0.96,
+            echoMix: opts.echoMix ?? 0.08,
+          });
+          cursor += dur + (i < resolvedRetry.length - 1 ? gapSec : 0);
+          totalSec += dur + (i < resolvedRetry.length - 1 ? gapSec : 0);
+        }
+        scheduleSpeechDuck(rt, Math.max(900, Math.round(totalSec * 1000) + 180));
+      } else if (!playedAfterLoad && opts.fallbackText && canUseTts(rt, opts.mode ?? 'clip')) {
+        const lang = opts.lang ?? 'en';
+        if (lang === 'en' || lang === 'id') speakEdu(rt, opts.fallbackText, lang, opts.mode ?? 'hybrid');
+        else playGlobalSpeech(rt, opts.fallbackText, lang, opts.mode ?? 'hybrid');
+      }
+    });
+    return true;
+  }
   if (opts.fallbackText && canUseTts(rt, opts.mode ?? 'clip')) {
     const lang = opts.lang ?? 'en';
     if (lang === 'en' || lang === 'id') {
-      speakEdu(rt, opts.fallbackText, lang);
+      speakEdu(rt, opts.fallbackText, lang, opts.mode ?? 'hybrid');
     } else {
-      playGlobalSpeech(rt, opts.fallbackText, lang);
+      playGlobalSpeech(rt, opts.fallbackText, lang, opts.mode ?? 'hybrid');
     }
     return true;
   }

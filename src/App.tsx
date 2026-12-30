@@ -84,6 +84,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setColorTunnelSettings: colorTunnel.setColorTunnelSettings, setGuessSoundPlan: guessSound.setGuessSoundPlan, setGuessSoundHud: guessSound.setGuessSoundHud, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings });
   useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive: Boolean(guessSound.guessSoundPlan), spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), colorTunnelActive: Boolean(colorTunnel.colorTunnelSettings.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  useEffect(() => {
+    if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
+      st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
+    }
+  }, [st.mode, st.studioModeState.sub, st.runSettings.drawingTrack, st.setRunSettings]);
 
   const handleCycleLight = useCallback(() => { const order: LightMode[] = ['off', 'parking', 'low', 'high']; st.setLightMode((m) => order[(order.indexOf(m) + 1) % order.length]); }, [st]);
   const handleResetLayout = useCallback(() => { st.setVisibility(DEFAULT_VISIBILITY); st.setRunPanelPos({ x: 12, y: 76 }); st.setVisualOpen(false); st.setAudioOpen(false); viewportRef.current?.resetCamera(); showToast('Tata letak panel & kamera dikembalikan.'); }, [showToast, st]);
@@ -135,7 +140,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         birthdaySettings={extras.birthdaySettings} birthdayFinale={extras.birthdayFinale} spelling={st.spelling} spellingHud={st.spellingHud}
         globalLang={extras.globalLang} driverCtaMsg={extras.driverCtaMsg} rescueModeActive={extras.rescueModeActive} rescueSubtitle={extras.rescueSubtitle}
         activeViewerBadge={extras.activeViewerBadge} brandingSettings={extras.brandingSettings} eduPopup={edu.eduPopup} battleActive={st.battleSettings.active}
-        adBillboardsConfig={st.adBillboardsConfig} autoRecStatus={battle.autoRecStatus} elimRace={challenges.elimRace} runSettings={st.runSettings} toastMsg={toastMsg}
+        adBillboardsConfig={st.adBillboardsConfig} autoRecStatus={battle.autoRecStatus} elimRace={challenges.elimRace} runSettings={st.runSettings} isTrackMode={st.studioModeState.sub === 'track'} toastMsg={toastMsg}
         setLiveSettings={live.setLiveSettings} setLiveModalOpen={live.setLiveModalOpen} setElimRace={challenges.setElimRace}
         setRunSettings={st.setRunSettings} handleToggleRecordVideo={rec.handleToggleRecordVideo}
       />
@@ -161,7 +166,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         telemetry={st.telemetry} cameraMode={st.cameraMode} setCameraMode={st.setCameraMode} lightMode={st.lightMode} turnSignal={st.turnSignal} setTurnSignal={st.setTurnSignal}
         isRecordingLayer={rec.isRecordingLayer} recordedLayers={rec.recordedLayers} setRecordedLayers={rec.setRecordedLayers}
         themeEffect={extras.themeEffect} setThemeEffect={extras.setThemeEffect} setHornPressed={st.setHornPressed} setHoverActive={st.setHoverActive}
-        setTouchInput={st.setTouchInput} setStudioModeState={st.setStudioModeState} audioEngine={audioEngine} viewportRef={viewportRef}
+        setTouchInput={st.setTouchInput} setStudioModeState={st.setStudioModeState} studioSubMode={st.studioModeState.sub} audioEngine={audioEngine} viewportRef={viewportRef}
         deactivateAllModesExcept={deactivateAllModesExcept} prepareRandomMapAndActor={maps.prepareRandomMapAndActor} showToast={showToast}
         handleQuickSave={maps.handleQuickSave} handleResetMap={maps.handleResetMap} handleResetLayout={handleResetLayout}
         handleToggleRecordVideo={rec.handleToggleRecordVideo} handleOpenThumbnailStudio={() => rec.handleOpenThumbnailStudio()}

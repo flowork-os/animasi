@@ -59,7 +59,7 @@ export function playQuizPromptVoice(
     gapMs: 100,
     fallbackText: fallbackPrompt,
     lang,
-    mode: 'clip',
+    mode: 'hybrid',
   });
 }
 
@@ -72,7 +72,7 @@ export function playQuizPraiseVoice(rt: AudioRuntime, ensureReady: () => boolean
   playEduCue(rt, ensureReady, [`edu/pujian_${lang}`, 'edu/pujian_en'], {
     fallbackText: lang === 'id' ? 'Hebat! Benar!' : 'Great job!',
     lang,
-    mode: 'clip',
+    mode: 'hybrid',
   });
 }
 

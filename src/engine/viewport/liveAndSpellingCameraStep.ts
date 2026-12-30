@@ -84,13 +84,13 @@ export function stepSpellingCamera(
       deps.camDesired.set(fp.x + deps.rightVec.x * 13.5 + deps.fwdVec.x * drift, fp.y + 4.4, fp.z + deps.rightVec.z * 13.5 + deps.fwdVec.z * drift);
       deps.lookTarget.set(fp.x + deps.fwdVec.x * 5.0, fp.y + 1.8, fp.z + deps.fwdVec.z * 5.0);
     } else if (shot === 'low_hero') {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 9.5 + deps.rightVec.x * 2.2, fp.y + 2.4, fp.z - deps.fwdVec.z * 9.5 + deps.rightVec.z * 2.2);
-      deps.lookTarget.set(fp.x + deps.fwdVec.x * 14, fp.y + 2.1, fp.z + deps.fwdVec.z * 14);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 13.0 + deps.rightVec.x * 3.0, fp.y + 3.6, fp.z - deps.fwdVec.z * 13.0 + deps.rightVec.z * 3.0);
+      deps.lookTarget.set(fp.x + deps.fwdVec.x * 12, fp.y + 2.0, fp.z + deps.fwdVec.z * 12);
     } else if (shot === 'high_arc') {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 17.5 + deps.rightVec.x * 4.5, fp.y + 12.5, fp.z - deps.fwdVec.z * 17.5 + deps.rightVec.z * 4.5);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 18.0 + deps.rightVec.x * 5.0, fp.y + 12.5, fp.z - deps.fwdVec.z * 18.0 + deps.rightVec.z * 5.0);
       deps.lookTarget.set(fp.x + deps.fwdVec.x * 8.0, fp.y + 1.5, fp.z + deps.fwdVec.z * 8.0);
     } else {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 14.5, fp.y + 5.2, fp.z - deps.fwdVec.z * 14.5);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 15.0 + deps.rightVec.x * 2.2, fp.y + 5.6, fp.z - deps.fwdVec.z * 15.0 + deps.rightVec.z * 2.2);
       deps.lookTarget.set(fp.x + deps.fwdVec.x * 12, fp.y + 2.2, fp.z + deps.fwdVec.z * 12);
     }
   }

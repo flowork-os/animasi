@@ -44,8 +44,8 @@ export function createMarqueeTexture(
       ctx.fillText('?  ?  ?', 540, 134);
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '800 38px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText(lang === 'en' ? 'STOP • GUESS THE NAME!' : 'STOP • TEBAK NAMANYA!', 540, 224);
+      ctx.font = '800 36px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(lang === 'en' ? 'MYSTERY GARAGE • GUESS!' : 'GARASI MISTERI • TEBAK!', 540, 224);
     } else {
       const label = getSoundQuizLabel(actor, lang).toUpperCase();
       ctx.font = '104px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -100,6 +100,75 @@ export function createStopPadTexture(): THREE.CanvasTexture {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('STOP', 256, 418);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createGarageDoorTexture(
+  accentHex: string,
+  badgeNumber: number,
+  lang: EpisodeLang = 'id',
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Corrugated horizontal shutter slats
+    for (let y = 0; y < 512; y += 32) {
+      ctx.fillStyle = (y / 32) % 2 === 0 ? '#273449' : '#1b2638';
+      ctx.fillRect(0, y, 512, 30);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, y + 29, 512, 3);
+    }
+
+    // Accent side trims
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 0, 22, 512);
+    ctx.fillRect(490, 0, 22, 512);
+
+    // Bottom hazard stripe bar
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(0, 458, 512, 54);
+    ctx.fillStyle = '#0f172a';
+    for (let sx = -64; sx < 576; sx += 56) {
+      ctx.beginPath();
+      ctx.moveTo(sx, 512);
+      ctx.lineTo(sx + 26, 458);
+      ctx.lineTo(sx + 48, 458);
+      ctx.lineTo(sx + 22, 512);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Glowing mystery badge
+    ctx.fillStyle = accentHex;
+    ctx.beginPath();
+    ctx.arc(256, 200, 108, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(256, 200, 92, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '900 132px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', 256, 208);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 34px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(lang === 'en' ? `GARAGE #${badgeNumber}` : `GARASI #${badgeNumber}`, 256, 355);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(lang === 'en' ? 'LISTEN & GUESS!' : 'DENGAR & TEBAK!', 256, 405);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

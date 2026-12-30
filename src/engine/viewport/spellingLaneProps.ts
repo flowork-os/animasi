@@ -98,7 +98,7 @@ export function populateSpellingLaneProps(input: SpellingLanePropsInput): THREE.
     }
   }
 
-  const gateGeo = new THREE.TorusGeometry(4.4, 0.28, 10, 28);
+  const gateGeo = new THREE.TorusGeometry(5.8, 0.26, 10, 28);
   for (let i = 0; i < layout.letters.length - 1; i++) {
     const midDist = (layout.letters[i].distAlongPath + layout.letters[i + 1].distAlongPath) * 0.5;
     const sp = sampleSpellingPath(layout, midDist);
@@ -111,7 +111,7 @@ export function populateSpellingLaneProps(input: SpellingLanePropsInput): THREE.
       metalness: 0.35,
     });
     const gate = new THREE.Mesh(gateGeo, gateMat);
-    gate.position.set(sp.x, gy + 3.6, sp.z);
+    gate.position.set(sp.x, gy + 4.8, sp.z);
     gate.rotation.y = sp.rotationY;
     spellingGroup.add(gate);
   }
@@ -126,19 +126,19 @@ export function populateSpellingLaneProps(input: SpellingLanePropsInput): THREE.
       interaction: 'destructible',
       position: { x: node.x, y: gy, z: node.z },
       rotationY: node.headingRotY,
-      scale: 1.9,
+      scale: 1.45,
       color: node.color,
       decalText: node.letter,
       visible: true,
       waypoints: [],
-      halfExtents: { x: 1.05, y: 1.05, z: 1.05 },
+      halfExtents: { x: 0.95, y: 0.95, z: 0.95 },
       mass: 50,
       maxSpeed: 0,
     };
     const rig = buildSceneObjectRig(fakeObj);
-    rig.root.position.set(node.x, gy + 0.08, node.z);
+    rig.root.position.set(node.x, gy + 0.12, node.z);
     rig.root.rotation.y = node.headingRotY;
-    rig.root.scale.setScalar(1.9);
+    rig.root.scale.setScalar(1.45);
     spellingGroup.add(rig.root);
     spellingLetterRigs.push({
       rig,

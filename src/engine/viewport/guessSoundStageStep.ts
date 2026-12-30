@@ -41,9 +41,11 @@ export function stepGuessSoundStage(
   const gsSeq = cur.guessSoundRunSeq ?? 0;
   if (gsPlan && cur.mode === 'play') {
     const sampleGroundGs = (x: number, z: number) => sampleTerrainHeight(cur.terrain, x, z);
+    let snapCamera = false;
     if (gsSeq !== state.boundSeq) {
       state.boundSeq = gsSeq;
       state.countdownVal = 0;
+      snapCamera = true;
       deps.stage.root.visible = true;
       deps.stage.root.position.set(0, 0, 0);
       const initM = createAutoEduMachine({
@@ -65,6 +67,7 @@ export function stepGuessSoundStage(
       for (const ev of stepped.events) {
         if (ev.type === 'round_start' && gsPlan.rounds[ev.roundIndex]) {
           state.countdownVal = 0;
+          snapCamera = true;
           deps.stage.setActiveRound(gsPlan.rounds[ev.roundIndex], sampleGroundGs, gsPlan.lang);
         } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
           state.countdownVal = 0;
@@ -72,6 +75,9 @@ export function stepGuessSoundStage(
         } else if (ev.type === 'countdown_tick' && ev.countdownValue) {
           state.countdownVal = ev.countdownValue;
           cur.audioEngine.playCountdownTick(ev.countdownValue);
+          if (ev.countdownValue === 2 && activeRound) {
+            cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+          }
         } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
           state.countdownVal = 0;
           cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang);
@@ -98,24 +104,24 @@ export function stepGuessSoundStage(
         const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
 
         if (state.machine.phase === 'HOOK' || state.machine.phase === 'SETUP') {
-          const backDist = isPortrait ? 21 : 18.5;
-          const latOff = (isPortrait ? 3.5 : 8.5) * side;
+          const backDist = isPortrait ? 19 : 16.5;
+          const latOff = (isPortrait ? 4.2 : 8.0) * side;
           deps.camLookTarget.set(
-            activeRound.stopPos.x * 0.6 + activeRound.adAnchorPos.x * 0.4,
-            stopGy + 3.4,
-            activeRound.stopPos.z * 0.6 + activeRound.adAnchorPos.z * 0.4,
+            activeRound.stopPos.x,
+            stopGy + 3.8,
+            activeRound.stopPos.z,
           );
-          deps.camPosTarget.set(actorPos.x - fx * backDist + rx * latOff, actorPos.y + (isPortrait ? 8.2 : 7.0), actorPos.z - fz * backDist + rz * latOff);
+          deps.camPosTarget.set(actorPos.x - fx * backDist + rx * latOff, Math.max(actorPos.y, stopGy) + (isPortrait ? 7.8 : 6.4), actorPos.z - fz * backDist + rz * latOff);
         } else if (state.machine.phase === 'ACTION' || state.machine.phase === 'COUNTDOWN') {
-          const backDist = isPortrait ? 27 : 24;
-          const latOff = (isPortrait ? 4.2 : 11.5) * side + Math.sin(clockElapsed * 0.55) * 1.4;
-          deps.camLookTarget.set(activeRound.stopPos.x - fx * 3.0, stopGy + 3.8, activeRound.stopPos.z - fz * 3.0);
-          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 9.2 : 7.6), activeRound.stopPos.z - fz * backDist + rz * latOff);
+          const backDist = isPortrait ? 28 : 25;
+          const latOff = (isPortrait ? 5.2 : 11.0) * side + Math.sin(clockElapsed * 0.55) * 1.2;
+          deps.camLookTarget.set(activeRound.stopPos.x - fx * 3.8, stopGy + 3.6, activeRound.stopPos.z - fz * 3.8);
+          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 8.6 : 7.0), activeRound.stopPos.z - fz * backDist + rz * latOff);
         } else if (state.machine.phase === 'REVEAL') {
-          const backDist = isPortrait ? 21 : 17.5;
-          const latOff = (isPortrait ? 3.2 : 8.2) * side;
-          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 3.8, activeRound.stopPos.z);
-          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 7.6 : 6.2), activeRound.stopPos.z - fz * backDist + rz * latOff);
+          const backDist = isPortrait ? 20 : 17.0;
+          const latOff = (isPortrait ? 2.6 : 6.4) * side;
+          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 3.0, activeRound.stopPos.z);
+          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 6.6 : 5.4), activeRound.stopPos.z - fz * backDist + rz * latOff);
         } else {
           const backDist = isPortrait ? 20 : 16.5;
           const latOff = (isPortrait ? 3.8 : 7.8) * side;
@@ -123,8 +129,13 @@ export function stepGuessSoundStage(
           deps.camPosTarget.set(actorPos.x - fx * backDist + rx * latOff, actorPos.y + (isPortrait ? 7.5 : 6.2), actorPos.z - fz * backDist + rz * latOff);
         }
 
-        deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-3.2 * dt));
-        deps.controls.target.lerp(deps.camLookTarget, 1 - Math.exp(-3.8 * dt));
+        if (snapCamera) {
+          deps.camera.position.copy(deps.camPosTarget);
+          deps.controls.target.copy(deps.camLookTarget);
+        } else {
+          deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-3.6 * dt));
+          deps.controls.target.lerp(deps.camLookTarget, 1 - Math.exp(-4.2 * dt));
+        }
         deps.camera.lookAt(deps.controls.target);
 
         if (clockElapsed - state.lastHudPushAt >= 0.1 || stepped.events.length > 0) {

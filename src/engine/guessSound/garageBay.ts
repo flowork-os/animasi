@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GuessSoundRound } from '../../sim/eduModes/guessSound.ts';
 import type { EpisodeLang } from '../../sim/eduAutoDirector.ts';
-import { createMarqueeTexture } from './textures.ts';
+import { createGarageDoorTexture, createMarqueeTexture } from './textures.ts';
 
 export interface MysteryGarageBay {
   roundIndex: number;
@@ -10,6 +10,11 @@ export interface MysteryGarageBay {
   glowMat: THREE.MeshStandardMaterial;
   beaconMat: THREE.MeshStandardMaterial;
   stopStripMat: THREE.MeshStandardMaterial;
+  shutterDoor: THREE.Mesh;
+  shutterMat: THREE.MeshStandardMaterial;
+  doorOpenAmount: number;
+  baseX: number;
+  baseZ: number;
   accentHex: string;
   revealed: boolean;
   round: GuessSoundRound;
@@ -95,14 +100,42 @@ export function buildGarageBay(
     group.add(trim);
   }
 
-  const sideBeamGeo = new THREE.BoxGeometry(0.55, 0.85, 6.4);
-  const railL = new THREE.Mesh(sideBeamGeo, wallMat);
-  railL.position.set(-4.35, 3.0, 0);
-  railL.castShadow = true;
-  const railR = new THREE.Mesh(sideBeamGeo, wallMat);
-  railR.position.set(4.35, 3.0, 0);
-  railR.castShadow = true;
-  group.add(railL, railR);
+  // Enclosed solid side walls and back wall so the mystery actor stays hidden inside
+  const sideWallGeo = new THREE.BoxGeometry(0.62, 6.0, 7.6);
+  const wallL = new THREE.Mesh(sideWallGeo, wallMat);
+  wallL.position.set(-4.35, 3.0, 0);
+  wallL.castShadow = true;
+  wallL.receiveShadow = true;
+  const wallR = new THREE.Mesh(sideWallGeo, wallMat);
+  wallR.position.set(4.35, 3.0, 0);
+  wallR.castShadow = true;
+  wallR.receiveShadow = true;
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.3, 6.0, 0.62), wallMat);
+  backWall.position.set(0, 3.0, -3.55);
+  backWall.castShadow = true;
+  backWall.receiveShadow = true;
+  group.add(wallL, wallR, backWall);
+
+  // Overhead shutter drum housing
+  const headerBox = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.72, 0.9), frameMat);
+  headerBox.position.set(0, 5.75, 3.45);
+  group.add(headerBox);
+
+  // Animated rollup front garage door (starts CLOSED hiding the mystery actor inside)
+  const shutterTex = createGarageDoorTexture(accentHex, round.roundIndex + 1, lang);
+  const shutterMat = new THREE.MeshStandardMaterial({
+    map: shutterTex,
+    roughness: 0.42,
+    metalness: 0.2,
+    emissive: '#ffffff',
+    emissiveMap: shutterTex,
+    emissiveIntensity: 0.36,
+  });
+  const shutterDoor = new THREE.Mesh(new THREE.BoxGeometry(7.9, 5.65, 0.28), shutterMat);
+  shutterDoor.position.set(0, 2.86, 3.45);
+  shutterDoor.castShadow = true;
+  shutterDoor.receiveShadow = true;
+  group.add(shutterDoor);
 
   const stopBar = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.16, 0.55), stopStripMat);
   stopBar.position.set(0, 0.14, 4.9);
@@ -158,6 +191,11 @@ export function buildGarageBay(
     glowMat,
     beaconMat,
     stopStripMat,
+    shutterDoor,
+    shutterMat,
+    doorOpenAmount: 0,
+    baseX: round.stopPos.x,
+    baseZ: round.stopPos.z,
     accentHex,
     revealed: false,
     round,

@@ -82,7 +82,7 @@ export function stepPaintTunnels(
       const lastExitAt = deps.boothCooldownMap.get(stateKey) ?? -100;
 
       if (!st || st.phase === 'driving') {
-        const centeredInBooth = Math.abs(pass.localZ) < 1.95 * sc && Math.abs(pass.localX) < 3.6 * sc;
+        const centeredInBooth = Math.abs(pass.localZ) < 2.85 * sc && Math.abs(pass.localX) < 3.95 * sc;
         if (centeredInBooth && clockElapsed - lastExitAt > 2.2) {
           const palette = ctCfg ? resolveActiveColorList(ctCfg) : [];
           const curIdx = Math.max(0, palette.findIndex((c) => c.hex.toLowerCase() === pt.spec.hex.toLowerCase()));

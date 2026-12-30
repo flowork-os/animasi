@@ -33,8 +33,12 @@ export function useStudioState() {
   const [visual, setVisual] = useState<VisualSettings>(initialData.visual);
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(DEFAULT_AUDIO_SETTINGS);
   const [brush, setBrush] = useState<BrushSettings>(DEFAULT_BRUSH_SETTINGS);
+  const initialModeState = useMemo(() => {
+    const saved = loadSavedModeState();
+    return { main: saved.main, sub: saved.main === 'auto' ? saved.autoSub : saved.manualSub };
+  }, []);
   const [runSettings, setRunSettings] = useState<RunSettings>({
-    active: false, paused: false, drawingTrack: false, speed: initialData.runSpeed, loop: true, subtle: false, autoTraffic: true, crashSlowMo: true,
+    active: false, paused: false, drawingTrack: initialModeState.sub === 'track', speed: initialData.runSpeed, loop: true, subtle: false, autoTraffic: true, crashSlowMo: true,
   });
   const [spelling, setSpelling] = useState<SpellingSettings>(DEFAULT_SPELLING_SETTINGS);
   const [spellingHud, setSpellingHud] = useState<SpellingHudState | null>(null);
@@ -50,10 +54,7 @@ export function useStudioState() {
   const [ecoMode, setEcoMode] = useState<boolean>(loadInitialEcoMode);
   useEffect(() => { try { localStorage.setItem(ECO_MODE_STORAGE_KEY, ecoMode ? '1' : '0'); } catch { /* ignore */ } }, [ecoMode]);
   const [runPanelPos, setRunPanelPos] = useState({ x: 12, y: 76 });
-  const [studioModeState, setStudioModeState] = useState<{ main: StudioMainMode; sub: StudioSubMode }>(() => {
-    const saved = loadSavedModeState();
-    return { main: saved.main, sub: saved.main === 'auto' ? saved.autoSub : saved.manualSub };
-  });
+  const [studioModeState, setStudioModeState] = useState<{ main: StudioMainMode; sub: StudioSubMode }>(initialModeState);
   const [visibility, setVisibility] = useState<PanelVisibility>(DEFAULT_VISIBILITY);
   const [uiHidden, setUiHidden] = useState(false);
   const [visualOpen, setVisualOpen] = useState(false);

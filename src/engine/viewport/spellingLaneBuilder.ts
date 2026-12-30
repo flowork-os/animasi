@@ -157,12 +157,15 @@ export function buildSpellingLaneScene(
     sampleWorldGround: deps.sampleWorldGround,
   });
 
-  const sp0 = sampleSpellingPath(layout, 0);
+  const approachLen = layout.letters[0]
+    ? Math.max(10, Math.hypot(layout.letters[0].x - layout.startX, layout.letters[0].z - layout.startZ))
+    : 0;
+  const sp0 = sampleSpellingPath(layout, -approachLen);
   const gy0 = deps.sampleWorldGround(terrainState, objs, sp0.x, sp0.z);
   const fX = -Math.sin(sp0.rotationY);
   const fZ = -Math.cos(sp0.rotationY);
-  deps.camera.position.set(sp0.x - fX * 14.0, gy0 + 5.8, sp0.z - fZ * 14.0);
-  deps.spellingCamLook.set(sp0.x + fX * 14, gy0 + 2.1, sp0.z + fZ * 14);
+  deps.camera.position.set(sp0.x - fX * 14.0, gy0 + 5.6, sp0.z - fZ * 14.0);
+  deps.spellingCamLook.set(sp0.x + fX * 14, gy0 + 2.0, sp0.z + fZ * 14);
   deps.camera.lookAt(deps.spellingCamLook);
 
   return {

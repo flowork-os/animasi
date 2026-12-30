@@ -167,6 +167,7 @@ export function buildGuessSoundEpisodePlan(opts: {
   format: EpisodeFormatPreset;
   theme: SoundQuizTheme;
   roundCount?: number;
+  mapSize?: number;
 }): GuessSoundEpisodePlan {
   const seed = (opts.seed ?? Date.now()) >>> 0;
   const rng = createSeededRng(seed);
@@ -180,6 +181,13 @@ export function buildGuessSoundEpisodePlan(opts: {
   const slots = buildBalancedAnswerSlots(roundCount, 3, rng);
   const shuffled = shuffleWithRng(pool, rng);
   const rounds: GuessSoundRound[] = [];
+
+  const mapSize = Math.max(180, opts.mapSize ?? 260);
+  const circuitR = Math.max(66, Math.min(165, mapSize * 0.31));
+  const startAngle = rng() * Math.PI * 2;
+  const hostStandOff = 12.5;
+  const approachBack = 20.0;
+  const exitAhead = 28.0;
 
   for (let i = 0; i < roundCount; i++) {
     const correctActor = shuffled[i % shuffled.length];
@@ -207,9 +215,27 @@ export function buildGuessSoundEpisodePlan(opts: {
         actor: act,
       };
     });
-    const startZ = -i * 48 + 20;
-    const stopZ = startZ - 26;
-    const exitZ = stopZ - 16;
+
+    // Distribute closed garages evenly around a wide loop across the map
+    const angle = startAngle + (i / roundCount) * Math.PI * 2;
+    const stopX = Number((Math.cos(angle) * circuitR).toFixed(2));
+    const stopZ = Number((Math.sin(angle) * circuitR).toFixed(2));
+    // Face the garage front (+local Z) along the incoming tangent so host drives straight up to it
+    const tanX = -Math.sin(angle);
+    const tanZ = Math.cos(angle);
+    const headingRotY = Math.atan2(-tanX, -tanZ);
+    const fx = -Math.sin(headingRotY);
+    const fz = -Math.cos(headingRotY);
+    const rx = -fz;
+    const rz = fx;
+    const approachPos = {
+      x: Number((stopX - fx * (hostStandOff + approachBack)).toFixed(2)),
+      z: Number((stopZ - fz * (hostStandOff + approachBack)).toFixed(2)),
+    };
+    const exitPos = {
+      x: Number((stopX + fx * exitAhead + rx * 12).toFixed(2)),
+      z: Number((stopZ + fz * exitAhead + rz * 12).toFixed(2)),
+    };
     const garageColor = GARAGE_COLORS[i % GARAGE_COLORS.length];
     rounds.push({
       index: i,
@@ -220,13 +246,16 @@ export function buildGuessSoundEpisodePlan(opts: {
       winner: correctActor,
       garageColor,
       options: optionsArr as [SoundQuizActorMeta, SoundQuizActorMeta, SoundQuizActorMeta],
-      approachPos: { x: 0, z: startZ },
-      stopPos: { x: 0, z: stopZ },
-      exitPos: { x: 0, z: exitZ },
-      adAnchorPos: { x: i % 2 === 0 ? 7.5 : -7.5, z: stopZ + 11 },
-      headingRotY: 0,
+      approachPos,
+      stopPos: { x: stopX, z: stopZ },
+      exitPos,
+      adAnchorPos: {
+        x: Number((stopX - fx * 9 + rx * (i % 2 === 0 ? 10.5 : -10.5)).toFixed(2)),
+        z: Number((stopZ - fz * 9 + rz * (i % 2 === 0 ? 10.5 : -10.5)).toFixed(2)),
+      },
+      headingRotY,
       cameraSide: i % 2 === 0 ? 1 : -1,
-      startZ,
+      startZ: approachPos.z,
       gateZ: stopZ,
       gates,
     });

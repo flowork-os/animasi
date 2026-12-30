@@ -76,9 +76,14 @@ export function populateStandardMapProps(
     }));
   });
 
-  const starterLetters: [string, number, number, string][] = [['A', -7.8, -3.5, '#ef4444'], ['B', 7.2, -6.0, '#3b82f6'], ['C', -7.8, -13.0, '#22c55e']];
+  const spread = Math.max(38, mapSize * 0.24);
+  const starterLetters: [string, number, number, string][] = [
+    ['A', -spread * 0.85, -spread * 0.55, '#ef4444'],
+    ['B', spread * 0.9, -spread * 0.72, '#3b82f6'],
+    ['C', -spread * 0.68, spread * 0.85, '#22c55e'],
+  ];
   starterLetters.forEach(([ch, lx, lz, col]) => {
-    const spot = findClearPropSpot(lx, lz, 1.4);
+    const spot = findClearPropSpot(Number(lx.toFixed(1)), Number(lz.toFixed(1)), 2.0);
     list.push(spawnObj('letter_block', { x: spot.x, y: 0, z: spot.z }, { name: `Letter ${ch}`, decalText: ch, color: col, eduColorName: `LETTER ${ch}`, eduLabelEn: `LETTER ${ch}`, rotationY: 0.12 }));
   });
 
@@ -91,10 +96,14 @@ export function populateStandardMapProps(
     }));
   });
 
-  const starterShapes: [string, number, number][] = [['triangle', 7.8, -14.5], ['star', -10.5, -20.0], ['heart', 8.5, -23.0]];
+  const starterShapes: [string, number, number][] = [
+    ['triangle', spread * 0.75, spread * 0.62],
+    ['star', -spread * 0.92, -spread * 0.18],
+    ['heart', spread * 0.42, -spread * 0.95],
+  ];
   starterShapes.forEach(([shapeId, sx, sz]) => {
     const def = SHAPE_DEFS.find((d) => d.id === shapeId) ?? SHAPE_DEFS[0];
-    const spot = findClearPropSpot(sx, sz, 1.6);
+    const spot = findClearPropSpot(Number(sx.toFixed(1)), Number(sz.toFixed(1)), 2.0);
     list.push(spawnObj('shape_block', { x: spot.x, y: 0, z: spot.z }, {
       name: def.labelEn, decalText: def.id, color: def.defaultColor,
       eduColorName: def.labelId.toUpperCase(), eduLabelEn: def.labelEn.toUpperCase(), scale: 1.15,
@@ -110,9 +119,13 @@ export function populateStandardMapProps(
     }));
   });
 
-  const starterNums: [number, number, number, string][] = [[1, -6.5, -18.5, '#3b82f6'], [2, 6.8, -21.5, '#f97316'], [3, -6.5, -27.0, '#a855f7']];
+  const starterNums: [number, number, number, string][] = [
+    [1, -spread * 0.45, -spread * 0.92, '#3b82f6'],
+    [2, spread * 0.95, spread * 0.15, '#f97316'],
+    [3, -spread * 0.55, spread * 0.48, '#a855f7'],
+  ];
   starterNums.forEach(([n, nx, nz, col]) => {
-    const spot = findClearPropSpot(nx, nz, 1.4);
+    const spot = findClearPropSpot(Number(nx.toFixed(1)), Number(nz.toFixed(1)), 2.0);
     list.push(spawnObj('number_block', { x: spot.x, y: 0, z: spot.z }, {
       name: `Number ${n}`, decalText: String(n), color: col,
       eduColorName: getNumberWordId(n).toUpperCase(), eduLabelEn: getNumberWordEn(n).toUpperCase(), rotationY: 0.08,

@@ -117,18 +117,19 @@ export function stepSpellingTrack(
       }
     }
 
-    if (runner?.meta.assetId === 'roblox_avatar' && tl.phase !== 'celebrating' && !cur.runSettings.paused) {
+    if (runner && tl.phase !== 'celebrating' && !cur.runSettings.paused) {
       const nextIdx = tl.nextLetterIndex;
       const lrNext = deps.spellingLetterRigs[nextIdx];
-      if (lrNext && !lrNext.fly && !deps.spellingBlastedSet.has(nextIdx) && tl.secToNextLetter <= 0.36) {
+      if (lrNext && !lrNext.fly && !deps.spellingBlastedSet.has(nextIdx) && tl.secToNextLetter <= 0.38) {
         deps.spellingBlastedSet.add(nextIdx);
         const blastPt = new THREE.Vector3(lrNext.x, lrNext.y + 1.85, lrNext.z);
         const awayDir = blastPt.clone().sub(runner.rig.root.position).setY(0).normalize();
+        const sideSign = nextIdx % 2 === 0 ? 1 : -1;
         lrNext.fly = {
-          vx: awayDir.x * 13.5 + (Math.random() - 0.5) * 3.2,
+          vx: (awayDir.x * 11.5) + (-awayDir.z * 5.2 * sideSign) + (Math.random() - 0.5) * 2.4,
           vy: 15.5,
-          vz: awayDir.z * 13.5 + (Math.random() - 0.5) * 3.2,
-          yOff: 0.12,
+          vz: (awayDir.z * 11.5) + (awayDir.x * 5.2 * sideSign) + (Math.random() - 0.5) * 2.4,
+          yOff: 0.14,
           spinX: 8.5,
           spinZ: 7.2,
           active: true,

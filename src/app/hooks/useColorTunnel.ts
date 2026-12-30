@@ -28,7 +28,7 @@ interface UseColorTunnelParams {
   autoView: AutoViewMode;
   audioEngine: StudioAudioEngine;
   viewportRef: RefObject<SimulatorViewportHandle | null>;
-  applyLoadedPreset: (id: MapPresetId, silent?: boolean) => { nextTerrain: TerrainState; nextObjects: SceneObject[] };
+  applyLoadedPreset: (id: MapPresetId, silent?: boolean, opts?: { skipAutoFocus?: boolean }) => { nextTerrain: TerrainState; nextObjects: SceneObject[] };
   deactivateAllModesExcept: (keep: ModeId | 'none') => void;
   showEduPopup: (tag: string, big: string, label: string, color: string) => void;
   showToast: (msg: string, durationMs?: number) => void;
@@ -67,7 +67,7 @@ export function useColorTunnel(p: UseColorTunnelParams) {
     let mapChanged = false;
     if (p.mapSelection === 'random') {
       const pickedId = pickSafeColorTunnelMap(MAP_PRESETS.map((m) => m.id), p.terrain.presetId);
-      const loaded = p.applyLoadedPreset(pickedId, true);
+      const loaded = p.applyLoadedPreset(pickedId, true, { skipAutoFocus: true });
       activeTerrain = loaded.nextTerrain; baseObjects = loaded.nextObjects; mapChanged = true;
     }
     if (activeTerrain.size < 720) {

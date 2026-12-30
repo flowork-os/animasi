@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { applyTerrainBrush, sampleTerrainHeight } from '../../sim/physics.ts';
+import { pickFallbackMainActor } from '../../sim/actorModes.ts';
 import type { SceneRigEntry } from './objectSync.ts';
 import type { SimulatorViewportHandle, SimulatorViewportProps } from './types.ts';
 
@@ -65,16 +66,16 @@ export function createPointerController(deps: PointerControllerDeps): PointerCon
     raycaster.setFromCamera(pointer, camera);
 
     if (cur.runSettings.drawingTrack) {
-      const selEntry = cur.selectedId ? rigMap.get(cur.selectedId) : undefined;
+      const selObj = cur.selectedId ? cur.objects.find((o) => o.id === cur.selectedId) : null;
       const selIsMovable =
-        selEntry &&
-        (selEntry.meta.interaction === 'vehicle' ||
-          selEntry.meta.interaction === 'aircraft' ||
-          selEntry.meta.interaction === 'character' ||
-          selEntry.meta.interaction === 'animal');
+        selObj &&
+        (selObj.interaction === 'vehicle' ||
+          selObj.interaction === 'aircraft' ||
+          selObj.interaction === 'character');
+      const fallbackActor = pickFallbackMainActor(cur.objects);
       const targetId = selIsMovable
-        ? selEntry.meta.id
-        : (getActiveControlId() ?? cur.objects.find((o) => o.interaction === 'vehicle')?.id);
+        ? selObj.id
+        : (fallbackActor?.id ?? getActiveControlId() ?? cur.objects.find((o) => o.interaction === 'vehicle')?.id);
       if (!targetId) {
         cur.onToast('Pilih kendaraan dulu untuk menggambar lintasan.');
         return;

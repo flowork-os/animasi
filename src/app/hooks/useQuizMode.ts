@@ -9,7 +9,7 @@ import {
   type AdBillboardsConfig,
 } from '../../sim/adBillboards.ts';
 import { computeNeonPlanksLayout } from '../../engine/neonPlanks.ts';
-import type { ModeId } from '../../sim/modeSandbox.ts';
+import { getModeProfile, type ModeId } from '../../sim/modeSandbox.ts';
 import type { AutoViewMode } from '../../components/RunPanel.tsx';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { AppMode, CameraMode, QuizState, SceneObject, SpellingSettings, TerrainState } from '../../sim/types.ts';
@@ -92,6 +92,7 @@ export function useQuizMode(p: UseQuizModeParams) {
     }
     const { nextObjects, pickedActor } = p.prepareRandomMapAndActor('quiz');
     p.deactivateAllModesExcept('edu_quiz');
+    p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_quiz').audio);
     if (pickedActor) p.setSpelling((s) => ({ ...s, active: false, tourActorId: pickedActor.id }));
     startNextQuizRound(null, 0, 0, nextObjects, pickedActor ? { x: pickedActor.position.x, z: pickedActor.position.z } : { x: 0, z: 0 });
     p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');

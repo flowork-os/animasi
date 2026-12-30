@@ -68,7 +68,7 @@ export function buildColorTunnelLayout(
     const exitPt = corridor[corridor.length - 1];
     const nextApproach = { x: clampCoord(nextT.x - nfx * approachDist, safeHalf * 0.96), z: clampCoord(nextT.z - nfz * approachDist, safeHalf * 0.96) };
     legDurationsSec.push(pickLegDurationSec(settings, rng));
-    const handleLen = Math.min(safeHalf * 0.34, Math.max(14, Math.hypot(nextApproach.x - exitPt.x, nextApproach.z - exitPt.z) * 0.30));
+    const handleLen = Math.min(safeHalf * 0.28, Math.max(16, Math.hypot(nextApproach.x - exitPt.x, nextApproach.z - exitPt.z) * 0.26));
     const curvePts = sampleCubicBezier(exitPt, { x: exitPt.x + fx * handleLen, z: exitPt.z + fz * handleLen }, { x: nextApproach.x - nfx * handleLen, z: nextApproach.z - nfz * handleLen }, nextApproach, 4.2);
     if (curvePts.length > 2) smoothPts.push(...curvePts.slice(1, curvePts.length - 1));
   }
@@ -110,8 +110,20 @@ export function buildSingleBoothLayout(
   const southReach = Math.min(safeHalf * 0.78, Math.max(48, radius * 0.82));
   const exitPt = corridor[corridor.length - 1], enterPt = corridor[0];
   const farSidePt = { x: clampCoord(centerX + loopWidth, safeHalf * 0.94), z: centerZ };
-  const arc1 = sampleCubicBezier(exitPt, { x: exitPt.x, z: clampCoord(exitPt.z - northReach * 0.85, safeHalf * 0.95) }, { x: farSidePt.x, z: clampCoord(-northReach, safeHalf * 0.95) }, farSidePt, 4.2);
-  const arc2 = sampleCubicBezier(farSidePt, { x: farSidePt.x, z: clampCoord(southReach, safeHalf * 0.95) }, { x: enterPt.x, z: clampCoord(enterPt.z + southReach * 0.85, safeHalf * 0.95) }, enterPt, 4.2);
+  const arc1 = sampleCubicBezier(
+    exitPt,
+    { x: exitPt.x, z: clampCoord(exitPt.z - northReach * 0.85, safeHalf * 0.95) },
+    { x: farSidePt.x, z: clampCoord(centerZ - northReach, safeHalf * 0.95) },
+    farSidePt,
+    4.2,
+  );
+  const arc2 = sampleCubicBezier(
+    farSidePt,
+    { x: farSidePt.x, z: clampCoord(centerZ + southReach, safeHalf * 0.95) },
+    { x: enterPt.x, z: clampCoord(enterPt.z + southReach * 0.85, safeHalf * 0.95) },
+    enterPt,
+    4.2,
+  );
   const combinedPts = [...corridor, ...arc1.slice(1, arc1.length - 1), farSidePt, ...arc2.slice(1, arc2.length - 1)];
   const startZ = centerZ + approachDist;
   return {

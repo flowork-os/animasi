@@ -17,7 +17,7 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
   return (
     <div
       data-testid="guess-sound-hud"
-      className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-between py-6 px-4"
+      className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-between pt-16 pb-36 px-4"
     >
       <div className="flex flex-col items-center gap-2 max-w-lg text-center">
         <div className="flex items-center gap-2 rounded-full bg-slate-950/85 border border-amber-400/60 px-4 py-1.5 shadow-lg">
@@ -41,7 +41,7 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
           <div className="mt-1 rounded-2xl bg-slate-950/85 border border-white/20 px-6 py-3 shadow-2xl">
             <div className="text-2xl sm:text-3xl font-black text-white drop-shadow">{hud.title}</div>
             <div className="text-xs font-semibold text-amber-300 mt-1">
-              {isEn ? 'Watch it roll in, stop at the garage, and guess its name!' : 'Tonton melaju, berhenti di garasi, lalu tebak namanya!'}
+              {isEn ? 'Drive around the map to each closed garage and guess what is inside!' : 'Keliling map menuju garasi tertutup, lalu tebak suara di dalamnya!'}
             </div>
           </div>
         )}
@@ -49,7 +49,7 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
         {hud.phase === 'SETUP' && (
           <div className="mt-1 rounded-2xl bg-slate-950/85 border border-amber-400/60 px-5 py-2 shadow-xl">
             <div className="text-sm sm:text-base font-extrabold text-amber-200">
-              {isEn ? 'Approaching Mystery Garage...' : 'Menuju Garasi Misteri...'}
+              {isEn ? 'Driving to the Closed Mystery Garage...' : 'Melaju ke Garasi Misteri Tertutup...'}
             </div>
           </div>
         )}
@@ -58,13 +58,13 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
           <div className="mt-1 rounded-2xl bg-sky-950/90 border border-sky-400/70 px-5 py-2 shadow-xl">
             <div className="text-[10px] font-black uppercase tracking-widest text-rose-300">
               {hud.stoppedAtGarage
-                ? (isEn ? 'STOPPED AT GARAGE' : 'BERHENTI DI GARASI!')
+                ? (isEn ? 'CLOSED GARAGE • SOUND INSIDE!' : 'GARASI TERTUTUP • SUARA KELUAR!')
                 : isApproaching
                   ? (isEn ? 'APPROACHING' : 'MELAJU...')
                   : ''}
             </div>
             <div className="text-base sm:text-lg font-extrabold text-sky-100">
-              {isEn ? 'Listen & Guess the Name!' : 'Dengarkan & Tebak Namanya!'}
+              {isEn ? 'What sound is inside the garage?' : 'Suara apa di dalam garasi ini?'}
             </div>
           </div>
         )}

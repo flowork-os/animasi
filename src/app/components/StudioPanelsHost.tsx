@@ -52,9 +52,29 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           run={p.runSettings} waypointCount={p.trackTargetObj?.waypoints.length ?? 0} targetName={p.trackTargetObj ? formatActorDisplayName(p.trackTargetObj) : null}
           targetAssetId={p.trackTargetObj?.assetId ?? null} targetWeaponOverride={p.trackTargetObj?.weaponOverride ?? null}
           secondaryTargetName={sec ? formatActorDisplayName(sec) : null} pos={p.runPanelPos} onMovePos={p.setRunPanelPos}
-          onUpdate={(patch) => p.setRunSettings((r) => ({ ...r, ...patch, ...(patch.drawingTrack === true ? { loop: true } : {}) }))}
+          onUpdate={(patch) => p.setRunSettings((r) => ({ ...r, ...patch, ...(p.studioSubMode === 'track' && p.mode === 'editor' ? { drawingTrack: true, loop: patch.loop ?? true } : patch.drawingTrack === true ? { loop: true } : {}) }))}
           autoView={p.autoView} onChangeAutoView={p.handleChangeAutoView}
-          onStartTrackRun={() => { p.audioEngine.unlock(); p.prepareRandomMapAndActor('track'); p.deactivateAllModesExcept('play_auto_run'); p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, autoTraffic: true })); p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic'); p.setMode('play'); }}
+          onStartTrackRun={() => {
+            p.audioEngine.unlock();
+            const target = p.trackTargetObj;
+            if (!target) {
+              p.showToast('Pilih karakter atau kendaraan terlebih dahulu.');
+              return;
+            }
+            if (target.waypoints.length < 2) {
+              p.setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: true, loop: true }));
+              p.showToast('Klik tanah minimal 2 titik untuk membuat jalur terlebih dahulu!');
+              return;
+            }
+            p.deactivateAllModesExcept('play_auto_run');
+            p.setSelectedId(target.id);
+            p.setSpelling((s) => ({ ...s, active: false, tourActorId: target.id }));
+            p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, autoTraffic: true }));
+            p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');
+            p.setMode('play');
+            const focusId = target.id;
+            window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(focusId); p.viewportRef.current?.focusObject(focusId); }, 80);
+          }}
           onStartFreePlay={() => { p.audioEngine.unlock(); p.prepareRandomMapAndActor('free'); p.deactivateAllModesExcept('play_free'); p.setCameraMode('follow'); p.setMode('play'); }}
           onChangeTargetWeapon={p.trackTargetObj ? (weaponId) => p.handleChangeWeaponForObject(p.trackTargetObj!.id, weaponId) : undefined}
           onUndoPoint={p.handleUndoTrackPoint} onClearTrack={p.handleClearTrack} onResetRunVehicles={() => p.viewportRef.current?.resetRunVehicles()}
@@ -86,7 +106,15 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           recordAspect={p.battleSettings.recordAspect === '16:9' ? '16:9' : '9:16'} onChangeRecordAspect={p.setRecordAspect} onOpenAudioPanel={() => p.setAudioOpen((v) => !v)}
           onStartObstacleChallenge={p.handleStartObstacleChallenge} onStartPoliceChase={p.handleStartPoliceChase} onStartEliminationRace={p.handleStartEliminationRace}
           onStartConvoyEscape={p.handleStartConvoyEscape} onStartMeleeDuel={p.handleStartMeleeDuel} onOpenHighlightReel={() => p.setHighlightReelOpen(true)}
-          onModeChange={(main, sub) => p.setStudioModeState({ main, sub })} currentMapPresetId={p.terrain.presetId} mapSelection={p.mapSelection} onSelectMap={p.handleSelectMap} onLoadPreset={p.handleLoadPreset}
+          onModeChange={(main, sub) => {
+            p.setStudioModeState({ main, sub });
+            if (sub === 'track') {
+              p.setMode('editor');
+              p.setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: true, loop: true }));
+            } else if (p.mode === 'editor') {
+              p.setRunSettings((r) => (r.drawingTrack ? { ...r, drawingTrack: false } : r));
+            }
+          }} currentMapPresetId={p.terrain.presetId} mapSelection={p.mapSelection} onSelectMap={p.handleSelectMap} onLoadPreset={p.handleLoadPreset}
           battleHeroId={p.mainRobloxObj?.id ?? null} battleHeroSelection={p.battleHeroSelection} onSelectBattleHero={p.handleSelectBattleHero} onSpawnBattleHero={p.handleSpawnBattleHero} onResetBattleHeroRandom={p.handleResetBattleHeroRandom}
           colorTunnel={p.colorTunnelSettings} onColorTunnelUpdate={p.handleColorTunnelUpdate} onStartColorTunnel={p.handleStartColorTunnel} onStopColorTunnel={p.handleStopColorTunnel}
           guessSoundActive={Boolean(p.guessSoundPlan)} guessSoundLang={p.guessSoundLang} guessSoundFormat={p.guessSoundFormat} guessSoundTheme={p.guessSoundTheme}

@@ -1,12 +1,26 @@
 import type { SpellingLayout, SpellingTimelineState } from './typesAndLayout.ts';
 
+function getApproachLen(layout: SpellingLayout): number {
+  const stops = layout.letters ?? layout.stops;
+  if (stops.length === 0) return 0;
+  return Math.max(10, Math.hypot(stops[0].x - layout.startX, stops[0].z - layout.startZ));
+}
+
 export function sampleSpellingPath(
   layout: SpellingLayout,
   dist: number,
 ): { x: number; z: number; rotY: number; rotationY: number } {
   const stops = layout.letters ?? layout.stops;
   if (stops.length === 0) return { x: 0, z: 0, rotY: 0, rotationY: 0 };
-  if (stops.length === 1 || dist <= 0) {
+  if (dist < 0) {
+    const approachLen = getApproachLen(layout);
+    const t = Math.max(0, Math.min(1, -dist / Math.max(0.001, approachLen)));
+    const x = stops[0].x + (layout.startX - stops[0].x) * t;
+    const z = stops[0].z + (layout.startZ - stops[0].z) * t;
+    const yaw = Math.atan2(-(stops[0].x - layout.startX), -(stops[0].z - layout.startZ));
+    return { x, z, rotY: yaw, rotationY: yaw };
+  }
+  if (stops.length === 1 || dist === 0) {
     return { x: stops[0].x, z: stops[0].z, rotY: stops[0].rotY, rotationY: stops[0].rotY };
   }
   const last = stops[stops.length - 1];
@@ -78,8 +92,8 @@ export function computeSpellingTimeline(
   const lp = (elapsedSec % per) / per;
   const secToNext = Math.max(0, per - (elapsedSec % per));
   const targetStop = stops[idx];
-  const prevDist = idx > 0 ? stops[idx - 1].distFromStart : 0;
-  const dist = prevDist + (targetStop.distFromStart - prevDist) * Math.min(1, lp * 1.15);
+  const prevDist = idx > 0 ? stops[idx - 1].distFromStart : -getApproachLen(layout);
+  const dist = prevDist + (targetStop.distFromStart - prevDist) * Math.max(0, Math.min(1, lp));
   return {
     letterIndex: idx,
     nextLetterIndex: idx,

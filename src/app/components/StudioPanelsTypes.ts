@@ -60,6 +60,7 @@ export interface StudioPanelsHostProps {
   setHornPressed: Dispatch<SetStateAction<boolean>>; setHoverActive: Dispatch<SetStateAction<boolean>>;
   setTouchInput: Dispatch<SetStateAction<{ throttle: number; steer: number; brake: boolean; ascend: number }>>;
   setStudioModeState: Dispatch<SetStateAction<{ main: StudioMainMode; sub: StudioSubMode }>>;
+  studioSubMode?: StudioSubMode;
   audioEngine: StudioAudioEngine; viewportRef: RefObject<SimulatorViewportHandle | null>;
   deactivateAllModesExcept: (keep: ModeId | 'none') => void;
   prepareRandomMapAndActor: (subMode: RandomModeKey) => { pickedActor: SceneObject | null };

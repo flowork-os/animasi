@@ -66,24 +66,47 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
 
   const garagesGroup = new THREE.Group();
   garagesGroup.name = 'gs_garages';
-  const actorContainer = new THREE.Group();
-  actorContainer.name = 'gs_active_actor';
-  root.add(garagesGroup, actorContainer);
+  const hiddenActorContainer = new THREE.Group();
+  hiddenActorContainer.name = 'gs_hidden_actor';
+  const hostVehicleContainer = new THREE.Group();
+  hostVehicleContainer.name = 'gs_host_vehicle';
+  root.add(garagesGroup, hiddenActorContainer, hostVehicleContainer);
 
   const sharedStopTex = createStopPadTexture();
   let bays: MysteryGarageBay[] = [];
-  let activeActorRig: ModelRig | null = null;
-  let activeActorAssetId: string | null = null;
-  let activeActorBaseYOffset = 0;
+  let hiddenActorRig: ModelRig | null = null;
+  let hiddenActorAssetId: string | null = null;
+  let hiddenActorBaseYOffset = 0;
+  let hostVehicleRig: ModelRig | null = null;
+  let hostVehicleBaseYOffset = 0;
   let activeLang: EpisodeLang = 'id';
-  const actorWorldPos = new THREE.Vector3();
+  const hostWorldPos = new THREE.Vector3();
+
+  const ensureHostVehicle = () => {
+    if (hostVehicleRig) return;
+    const rig = buildSceneObjectRig(makeTempSceneObject('suv_offroad', '#f59e0b', 999));
+    const box = new THREE.Box3().setFromObject(rig.root);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.5);
+    rig.root.scale.setScalar(Math.min(1.5, Math.max(0.55, 4.8 / maxDim)));
+    const fittedBox = new THREE.Box3().setFromObject(rig.root);
+    hostVehicleBaseYOffset = -fittedBox.min.y + 0.08;
+    hostVehicleContainer.add(rig.root);
+    hostVehicleRig = rig;
+  };
 
   const clearActor = () => {
-    if (activeActorRig) {
-      actorContainer.remove(activeActorRig.root);
-      activeActorRig = null;
-      activeActorAssetId = null;
-      activeActorBaseYOffset = 0;
+    if (hiddenActorRig) {
+      hiddenActorContainer.remove(hiddenActorRig.root);
+      hiddenActorRig = null;
+      hiddenActorAssetId = null;
+      hiddenActorBaseYOffset = 0;
+    }
+    if (hostVehicleRig) {
+      hostVehicleContainer.remove(hostVehicleRig.root);
+      hostVehicleRig = null;
+      hostVehicleBaseYOffset = 0;
     }
   };
 
@@ -120,7 +143,13 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     lang: EpisodeLang,
   ) => {
     activeLang = lang;
-    clearActor();
+    ensureHostVehicle();
+    if (hiddenActorRig) {
+      hiddenActorContainer.remove(hiddenActorRig.root);
+      hiddenActorRig = null;
+      hiddenActorAssetId = null;
+      hiddenActorBaseYOffset = 0;
+    }
 
     const rig = buildSceneObjectRig(
       makeTempSceneObject(round.winner.assetId, round.garageColor.hex, round.roundIndex),
@@ -138,23 +167,35 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
       : round.winner.family === 'character'
         ? 3.4
         : round.winner.family === 'air_sea'
-          ? 5.6
-          : 5.2;
-    rig.root.scale.setScalar(Math.min(2.1, Math.max(0.42, targetDim / maxDim)));
+          ? 5.0
+          : 4.8;
+    rig.root.scale.setScalar(Math.min(1.9, Math.max(0.42, targetDim / maxDim)));
     const fittedBox = new THREE.Box3().setFromObject(rig.root);
-    activeActorBaseYOffset = -fittedBox.min.y + 0.14;
+    hiddenActorBaseYOffset = -fittedBox.min.y + 0.14;
 
-    actorContainer.add(rig.root);
-    activeActorRig = rig;
-    activeActorAssetId = round.winner.assetId;
+    hiddenActorContainer.add(rig.root);
+    hiddenActorRig = rig;
+    hiddenActorAssetId = round.winner.assetId;
 
-    const gy = groundSampler(round.approachPos.x, round.approachPos.z);
-    actorContainer.position.set(round.approachPos.x, gy + activeActorBaseYOffset, round.approachPos.z);
-    actorContainer.rotation.set(0, round.headingRotY, 0);
-    actorWorldPos.copy(actorContainer.position);
+    // Park hidden mystery actor INSIDE the closed garage facing the front door (+local Z)
+    const stopGy = groundSampler(round.stopPos.x, round.stopPos.z);
+    hiddenActorContainer.position.set(round.stopPos.x, stopGy + hiddenActorBaseYOffset, round.stopPos.z);
+    hiddenActorContainer.rotation.set(0, round.headingRotY + Math.PI, 0);
+    hiddenActorContainer.visible = false;
+
+    const appGy = groundSampler(round.approachPos.x, round.approachPos.z);
+    hostVehicleContainer.position.set(round.approachPos.x, appGy + hostVehicleBaseYOffset, round.approachPos.z);
+    hostVehicleContainer.rotation.set(0, round.headingRotY, 0);
+    hostWorldPos.copy(hostVehicleContainer.position);
 
     const bay = bays.find((b) => b.roundIndex === round.roundIndex);
-    if (bay) setBayMarquee(bay, false, lang);
+    if (bay) {
+      bay.doorOpenAmount = 0;
+      bay.shutterDoor.position.y = 2.86;
+      bay.shutterDoor.scale.y = 1;
+      bay.shutterDoor.visible = true;
+      setBayMarquee(bay, false, lang);
+    }
   };
 
   const populateEpisode = (
@@ -164,6 +205,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     clearGarages();
     activeLang = plan.lang;
     root.position.set(0, 0, 0);
+    ensureHostVehicle();
     for (const round of plan.rounds) {
       const gy = groundSampler(round.stopPos.x, round.stopPos.z);
       const bay = buildGarageBay(round, plan.lang, gy, sharedStopTex);
@@ -181,57 +223,72 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     groundSampler: (x: number, z: number) => number,
     lang: EpisodeLang,
   ) => {
-    if (activeActorAssetId !== round.winner.assetId) setActiveRound(round, groundSampler, lang);
+    if (hiddenActorAssetId !== round.winner.assetId) setActiveRound(round, groundSampler, lang);
 
-    const px =
-      pose.trackT <= 1
-        ? round.approachPos.x + (round.stopPos.x - round.approachPos.x) * Math.max(0, pose.trackT)
-        : round.stopPos.x + (round.exitPos.x - round.stopPos.x) * Math.min(1, pose.trackT - 1);
-    const pz =
-      pose.trackT <= 1
-        ? round.approachPos.z + (round.stopPos.z - round.approachPos.z) * Math.max(0, pose.trackT)
-        : round.stopPos.z + (round.exitPos.z - round.stopPos.z) * Math.min(1, pose.trackT - 1);
-    const gy = groundSampler(px, pz);
+    const fx = -Math.sin(round.headingRotY);
+    const fz = -Math.cos(round.headingRotY);
+    const rx = -fz;
+    const rz = fx;
+    const hostStopX = round.stopPos.x - fx * 12.5;
+    const hostStopZ = round.stopPos.z - fz * 12.5;
 
-    let hopY = 0;
-    let yawWiggle = 0;
-    const isCreature =
-      round.winner.family === 'bird' ||
-      round.winner.family === 'animal' ||
-      round.winner.family === 'wild_animal';
-    if (pose.revealed && pose.stoppedAtGarage) {
-      hopY = Math.abs(Math.sin(clockSec * 5.2)) * 0.32;
-      yawWiggle = Math.sin(clockSec * 3.0) * 0.14;
-    } else if (!pose.stoppedAtGarage && pose.speedNorm > 0.05) {
-      hopY =
-        round.winner.family === 'bird'
-          ? 0.55 + Math.sin(clockSec * 5.5) * 0.18
-          : round.winner.family === 'air_sea' && round.winner.assetId !== 'kapal_laut'
-            ? 0.7 + Math.sin(clockSec * 3.5) * 0.15
-            : Math.abs(Math.sin(clockSec * 7.5)) * 0.06 * pose.speedNorm;
-    } else if (pose.stoppedAtGarage && isCreature) {
-      hopY = Math.abs(Math.sin(clockSec * 2.8)) * 0.08;
+    let hx = hostStopX;
+    let hz = hostStopZ;
+    let hYaw = round.headingRotY;
+    if (pose.trackT <= 1) {
+      const t = Math.max(0, pose.trackT);
+      hx = round.approachPos.x + (hostStopX - round.approachPos.x) * t;
+      hz = round.approachPos.z + (hostStopZ - round.approachPos.z) * t;
+      hYaw = round.headingRotY;
+    } else {
+      const t = Math.min(1, pose.trackT - 1);
+      // Swing slightly around the side of the garage toward the next garage on the loop
+      const passX = round.stopPos.x + rx * 11.5 * round.cameraSide;
+      const passZ = round.stopPos.z + rz * 11.5 * round.cameraSide;
+      if (t < 0.5) {
+        const u = t * 2;
+        hx = hostStopX + (passX - hostStopX) * u;
+        hz = hostStopZ + (passZ - hostStopZ) * u;
+        hYaw = Math.atan2(-(passX - hostStopX), -(passZ - hostStopZ));
+      } else {
+        const u = (t - 0.5) * 2;
+        hx = passX + (round.exitPos.x - passX) * u;
+        hz = passZ + (round.exitPos.z - passZ) * u;
+        hYaw = Math.atan2(-(round.exitPos.x - passX), -(round.exitPos.z - passZ));
+      }
+    }
+    const hGy = groundSampler(hx, hz);
+    const driveBounce = !pose.stoppedAtGarage && pose.speedNorm > 0.05 ? Math.abs(Math.sin(clockSec * 9)) * 0.05 * pose.speedNorm : 0;
+    hostVehicleContainer.position.set(hx, hGy + hostVehicleBaseYOffset + driveBounce, hz);
+    hostVehicleContainer.rotation.set(0, hYaw, 0);
+    hostWorldPos.copy(hostVehicleContainer.position);
+
+    if (hostVehicleRig) {
+      const spinRate = pose.speedNorm * 8.5 * dt;
+      if (spinRate > 0.0001) hostVehicleRig.wheels.forEach((w) => { w.rotation.x += spinRate; });
     }
 
-    actorContainer.position.set(px, gy + activeActorBaseYOffset + hopY, pz);
-    actorContainer.rotation.set(0, round.headingRotY + yawWiggle, 0);
-    actorWorldPos.copy(actorContainer.position);
+    // Update hidden mystery actor inside the garage
+    const stopGy = groundSampler(round.stopPos.x, round.stopPos.z);
+    let hopY = 0;
+    let yawWiggle = 0;
+    if (pose.revealed) {
+      hopY = Math.abs(Math.sin(clockSec * 5.6)) * 0.34;
+      yawWiggle = Math.sin(clockSec * 3.2) * 0.18;
+    }
+    hiddenActorContainer.visible = pose.revealed;
+    hiddenActorContainer.position.set(round.stopPos.x, stopGy + hiddenActorBaseYOffset + hopY, round.stopPos.z);
+    hiddenActorContainer.rotation.set(0, round.headingRotY + Math.PI + yawWiggle, 0);
 
-    if (activeActorRig) {
-      const spinRate = pose.speedNorm * 8.5 * dt;
-      if (spinRate > 0.0001) activeActorRig.wheels.forEach((w) => { w.rotation.x += spinRate; });
-      activeActorRig.propellers.forEach((prop) => {
-        prop.rotation.y += (pose.speedNorm > 0.05 ? 16 : 4.5) * dt;
-      });
-      if (activeActorRig.limbs.length > 0) {
-        const swingAmp = pose.speedNorm > 0.05 ? 0.55 * pose.speedNorm : pose.revealed ? 0.38 : 0.08;
-        const swingFreq = pose.speedNorm > 0.05 ? 8.0 : pose.revealed ? 6.0 : 2.2;
-        activeActorRig.limbs.forEach((limb, idx) => {
-          limb.rotation.x = Math.sin(clockSec * swingFreq + idx * Math.PI) * swingAmp;
+    if (hiddenActorRig && pose.revealed) {
+      hiddenActorRig.propellers.forEach((prop) => { prop.rotation.y += 14 * dt; });
+      if (hiddenActorRig.limbs.length > 0) {
+        hiddenActorRig.limbs.forEach((limb, idx) => {
+          limb.rotation.x = Math.sin(clockSec * 6.5 + idx * Math.PI) * 0.42;
         });
       }
-      const redMeshes = activeActorRig.sirenRedMeshes ?? [];
-      const blueMeshes = activeActorRig.sirenBlueMeshes ?? [];
+      const redMeshes = hiddenActorRig.sirenRedMeshes ?? [];
+      const blueMeshes = hiddenActorRig.sirenBlueMeshes ?? [];
       if (redMeshes.length > 0 || blueMeshes.length > 0) {
         const redOn = Math.floor(clockSec * 7) % 2 === 0;
         redMeshes.forEach((m) => {
@@ -251,8 +308,30 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
         bay.glowMat.emissiveIntensity = 0.25;
         bay.beaconMat.emissiveIntensity = 0.2;
         bay.stopStripMat.emissiveIntensity = 0.15;
+        bay.group.position.x = bay.baseX;
+        bay.group.position.z = bay.baseZ;
         continue;
       }
+
+      // Smoothly animate the closed garage rollup shutter door open on REVEAL
+      const targetOpen = pose.revealed ? 1 : 0;
+      bay.doorOpenAmount += (targetOpen - bay.doorOpenAmount) * Math.min(1, dt * 3.8);
+      const openFrac = Math.max(0, Math.min(1, bay.doorOpenAmount));
+      bay.shutterDoor.scale.y = Math.max(0.06, 1 - openFrac * 0.94);
+      bay.shutterDoor.position.y = 2.86 + openFrac * 2.75;
+      bay.shutterDoor.visible = openFrac < 0.96;
+
+      // Subtle vibrating shake while closed garage plays mystery clue sound!
+      if (pose.stoppedAtGarage && !pose.revealed) {
+        bay.group.position.x = bay.baseX + Math.sin(clockSec * 28) * 0.08;
+        bay.group.position.z = bay.baseZ + Math.cos(clockSec * 24) * 0.06;
+        bay.shutterMat.emissiveIntensity = 0.38 + Math.abs(Math.sin(clockSec * 7.5)) * 0.48;
+      } else {
+        bay.group.position.x = bay.baseX;
+        bay.group.position.z = bay.baseZ;
+        bay.shutterMat.emissiveIntensity = 0.34;
+      }
+
       bay.glowMat.emissiveIntensity = pose.glowPulse;
       bay.beaconMat.emissiveIntensity = pose.stoppedAtGarage
         ? 0.4 + Math.abs(Math.sin(clockSec * 6.0)) * 1.4
@@ -269,7 +348,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     populateEpisode,
     setActiveRound,
     updatePose,
-    getActorWorldPos: () => actorWorldPos.clone(),
+    getActorWorldPos: () => hostWorldPos.clone(),
     disposeActors,
   };
 }
