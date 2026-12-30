@@ -141,6 +141,17 @@ export function stepSpellingRunnerPose(
     runnerDyn.position = { x: sp.x, y: elev.y, z: sp.z };
     runnerDyn.rotationY = state.spellingSmoothYaw;
     runnerDyn.speed = liveSpellSpeed;
+  } else {
+    deps.dynMap.set(runner.meta.id, {
+      position: { x: sp.x, y: elev.y, z: sp.z },
+      rotationY: state.spellingSmoothYaw,
+      speed: liveSpellSpeed,
+      steerAngle: 0,
+      wheelSpin: 0,
+      pitch: 0,
+      roll: 0,
+      verticalVel: 0,
+    });
   }
   const isLiving = runner.meta.interaction === 'character' || runner.meta.interaction === 'animal';
   if (isLiving && !cur.runSettings.paused && tl.phase !== 'celebrating') {

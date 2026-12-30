@@ -205,3 +205,27 @@ test('isPointNearCorridor detects points inside route clearance', () => {
   assert.equal(isPointNearCorridor(4, 0, wps, 10), true);
   assert.equal(isPointNearCorridor(25, 0, wps, 10), false);
 });
+
+test('buildColorTunnelLayout places booths across center AND all 4 corners', () => {
+  const rng = makeSeededRng(99);
+  const res = buildColorTunnelLayout(
+    {
+      ...DEFAULT_COLOR_TUNNEL_SETTINGS,
+      layoutMode: 'spread',
+      selectedColorIds: ['red', 'blue', 'yellow', 'green', 'pink', 'purple', 'orange', 'cyan'],
+    },
+    720,
+    () => 0,
+    rng,
+  );
+  const hasCenter = res.tunnels.some((t) => Math.hypot(t.x, t.z) < 40);
+  const hasNW = res.tunnels.some((t) => t.x < -100 && t.z < -100);
+  const hasNE = res.tunnels.some((t) => t.x > 100 && t.z < -100);
+  const hasSW = res.tunnels.some((t) => t.x < -100 && t.z > 100);
+  const hasSE = res.tunnels.some((t) => t.x > 100 && t.z > 100);
+  assert.equal(hasCenter, true, 'Must place a booth in center');
+  assert.equal(hasNW, true, 'Must place a booth in NW corner');
+  assert.equal(hasNE, true, 'Must place a booth in NE corner');
+  assert.equal(hasSW, true, 'Must place a booth in SW corner');
+  assert.equal(hasSE, true, 'Must place a booth in SE corner');
+});

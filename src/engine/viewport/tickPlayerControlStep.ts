@@ -33,7 +33,7 @@ export function runTickPlayerControl(
   const { keys } = keyboardCtrl;
 
   stepAntiStuckAndDayNight(
-    { scene: s.scene, sun: s.sun, hemi: s.hemi, rigMap: st.rigMap, dynMap: st.dynMap, stuckTimerMap: st.stuckTimerMap, runDistMap: st.runDistMap, sampleWorldGround: h.sampleWorldGround },
+    { scene: s.scene, sun: s.sun, hemi: s.hemi, rigMap: st.rigMap, dynMap: st.dynMap, stuckTimerMap: st.stuckTimerMap, runDistMap: st.runDistMap, paintTunnelStateMap: st.paintTunnelStateMap, sampleWorldGround: h.sampleWorldGround },
     cur, objs, boundsHalf, dt, clockElapsed,
   );
 

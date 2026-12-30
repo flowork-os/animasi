@@ -19,15 +19,17 @@ export function playLetterVoice(
 ): void {
   if (rt.muted) return;
   const nowMs = performance.now();
-  if (nowMs - rt.lastLetterVoiceAt < 300) return;
+  if (nowMs - rt.lastLetterVoiceAt < 110) return;
   rt.lastLetterVoiceAt = nowMs;
   ensureReady();
   const spokenLetter = formatLetterTtsText(rawLetter);
-  playEduChime(rt, ensureReady, getLetterNoteFreq(spokenLetter), 0.45);
+  playEduChime(rt, ensureReady, getLetterNoteFreq(spokenLetter), 0.28);
   playEduCue(rt, ensureReady, [buildLetterSfxKey(spokenLetter, lang), buildLetterSfxKey(spokenLetter, 'en')], {
     fallbackText: spokenLetter,
     lang,
     mode: 'hybrid',
+    gain: 1.35,
+    echoMix: 0.04,
   });
 }
 
@@ -92,6 +94,8 @@ export function playShapeVoice(
     fallbackText: label,
     lang,
     mode: 'hybrid',
+    gain: 1.32,
+    echoMix: 0.05,
   });
 }
 
@@ -115,10 +119,12 @@ export function playNumberVoice(
       : lang === 'en'
         ? getNumberWordEn(n)
         : (GLOBAL_LANGUAGES[lang]?.numberWords[n - 1] ?? getNumberWordEn(n));
-  playEduCue(rt, ensureReady, lang === 'en' || lang === 'id' ? [buildNumberSfxKey(n, clipLang)] : [], {
+  playEduCue(rt, ensureReady, lang === 'en' || lang === 'id' ? [buildNumberSfxKey(n, clipLang), buildNumberSfxKey(n, 'en')] : [], {
     fallbackText: fallbackWord,
     lang,
-    mode: 'clip',
+    mode: 'hybrid',
+    gain: 1.35,
+    echoMix: 0.05,
   });
 }
 
@@ -132,16 +138,16 @@ export function playAnimalVoice(
   if (rt.muted) return;
   const info = getAnimalEduInfo(assetId);
   if (!info) {
-    if (playSfxFromFolders(rt, ensureReady, [buildAnimalSfxKey(assetId)], { gain: 0.94, echoMix: 0.14 })) return;
+    if (playSfxFromFolders(rt, ensureReady, [`edu/hewan_${lang}/${assetId.toLowerCase()}`, buildAnimalSfxKey(assetId)], { gain: 1.32, echoMix: 0.08, isEduVoice: true })) return;
     playVocal('animal', { priority: true });
     return;
   }
   playEduChime(rt, ensureReady, info.pitchHz * 1.5);
-  if (playSfxFromFolders(rt, ensureReady, [buildAnimalSfxKey(info.assetId)], { gain: 0.95, rateMin: 0.96, rateMax: 1.04, echoMix: 0.12 })) {
+  if (playSfxFromFolders(rt, ensureReady, [`edu/hewan_${lang}/${info.assetId.toLowerCase()}`, buildAnimalSfxKey(info.assetId)], { gain: 1.32, rateMin: 0.98, rateMax: 1.02, echoMix: 0.06, isEduVoice: true })) {
     return;
   }
   playVocal('animal', { priority: true, distanceScale: 0.78 });
-  speakEdu(rt, lang === 'id' ? info.voiceLineId : info.voiceLineEn, lang, 'clip');
+  speakEdu(rt, lang === 'id' ? info.voiceLineId : info.voiceLineEn, lang, 'hybrid');
 }
 
 export function playPhonicsVoice(
@@ -158,10 +164,11 @@ export function playPhonicsVoice(
   playEduChime(rt, ensureReady, getLetterNoteFreq(info.letter));
   if (
     playSfxFromFolders(rt, ensureReady, [`edu/phonics_en/${info.letter}`, buildLetterSfxKey(info.letter, 'en')], {
-      gain: 0.96,
+      gain: 1.35,
       rateMin: 0.98,
       rateMax: 1.02,
-      echoMix: 0.08,
+      echoMix: 0.05,
+      isEduVoice: true,
     })
   ) {
     return;

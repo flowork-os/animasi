@@ -242,7 +242,8 @@ export function runTickEduAndTraffic(
 
   return {
     animateRobloxWalkPose, spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
-    spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow, primaryVehicleId, applyVehicleFireDamage,
+    spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
+    primaryVehicleId, applyVehicleFireDamage,
   };
 }
 

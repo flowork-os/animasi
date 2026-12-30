@@ -17,6 +17,7 @@ import {
   scheduleScopedTimer,
   stopGuessSoundAudio,
 } from './sandboxAndGains.ts';
+import { speakEdu } from './eduSpeech.ts';
 import { playEntitySlotAudio, playSfxFromFolders } from './sfxPlayback.ts';
 import { playVehiclePulse } from './vehiclePulse.ts';
 
@@ -152,8 +153,9 @@ export function playGuessSoundClue(
   rt: AudioRuntime,
   deps: GuessSoundAudioDeps,
   assetId: string,
+  opts?: { skipStop?: boolean },
 ): void {
-  stopGuessSoundAudio(rt);
+  if (!opts?.skipStop) stopGuessSoundAudio(rt);
   if (rt.muted || !isChannelAllowed(rt, 'edu_quiz') || !deps.ensureReady() || !rt.ctx || !rt.masterGain) {
     return;
   }
@@ -236,6 +238,41 @@ export function playGuessSoundReveal(
       );
     },
     260,
+  );
+}
+
+export function playGuessSoundPrompt(
+  rt: AudioRuntime,
+  lang: 'en' | 'id' = 'id',
+): void {
+  if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
+  const promptText = lang === 'en' ? 'What sound is this?' : 'Suara apakah ini?';
+  speakEdu(rt, promptText, lang, 'hybrid', {
+    rate: 0.94,
+    pitch: 1.08,
+    minDuckMs: 1200,
+    allowEvenIfNoTts: true,
+  });
+}
+
+export function playGuessSoundPromptThenClue(
+  rt: AudioRuntime,
+  deps: GuessSoundAudioDeps,
+  assetId: string,
+  lang: 'en' | 'id' = 'id',
+): void {
+  stopGuessSoundAudio(rt);
+  if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
+  playGuessSoundPrompt(rt, lang);
+  scheduleScopedTimer(
+    rt,
+    'edu_quiz',
+    () => {
+      if (!rt.muted && isChannelAllowed(rt, 'edu_quiz')) {
+        playGuessSoundClue(rt, deps, assetId, { skipStop: true });
+      }
+    },
+    1300,
   );
 }
 

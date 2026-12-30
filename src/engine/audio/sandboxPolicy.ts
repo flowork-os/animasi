@@ -65,14 +65,17 @@ export function applyModeAudioPolicy(
   rt.ambientAllowed = Boolean(policy.ambientWind);
   const now = rt.ctx?.currentTime ?? 0;
 
+  const prevPolicy = rt.activeAudioPolicy;
   const applyBus = (bus: GainNode | null, ch: AudioChannel) => {
     const allowed = isModeAudioChannelAllowed(policy, ch);
-    if (!allowed) {
+    const prevAllowed = prevPolicy ? isModeAudioChannelAllowed(prevPolicy, ch) : !allowed;
+    if (!allowed && prevAllowed) {
       clearChannelTimers(rt, ch);
     }
-    if (bus && rt.ctx) {
+    const target = allowed ? 1 : 0;
+    if (bus && rt.ctx && (prevAllowed !== allowed || Math.abs(bus.gain.value - target) > 0.02)) {
       bus.gain.cancelScheduledValues(now);
-      bus.gain.setTargetAtTime(allowed ? 1 : 0, now, allowed ? 0.018 : 0.012);
+      bus.gain.setTargetAtTime(target, now, allowed ? 0.018 : 0.012);
     }
   };
 
@@ -84,9 +87,11 @@ export function applyModeAudioPolicy(
   applyBus(rt.eduBus, 'edu_quiz');
 
   if (rt.ambientGain && rt.ctx) {
-    rt.ambientGain.gain.cancelScheduledValues(now);
     const targetAmbient = rt.ambientAllowed ? rt.ambientVol * 0.09 : 0;
-    rt.ambientGain.gain.setTargetAtTime(targetAmbient, now, 0.04);
+    if (!prevPolicy || Boolean(prevPolicy.ambientWind) !== rt.ambientAllowed || Math.abs(rt.ambientGain.gain.value - targetAmbient) > 0.005) {
+      rt.ambientGain.gain.cancelScheduledValues(now);
+      rt.ambientGain.gain.setTargetAtTime(targetAmbient, now, 0.04);
+    }
   }
 
   if (!policy.engine) {

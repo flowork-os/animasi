@@ -41,6 +41,7 @@ export async function loadAiSfxPack(rt: AudioRuntime, forceRescan = false): Prom
       for (const [folderKey, urls] of Object.entries(manifest.folders)) {
         const priority =
           folderKey.startsWith('edu/huruf_') ||
+          folderKey.startsWith('edu/warna_') ||
           folderKey.startsWith('edu/pujian_') ||
           folderKey.startsWith('edu/bentuk_') ||
           folderKey === 'aksi/sorak'

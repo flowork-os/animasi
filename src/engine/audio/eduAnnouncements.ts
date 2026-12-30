@@ -24,7 +24,7 @@ export function playColoredVehicleVoice(
     gapMs: 85,
     fallbackText: fallbackPhrase,
     lang,
-    mode: 'clip',
+    mode: 'hybrid',
   });
 }
 
@@ -56,10 +56,12 @@ export function playQuizPromptVoice(
   if (rt.muted) return;
   stopEduVoice(rt);
   playEduSequence(rt, ensureReady, buildQuizPromptSequence(lang, kind, targetLabelOrAssetId), {
-    gapMs: 100,
+    gapMs: 65,
     fallbackText: fallbackPrompt,
     lang,
     mode: 'hybrid',
+    gain: 1.38,
+    echoMix: 0.04,
   });
 }
 
@@ -73,6 +75,8 @@ export function playQuizPraiseVoice(rt: AudioRuntime, ensureReady: () => boolean
     fallbackText: lang === 'id' ? 'Hebat! Benar!' : 'Great job!',
     lang,
     mode: 'hybrid',
+    gain: 1.28,
+    echoMix: 0.06,
   });
 }
 

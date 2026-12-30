@@ -16,6 +16,7 @@ import type { SimulatorViewportProps } from './types.ts';
 export interface GuessSoundStageState {
   machine: AutoEduMachineState | null;
   boundSeq: number;
+  loopTriggeredSeq: number;
   lastHudPushAt: number;
   countdownVal: 0 | 1 | 2 | 3;
 }
@@ -70,7 +71,7 @@ export function stepGuessSoundStage(
           deps.stage.setActiveRound(gsPlan.rounds[ev.roundIndex], sampleGroundGs, gsPlan.lang);
         } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
           state.countdownVal = 0;
-          cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+          cur.audioEngine.playGuessSoundPromptThenClue(activeRound.winner.assetId, gsPlan.lang);
         } else if (ev.type === 'countdown_tick' && ev.countdownValue) {
           state.countdownVal = ev.countdownValue;
           cur.audioEngine.playCountdownTick(ev.countdownValue);
@@ -80,10 +81,21 @@ export function stepGuessSoundStage(
         } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
           state.countdownVal = 0;
           cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang);
-          const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
-          deps.triggerPartyEffects(new THREE.Vector3(activeRound.stopPos.x, stopGy + 3.4, activeRound.stopPos.z), true);
-        } else if (ev.type === 'phase_enter' && ev.phase === 'CTA') {
+          const fx = -Math.sin(activeRound.headingRotY);
+          const fz = -Math.cos(activeRound.headingRotY);
+          const burstX = activeRound.stopPos.x - fx * 6.5;
+          const burstZ = activeRound.stopPos.z - fz * 6.5;
+          const burstGy = sampleGroundGs(burstX, burstZ);
+          deps.triggerPartyEffects(new THREE.Vector3(burstX, burstGy + 3.2, burstZ), true);
+        } else if (
+          ev.type === 'episode_done' ||
+          (ev.type === 'phase_enter' && (ev.phase === 'CTA' || ev.phase === 'DONE'))
+        ) {
           state.countdownVal = 0;
+          if (state.loopTriggeredSeq !== gsSeq && cur.onGuessSoundLoopNext) {
+            state.loopTriggeredSeq = gsSeq;
+            cur.onGuessSoundLoopNext();
+          }
         }
       }
 
@@ -95,61 +107,59 @@ export function stepGuessSoundStage(
         const isPortrait = cur.recordAspect === '9:16' || cur.guessSoundFormat === 'short_9_16';
         const fx = -Math.sin(activeRound.headingRotY);
         const fz = -Math.cos(activeRound.headingRotY);
-        const rx = -fz;
-        const rz = fx;
-        const side = activeRound.cameraSide;
         const actorPos = deps.stage.getActorWorldPos();
         const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
 
-        const camStyleLift = gsPlan.cameraStyle === 'high_arc' ? 2.2 : gsPlan.cameraStyle === 'low_hero' ? -0.9 : 0;
-        const styleLatScale = gsPlan.cameraStyle === 'chase' ? 0.65 : gsPlan.cameraStyle === 'orbit' ? 1.0 : 0.85;
+        const camStyleLift = gsPlan.cameraStyle === 'high_arc' ? 1.2 : gsPlan.cameraStyle === 'low_hero' ? -0.6 : 0;
+        const isTightShot =
+          state.machine.phase === 'ACTION' ||
+          state.machine.phase === 'COUNTDOWN' ||
+          state.machine.phase === 'REVEAL';
+
         if (state.machine.phase === 'HOOK' || state.machine.phase === 'SETUP') {
-          // Chase behind host looking forward toward roadside reklame billboards and destination closed garage
+          // Straight-on rear chase directly behind host looking forward at the closed garage
           const toGx = activeRound.stopPos.x - actorPos.x;
           const toGz = activeRound.stopPos.z - actorPos.z;
           const toGLen = Math.hypot(toGx, toGz);
           const dfx = toGLen > 1 ? toGx / toGLen : fx;
           const dfz = toGLen > 1 ? toGz / toGLen : fz;
-          const drx = -dfz;
-          const drz = dfx;
-          const backDist = isPortrait ? 20 : 17.5;
-          const latOff = isPortrait ? 0 : 7.0 * side * styleLatScale;
-          const lookAhead = Math.min(toGLen, isPortrait ? 18 : 22);
-          deps.camLookTarget.set(actorPos.x + dfx * lookAhead, actorPos.y + 3.0, actorPos.z + dfz * lookAhead);
+          const backDist = isPortrait ? 13.5 : 11.5;
+          const lookAhead = Math.min(toGLen, isPortrait ? 20 : 22);
+          deps.camLookTarget.set(actorPos.x + dfx * lookAhead, actorPos.y + 2.8, actorPos.z + dfz * lookAhead);
           deps.camPosTarget.set(
-            actorPos.x - dfx * backDist + drx * latOff,
-            actorPos.y + (isPortrait ? 8.8 : 6.8) + camStyleLift,
-            actorPos.z - dfz * backDist + drz * latOff,
+            actorPos.x - dfx * backDist,
+            actorPos.y + (isPortrait ? 5.2 : 4.2) + camStyleLift * 0.5,
+            actorPos.z - dfz * backDist,
           );
         } else if (state.machine.phase === 'ACTION' || state.machine.phase === 'COUNTDOWN') {
-          const backDist = isPortrait ? 31 : 25;
-          const latOff = isPortrait
-            ? Math.sin(clockElapsed * 0.45) * 0.55
-            : 11.0 * side * styleLatScale + Math.sin(clockElapsed * 0.55) * 1.2;
-          const lookShift = isPortrait ? 5.6 : 3.8;
-          deps.camLookTarget.set(activeRound.stopPos.x - fx * lookShift, stopGy + 3.2, activeRound.stopPos.z - fz * lookShift);
+          // Straight-on front close-up directly facing the closed vibrating garage shutter
+          const backDist = isPortrait ? 15.5 : 11.8;
+          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 3.0, activeRound.stopPos.z);
           deps.camPosTarget.set(
-            activeRound.stopPos.x - fx * backDist + rx * latOff,
-            stopGy + (isPortrait ? 9.6 : 7.0) + camStyleLift,
-            activeRound.stopPos.z - fz * backDist + rz * latOff,
+            activeRound.stopPos.x - fx * backDist,
+            stopGy + (isPortrait ? 4.2 : 3.5) + camStyleLift * 0.35,
+            activeRound.stopPos.z - fz * backDist,
           );
         } else if (state.machine.phase === 'REVEAL') {
-          const backDist = isPortrait ? 24 : 17.0;
-          const latOff = isPortrait ? 0 : 6.4 * side * styleLatScale;
-          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 2.8, activeRound.stopPos.z);
+          // Straight-on tight hero close-up directly in front of the emerging object
+          const emergeX = activeRound.stopPos.x - fx * 7.8;
+          const emergeZ = activeRound.stopPos.z - fz * 7.8;
+          const emergeGy = sampleGroundGs(emergeX, emergeZ);
+          const backDist = isPortrait ? 14.2 : 12.2;
+          deps.camLookTarget.set(emergeX, emergeGy + 1.8, emergeZ);
           deps.camPosTarget.set(
-            activeRound.stopPos.x - fx * backDist + rx * latOff,
-            stopGy + (isPortrait ? 7.6 : 5.4) + camStyleLift * 0.6,
-            activeRound.stopPos.z - fz * backDist + rz * latOff,
+            activeRound.stopPos.x - fx * backDist,
+            emergeGy + (isPortrait ? 2.8 : 2.3),
+            activeRound.stopPos.z - fz * backDist,
           );
         } else {
-          const backDist = isPortrait ? 25 : 16.5;
-          const latOff = isPortrait ? 0 : 7.8 * side * styleLatScale;
-          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.5, actorPos.z);
+          // Straight-on centered follow while cruising to the next scattered garage
+          const backDist = isPortrait ? 15.0 : 12.5;
+          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.2, actorPos.z);
           deps.camPosTarget.set(
-            actorPos.x - fx * backDist + rx * latOff,
-            actorPos.y + (isPortrait ? 8.8 : 6.2) + camStyleLift * 0.6,
-            actorPos.z - fz * backDist + rz * latOff,
+            actorPos.x - fx * backDist,
+            actorPos.y + (isPortrait ? 5.2 : 4.2) + camStyleLift * 0.4,
+            actorPos.z - fz * backDist,
           );
         }
 
@@ -157,8 +167,10 @@ export function stepGuessSoundStage(
           deps.camera.position.copy(deps.camPosTarget);
           deps.controls.target.copy(deps.camLookTarget);
         } else {
-          deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-3.6 * dt));
-          deps.controls.target.lerp(deps.camLookTarget, 1 - Math.exp(-4.2 * dt));
+          const posRate = isTightShot ? 8.0 : 5.5;
+          const lookRate = isTightShot ? 9.0 : 6.2;
+          deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-posRate * dt));
+          deps.controls.target.lerp(deps.camLookTarget, 1 - Math.exp(-lookRate * dt));
         }
         deps.camera.lookAt(deps.controls.target);
 
@@ -195,6 +207,7 @@ export function stepGuessSoundStage(
     }
   } else if (state.boundSeq !== -1) {
     state.boundSeq = -1;
+    state.loopTriggeredSeq = -1;
     state.machine = null;
     state.countdownVal = 0;
     deps.stage.root.visible = false;

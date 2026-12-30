@@ -13,6 +13,7 @@ export interface AntiStuckAndDayNightDeps {
   dynMap: Map<string, VehicleDynState>;
   stuckTimerMap: Map<string, number>;
   runDistMap: Map<string, number>;
+  paintTunnelStateMap?: Map<string, unknown>;
   sampleWorldGround: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
 }
 
@@ -30,7 +31,13 @@ export function stepAntiStuckAndDayNight(
       if (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'character') return;
       const ds = deps.dynMap.get(id);
       const speed = ds?.speed ?? 0;
-      const isMovingRun = cur.runSettings.active && !cur.runSettings.paused && entry.meta.waypoints.length >= 2;
+      let inPaintBooth = false;
+      if (deps.paintTunnelStateMap && deps.paintTunnelStateMap.size > 0) {
+        for (const bkey of deps.paintTunnelStateMap.keys()) {
+          if (bkey.startsWith(`${id}:`)) { inPaintBooth = true; break; }
+        }
+      }
+      const isMovingRun = cur.runSettings.active && !cur.runSettings.paused && entry.meta.waypoints.length >= 2 && !inPaintBooth;
       const stuckNext = isMovingRun && Math.abs(speed) < 0.15 ? (deps.stuckTimerMap.get(id) ?? 0) + dt : 0;
       deps.stuckTimerMap.set(id, stuckNext);
       if (isObjectStuckOrOutOfBounds(entry.rig.root.position, speed, stuckNext, boundsHalf)) {

@@ -23,49 +23,49 @@ export function rotationYFromForward(fx: number, fz: number): number {
 export function generateSpreadBoothPoints(
   count: number,
   safeHalf: number,
-  minSpacing: number,
+  _minSpacing: number,
   rng: () => number,
 ): Array<{ x: number; z: number }> {
   const pts: Array<{ x: number; z: number }> = [];
   if (count <= 0) return pts;
-  const startAngle = randRange(0, Math.PI * 2, rng);
-  const limit = safeHalf * 0.90;
-  const effectiveMinSep = Math.max(46, Math.min(minSpacing * 0.65, (safeHalf * 1.4) / Math.max(2, Math.sqrt(count))));
-  // Mix inner/mid/outer zone bands so the car weaves across the entire roadmap past reklame billboards
-  const zoneBands: Array<[number, number]> = [
-    [0.26, 0.48], // inner-mid (near central roadmap & billboards)
-    [0.54, 0.78], // mid-outer
-    [0.72, 0.94], // wide outer edge
+  const limit = safeHalf * 0.86;
+  const cornerSpan = Math.min(limit, safeHalf * 0.72);
+  const edgeSpan = Math.min(limit, safeHalf * 0.74);
+
+  // Explicit zone anchors: CENTER + 4 corners (NW, SE, NE, SW) + 4 edges (N, S, E, W)
+  // Ordered to weave back and forth across the entire roadmap past reklame billboards
+  const zoneAnchors: Array<[number, number]> = [
+    [0, 0],                        // center
+    [-cornerSpan, -cornerSpan],    // NW corner
+    [cornerSpan, cornerSpan],      // SE corner
+    [cornerSpan, -cornerSpan],     // NE corner
+    [-cornerSpan, cornerSpan],     // SW corner
+    [0, -edgeSpan],                // N edge
+    [0, edgeSpan],                 // S edge
+    [edgeSpan, 0],                 // E edge
+    [-edgeSpan, 0],                // W edge
+    [-cornerSpan * 0.55, -edgeSpan * 0.25],
+    [cornerSpan * 0.55, edgeSpan * 0.25],
+    [cornerSpan * 0.5, -cornerSpan * 0.45],
   ];
 
+  const jitter = Math.min(24, safeHalf * 0.08);
   for (let idx = 0; idx < count; idx++) {
-    const sector = (idx / count) * Math.PI * 2;
-    const band = zoneBands[idx % zoneBands.length];
-    let chosen: { x: number; z: number } | null = null;
-    for (let attempt = 0; attempt < 28; attempt++) {
-      const jitterSpan = attempt < 12 ? 0.34 : 0.62;
-      const ang = startAngle + sector + randRange(-jitterSpan, jitterSpan, rng);
-      const rFrac = attempt < 14
-        ? randRange(band[0], band[1], rng)
-        : randRange(0.28, 0.92, rng);
-      const r = Math.min(limit, safeHalf * rFrac);
-      const candX = Number(clampCoord(Math.cos(ang) * r, limit).toFixed(2));
-      const candZ = Number(clampCoord(Math.sin(ang) * r, limit).toFixed(2));
-      const clear = pts.every((p) => Math.hypot(candX - p.x, candZ - p.z) >= (attempt < 18 ? effectiveMinSep : 44));
-      if (clear) {
-        chosen = { x: candX, z: candZ };
-        break;
-      }
+    const anchor = zoneAnchors[idx % zoneAnchors.length];
+    const isCenter = idx === 0;
+    const jx = isCenter ? randRange(-jitter * 0.35, jitter * 0.35, rng) : randRange(-jitter, jitter, rng);
+    const jz = isCenter ? randRange(-jitter * 0.35, jitter * 0.35, rng) : randRange(-jitter, jitter, rng);
+    let candX = Number(clampCoord(anchor[0] + jx, limit).toFixed(2));
+    let candZ = Number(clampCoord(anchor[1] + jz, limit).toFixed(2));
+
+    // Guarantee separation if count exceeds anchor templates
+    if (pts.some((p) => Math.hypot(candX - p.x, candZ - p.z) < 42)) {
+      const ang = (idx / Math.max(1, count)) * Math.PI * 2 + randRange(-0.2, 0.2, rng);
+      const r = Math.min(limit, safeHalf * (idx % 2 === 0 ? 0.38 : 0.68));
+      candX = Number(clampCoord(Math.cos(ang) * r, limit).toFixed(2));
+      candZ = Number(clampCoord(Math.sin(ang) * r, limit).toFixed(2));
     }
-    if (!chosen) {
-      const fallbackAng = startAngle + sector;
-      const fallbackR = Math.min(limit, safeHalf * (idx % 3 === 0 ? 0.42 : 0.78));
-      chosen = {
-        x: Number(clampCoord(Math.cos(fallbackAng) * fallbackR, limit).toFixed(2)),
-        z: Number(clampCoord(Math.sin(fallbackAng) * fallbackR, limit).toFixed(2)),
-      };
-    }
-    pts.push(chosen);
+    pts.push({ x: candX, z: candZ });
   }
   return pts;
 }

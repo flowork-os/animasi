@@ -80,7 +80,7 @@ export interface BoothCycleState {
   travelDir: 1 | -1;
 }
 
-export const COLOR_TUNNEL_STORAGE_KEY = 'flow_color_tunnel_settings_v4';
+export const COLOR_TUNNEL_STORAGE_KEY = 'flow_color_tunnel_settings_v6';
 export const COLOR_TUNNEL_DECAL_PREFIX = 'PAINT:';
 
 /** Built-in palette — first 8 match pre-recorded clips under public/sfx/edu/warna_{en,id}/. */
@@ -113,16 +113,16 @@ export const COLOR_TUNNEL_QUICK_PRESETS: ReadonlyArray<{
 export const DEFAULT_COLOR_TUNNEL_SETTINGS: ColorTunnelSettings = {
   active: false,
   vehicleAssetId: 'sport_car',
-  selectedColorIds: ['red', 'blue', 'yellow', 'green', 'purple', 'orange'],
+  selectedColorIds: ['red', 'blue', 'yellow', 'green', 'pink', 'purple', 'orange', 'cyan'],
   customColors: [],
   layoutMode: 'spread',
-  speed: 12,
-  intervalSec: 9,
+  speed: 16,
+  intervalSec: 7,
   randomInterval: true,
-  intervalMinSec: 6,
-  intervalMaxSec: 14,
-  washDurationSec: 2.3,
-  zoomDurationSec: 2.6,
+  intervalMinSec: 5,
+  intervalMaxSec: 10,
+  washDurationSec: 1.8,
+  zoomDurationSec: 2.0,
   order: 'sequential',
   voiceLang: 'en',
   phraseStyle: 'color',

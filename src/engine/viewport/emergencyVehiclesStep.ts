@@ -70,7 +70,7 @@ export function stepEmergencyVehicles(
       entry.rig.sirenBlueMeshes?.forEach((m) => {
         (m.material as THREE.MeshStandardMaterial).emissiveIntensity = sir.blueIntensity;
       });
-      const isEmergencyMoving = Math.abs(deps.dynMap.get(vid)?.speed ?? 0) > 1.2;
+      const isEmergencyMoving = Math.abs(deps.dynMap.get(vid)?.speed ?? 0) > 0.5;
       if (
         activeModeProfile.audio.siren &&
         cur.mode === 'play' &&

@@ -9,10 +9,8 @@ interface UseModeSandboxSyncParams {
   mode: AppMode;
   paused: boolean;
   runActive: boolean;
-  guessSoundActive: boolean;
   spellingActive: boolean;
   quizActive: boolean;
-  colorTunnelActive: boolean;
   countingDropActive: boolean;
   rescueActive: boolean;
   battleActive: boolean;
@@ -25,10 +23,8 @@ export function useModeSandboxSync({
   mode,
   paused,
   runActive,
-  guessSoundActive,
   spellingActive,
   quizActive,
-  colorTunnelActive,
   countingDropActive,
   rescueActive,
   battleActive,
@@ -39,10 +35,10 @@ export function useModeSandboxSync({
     const profile = resolveActiveModeProfile({
       mode,
       paused,
-      guessSoundActive,
+      guessSoundActive: false,
       spellingActive,
       quizActive,
-      colorTunnelActive,
+      colorTunnelActive: false,
       countingDropActive,
       rescueActive,
       battleActive,
@@ -55,22 +51,16 @@ export function useModeSandboxSync({
         (studioSubMode === 'spell' ||
           studioSubMode === 'az' ||
           studioSubMode === 'shapes' ||
-          studioSubMode === 'colors' ||
-          studioSubMode === 'quiz' ||
-          studioSubMode === 'guess_sound'));
+          studioSubMode === 'quiz'));
     audioEngine.setVocalReactionsSuppressed(isEduFocus || !profile.audio.vocalReaction);
-    audioEngine.setEduCleanAudioMode(
-      profile.category === 'edu' || profile.id === 'edu_guess_sound',
-    );
+    audioEngine.setEduCleanAudioMode(profile.category === 'edu');
   }, [
     audioEngine,
     mode,
     paused,
     runActive,
-    guessSoundActive,
     spellingActive,
     quizActive,
-    colorTunnelActive,
     countingDropActive,
     rescueActive,
     battleActive,

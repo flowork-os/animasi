@@ -67,7 +67,7 @@ export function stepRunWaypoints(
         const wT = Math.max(0, Math.min(1, (clockElapsed - bst.phaseStartedAt) / wDur));
         washWiggleEnv = Math.sin(wT * Math.PI);
       } else if (bst.phase === 'showcase') {
-        boothSpeedMult = Math.min(boothSpeedMult, 0.22);
+        boothSpeedMult = Math.min(boothSpeedMult, 0.42);
       }
     });
     const targetSpeed = cur.runSettings.speed * boothSpeedMult;

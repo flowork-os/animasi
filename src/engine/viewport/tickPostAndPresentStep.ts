@@ -4,7 +4,6 @@ import { stepBirthdayMascotAndFireworks } from './birthdayAndMascotStep.ts';
 import { stepCartoonEyesAndSquash } from './cartoonEyesAndSquashStep.ts';
 import { stepEduStages } from './eduStagesStep.ts';
 import { stepFrameOverlays } from './frameOverlaysStep.ts';
-import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { emitHudTelemetry } from './hudTelemetryStep.ts';
 import type { RecordingControllerHandle } from './recordingController.ts';
 import type { TickEduResult } from './tickEduAndTraffic.ts';
@@ -62,33 +61,17 @@ export function runTickPostAndPresent(
     st, cur, objs, wantCount, wantRescue, dt, clockElapsed,
   );
 
-  const gsPlan = activeModeProfile.id === 'edu_guess_sound' ? (cur.guessSoundPlan ?? null) : null;
-  const gsSt = {
-    machine: st.guessSoundMachine, boundSeq: st.guessSoundBoundSeq,
-    lastHudPushAt: st.guessSoundLastHudPushAt, countdownVal: st.guessSoundCountdownVal,
-  };
-  stepGuessSoundStage(
-    {
-      stage: s.guessSoundStage, camera: s.camera, controls: s.controls,
-      camPosTarget: st.gsCamPosTarget, camLookTarget: st.gsCamLookTarget,
-      syncAdBillboards: (f) => h.syncAdBillboards(f), triggerPartyEffects: s.vfxPools.triggerPartyEffects,
-    },
-    gsSt, cur, gsPlan, dt, clockElapsed,
-  );
-  st.guessSoundMachine = gsSt.machine;
-  st.guessSoundBoundSeq = gsSt.boundSeq;
-  st.guessSoundLastHudPushAt = gsSt.lastHudPushAt;
-  st.guessSoundCountdownVal = gsSt.countdownVal;
+  if (s.guessSoundStage.root.visible) s.guessSoundStage.root.visible = false;
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
     paused: Boolean(cur.runSettings.paused) || !activeModeProfile.audio.engine,
-    guessSoundActive: Boolean(gsPlan) || activeModeProfile.id === 'edu_guess_sound',
+    guessSoundActive: false,
     spellingActive: spellingActiveNow,
     spellingRunner: spellingEngineCandidate,
     rescueActive: wantRescue,
     rescueActIndex: st.lastRescueAct >= 0 ? st.lastRescueAct : 0,
-    runActive: Boolean(cur.runSettings.active),
+    runActive: Boolean(cur.runSettings.active) || eduRes.quizAutoActiveNow,
     autoRunMovers: autoRunEngineMovers,
     manualVehicle: manualEngineCandidate,
   });

@@ -72,7 +72,7 @@ import {
   playQuizSuccessFanfare,
   playTunnelWashChime,
 } from './audio/eduChimes.ts';
-import { playCreatureVoice, playEduCta, playGuessSoundClue, playGuessSoundReveal } from './audio/guessSound.ts';
+import { playCreatureVoice, playEduCta, playGuessSoundClue, playGuessSoundPrompt, playGuessSoundPromptThenClue, playGuessSoundReveal } from './audio/guessSound.ts';
 
 export {
   formatLetterTtsText,
@@ -197,7 +197,7 @@ export class StudioAudioEngine {
   public playCtaVoice(fallbackLine: string, lang: GlobalLangCode = 'en'): void { playCtaVoice(this.rt, this.ensureReady, fallbackLine, lang); }
   public playBirthdayVoice(bannerText: string, lang: GlobalLangCode = 'en'): void { playBirthdayVoice(this.rt, this.ensureReady, bannerText, lang); }
   public playTunnelWashChime(): void { playTunnelWashChime(this.rt, this.ensureReady); }
-  public playPaintSpraySound(intensity = 1): void { playPaintSpraySound(this.rt, intensity); }
+  public playPaintSpraySound(intensity = 1): void { playPaintSpraySound(this.rt, intensity, this.ensureReady); }
   public playPaintColorVoice(
     spec: { id: string; hex: string; nameEn: string; nameId: string },
     opts: { lang: 'en' | 'id' | 'both'; phraseStyle: 'color' | 'color_vehicle'; assetId?: string; fallbackPhrase: string; preferTts?: boolean },
@@ -207,6 +207,12 @@ export class StudioAudioEngine {
   public playQuizSuccessFanfare(opts?: { skipPraise?: boolean }): void { this.quizFanfare(opts); }
   public playCountdownTick(value: 1 | 2 | 3): void { playCountdownTick(this.rt, this.ensureReady, value); }
   public playCreatureVoice(assetId: string): boolean { return playCreatureVoice(this.rt, this.ensureReady, assetId); }
+  public playGuessSoundPrompt(lang: 'en' | 'id' = 'id'): void {
+    playGuessSoundPrompt(this.rt, lang);
+  }
+  public playGuessSoundPromptThenClue(assetId: string, lang: 'en' | 'id' = 'id'): void {
+    playGuessSoundPromptThenClue(this.rt, { ensureReady: this.ensureReady, tickStep: this.step, playSiren: this.siren }, assetId, lang);
+  }
   public playGuessSoundClue(assetId: string, _lang: 'en' | 'id' = 'id'): void {
     playGuessSoundClue(this.rt, { ensureReady: this.ensureReady, tickStep: this.step, playSiren: this.siren }, assetId);
   }

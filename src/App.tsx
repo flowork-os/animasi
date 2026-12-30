@@ -13,8 +13,6 @@ import { useSceneLibrary } from './app/hooks/useSceneLibrary.ts';
 import { useSceneObjects } from './app/hooks/useSceneObjects.ts';
 import { useTerrainAndMaps } from './app/hooks/useTerrainAndMaps.ts';
 import { useEduPopupsAndQuiz } from './app/hooks/useEduPopupsAndQuiz.ts';
-import { useColorTunnel } from './app/hooks/useColorTunnel.ts';
-import { useGuessSound } from './app/hooks/useGuessSound.ts';
 import { useStudioDeactivate } from './app/hooks/useStudioDeactivate.ts';
 import { useDirectorAndBatch } from './app/hooks/useDirectorAndBatch.ts';
 import { useStudioExtras } from './app/hooks/useStudioExtras.ts';
@@ -74,16 +72,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const music = useMusicController({ audioEngine, audioSettings: st.audioSettings, battleActive: st.battleSettings.active, isRecordingVideo: st.isRecordingVideo, directorRecording: director.directorRecording, showToast, setMusicElKey, musicAudioRef, musicResumeTimeRef });
   ensureMusicPlayingForRecordingRef.current = music.ensureMusicPlayingForRecording;
 
-  const colorTunnel = useColorTunnel({ terrain: st.terrain, setTerrain: st.setTerrain, objects: st.objects, setObjects: st.setObjects, setVisual: st.setVisual, setSelectedId: st.setSelectedId, setSpelling: st.setSpelling, setRunSettings: st.setRunSettings, setCameraMode: st.setCameraMode, setMode: st.setMode, mapSelection: st.mapSelection, autoView: st.autoView, audioEngine, viewportRef, applyLoadedPreset: maps.applyLoadedPreset, deactivateAllModesExcept, showEduPopup: edu.showEduPopup, showToast });
-  const guessSound = useGuessSound({ musicTracks: music.musicTracks, audioEngine, setVisual: st.setVisual, setRunSettings: st.setRunSettings, setRecordAspect: st.setRecordAspect, setMode: st.setMode, applyLoadedPreset: maps.applyLoadedPreset, deactivateAllModesExcept, showToast });
   const spawners = useBattleSpawners({ objects: st.objects, setObjects: st.setObjects, terrain: st.terrain, setSelectedId: st.setSelectedId, setBattleHeroSelection: st.setBattleHeroSelection, battleSettings: st.battleSettings, setBattleSettings: st.setBattleSettings, lastBattleZoneRef, viewportRef, showToast });
   const battle = useBattleSession({ objects: st.objects, setObjects: st.setObjects, setVisual: st.setVisual, setThemeEffect: extras.setThemeEffect, setRunSettings: st.setRunSettings, setRecordAspect: st.setRecordAspect, recordResolution: st.recordResolution, setIsRecordingVideo: st.setIsRecordingVideo, setMode: st.setMode, setEduPopup: edu.setEduPopup, setToastMsg, battleSettings: st.battleSettings, setBattleSettings: st.setBattleSettings, battleActiveRef, isRecordingRef, battleAutoDownloadRef: st.battleAutoDownloadRef, battleRecordFormatRef: st.battleRecordFormatRef, lastBattleZoneRef, eduPopupTimerRef: edu.eduPopupTimerRef, toastTimerRef, ensureMusicPlayingForRecordingRef, showToastRef, audioEngine, viewportRef, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, deactivateAllModesExcept, showToast });
   const challenges = useChallengeModes({ objects: st.objects, setObjects: st.setObjects, terrain: st.terrain, setRunSettings: st.setRunSettings, setBattleSettings: st.setBattleSettings, setMode: st.setMode, viewportRef, deactivateAllModesExcept, showToast });
   const live = useLiveOperator({ mode: st.mode, mapName: st.mapName, setMapName: st.setMapName, telemetry: st.telemetry, setTerrain: st.setTerrain, setObjects: st.setObjects, setVisual: st.setVisual, setRunSettings: st.setRunSettings, setBrush: st.setBrush, setSelectedId: st.setSelectedId, setUiHidden: st.setUiHidden, audioEngine, viewportRef, showToast });
   const rec = useVideoClipsAndRecording({ objects: st.objects, mapName: st.mapName, spelling: st.spelling, globalLang: extras.globalLang, birthdaySettings: extras.birthdaySettings, brandingSettings: extras.brandingSettings, battleSettings: st.battleSettings, recordAspect: st.recordAspect, recordResolution: st.recordResolution, isRecordingVideo: st.isRecordingVideo, setIsRecordingVideo: st.setIsRecordingVideo, isRecordingRef, battleAutoDownloadRef: st.battleAutoDownloadRef, battleBatchTimerRef: battle.battleBatchTimerRef, ensureMusicPlayingForRecording: music.ensureMusicPlayingForRecording, restoreMusicAfterDownload: music.restoreMusicAfterDownload, clearBattleAutoRecTimers: battle.clearBattleAutoRecTimers, handleStopBatchBattleShorts: battle.handleStopBatchBattleShorts, setToastMsg, viewportRef, showToast });
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setColorTunnelSettings: colorTunnel.setColorTunnelSettings, setGuessSoundPlan: guessSound.setGuessSoundPlan, setGuessSoundHud: guessSound.setGuessSoundHud, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive: Boolean(guessSound.guessSoundPlan), spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), colorTunnelActive: Boolean(colorTunnel.colorTunnelSettings.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -113,25 +109,24 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         turnSignal={st.turnSignal} hoverActive={st.hoverActive} hornPressed={st.hornPressed} touchInput={st.touchInput} recordedLayers={rec.recordedLayers}
         audioEngine={audioEngine} liveSettings={live.liveSettings} libraryVersion={library.libraryVersion} telemetry={st.telemetry}
         recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive} ecoMode={st.ecoMode}
-        spelling={st.spelling} spellingHud={st.spellingHud} quiz={edu.quiz} colorTunnelSettings={colorTunnel.colorTunnelSettings}
+        spelling={st.spelling} spellingHud={st.spellingHud} quiz={edu.quiz}
         globalLang={extras.globalLang} phonicsMode={extras.phonicsMode} cartoonEyes={extras.cartoonEyes} countingDropActive={extras.countingDropActive}
         rescueModeActive={extras.rescueModeActive} rescueSubtitle={extras.rescueSubtitle} themeEffect={extras.themeEffect}
         birthdaySettings={extras.birthdaySettings} birthdayFinale={extras.birthdayFinale} driverCtaMsg={extras.driverCtaMsg}
         brandingSettings={extras.brandingSettings} adBillboardsConfig={st.adBillboardsConfig} adBillboardsResetNonce={st.adBillboardsResetNonce}
         studioMainMode={st.studioModeState.main} studioSubMode={st.studioModeState.sub} eduPopup={edu.eduPopup}
         battleSettings={st.battleSettings} battleHud={battle.battleHud} heroHitMarker={battle.heroHitMarker}
-        guessSoundPlan={guessSound.guessSoundPlan} guessSoundFormat={guessSound.guessSoundFormat} guessSoundRunSeq={guessSound.guessSoundRunSeq} guessSoundHud={guessSound.guessSoundHud}
         setSelectedId={st.setSelectedId} setTelemetry={st.setTelemetry} setLiveFocusedObj={live.setLiveFocusedObj} setHoverActive={st.setHoverActive}
         setSpelling={st.setSpelling} setSpellingHud={st.setSpellingHud} setAdValidationReport={st.setAdValidationReport} setRescueSubtitle={extras.setRescueSubtitle}
-        setBattleSettings={st.setBattleSettings} setBattleHud={battle.setBattleHud} setGuessSoundHud={guessSound.setGuessSoundHud}
+        setBattleSettings={st.setBattleSettings} setBattleHud={battle.setBattleHud}
         handleObjectTransform={objOps.handleObjectTransform} handleAddWaypoint={objOps.handleAddWaypoint} handleTerrainChange={maps.handleTerrainChange}
         handleVideoSaved={rec.handleVideoSaved} showToast={showToast} handleCycleLight={handleCycleLight}
         handleLetterHit={edu.handleLetterHit} handleShapeHit={edu.handleShapeHit} handleNumberHit={edu.handleNumberHit}
-        handleAnimalHit={edu.handleAnimalHit} handleColorWash={edu.handleColorWash} handlePaintTunnelExit={colorTunnel.handlePaintTunnelExit}
+        handleAnimalHit={edu.handleAnimalHit} handleColorWash={edu.handleColorWash}
         handleQuizHit={edu.handleQuizHit} showEduPopup={edu.showEduPopup} handleBirthdayFinale={extras.handleBirthdayFinale}
         handleDriverCta={extras.handleDriverCta} triggerHeroHitMarker={battle.triggerHeroHitMarker} handleWaveCleared={spawners.handleWaveCleared}
         handleAirDropPickup={spawners.handleAirDropPickup} handleBossSummonMinions={spawners.handleBossSummonMinions}
-        handleHighlightEvent={rec.handleHighlightEvent} handleStartGuessSound={guessSound.handleStartGuessSound}
+        handleHighlightEvent={rec.handleHighlightEvent}
         handleStopBattle={battle.handleStopBattle} handleShuffleBattleZone={spawners.handleShuffleBattleZone}
       />
       <StudioOverlays
@@ -160,9 +155,6 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         isMainRoblox={spawners.isMainRoblox} canBattleHero={spawners.canBattleHero} rivalRobloxCount={spawners.rivalRobloxCount}
         monsterCountInScene={spawners.monsterCountInScene} gankCountInScene={spawners.gankCountInScene} mainRobloxObj={spawners.mainRobloxObj}
         battleHeroSelection={st.battleHeroSelection} battleBatchStatus={battle.battleBatchStatus} mapSelection={st.mapSelection}
-        colorTunnelSettings={colorTunnel.colorTunnelSettings} guessSoundPlan={guessSound.guessSoundPlan} guessSoundLang={guessSound.guessSoundLang} setGuessSoundLang={guessSound.setGuessSoundLang}
-        guessSoundFormat={guessSound.guessSoundFormat} setGuessSoundFormat={guessSound.setGuessSoundFormat} guessSoundTheme={guessSound.guessSoundTheme} setGuessSoundTheme={guessSound.setGuessSoundTheme}
-        guessSoundHistoryCount={guessSound.guessSoundHistoryCount} guessSoundLastSeedCode={guessSound.guessSoundLastSeedCode} guessSoundLastTitle={guessSound.guessSoundLastTitle}
         telemetry={st.telemetry} cameraMode={st.cameraMode} setCameraMode={st.setCameraMode} lightMode={st.lightMode} turnSignal={st.turnSignal} setTurnSignal={st.setTurnSignal}
         isRecordingLayer={rec.isRecordingLayer} recordedLayers={rec.recordedLayers} setRecordedLayers={rec.setRecordedLayers}
         themeEffect={extras.themeEffect} setThemeEffect={extras.setThemeEffect} setHornPressed={st.setHornPressed} setHoverActive={st.setHoverActive}
@@ -180,8 +172,6 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleStartEliminationRace={challenges.handleStartEliminationRace} handleStartConvoyEscape={challenges.handleStartConvoyEscape}
         handleStartMeleeDuel={challenges.handleStartMeleeDuel} handleSelectMap={maps.handleSelectMap} handleLoadPreset={maps.handleLoadPreset}
         handleSelectBattleHero={spawners.handleSelectBattleHero} handleSpawnBattleHero={spawners.handleSpawnBattleHero} handleResetBattleHeroRandom={spawners.handleResetBattleHeroRandom}
-        handleColorTunnelUpdate={colorTunnel.handleColorTunnelUpdate} handleStartColorTunnel={colorTunnel.handleStartColorTunnel} handleStopColorTunnel={colorTunnel.handleStopColorTunnel}
-        handleStartGuessSound={guessSound.handleStartGuessSound} handleStopGuessSound={guessSound.handleStopGuessSound} handleResetGuessSoundHistory={guessSound.handleResetGuessSoundHistory}
         handleUpdateObject={objOps.handleUpdateObject} handleHotSwapBuiltin={objOps.handleHotSwapBuiltin} handleHotSwapCustom={objOps.handleHotSwapCustom}
         handleDuplicateObj={objOps.handleDuplicateObj} handleArrayDuplicate={objOps.handleArrayDuplicate} handleSetVehicleRole={objOps.handleSetVehicleRole}
         handleDeleteObj={objOps.handleDeleteObj} handleCycleLight={handleCycleLight} handleToggleRecordLayer={rec.handleToggleRecordLayer}

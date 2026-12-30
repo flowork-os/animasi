@@ -29,10 +29,10 @@ export function runTickModeAndSync(
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
-    guessSoundActive: Boolean(cur.guessSoundPlan),
+    guessSoundActive: false,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
-    colorTunnelActive: Boolean(cur.colorTunnelSettings?.active),
+    colorTunnelActive: false,
     countingDropActive: Boolean(cur.countingDropActive),
     rescueActive: Boolean(cur.rescueModeActive),
     battleActive: Boolean(cur.battleSettings?.active),
@@ -55,6 +55,7 @@ export function runTickModeAndSync(
     if (modeCleanup.teardownSpellingScene) h.clearSpellingScene();
     if (modeCleanup.teardownGuessSoundStage && st.guessSoundBoundSeq !== -1) {
       st.guessSoundBoundSeq = -1;
+      st.guessSoundLoopTriggeredSeq = -1;
       st.guessSoundMachine = null;
       st.guessSoundCountdownVal = 0;
       s.guessSoundStage.root.visible = false;

@@ -62,7 +62,10 @@ export function stepPaintTunnels(
     }
     const ap = actor.rig.root.position;
     const isPrimaryOrEdu = Boolean(
-      actor.meta.isMainVehicle || (cur.spelling?.tourActorId && aid === cur.spelling.tourActorId),
+      actor.meta.isMainVehicle ||
+      aid.startsWith('paint_car') ||
+      (cur.spelling?.tourActorId && aid === cur.spelling.tourActorId) ||
+      (ctCfg?.active && actor.meta.waypoints.length >= 2),
     );
 
     for (const pt of paintTunnels) {
@@ -83,7 +86,7 @@ export function stepPaintTunnels(
 
       if (!st || st.phase === 'driving') {
         const centeredInBooth = Math.abs(pass.localZ) < 2.85 * sc && Math.abs(pass.localX) < 3.95 * sc;
-        if (centeredInBooth && clockElapsed - lastExitAt > 2.2) {
+        if (centeredInBooth && clockElapsed - lastExitAt > 4.5) {
           const palette = ctCfg ? resolveActiveColorList(ctCfg) : [];
           const curIdx = Math.max(0, palette.findIndex((c) => c.hex.toLowerCase() === pt.spec.hex.toLowerCase()));
           st = {
@@ -141,7 +144,7 @@ export function stepPaintTunnels(
         }
       } else if (st.phase === 'exiting') {
         deps.activePaintTunnelIds.add(pt.id);
-        const exitTimedOut = clockElapsed - st.phaseStartedAt >= 4.0;
+        const exitTimedOut = clockElapsed - st.phaseStartedAt >= 3.2;
         if ((!pass.inside && Math.abs(pass.localZ) >= 6.8 * sc) || exitTimedOut) {
           deps.spawnBurst(new THREE.Vector3(ap.x, ap.y + 1.6 * actor.meta.scale, ap.z), st.activeSpec.hex, Math.max(16, Math.round(20 * sprayIntensity)));
           if (isPrimaryOrEdu) {
@@ -154,6 +157,15 @@ export function stepPaintTunnels(
               preferTts,
             });
             cur.onPaintTunnelExit?.(aid, st.activeSpec, phrase);
+          }
+          if (isSingleBooth && ctCfg) {
+            const palette = resolveActiveColorList(ctCfg);
+            const { color: nextOpt, nextIndex } = pickNextBoothColor(palette, st.colorIndex, st.activeSpec.hex, ctCfg.order);
+            const nextSpec: PaintTunnelSpec = { id: nextOpt.id, hex: nextOpt.hex, nameEn: nextOpt.nameEn, nameId: nextOpt.nameId };
+            updatePaintBoothColor(pt.entry.rig, nextSpec, activeLang === 'id' ? nextSpec.nameId : nextSpec.nameEn);
+            pt.entry.meta.color = nextSpec.hex;
+            pt.entry.meta.decalText = formatPaintTunnelDecal(nextSpec);
+            st.colorIndex = nextIndex;
           }
           st.phase = 'showcase';
           st.phaseStartedAt = clockElapsed;
@@ -169,15 +181,6 @@ export function stepPaintTunnels(
           };
         }
         if (clockElapsed - st.phaseStartedAt >= zoomDurationSec) {
-          if (isSingleBooth && ctCfg) {
-            const palette = resolveActiveColorList(ctCfg);
-            const { color: nextOpt, nextIndex } = pickNextBoothColor(palette, st.colorIndex, st.activeSpec.hex, ctCfg.order);
-            const nextSpec: PaintTunnelSpec = { id: nextOpt.id, hex: nextOpt.hex, nameEn: nextOpt.nameEn, nameId: nextOpt.nameId };
-            updatePaintBoothColor(pt.entry.rig, nextSpec, activeLang === 'id' ? nextSpec.nameId : nextSpec.nameEn);
-            pt.entry.meta.color = nextSpec.hex;
-            pt.entry.meta.decalText = formatPaintTunnelDecal(nextSpec);
-            st.colorIndex = nextIndex;
-          }
           deps.boothCooldownMap.set(stateKey, clockElapsed);
           deps.paintTunnelStateMap.delete(stateKey);
         }

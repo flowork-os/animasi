@@ -116,11 +116,6 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
             }
           }} currentMapPresetId={p.terrain.presetId} mapSelection={p.mapSelection} onSelectMap={p.handleSelectMap} onLoadPreset={p.handleLoadPreset}
           battleHeroId={p.mainRobloxObj?.id ?? null} battleHeroSelection={p.battleHeroSelection} onSelectBattleHero={p.handleSelectBattleHero} onSpawnBattleHero={p.handleSpawnBattleHero} onResetBattleHeroRandom={p.handleResetBattleHeroRandom}
-          colorTunnel={p.colorTunnelSettings} onColorTunnelUpdate={p.handleColorTunnelUpdate} onStartColorTunnel={p.handleStartColorTunnel} onStopColorTunnel={p.handleStopColorTunnel}
-          guessSoundActive={Boolean(p.guessSoundPlan)} guessSoundLang={p.guessSoundLang} guessSoundFormat={p.guessSoundFormat} guessSoundTheme={p.guessSoundTheme}
-          guessSoundHistoryCount={p.guessSoundHistoryCount} guessSoundLastSeedCode={p.guessSoundLastSeedCode} guessSoundLastTitle={p.guessSoundLastTitle}
-          onGuessSoundLangChange={p.setGuessSoundLang} onGuessSoundFormatChange={p.setGuessSoundFormat} onGuessSoundThemeChange={p.setGuessSoundTheme}
-          onStartGuessSound={p.handleStartGuessSound} onStopGuessSound={p.handleStopGuessSound} onResetGuessSoundHistory={p.handleResetGuessSoundHistory}
         />
       )}
 

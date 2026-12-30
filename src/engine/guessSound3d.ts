@@ -77,6 +77,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
   let hiddenActorRig: ModelRig | null = null;
   let hiddenActorAssetId: string | null = null;
   let hiddenActorBaseYOffset = 0;
+  let revealProgress = 0;
   let hostVehicleRig: ModelRig | null = null;
   let hostVehicleAssetId: string | null = null;
   let hostVehicleColor: string | null = null;
@@ -178,24 +179,26 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
       round.winner.family === 'animal' ||
       round.winner.family === 'wild_animal';
     const targetDim = isCreature
-      ? 3.1
+      ? 3.8
       : round.winner.family === 'character'
-        ? 3.4
+        ? 3.8
         : round.winner.family === 'air_sea'
-          ? 5.0
-          : 4.8;
-    rig.root.scale.setScalar(Math.min(1.9, Math.max(0.42, targetDim / maxDim)));
+          ? 5.2
+          : 5.0;
+    rig.root.scale.setScalar(Math.min(2.4, Math.max(0.42, targetDim / maxDim)));
     const fittedBox = new THREE.Box3().setFromObject(rig.root);
     hiddenActorBaseYOffset = -fittedBox.min.y + 0.14;
 
     hiddenActorContainer.add(rig.root);
     hiddenActorRig = rig;
     hiddenActorAssetId = round.winner.assetId;
+    revealProgress = 0;
 
     // Park hidden mystery actor INSIDE the closed garage facing the front door (+local Z)
     const stopGy = groundSampler(round.stopPos.x, round.stopPos.z);
     hiddenActorContainer.position.set(round.stopPos.x, stopGy + hiddenActorBaseYOffset, round.stopPos.z);
     hiddenActorContainer.rotation.set(0, round.headingRotY + Math.PI, 0);
+    hiddenActorContainer.scale.setScalar(1);
     hiddenActorContainer.visible = false;
 
     const appGy = groundSampler(round.driveFromPos.x, round.driveFromPos.z);
@@ -244,8 +247,8 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     const fz = -Math.cos(round.headingRotY);
     const rx = -fz;
     const rz = fx;
-    const hostStopX = round.stopPos.x - fx * 12.5;
-    const hostStopZ = round.stopPos.z - fz * 12.5;
+    const hostStopX = round.stopPos.x - fx * 21.0;
+    const hostStopZ = round.stopPos.z - fz * 21.0;
 
     let hx = hostStopX;
     let hz = hostStopZ;
@@ -292,16 +295,26 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
       if (spinRate > 0.0001) hostVehicleRig.wheels.forEach((w) => { w.rotation.x += spinRate; });
     }
 
-    // Update hidden mystery actor inside the garage
-    const stopGy = groundSampler(round.stopPos.x, round.stopPos.z);
+    // Animate revealed mystery actor emerging OUT of the open garage onto the front pad
+    if (pose.revealed) {
+      revealProgress = Math.min(1, revealProgress + dt * 1.65);
+    } else {
+      revealProgress = Math.max(0, revealProgress - dt * 4.5);
+    }
+    const easeOut = 1 - Math.pow(1 - revealProgress, 3);
+    const revealOutDist = 7.8 * easeOut;
+    const emergedX = round.stopPos.x - fx * revealOutDist;
+    const emergedZ = round.stopPos.z - fz * revealOutDist;
+    const emergedGy = groundSampler(emergedX, emergedZ);
     let hopY = 0;
     let yawWiggle = 0;
     if (pose.revealed) {
-      hopY = Math.abs(Math.sin(clockSec * 5.6)) * 0.34;
-      yawWiggle = Math.sin(clockSec * 3.2) * 0.18;
+      hopY = Math.abs(Math.sin(clockSec * 5.6)) * 0.36;
+      yawWiggle = Math.sin(clockSec * 3.0) * 0.22;
     }
     hiddenActorContainer.visible = pose.revealed;
-    hiddenActorContainer.position.set(round.stopPos.x, stopGy + hiddenActorBaseYOffset + hopY, round.stopPos.z);
+    hiddenActorContainer.scale.setScalar(0.85 + 0.15 * easeOut);
+    hiddenActorContainer.position.set(emergedX, emergedGy + hiddenActorBaseYOffset + hopY, emergedZ);
     hiddenActorContainer.rotation.set(0, round.headingRotY + Math.PI + yawWiggle, 0);
 
     if (hiddenActorRig && pose.revealed) {

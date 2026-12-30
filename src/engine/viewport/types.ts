@@ -127,6 +127,7 @@ export interface SimulatorViewportProps {
   guessSoundFormat?: EpisodeFormatPreset;
   guessSoundRunSeq?: number;
   onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
+  onGuessSoundLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

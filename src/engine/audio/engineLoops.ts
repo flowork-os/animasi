@@ -127,11 +127,10 @@ export function updateEngine(
       const targetGain = Math.min(0.85, (0.24 + Math.min(1.0, p.ratio) * 0.42) * speedFade) * rt.engineVol * duck;
       rt.realEngineLoopSource.playbackRate.setTargetAtTime(rate, now, 0.09);
       rt.realEngineLoopGain.gain.setTargetAtTime(Math.max(0, targetGain), now, 0.08);
+      rt.prevEngineSpeedAbs = speedAbs;
+      applyMusicDuckVolume(rt);
+      return;
     }
-
-    rt.prevEngineSpeedAbs = speedAbs;
-    applyMusicDuckVolume(rt);
-    return;
   }
 
   stopRealEngineLoop(rt, false);

@@ -82,7 +82,7 @@ export function speakEdu(
           utter.lang = 'en-US';
         }
       }
-      utter.volume = Math.max(0, Math.min(1, rt.masterVol * Math.max(0.85, rt.sfxVol)));
+      utter.volume = rt.muted ? 0 : 1.0;
       utter.rate = opts?.rate ?? (text.length > 1 ? 0.85 : 0.78);
       utter.pitch = opts?.pitch ?? 1.04;
       utter.onend = () => {
@@ -139,7 +139,7 @@ export function playGlobalSpeech(
     } else {
       utter.lang = targetBcp;
     }
-    utter.volume = Math.max(0, Math.min(1, rt.masterVol * Math.max(0.75, rt.sfxVol) * 1.1));
+    utter.volume = rt.muted ? 0 : 1.0;
     utter.rate = 0.94;
     utter.pitch = 1.08;
     utter.onend = () => {
@@ -171,14 +171,36 @@ export function playEduCue(
   if (rt.muted) return false;
   if (
     playSfxFromFolders(rt, ensureReady, folders, {
-      gain: opts.gain ?? 0.96,
+      gain: opts.gain ?? 1.3,
       rateMin: 0.98,
       rateMax: 1.02,
-      echoMix: opts.echoMix ?? 0.08,
+      echoMix: opts.echoMix ?? 0.05,
       isEduVoice: true,
     })
   ) {
     scheduleSpeechDuck(rt, 1100);
+    return true;
+  }
+  if (rt.sfxLoadPromise && folders.length > 0) {
+    void rt.sfxLoadPromise.then(() => {
+      if (rt.muted) return;
+      if (
+        playSfxFromFolders(rt, ensureReady, folders, {
+          gain: opts.gain ?? 1.3,
+          rateMin: 0.98,
+          rateMax: 1.02,
+          echoMix: opts.echoMix ?? 0.05,
+          isEduVoice: true,
+        })
+      ) {
+        scheduleSpeechDuck(rt, 1100);
+      } else if (opts.fallbackText && canUseTts(rt, opts.mode ?? 'hybrid')) {
+        const lang = opts.lang ?? 'en';
+        const mode = opts.mode ?? 'hybrid';
+        if (lang === 'en' || lang === 'id') speakEdu(rt, opts.fallbackText, lang, mode);
+        else playGlobalSpeech(rt, opts.fallbackText, lang, mode);
+      }
+    });
     return true;
   }
   if (opts.fallbackText && canUseTts(rt, opts.mode ?? 'clip')) {
@@ -218,13 +240,13 @@ export function playEduSequence(
       resolved.push(buf);
     }
     if (allFound && resolved.length === steps.length) {
-      const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 95) / 1000));
+      const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 65) / 1000));
       let cursor = rt.ctx.currentTime + 0.015;
       let totalSec = 0;
       for (let i = 0; i < resolved.length; i++) {
         const dur = scheduleBufferAt(rt, resolved[i], cursor, {
-          gain: opts.gain ?? 0.96,
-          echoMix: opts.echoMix ?? 0.08,
+          gain: opts.gain ?? 1.3,
+          echoMix: opts.echoMix ?? 0.05,
         });
         cursor += dur + (i < resolved.length - 1 ? gapSec : 0);
         totalSec += dur + (i < resolved.length - 1 ? gapSec : 0);
@@ -247,13 +269,13 @@ export function playEduSequence(
       }
       if (allRetry && resolvedRetry.length === steps.length) {
         playedAfterLoad = true;
-        const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 95) / 1000));
+        const gapSec = Math.max(0.02, Math.min(0.45, (opts.gapMs ?? 65) / 1000));
         let cursor = rt.ctx.currentTime + 0.015;
         let totalSec = 0;
         for (let i = 0; i < resolvedRetry.length; i++) {
           const dur = scheduleBufferAt(rt, resolvedRetry[i], cursor, {
-            gain: opts.gain ?? 0.96,
-            echoMix: opts.echoMix ?? 0.08,
+            gain: opts.gain ?? 1.3,
+            echoMix: opts.echoMix ?? 0.05,
           });
           cursor += dur + (i < resolvedRetry.length - 1 ? gapSec : 0);
           totalSec += dur + (i < resolvedRetry.length - 1 ? gapSec : 0);

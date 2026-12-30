@@ -8,7 +8,7 @@ import { playEduCue, playEduSequence, speakEdu, stopEduVoice } from './eduSpeech
 import { playColoredVehicleVoice } from './eduAnnouncements.ts';
 
 export function playTunnelWashChime(rt: AudioRuntime, ensureReady: () => boolean): void {
-  if (!rt.started || !rt.ctx || !rt.masterGain || rt.muted) return;
+  if (rt.muted || !ensureReady() || !rt.ctx || !rt.masterGain) return;
   if (playSfxFromFolders(rt, ensureReady, ['dunia/cuci_mobil'], { gain: 0.86, rateMin: 0.96, rateMax: 1.04, echoMix: 0.2 })) {
     return;
   }
@@ -32,8 +32,10 @@ export function playTunnelWashChime(rt: AudioRuntime, ensureReady: () => boolean
   });
 }
 
-export function playPaintSpraySound(rt: AudioRuntime, intensity = 1): void {
-  if (!rt.started || !rt.ctx || !rt.masterGain || rt.muted) return;
+export function playPaintSpraySound(rt: AudioRuntime, intensity = 1, ensureReady?: () => boolean): void {
+  if (rt.muted) return;
+  if (ensureReady && !ensureReady()) return;
+  if (!rt.ctx || !rt.masterGain) return;
   const now = rt.ctx.currentTime;
   const bus = rt.sfxGainNode ?? rt.masterGain;
   const dur = 0.28;
@@ -83,7 +85,8 @@ export function playPaintColorVoice(
   const isRecorded = coreColors.has(colorKey) && !opts.preferTts;
 
   if (opts.phraseStyle === 'color_vehicle' && opts.assetId && opts.lang !== 'both' && !opts.preferTts) {
-    playColoredVehicleVoice(rt, ensureReady, opts.assetId, spec.hex, opts.fallbackPhrase, opts.lang);
+    // Pass canonical color id (e.g. 'red'), NOT hex '#ef4444', so edu/warna_<lang>/<id> resolves!
+    playColoredVehicleVoice(rt, ensureReady, opts.assetId, colorKey, opts.fallbackPhrase, opts.lang);
     return;
   }
 
@@ -93,7 +96,7 @@ export function playPaintColorVoice(
         rt,
         ensureReady,
         [{ folders: [`edu/warna_en/${colorKey}`] }, { folders: [`edu/warna_id/${colorKey}`] }],
-        { gapMs: 260, fallbackText: opts.fallbackPhrase, lang: 'en', mode: 'tts-only' },
+        { gapMs: 260, fallbackText: opts.fallbackPhrase, lang: 'en', mode: 'hybrid' },
       );
       return;
     }
@@ -104,7 +107,7 @@ export function playPaintColorVoice(
   const activeLang = opts.lang;
   const spokenText = opts.phraseStyle === 'color' ? (activeLang === 'id' ? spec.nameId : spec.nameEn) : opts.fallbackPhrase;
   if (isRecorded && opts.phraseStyle === 'color') {
-    playEduCue(rt, ensureReady, [`edu/warna_${activeLang}/${colorKey}`], { fallbackText: spokenText, lang: activeLang, mode: 'tts-only' });
+    playEduCue(rt, ensureReady, [`edu/warna_${activeLang}/${colorKey}`], { fallbackText: spokenText, lang: activeLang, mode: 'hybrid' });
     return;
   }
   speakEdu(rt, spokenText, activeLang, 'tts-only', { rate: 0.88, pitch: 1.06, minDuckMs: 1450, allowEvenIfNoTts: true });

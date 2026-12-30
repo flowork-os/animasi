@@ -1,17 +1,15 @@
 import {
   Gamepad2,
   HelpCircle,
-  Palette,
   Route,
   Shapes,
   Swords,
   Type,
-  Volume2,
 } from 'lucide-react';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'colors' | 'quiz' | 'guess_sound';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -109,28 +107,12 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     hint: 'Map otomatis bersih — hanya menampilkan objek 3D Shape & objek utama.',
   },
   {
-    id: 'colors',
-    label: 'Warna',
-    title: 'Terowongan Cat Warna (Belajar Warna + TTS)',
-    icon: Palette,
-    activeClass: 'bg-pink-500/25 text-pink-100 border-pink-400/80',
-    hint: 'Mobil melewati terowongan warna, disiram cat, berubah warna, dan TTS menyebut warnanya saat keluar.',
-  },
-  {
     id: 'quiz',
     label: 'Find It!',
     title: 'Kuis Interaktif Find It!',
     icon: HelpCircle,
     activeClass: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/80',
     hint: 'Map otomatis bersih — objek utama berjalan sendiri mencari target kuis yang disorot.',
-  },
-  {
-    id: 'guess_sound',
-    label: 'Suara',
-    title: 'Tebak Suara! (100% Auto & Anti-Duplikat)',
-    icon: Volume2,
-    activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
-    hint: '3 gerbang misteri acak + suara asli kendaraan/karakter/hewan + hitung mundur 3-2-1 otomatis.',
   },
 ];
 

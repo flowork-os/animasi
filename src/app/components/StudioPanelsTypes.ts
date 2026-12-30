@@ -3,9 +3,6 @@ import type { AutoViewMode, StudioMainMode, StudioSubMode } from '../../componen
 import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
-import type { ColorTunnelSettings } from '../../sim/colorTunnel.ts';
-import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
-import type { GuessSoundEpisodePlan, SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -48,11 +45,7 @@ export interface StudioPanelsHostProps {
   isMainRoblox: boolean; canBattleHero: boolean; rivalRobloxCount: number;
   monsterCountInScene: number; gankCountInScene: number; mainRobloxObj: SceneObject | null;
   battleHeroSelection: 'random' | string; battleBatchStatus: { running: boolean; index: number; total: number };
-  mapSelection: 'random' | MapPresetId; colorTunnelSettings: ColorTunnelSettings;
-  guessSoundPlan: GuessSoundEpisodePlan | null; guessSoundLang: EpisodeLang; setGuessSoundLang: Dispatch<SetStateAction<EpisodeLang>>;
-  guessSoundFormat: EpisodeFormatPreset; setGuessSoundFormat: Dispatch<SetStateAction<EpisodeFormatPreset>>;
-  guessSoundTheme: SoundQuizTheme; setGuessSoundTheme: Dispatch<SetStateAction<SoundQuizTheme>>;
-  guessSoundHistoryCount: number; guessSoundLastSeedCode: string | null; guessSoundLastTitle: string | null;
+  mapSelection: 'random' | MapPresetId;
   telemetry: HudTelemetry; cameraMode: CameraMode; setCameraMode: Dispatch<SetStateAction<CameraMode>>;
   lightMode: LightMode; turnSignal: TurnSignal; setTurnSignal: Dispatch<SetStateAction<TurnSignal>>;
   isRecordingLayer: boolean; recordedLayers: RecordedLayer[]; setRecordedLayers: Dispatch<SetStateAction<RecordedLayer[]>>;
@@ -80,9 +73,6 @@ export interface StudioPanelsHostProps {
   handleStartEliminationRace: () => void; handleStartConvoyEscape: () => void; handleStartMeleeDuel: () => void;
   handleSelectMap: (choice: 'random' | MapPresetId) => void; handleLoadPreset: (id: MapPresetId) => void;
   handleSelectBattleHero: (id: string) => void; handleSpawnBattleHero: (assetId: string) => void; handleResetBattleHeroRandom: () => void;
-  handleColorTunnelUpdate: (patch: Partial<ColorTunnelSettings>) => void;
-  handleStartColorTunnel: () => void; handleStopColorTunnel: () => void;
-  handleStartGuessSound: () => void; handleStopGuessSound: () => void; handleResetGuessSoundHistory: () => void;
   handleUpdateObject: (id: string, patch: Partial<SceneObject>) => void;
   handleHotSwapBuiltin: (targetId: string, item: AssetCatalogItem) => void;
   handleHotSwapCustom: (targetId: string, item: LibraryItemMeta) => void;

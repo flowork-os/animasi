@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
-import { ColorTunnelControls } from './ColorTunnelPanel.tsx';
-import { GuessSoundControls } from './GuessSoundHud.tsx';
 import {
   AUTO_SUB_TABS,
   MANUAL_SUB_TABS,
@@ -39,12 +37,7 @@ export function RunPanel(props: RunPanelProps) {
     onChangeRecordAspect, onOpenAudioPanel, onModeChange, currentMapPresetId,
     mapSelection = 'random', onSelectMap, onLoadPreset, battleHeroId,
     battleHeroSelection = 'random', onSelectBattleHero, onSpawnBattleHero,
-    onResetBattleHeroRandom, colorTunnel, onColorTunnelUpdate, onStartColorTunnel,
-    onStopColorTunnel, guessSoundActive = false, guessSoundLang = 'id',
-    guessSoundFormat = 'short_9_16', guessSoundTheme = 'mixed', guessSoundHistoryCount = 0,
-    guessSoundLastSeedCode = null, guessSoundLastTitle = null, onGuessSoundLangChange,
-    onGuessSoundFormatChange, onGuessSoundThemeChange, onStartGuessSound, onStopGuessSound,
-    onResetGuessSoundHistory,
+    onResetBattleHeroRandom,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -131,7 +124,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'colors' && spelling && onSpellingUpdate && tourActors && tourActors.length > 0 && (
+          {mainMode === 'auto' && activeTab !== 'battle' && spelling && onSpellingUpdate && tourActors && tourActors.length > 0 && (
             <TourActorPicker spelling={spelling} tourActors={tourActors} onSpellingUpdate={onSpellingUpdate} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -171,17 +164,6 @@ export function RunPanel(props: RunPanelProps) {
                 onDeletePlaylist={onDeletePlaylist} onStartAutoTour={onStartAutoTour} onToggleQuiz={onToggleQuiz}
               />
             )}
-          {activeTab === 'colors' && colorTunnel && onColorTunnelUpdate && onStartColorTunnel && onStopColorTunnel && (
-            <ColorTunnelControls settings={colorTunnel} isRunning={colorTunnel.active && run.active} onUpdate={onColorTunnelUpdate} onStart={onStartColorTunnel} onStop={onStopColorTunnel} />
-          )}
-          {activeTab === 'guess_sound' && onGuessSoundLangChange && onGuessSoundFormatChange && onStartGuessSound && onStopGuessSound && onResetGuessSoundHistory && (
-            <GuessSoundControls
-              active={guessSoundActive} lang={guessSoundLang} format={guessSoundFormat} theme={guessSoundTheme}
-              historyCount={guessSoundHistoryCount} lastSeedCode={guessSoundLastSeedCode} lastTitle={guessSoundLastTitle}
-              onLangChange={onGuessSoundLangChange} onFormatChange={onGuessSoundFormatChange} onThemeChange={onGuessSoundThemeChange}
-              onStartRandom={onStartGuessSound} onStop={onStopGuessSound} onResetHistory={onResetGuessSoundHistory}
-            />
-          )}
           {activeTab === 'track' && (
             <TrackRunSection run={run} waypointCount={waypointCount} lockDrawingTrack={true} onUpdate={onUpdate} onStartTrackRun={onStartTrackRun} onUndoPoint={onUndoPoint} onClearTrack={onClearTrack} onResetRunVehicles={onResetRunVehicles} />
           )}

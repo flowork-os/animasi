@@ -99,15 +99,15 @@ export function buildSingleBoothLayout(
   const firstColor = settings.order === 'random' ? colors[Math.floor(Math.max(0, Math.min(0.9999, rng())) * colors.length)] : colors[0];
   const safeHalf = Math.max(52, terrainSize * 0.39);
   const legSec = pickLegDurationSec(settings, rng);
-  const radius = Math.max(Math.min(safeHalf * 0.62, 58), Math.min(safeHalf * 0.88, Math.max(180, legSec * clampTunnelSpeed(settings.speed)) / (Math.PI * 1.65)));
+  const radius = Math.max(Math.min(safeHalf * 0.52, 46), Math.min(safeHalf * 0.74, Math.max(120, legSec * clampTunnelSpeed(settings.speed)) / (Math.PI * 1.95)));
 
   const booth: ColorTunnelPlacement = { x: centerX, y: sampleY(centerX, centerZ), z: centerZ, rotationY: 0, colorOpt: firstColor, decalText: formatPaintTunnelDecal(firstColor) };
-  const approachDist = 15, exitDist = 14;
+  const approachDist = 14, exitDist = 13;
   const corridor = sampleStraightCorridor(booth, approachDist, exitDist, 4.2);
   const side = rng() < 0.5 ? 1 : -1;
-  const loopWidth = Math.min(safeHalf * 1.15, Math.max(58, radius * 1.32)) * side;
-  const northReach = Math.min(safeHalf * 0.78, Math.max(46, radius * 0.78));
-  const southReach = Math.min(safeHalf * 0.78, Math.max(48, radius * 0.82));
+  const loopWidth = Math.min(safeHalf * 0.92, Math.max(50, radius * 1.24)) * side;
+  const northReach = Math.min(safeHalf * 0.64, Math.max(40, radius * 0.72));
+  const southReach = Math.min(safeHalf * 0.64, Math.max(42, radius * 0.76));
   const exitPt = corridor[corridor.length - 1], enterPt = corridor[0];
   const farSidePt = { x: clampCoord(centerX + loopWidth, safeHalf * 0.94), z: centerZ };
   const arc1 = sampleCubicBezier(

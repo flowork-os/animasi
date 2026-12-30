@@ -1,11 +1,8 @@
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react';
 import type { SimulatorViewportHandle } from '../../engine/SimulatorViewport.tsx';
 import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
-import type { ColorTunnelSettings, PaintTunnelSpec } from '../../sim/colorTunnel.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
-import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
-import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BattleHudState, BattleSettings, BattleZoneId } from '../../sim/battle.ts';
 import type { HighlightEventKind } from '../../sim/highlightReel.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -47,7 +44,6 @@ export interface StudioViewportSectionProps {
   spelling: SpellingSettings;
   spellingHud: SpellingHudState | null;
   quiz: QuizState;
-  colorTunnelSettings: ColorTunnelSettings;
   globalLang: GlobalLangCode;
   phonicsMode: boolean;
   cartoonEyes: boolean;
@@ -67,10 +63,6 @@ export interface StudioViewportSectionProps {
   battleSettings: BattleSettings;
   battleHud: BattleHudState | null;
   heroHitMarker: { kind: 'hit' | 'kill'; seq: number } | null;
-  guessSoundPlan: GuessSoundEpisodePlan | null;
-  guessSoundFormat: EpisodeFormatPreset;
-  guessSoundRunSeq: number;
-  guessSoundHud: GuessSoundHudSnapshot | null;
   setSelectedId: Dispatch<SetStateAction<string | null>>;
   setTelemetry: Dispatch<SetStateAction<HudTelemetry>>;
   setLiveFocusedObj: Dispatch<SetStateAction<SceneObject | null>>;
@@ -81,7 +73,6 @@ export interface StudioViewportSectionProps {
   setRescueSubtitle: Dispatch<SetStateAction<string | null>>;
   setBattleSettings: Dispatch<SetStateAction<BattleSettings>>;
   setBattleHud: Dispatch<SetStateAction<BattleHudState | null>>;
-  setGuessSoundHud: Dispatch<SetStateAction<GuessSoundHudSnapshot | null>>;
   handleObjectTransform: (id: string, pos: { x: number; y: number; z: number }, rotY: number) => void;
   handleAddWaypoint: (targetId: string, point: { x: number; y: number; z: number }) => void;
   handleTerrainChange: (next: TerrainState) => void;
@@ -93,7 +84,6 @@ export interface StudioViewportSectionProps {
   handleNumberHit: (num: number, color: string) => void;
   handleAnimalHit: (assetId: string) => void;
   handleColorWash: (objectId: string, newColorHex: string, phrase: string) => void;
-  handlePaintTunnelExit: (actorId: string, spec: PaintTunnelSpec) => void;
   handleQuizHit: (objectId: string) => void;
   showEduPopup: (tag: string, big: string, label: string, color: string) => void;
   handleBirthdayFinale: (word: string) => void;
@@ -103,7 +93,6 @@ export interface StudioViewportSectionProps {
   handleAirDropPickup: () => void;
   handleBossSummonMinions: (bossPos: { x: number; y: number; z: number }) => void;
   handleHighlightEvent: (kind: HighlightEventKind, title: string, detail: string, timeSec: number) => void;
-  handleStartGuessSound: () => void;
   handleStopBattle: () => void;
   handleShuffleBattleZone: (zoneOverride?: BattleZoneId) => void;
   unusedRef?: MutableRefObject<unknown>;

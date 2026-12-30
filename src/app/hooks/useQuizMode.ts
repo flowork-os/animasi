@@ -71,9 +71,15 @@ export function useQuizMode(p: UseQuizModeParams) {
         active: true, score: prevScore, streak: prevStreak, targetObjectId: next.objectId, targetKind: next.kind,
         promptEn: next.promptEn, promptId: next.promptId, targetLabel: next.label, targetColor: next.color, lastResult: null,
       });
+      const rawTargetKey =
+        next.kind === 'animal'
+          ? (sourceObjs.find((o) => o.id === next.objectId)?.assetId ?? next.label).toLowerCase()
+          : next.kind === 'shape'
+            ? next.label.toLowerCase()
+            : next.label;
       p.audioEngine.playQuizPromptVoice(
         next.kind,
-        next.kind === 'animal' ? (sourceObjs.find((o) => o.id === next.objectId)?.assetId ?? next.label) : next.label,
+        rawTargetKey,
         p.spelling.voiceLang === 'id' ? next.promptId : next.promptEn,
         p.spelling.voiceLang === 'id' ? 'id' : 'en',
       );

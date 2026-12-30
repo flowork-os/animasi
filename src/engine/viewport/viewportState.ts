@@ -74,6 +74,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     lastCakeColor: '',
     guessSoundMachine: null as AutoEduMachineState | null,
     guessSoundBoundSeq: -1,
+    guessSoundLoopTriggeredSeq: -1,
     guessSoundLastHudPushAt: 0,
     guessSoundCountdownVal: 0 as 0 | 1 | 2 | 3,
     gsCamPosTarget: new THREE.Vector3(),

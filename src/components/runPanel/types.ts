@@ -1,8 +1,5 @@
 import type { MapPresetId, QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../../sim/types.ts';
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
-import type { ColorTunnelSettings } from '../../sim/colorTunnel.ts';
-import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
-import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -74,21 +71,4 @@ export interface RunPanelProps {
   onSelectBattleHero?: (id: string) => void;
   onSpawnBattleHero?: (assetId: string) => void;
   onResetBattleHeroRandom?: () => void;
-  colorTunnel?: ColorTunnelSettings;
-  onColorTunnelUpdate?: (patch: Partial<ColorTunnelSettings>) => void;
-  onStartColorTunnel?: () => void;
-  onStopColorTunnel?: () => void;
-  guessSoundActive?: boolean;
-  guessSoundLang?: EpisodeLang;
-  guessSoundFormat?: EpisodeFormatPreset;
-  guessSoundTheme?: SoundQuizTheme;
-  guessSoundHistoryCount?: number;
-  guessSoundLastSeedCode?: string | null;
-  guessSoundLastTitle?: string | null;
-  onGuessSoundLangChange?: (lang: EpisodeLang) => void;
-  onGuessSoundFormatChange?: (format: EpisodeFormatPreset) => void;
-  onGuessSoundThemeChange?: (theme: SoundQuizTheme) => void;
-  onStartGuessSound?: () => void;
-  onStopGuessSound?: () => void;
-  onResetGuessSoundHistory?: () => void;
 }
