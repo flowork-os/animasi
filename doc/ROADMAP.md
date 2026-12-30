@@ -7,14 +7,14 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`441` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`452` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
-| **P0 — Mega-Monoliths** | `>= 1.000` baris | **5 file** *(turun dari 6 → 7 → 9 → 11)* | Prioritas Kritis |
+| **P0 — Mega-Monoliths** | `>= 1.000` baris | **4 file** *(turun dari 5 → 6 → 7 → 9 → 11)* | Prioritas Kritis |
 | **P1 — Heavy Monoliths** | `500 – 999` baris | **32 file** | Prioritas Tinggi |
 | **P2 — Oversized Modules** | `300 – 499` baris | **19 file** (`18` di `src/` + `1` di `scripts/`) | Prioritas Menengah |
-| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **56 file** *(turun dari 57 → 58 → 67 → 69)* | Target turun ke **`0` file** |
+| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **55 file** *(turun dari 56 → 57 → 58 → 67 → 69)* | Target turun ke **`0` file** |
 
 *(Catatan: `src/entities/registry.generated.ts` — `1.886` baris adalah file auto-generated, dikecualikan dari batas manual, namun tetap dipantau untuk opsi lazy dynamic import bila ukuran bundle membesar.)*
 
@@ -41,7 +41,7 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`44
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 11 selesai (`14.030` → `2.660` baris | −11.370 baris / 81,0% | 86 nano-modul `<= 250` baris di `src/engine/viewport/`)**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **SELESAI (`14.030` → `83` baris shell | −13.947 baris / 99,4% | 97 nano-modul `<= 250` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
 - [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
 - [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
@@ -129,23 +129,17 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [x] `viewport/battleCombatantSetup.ts` (`235`) — koleksi kandidat target, ragdoll/respawn/retarget/gerak per agen & repulsi + grounding
 - [x] `viewport/battleCameraStep.ts` (`189`) — kamera tempur (sniper hide/lock/FOV, closeup KO, 9:16 Shorts, top/follow/wide drone & laser sight)
 - [x] `viewport/liveAndSpellingCameraStep.ts` (`168`) — kamera otomatis mode Eja Kata & kamera Live Director sinematik
-- [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
-- [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
-- [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)
-- [ ] `adBillboardsRuntime.ts` — spawn, surface slot, smash & zoom reklame (ref L1731, L5747, L10977)
-- [ ] `objectRigRuntime.ts` — rig objek & map fisika (ref L2263)
-- [ ] `spellingTrackRuntime.ts` — lintasan & panggung Eja Kata (ref L2461, L2926, L6389, L6622)
-- [ ] `battleRuntime/` — plugin arena, AI, manual, combat, v4 (ref L2678, L8116, L8172, L8834, L9238)
-- [ ] `recordingRuntime.ts` — multi-layer canvas & video recorder (ref L3115, L3121, L4879, L4897, L13900)
-- [ ] `vehicleControlRuntime.ts` — masuk/keluar kendaraan & hitch trailer (ref L4754, L4798, L10934)
-- [ ] `colorTunnelRuntime.ts` — lorong warna & garasi sortir (ref L5969, L6001, L12851, L12919)
-- [ ] `playgroundRescueRuntime.ts` — playground, carwash & dispatch ambulans (ref L6032, L11851, L11932, L12757, L13042)
-- [ ] `quizSeekerRuntime.ts` — kuis "Find It!" & beacon (ref L6706, L13329)
-- [ ] `trafficCollisionRuntime.ts` — traffic otonom, makhluk & all-pairs collision (ref L7269, L7427, L7772, L7846)
-- [ ] `dayNightRuntime.ts` — siklus siang-malam otomatis (ref L10093)
-- [ ] `cameraDirectorRuntime.ts` — preset, auto-orbit & integrasi `adZoomDirector` (ref L10962, L11496, L13214)
-- [ ] `dynamicPhysicsRuntime.ts` — bola fisika, flip kartun, penyok, proyektil (ref L11577, L12097, L12129, L12244)
-- [ ] `guessSoundRuntime.ts` — panggung & kamera Tebak Suara (ref L13513, L13569)
+- [x] `viewport/viewportSceneSetup.ts` (`197`) — setup WebGLRenderer, scene, PMREM, kamera, OrbitControls, cahaya, terrain, air, sky, VFX, panggung edu/ultah/tebak suara, billboard & arena tempur
+- [x] `viewport/viewportState.ts` (`238`) — container state runtime terpusat (`createViewportState`)
+- [x] `viewport/viewportHelpers.ts` (`242`) — helper grounding, ad billboard, rig natural, restore visibilitas, eja kata & sync terrain/visual/objek/track
+- [x] `viewport/viewportApiFactory.ts` (`180`) — builder API imperatif `SimulatorViewportHandle` (kamera, capture, reset, repair, senjata, kendaraan, rekaman video & layer)
+- [x] `viewport/tickModeAndSync.ts` (`223`) — sandbox resolver, cleanup transisi mode, isolasi mover latar, sync eco/terrain/visual/objek, triggers & auto-reset
+- [x] `viewport/tickEduAndTraffic.ts` (`239`) — animasi Roblox, eja kata, kuis, run waypoint/kolisi, fire/debris, langit/role, traffic & living world
+- [x] `viewport/tickBattleStep.ts` (`245`) — orkestrasi penuh mode tempur (reset start/stop, hero/zona, KO/cover/barrel, agen, leap, aura/airdrop, airstrike, boss telegraph, derby/duel, KOTH & HUD)
+- [x] `viewport/tickPlayerControlStep.ts` (`179`) — anti-stuck/siang-malam & kontrol manual Play (pesawat, karakter, kendaraan, lompat/wake, lampu/fx, kolisi & trailer)
+- [x] `viewport/tickCameraAndWorldStep.ts` (`227`) — kamera director/battle/eja/live/play, ad zoom, prop hancur, PoP sampler, playground, kerusakan/pools, proyektil, darurat, paint/wash & dents/shake
+- [x] `viewport/tickPostAndPresentStep.ts` (`144`) — overlay, mata kartun/squash, panggung edu, tebak suara, arbiter audio mesin, kue ultah/kembang api, cuaca/neon, render, blit rekaman & telemetri HUD
+- [x] `viewport/mountViewportEngine.ts` (`160`) — lifecycle mount engine, binding controller, loop `afterDraw(tick)`, `ResizeObserver` & disposal penuh
 
 ### 1.2 `src/App.tsx` — **SELESAI (`5.730` → `220` baris shell + 33 modul `<= 238` baris di `src/app/`)**
 Target: root tipis (`<= 250` baris) dengan state/handler dipecah ke hook, helper & host komponen:

@@ -1,0 +1,222 @@
+import { pickFallbackMainActor, pickPlayMainCharacter, resolveTourMainActor } from '../../sim/actorModes.ts';
+import { getEcoConfig } from '../../sim/edu.ts';
+import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
+import { stepAmbientObjects } from './ambientObjectsStep.ts';
+import { createDestructibleTriggers } from './destructibleTriggers.ts';
+import { createPlaygroundTriggers } from './playgroundTriggers.ts';
+import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
+import type { SimulatorViewportProps } from './types.ts';
+import type { ViewportSyncRefs } from './viewportApiFactory.ts';
+import type { ViewportHelpers } from './viewportHelpers.ts';
+import type { ViewportSceneBundle } from './viewportSceneSetup.ts';
+import type { ViewportState } from './viewportState.ts';
+import { createWorldPropCollision } from './worldPropCollision.ts';
+
+export function runTickModeAndSync(
+  s: ViewportSceneBundle,
+  st: ViewportState,
+  h: ViewportHelpers,
+  syncRefs: ViewportSyncRefs & { quality: { dirty: boolean } },
+  clearInputs: () => void,
+  cur: SimulatorViewportProps,
+  getProps: () => SimulatorViewportProps,
+  dt: number,
+  clockElapsed: number,
+) {
+  const objs = cur.objects;
+  const boundsHalf = cur.terrain.size / 2;
+
+  const activeModeProfile = resolveActiveModeProfile({
+    mode: cur.mode,
+    paused: Boolean(cur.runSettings.paused),
+    guessSoundActive: Boolean(cur.guessSoundPlan),
+    spellingActive: Boolean(cur.spelling?.active),
+    quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
+    colorTunnelActive: Boolean(cur.colorTunnelSettings?.active),
+    countingDropActive: Boolean(cur.countingDropActive),
+    rescueActive: Boolean(cur.rescueModeActive),
+    battleActive: Boolean(cur.battleSettings?.active),
+    runActive: Boolean(cur.runSettings.active),
+  });
+  const modeCleanup = computeModeTransitionCleanup(st.prevModeProfileId, activeModeProfile.id);
+  if (modeCleanup.changed) {
+    st.prevModeProfileId = activeModeProfile.id;
+    if (modeCleanup.flushTransientAudio) cur.audioEngine.flushAllTransientAudio();
+    if (modeCleanup.clearTrafficAgents) st.trafficAgentMap.clear();
+    if (modeCleanup.clearRunDistances) st.runDistMap.clear();
+    if (modeCleanup.clearQuizLatch) st.quizHitSentForId = null;
+    if (modeCleanup.clearCrashMemory) st.lastCrashSpot = null;
+    if (modeCleanup.restoreSandboxHidden) h.restoreSandboxHiddenObjects();
+    if (modeCleanup.teardownSpellingScene) h.clearSpellingScene();
+    if (modeCleanup.teardownGuessSoundStage && st.guessSoundBoundSeq !== -1) {
+      st.guessSoundBoundSeq = -1;
+      st.guessSoundMachine = null;
+      st.guessSoundCountdownVal = 0;
+      s.guessSoundStage.root.visible = false;
+      s.guessSoundStage.disposeActors();
+      cur.onGuessSoundHud?.(null);
+      h.syncAdBillboards(true);
+    }
+    if (modeCleanup.teardownRescueState && st.lastRescueAct !== -1) {
+      st.lastRescueAct = -1;
+      st.rescueElapsed = 0;
+      s.eduStage.rescueGroup.visible = false;
+    }
+  }
+  cur.audioEngine.applyModeAudioPolicy(activeModeProfile.audio);
+
+  if (shouldHideBackgroundMovers(activeModeProfile)) {
+    st.rigMap.forEach((entry, id) => {
+      if (!isBackgroundMoverInteraction(entry.meta.interaction)) return;
+      st.sandboxHiddenIds.add(id);
+      entry.rig.root.visible = false;
+      entry.shadowDisc.visible = false;
+      const ds = st.dynMap.get(id);
+      if (ds && Math.abs(ds.speed) > 0.001) ds.speed = 0;
+    });
+  } else if (st.sandboxHiddenIds.size > 0) {
+    h.restoreSandboxHiddenObjects();
+  }
+
+  if (syncRefs.quality.dirty) {
+    syncRefs.quality.dirty = false;
+    const eco = getEcoConfig(Boolean(cur.ecoMode), cur.quality);
+    s.renderer.setPixelRatio(s.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, eco.maxPixelRatio));
+    s.renderer.shadowMap.enabled = !s.isSoftwareGl && eco.shadowsEnabled;
+    s.sun.castShadow = !s.isSoftwareGl && eco.shadowsEnabled;
+    if (!s.isSoftwareGl && s.sun.shadow.mapSize.x !== eco.shadowMapSize) {
+      s.sun.shadow.mapSize.set(eco.shadowMapSize, eco.shadowMapSize);
+      s.sun.shadow.map?.dispose();
+      s.sun.shadow.map = null;
+    }
+  }
+
+  if (syncRefs.terrain.dirty) {
+    syncRefs.terrain.dirty = false;
+    h.syncTerrain(cur.terrain);
+    h.syncVisual(cur.visual, cur.terrain.presetId);
+    h.rebuildTracks(cur.objects, cur.selectedId);
+  }
+  if (syncRefs.visual.dirty) {
+    syncRefs.visual.dirty = false;
+    h.syncVisual(cur.visual, cur.terrain.presetId);
+  }
+  if (syncRefs.objects.dirty) {
+    syncRefs.objects.dirty = false;
+    h.syncObjects(cur.objects, cur.selectedId);
+  }
+
+  const hideGuides = Boolean(cur.liveSettings?.active) || cur.mode === 'play';
+  s.vfxPools.tracksGroup.visible = !hideGuides && !cur.spelling?.active;
+  if (hideGuides) {
+    s.selectionRings.selectionRing.visible = false;
+    s.vfxPools.brushRing.visible = false;
+  }
+
+  if (st.prevMode !== cur.mode) {
+    st.prevMode = cur.mode;
+    clearInputs();
+    if (cur.mode === 'play') {
+      s.selectionRings.selectionRing.visible = false;
+      s.vfxPools.brushRing.visible = false;
+      const main =
+        cur.spelling?.active || cur.runSettings.active
+          ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
+          : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
+      if (main && !st.driverCharacterId) st.activeControlId = main.id;
+      s.controls.enabled = cur.cameraMode === 'orbit';
+    } else {
+      if (st.driverCharacterId) {
+        const drv = st.rigMap.get(st.driverCharacterId);
+        if (drv) {
+          drv.rig.root.visible = drv.meta.visible;
+          drv.shadowDisc.visible = drv.meta.visible;
+        }
+        st.driverCharacterId = null;
+        st.boardedVehicleId = null;
+      }
+      s.controls.enabled = true;
+      cur.audioEngine.updateEngine(false, 0, 20);
+    }
+  }
+
+  st.naturalFrameTick += 1;
+  stepAmbientObjects(
+    { rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh, hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, getNaturalAnimEntry: h.getNaturalAnimEntry },
+    cur, objs, st.activeControlId, st.activeBiomeWaterBaseY, st.naturalFrameTick, dt, clockElapsed,
+  );
+
+  const destructibles = createDestructibleTriggers({
+    rigMap: st.rigMap, treeToppleMap: st.treeToppleMap, worldBillboardSmash: st.worldBillboardSmash,
+    studioPropSmash: st.studioPropSmash, neonPlanks: s.weatherNeon.neonPlanks,
+    countingTowerGroup: s.eduStage.countingTowerGroup, birthdayGroup: s.birthday.birthdayGroup,
+    terrainMesh: s.terrainMesh, hasCustomMap: () => Boolean(st.customMapGroup),
+    getTerrainBaseHeights: () => st.terrainBaseHeights, getActiveAdModeKey: () => st.activeAdModeKey,
+    getClockElapsed: () => st.clockElapsed, getProps,
+    spawnBurst: s.vfxPools.spawnBurst, realisticVfx: s.realisticVfx, weaponFx: s.weaponFx,
+  });
+
+  const propCol = createWorldPropCollision({
+    borderTrunks: s.perimeterTrees.borderTrunks,
+    getBorderTrees: () => s.perimeterTrees.getBorderTrees(),
+    neonPlanks: s.weatherNeon.neonPlanks, worldBillboardSmash: st.worldBillboardSmash,
+    adBillboardEntries: st.adBillboardEntries, countingTowerGroup: s.eduStage.countingTowerGroup,
+    birthdayGroup: s.birthday.birthdayGroup, studioPropSmash: st.studioPropSmash,
+    rescueGroup: s.eduStage.rescueGroup, strandedRig: s.eduStage.strandedRig, rescuerRig: s.eduStage.rescuerRig,
+    triggerBorderTreeTopple: destructibles.triggerBorderTreeTopple,
+    triggerWorldBillboardSmash: destructibles.triggerWorldBillboardSmash,
+    triggerAdBillboardSmash: destructibles.triggerAdBillboardSmash,
+    triggerStudioPropSmash: destructibles.triggerStudioPropSmash,
+  });
+
+  const triggerSmashLaunch = (oid: string, nx: number, nz: number, impactSpd: number, isHeavy: boolean, triggerEdu = false) =>
+    triggerSmashLaunchImpl(
+      {
+        rigMap: st.rigMap, smashFlyMap: st.smashFlyMap, brokenSet: st.brokenSet,
+        getClockElapsed: () => st.clockElapsed, getProps, sampleWorldGround: h.sampleWorldGround,
+        spawnBurst: s.vfxPools.spawnBurst, triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+        realisticVfx: s.realisticVfx,
+      },
+      objs, oid, nx, nz, impactSpd, isHeavy, triggerEdu,
+    );
+
+  const playground = createPlaygroundTriggers({
+    tunnelCooldownMap: st.tunnelCooldownMap, garageCooldownMap: st.garageCooldownMap,
+    trampolineCooldownMap: st.trampolineCooldownMap, wobbleBridgeMap: st.wobbleBridgeMap,
+    swingGateMap: st.swingGateMap, trampolineBounceMap: st.trampolineBounceMap,
+    actorAirHopMap: st.actorAirHopMap, dominoFallMap: st.dominoFallMap, squashMap: st.squashMap,
+    getClockElapsed: () => st.clockElapsed, getProps,
+    spawnBurst: s.vfxPools.spawnBurst, triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+  });
+
+  const live = cur.liveSettings;
+  if ((live ? live.autoResetDestructibles : true) && st.brokenSet.size > 0) {
+    const resetAfter = Math.max(6, live?.resetIntervalSec ?? 12);
+    st.brokenAtMap.forEach((brokenAt, oid) => {
+      if (clockElapsed - brokenAt >= resetAfter) {
+        st.brokenSet.delete(oid);
+        st.brokenAtMap.delete(oid);
+        const e = st.rigMap.get(oid);
+        const home = st.brokenHomeMap.get(oid);
+        st.brokenHomeMap.delete(oid);
+        if (e) {
+          if (home) {
+            e.rig.root.position.set(home.x, home.y, home.z);
+            e.rig.root.rotation.set(0, home.rotY, 0);
+            e.rig.root.scale.setScalar(home.scale);
+            e.rig.bodyGroup.rotation.set(0, 0, 0);
+            e.shadowDisc.position.set(home.x, home.y + 0.04, home.z);
+          }
+          e.rig.root.visible = e.meta.visible;
+          e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
+          s.vfxPools.spawnBurst(e.rig.root.position, e.meta.color, 6);
+          cur.audioEngine.playPop();
+        }
+      }
+    });
+  }
+
+  return { objs, boundsHalf, activeModeProfile, destructibles, propCol, triggerSmashLaunch, playground };
+}
+
+export type TickModeResult = ReturnType<typeof runTickModeAndSync>;
