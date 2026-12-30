@@ -21,7 +21,7 @@ export interface ModeManagerHooks {
 }
 
 /**
- * Exclusive Single-Active-Mode Lock (`ARCHITECT.md` Section 4B).
+ * Exclusive Single-Active-Mode Lock (`doc/ARCHITECT.md` Section 4B).
  *
  * Structurally prevents two modes from running simultaneously by enforcing the strict cycle:
  *   previous.onExit(ctx) -> flushTransientAudio() -> clearTransientCaches() -> next.onEnter(ctx)

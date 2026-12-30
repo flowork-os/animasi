@@ -70,7 +70,7 @@ export const SFX_FRASA_KEYS = [
   'rescue_3',
 ] as const;
 
-/** Canonical folder tree matching LISTVOICE.md & filtur.md (1 jenis = 1 folder). */
+/** Canonical folder tree matching doc/LISTVOICE.md & doc/filtur.md (1 jenis = 1 folder). */
 export const ALL_SFX_FOLDERS: string[] = [
   // Aksi, Tempur & Roblox
   'aksi/teriakan',

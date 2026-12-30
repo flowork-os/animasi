@@ -2,10 +2,12 @@
 
 Studio Peta 3D & Simulator Edukasi interaktif berbasis **browser lintas OS** (Windows, macOS, dan Linux) yang dibangun dengan React, TypeScript, Vite, Tailwind CSS, dan Three.js. Cocok untuk membuat konten **YouTube Kids Global**, **YouTube Shorts (`9:16`)**, dan **YouTube Live (`16:9`)**.
 
-- Arsitektur teknis 5 pilar: [`ARCHITECT.md`](./ARCHITECT.md)
-- Daftar lengkap fitur & inventaris aset: [`filtur.md`](./filtur.md)
-- Panduan siaran OBS: [`OBS_LIVE_GUIDE.md`](./OBS_LIVE_GUIDE.md)
-- Launcher desktop Linux/Windows: [`DESKTOP_GUIDE.md`](./DESKTOP_GUIDE.md)
+- Arsitektur teknis 5 pilar: [`doc/ARCHITECT.md`](./doc/ARCHITECT.md)
+- Daftar lengkap fitur & inventaris aset: [`doc/filtur.md`](./doc/filtur.md)
+- Aturan tertinggi arsitektur (Everything is Plugin): [`doc/goldenrules.md`](./doc/goldenrules.md)
+- Roadmap refactor nano-modular: [`doc/ROADMAP.md`](./doc/ROADMAP.md)
+- Panduan siaran OBS: [`doc/OBS_LIVE_GUIDE.md`](./doc/OBS_LIVE_GUIDE.md)
+- Launcher desktop Linux/Windows: [`doc/DESKTOP_GUIDE.md`](./doc/DESKTOP_GUIDE.md)
 
 ---
 
@@ -114,4 +116,4 @@ Grup tersedia: `edu`, `facilities`, `interactive`, `buildings`, `nature`, `surfa
 
 ## Catatan Penggunaan & Hak Cipta
 - Pastikan semua model 3D eksternal dan file musik latar yang Anda unggah aman untuk publikasi/monetisasi.
-- Untuk siaran YouTube Kids dengan OBS (`16:9` maupun `9:16` Shorts), ikuti checklist lengkap di [`OBS_LIVE_GUIDE.md`](./OBS_LIVE_GUIDE.md).
+- Untuk siaran YouTube Kids dengan OBS (`16:9` maupun `9:16` Shorts), ikuti checklist lengkap di [`doc/OBS_LIVE_GUIDE.md`](./doc/OBS_LIVE_GUIDE.md).

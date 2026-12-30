@@ -7,14 +7,14 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`245` file**.
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`269` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
-| **P0 — Mega-Monoliths** | `>= 1.000` baris | **11 file** | Prioritas Kritis |
+| **P0 — Mega-Monoliths** | `>= 1.000` baris | **9 file** *(turun dari 11)* | Prioritas Kritis |
 | **P1 — Heavy Monoliths** | `500 – 999` baris | **32 file** | Prioritas Tinggi |
 | **P2 — Oversized Modules** | `300 – 499` baris | **26 file** (`22` di `src/` + `4` di `scripts/`) | Prioritas Menengah |
-| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **69 file** | Target turun ke **`0` file** |
+| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **67 file** *(turun dari 69)* | Target turun ke **`0` file** |
 
 *(Catatan: `src/entities/registry.generated.ts` — `1.886` baris adalah file auto-generated, dikecualikan dari batas manual, namun tetap dipantau untuk opsi lazy dynamic import bila ukuran bundle membesar.)*
 
@@ -31,11 +31,11 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`24
 
 ---
 
-## Fase 0 — Guardrail & Audit Otomatis (Penjaga Hukum Tertinggi)
+## Fase 0 — Guardrail & Audit Otomatis (Penjaga Hukum Tertinggi) — SELESAI
 
-- [ ] Buat `scripts/audit-monoliths.mjs` (`<= 150` baris) untuk memindai seluruh file non-generated dan menampilkan daftar pelanggaran `>= 300` baris secara otomatis.
-- [ ] Tambahkan baseline *line-budget ratchet* (`scripts/monolith-baseline.json`) agar 69 file lama **tidak boleh bertambah panjang**, dan file baru otomatis ditolak jika melewati `250` baris.
-- [ ] Tambah perintah npm script `"audit:monoliths"` di `package.json`.
+- [x] Buat `scripts/audit-monoliths.mjs` (`123` baris) untuk memindai seluruh file non-generated dan menampilkan daftar pelanggaran `>= 300` baris secara otomatis.
+- [x] Tambahkan baseline *line-budget ratchet* (`scripts/monolith-baseline.json`) agar 68 file lama **tidak boleh bertambah panjang**, dan file baru otomatis ditolak jika melewati `250` baris.
+- [x] Tambah perintah npm script `"audit:monoliths"` di `package.json`.
 
 ---
 
@@ -84,28 +84,34 @@ Target: facade tipis `StudioAudioEngine` (`<= 200` baris) yang merakit sub-plugi
 - [ ] `audioGuessSound.ts` — slot audio entitas & panggung Tebak Suara (ref L3209–3548)
 - [ ] `audioSpeechPhonics.ts` — fallback phonics & speech global (ref L3555–3596)
 
-### 1.4 `src/sim/adBillboards.ts` — **1.967 baris | 65 exp | 68,2 KB**
+### 1.4 `src/sim/adBillboards.ts` — **SELESAI (`1.967` → `98` baris barrel + 12 nano-modul `<= 243` baris)**
 Target: barrel export tipis + sub-modul murni (`src/sim/adBillboards/`):
-- [ ] `types.ts` — tipe, konstanta, default config
-- [ ] `normalize.ts` — sanitasi & migrasi config reklame
-- [ ] `washStation.ts` — penempatan billboard stasiun cuci
-- [ ] `eduStrategic.ts` — aturan penempatan strategis mode edukasi
-- [ ] `calibratedSlots.ts` — `adSlots.json` (`4×16:9` / `2×9:16`) & `resolveSurfaceSlotPlacements`
-- [ ] `fallbackRing.ts` — ring fallback & scatter/arena placement
-- [ ] `colliders.ts` — collider & logika smash/respawn reklame
+- [x] `types.ts` (`178` baris) — tipe & interface murni
+- [x] `constants.ts` (`125` baris) — konstanta, `AD_STYLE_DIMS`, default config
+- [x] `normalize.ts` (`192` baris) — RNG, sanitasi, proteksi, import/export JSON
+- [x] `mediaFit.ts` (`121` baris) — fit media, UV cover/contain, collider
+- [x] `pool.ts` (`139` baris) — expand, interleave, branding zone & spacing psikologi
+- [x] `placementHelpers.ts` (`230` baris) — anchor sisi, wash station, arch & Shorts gate/decal
+- [x] `quizSelection.ts` (`103` baris) — urutan & siklus Find It! (`quiz`)
+- [x] `eduModeRules.ts` (`216` baris) — aturan eksak 5 mode edu (`spell`, `az`, `shapes`, `colors`, `quiz`)
+- [x] `eduFallbackRoutes.ts` (`191` baris) — route/seek-corridor fallback & `computeEduStrategicPlacements`
+- [x] `washAndSlots.ts` (`243` baris) — stasiun cuci, `adSlots.json` & ring fallback permukaan
+- [x] `scatterPlacement.ts` (`159` baris) — dispatcher `computeAdBillboardPlacements` & ring/cluster/random
+- [x] `smashPhysics.ts` (`127` baris) — fisika roboh/topple billboard
 
-### 1.5 `src/sim/battle.ts` — **1.487 baris | 105 exp | 47,2 KB**
+### 1.5 `src/sim/battle.ts` — **SELESAI (`1.487` → `142` baris barrel + 11 nano-modul `<= 232` baris)**
 Target: barrel export tipis + sub-modul murni (`src/sim/battle/`):
-- [ ] `types.ts` & `defaults.ts` — tipe arena, `DEFAULT_HERO_USERNAME`, semua default centang penuh
-- [ ] `zones.ts` — definisi zona tempur & boundary
-- [ ] `targeting.ts` — pemilih target & prioritas ancaman
-- [ ] `movementAi.ts` — AI gerak, cover & manuver kendaraan/aktor
-- [ ] `sniperCamera.ts` — logika kamera bidik & transisi zoom
-- [ ] `damageRagdoll.ts` — damage, HP, chain blast & ragdoll
-- [ ] `waveAirdrop.ts` — wave mode, chase, airdrop & airstrike
-- [ ] `autoDirector.ts` — sutradara kamera tempur otomatis
-- [ ] `skinsShorts.ts` — preset skin, durasi & batch Shorts
-- [ ] `helpers.ts` — utilitas username, format & clamping
+- [x] `types.ts` (`232` baris) — seluruh tipe & interface tempur
+- [x] `constants.ts` (`135` baris) — konstanta, `DEFAULT_HERO_USERNAME`, default centang penuh
+- [x] `predicates.ts` (`73` baris) — klasifikasi entitas tempur & hero
+- [x] `ninjaLeap.ts` (`104` baris) — combo & kinematika lompat-tebas Ninja
+- [x] `zones.ts` (`141` baris) — zona arena, hash, patroli & sebaran spawn
+- [x] `targeting.ts` (`183` baris) — pemilih target, bidik sniper & kamera fokus Shorts
+- [x] `movementAi.ts` (`129` baris) — AI gerak (`chase`, `roam_fire`, `retreat_fire`) & pitch proyektil
+- [x] `combat.ts` (`170` baris) — damage, wave, cover, chain blast, ragdoll & summon boss
+- [x] `director.ts` (`112` baris) — state machine Auto-Director
+- [x] `shortsAndEvents.ts` (`141` baris) — skin hero, one-click/batch Shorts, chase, airdrop & airstrike
+- [x] `helpers.ts` (`62` baris) — sanitasi username, total kill & utilitas durasi rekaman
 
 ---
 

@@ -41,15 +41,20 @@ Setiap domain konten utama dipisahkan ke foldernya masing-masing, membawa `manif
 ├── metadata.json                     # Metadata aplikasi
 ├── vite.config.ts                    # Konfigurasi Vite, Tailwind v4 & Workbox PWA (8 MB)
 ├── tsconfig.json                     # Konfigurasi TypeScript
-├── ARCHITECT.md                      # Dokumen arsitektur teknis (file ini)
-├── filtur.md                         # Inventaris lengkap fitur aktual & backlog asli
 ├── README.md                         # Panduan menjalankan app & membuat map/entitas/prop baru
-├── OBS_LIVE_GUIDE.md                 # Panduan streaming YouTube Live / Shorts dengan OBS
-├── DESKTOP_GUIDE.md                  # Panduan launcher desktop Linux & Windows
-├── AUDIO_MAP.md                      # Pemetaan event ke folder audio public/sfx/
-├── LISTVOICE.md                      # Daftar folder suara & status pengisian
-├── TTS_VOICE_LIST.md                 # Daftar titik TTS & migrasi audio hybrid
-├── goldenrules.md                    # Prinsip desain & aturan pengembangan proyek
+├── doc/                              # Seluruh dokumentasi teknis, aturan, roadmap & panduan
+│   ├── ARCHITECT.md                  # Dokumen arsitektur teknis (file ini)
+│   ├── filtur.md                     # Inventaris lengkap fitur aktual & backlog asli
+│   ├── goldenrules.md                # Hukum Tertinggi: 1 File 1 Fungsi & Everything is Plugin
+│   ├── ROADMAP.md                    # Peta jalan razia monolitik & refactor nano-modular
+│   ├── OBS_LIVE_GUIDE.md             # Panduan streaming YouTube Live / Shorts dengan OBS
+│   ├── DESKTOP_GUIDE.md              # Panduan launcher desktop Linux & Windows
+│   ├── AUDIO_MAP.md                  # Pemetaan event ke folder audio public/sfx/
+│   ├── LISTVOICE.md                  # Daftar folder suara & status pengisian
+│   ├── TTS_VOICE_LIST.md             # Daftar titik TTS & migrasi audio hybrid
+│   ├── SOUND_LANGKAH_CHECKLIST.md    # Checklist suara langkah/gerak
+│   ├── object.md                     # Referensi inventaris objek
+│   └── senjata.md                    # Referensi inventaris senjata
 ├── scripts/
 │   ├── sync-entities.mjs             # Index 51 entitas & mirror MP3 → public/entities/
 │   ├── sync-weapons.mjs              # Index 35 senjata & mirror MP3 → public/weapons/
@@ -131,7 +136,9 @@ onExit(prevMode) → flushTransientAudio() → clearTransientCaches() → onEnte
 
 ## 5. Dokumen Terkait
 - [`filtur.md`](./filtur.md) — Daftar lengkap seluruh fitur aktual, inventaris 5 pilar, dan daftar area pengembangan berikutnya.
-- [`README.md`](./README.md) — Panduan menjalankan proyek, menambah map, entitas, prop, senjata, dan mode baru.
+- [`goldenrules.md`](./goldenrules.md) — Hukum Tertinggi (1 File = 1 Fungsi, Everything is Plugin) & Mode Sandbox.
+- [`ROADMAP.md`](./ROADMAP.md) — Razia monolitik & progres refactor nano-modular.
+- [`README.md`](../README.md) — Panduan menjalankan proyek, menambah map, entitas, prop, senjata, dan mode baru.
 - [`OBS_LIVE_GUIDE.md`](./OBS_LIVE_GUIDE.md) — Checklist siaran YouTube Live / Shorts dengan OBS.
 - [`DESKTOP_GUIDE.md`](./DESKTOP_GUIDE.md) — Panduan launcher desktop Linux & Windows.
 - [`AUDIO_MAP.md`](./AUDIO_MAP.md) & [`TTS_VOICE_LIST.md`](./TTS_VOICE_LIST.md) — Pemetaan event SFX & titik suara hybrid.
