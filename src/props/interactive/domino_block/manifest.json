@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "domino_block",
+  "name": "Domino Balok",
+  "group": "interactive",
+  "interaction": "decor",
+  "defaultColor": "#ef4444",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.05,
+    "y": 1.85,
+    "z": 0.34
+  },
+  "mass": 85,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "domino",
+    "balok",
+    "huruf",
+    "berantai",
+    "playground",
+    "fisika",
+    "anak"
+  ],
+  "description": "Balok domino keramik glossy berbingkai putih membulat yang jatuh berantai (chain reaction) saat ditabrak!"
+}

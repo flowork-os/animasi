@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "harpoon_rail",
+  "defaultOwner": "suv_offroad",
+  "vehicleName": "Mobil Off-Road",
+  "name": "Harpun Baja",
+  "shortDesc": "Tembakan proyektil baja membara berapi kecepatan tinggi dengan percikan tajam.",
+  "hotkey": "E",
+  "color": "#ff6600",
+  "muzzleOffsetY": 1.8,
+  "muzzleOffsetForward": 2.4,
+  "mode": "projectile",
+  "effectKind": "kinetic",
+  "stats": {
+    "cooldownSec": 0.9,
+    "speed": 74,
+    "gravity": 3.5,
+    "damage": 0.34,
+    "knockback": 16,
+    "blastRadius": 3.2,
+    "ttlSec": 1.8
+  },
+  "visual": {
+    "visualKind": "fire_harpoon",
+    "isFireball": false,
+    "coreColor": "#fff4c2",
+    "flameColor": "#ff6600",
+    "emberColor": "#f97316",
+    "smokeColor": "#475569",
+    "scale": 1.08,
+    "tailLength": 2.05,
+    "glowSize": 2.1,
+    "muzzleFlameIntensity": 1.05,
+    "muzzleFlameSpread": 0.58,
+    "muzzleSparkCount": 12,
+    "trailFlameChance": 0.72,
+    "trailFlameIntensity": 0.52,
+    "trailSmokeChance": 0.45,
+    "trailEmberChance": 0.5
+  },
+  "explosion": {
+    "preset": "small_spark",
+    "heavyExplosion": false,
+    "impactFlameScale": 1.15,
+    "impactSparkCount": 18,
+    "waveColor": "#ff6a00",
+    "waveInnerColor": "#fde68a",
+    "screenShake": 0.22,
+    "scorchMark": false,
+    "durationSec": 0.38
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.74
+  }
+}

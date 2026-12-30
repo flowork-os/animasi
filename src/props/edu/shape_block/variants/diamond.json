@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "diamond",
+  "parentId": "shape_block",
+  "labelId": "Berlian",
+  "labelEn": "Diamond",
+  "color": "#a855f7",
+  "audioId": "edu/bentuk_id/diamond",
+  "audioEn": "edu/bentuk_en/diamond",
+  "audioPhonics": null
+}

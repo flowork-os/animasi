@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "parade_warna",
+  "kind": "kids",
+  "order": 1,
+  "name": "Parade Warna-Warni",
+  "description": "Konvoi truk, bus & traktor warna cerah memutar tanpa henti",
+  "terrainPreset": "sirkuit",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "kids",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

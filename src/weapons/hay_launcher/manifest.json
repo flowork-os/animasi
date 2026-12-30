@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "hay_launcher",
+  "defaultOwner": "farm_tractor",
+  "vehicleName": "Traktor Pertanian",
+  "name": "Pelontar Bola Api",
+  "shortDesc": "Bola api membara berjelaga yang melesat lalu meledak & membakar semua rintangan.",
+  "hotkey": "E",
+  "color": "#ff6a00",
+  "muzzleOffsetY": 2.1,
+  "muzzleOffsetForward": 2.1,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 1,
+    "speed": 32,
+    "gravity": 19,
+    "damage": 0.34,
+    "knockback": 12,
+    "blastRadius": 4.2,
+    "ttlSec": 3
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fef08a",
+    "flameColor": "#ff6a00",
+    "emberColor": "#fb923c",
+    "smokeColor": "#3f3630",
+    "scale": 1.24,
+    "tailLength": 2.25,
+    "glowSize": 3.2,
+    "muzzleFlameIntensity": 1.25,
+    "muzzleFlameSpread": 0.85,
+    "muzzleSparkCount": 15,
+    "trailFlameChance": 0.88,
+    "trailFlameIntensity": 0.78,
+    "trailSmokeChance": 0.62,
+    "trailEmberChance": 0.58
+  },
+  "explosion": {
+    "preset": "magma_inferno",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.3,
+    "impactSparkCount": 20,
+    "waveColor": "#ff6a00",
+    "waveInnerColor": "#fff7b2",
+    "screenShake": 0.48,
+    "scorchMark": true,
+    "durationSec": 0.8
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.82
+  }
+}

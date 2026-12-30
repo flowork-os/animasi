@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_cannon",
+  "defaultOwner": "tank_mini",
+  "vehicleName": "Tank Mini",
+  "name": "Meriam Tank Heavy",
+  "shortDesc": "Peluru meriam lapis baja berat berdaya ledak tinggi & dorongan dahsyat.",
+  "hotkey": "E",
+  "color": "#f97316",
+  "muzzleOffsetY": 1.48,
+  "muzzleOffsetForward": 3.9,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.95,
+    "speed": 62,
+    "gravity": 6.5,
+    "damage": 0.78,
+    "knockback": 38,
+    "blastRadius": 8.8,
+    "ttlSec": 3.1
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fff5b8",
+    "flameColor": "#ff4500",
+    "emberColor": "#fb923c",
+    "smokeColor": "#27272a",
+    "scale": 1.48,
+    "tailLength": 2.65,
+    "glowSize": 3.85,
+    "muzzleFlameIntensity": 1.85,
+    "muzzleFlameSpread": 1.15,
+    "muzzleSparkCount": 22,
+    "trailFlameChance": 0.92,
+    "trailFlameIntensity": 0.95,
+    "trailSmokeChance": 0.72,
+    "trailEmberChance": 0.65
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.8,
+    "impactSparkCount": 28,
+    "waveColor": "#ff3d00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.68,
+    "scorchMark": true,
+    "durationSec": 0.92
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.9
+  }
+}

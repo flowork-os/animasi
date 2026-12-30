@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "kitsune_orb",
+  "defaultOwner": "siluman_rubah",
+  "vehicleName": "Kitsune Cahaya",
+  "name": "Bola Api Kembar",
+  "shortDesc": "Sepasang bola api membara berekor api panjang yang melesat lincah dan meledak hebat.",
+  "hotkey": "E",
+  "color": "#ff5200",
+  "muzzleOffsetY": 1.45,
+  "muzzleOffsetForward": 1.4,
+  "mode": "dual_projectile",
+  "effectKind": "electric",
+  "stats": {
+    "cooldownSec": 0.35,
+    "speed": 78,
+    "gravity": 0.6,
+    "damage": 0.64,
+    "knockback": 30,
+    "blastRadius": 5.2,
+    "ttlSec": 2.3
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fff6c2",
+    "flameColor": "#ff5200",
+    "emberColor": "#ffaa22",
+    "smokeColor": "#2d2926",
+    "scale": 1.08,
+    "tailLength": 2.05,
+    "glowSize": 2.95,
+    "muzzleFlameIntensity": 1.1,
+    "muzzleFlameSpread": 0.7,
+    "muzzleSparkCount": 14,
+    "trailFlameChance": 0.86,
+    "trailFlameIntensity": 0.68,
+    "trailSmokeChance": 0.42,
+    "trailEmberChance": 0.68
+  },
+  "explosion": {
+    "preset": "electric_burst",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.25,
+    "impactSparkCount": 22,
+    "waveColor": "#ff5e00",
+    "waveInnerColor": "#fde68a",
+    "screenShake": 0.42,
+    "scorchMark": false,
+    "durationSec": 0.6
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.8
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mapId": "kebun_traktor",
+  "brandingExclusionZones": [
+    {
+      "id": "floworkos_sign",
+      "x": -20,
+      "z": -24,
+      "radius": 46
+    },
+    {
+      "id": "subscribe_sign",
+      "x": 20,
+      "z": -24,
+      "radius": 46
+    }
+  ],
+  "slots": [
+    {
+      "id": "kebun_traktor_side_01_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 29.9,
+      "z": 26.5,
+      "headingRotY": -2.3,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "kebun_traktor_side_02_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 106.64,
+      "z": 8.61,
+      "headingRotY": -1.65,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "kebun_traktor_side_03_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 65.98,
+      "z": -68.82,
+      "headingRotY": -0.76,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "kebun_traktor_side_04_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 6.12,
+      "z": 96.78,
+      "headingRotY": -3.08,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "kebun_traktor_gate_01_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "videotron",
+      "x": 54.68,
+      "z": 12.62,
+      "headingRotY": 2.83,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "kebun_traktor_gate_02_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "billboard",
+      "x": 120,
+      "z": 6,
+      "headingRotY": -1.57,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    }
+  ]
+}

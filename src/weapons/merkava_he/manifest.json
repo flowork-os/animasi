@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "merkava_he",
+  "defaultOwner": "tank_merkava",
+  "vehicleName": "Merkava Mk.4M",
+  "name": "Meriam 120mm HEAT-MP",
+  "shortDesc": "Peluru multi-guna eksplosif tinggi MG253 dengan radius ledakan luas dan daya dorong besar.",
+  "hotkey": "E",
+  "color": "#38bdf8",
+  "muzzleOffsetY": 1.68,
+  "muzzleOffsetForward": 4.1,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.96,
+    "speed": 70,
+    "gravity": 5.2,
+    "damage": 0.84,
+    "knockback": 46,
+    "blastRadius": 10.2,
+    "ttlSec": 3.2
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#e0f2fe",
+    "flameColor": "#38bdf8",
+    "emberColor": "#f97316",
+    "smokeColor": "#27272a",
+    "scale": 1.52,
+    "tailLength": 2.7,
+    "glowSize": 3.9,
+    "muzzleFlameIntensity": 1.9,
+    "muzzleFlameSpread": 1.2,
+    "muzzleSparkCount": 24,
+    "trailFlameChance": 0.92,
+    "trailFlameIntensity": 0.95,
+    "trailSmokeChance": 0.72,
+    "trailEmberChance": 0.68
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 2,
+    "impactSparkCount": 32,
+    "waveColor": "#38bdf8",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.78,
+    "scorchMark": true,
+    "durationSec": 1.02
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.94
+  }
+}

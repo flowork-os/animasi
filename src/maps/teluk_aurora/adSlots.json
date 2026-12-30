@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mapId": "teluk_aurora",
+  "brandingExclusionZones": [
+    {
+      "id": "floworkos_sign",
+      "x": -20,
+      "z": -24,
+      "radius": 46
+    },
+    {
+      "id": "subscribe_sign",
+      "x": 20,
+      "z": -24,
+      "radius": 46
+    }
+  ],
+  "slots": [
+    {
+      "id": "teluk_aurora_side_01_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 54.91,
+      "z": 10.74,
+      "headingRotY": -1.76,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "teluk_aurora_side_02_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": -19.8,
+      "z": 35.8,
+      "headingRotY": 2.64,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "teluk_aurora_side_03_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 130,
+      "z": -6,
+      "headingRotY": -1.52,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "teluk_aurora_side_04_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 18.38,
+      "z": 100.38,
+      "headingRotY": -2.96,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "teluk_aurora_gate_01_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "videotron",
+      "x": 6.38,
+      "z": 22.38,
+      "headingRotY": 0.79,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "teluk_aurora_gate_02_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "billboard",
+      "x": 76,
+      "z": 6,
+      "headingRotY": -1.57,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    }
+  ]
+}

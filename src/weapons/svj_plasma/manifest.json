@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "svj_plasma",
+  "defaultOwner": "supercar_svj",
+  "vehicleName": "Aventador SVJ",
+  "name": "Twin Plasma V12",
+  "shortDesc": "Tembakan ganda plasma berkecepatan hypercar dari splitter depan.",
+  "hotkey": "E",
+  "color": "#facc15",
+  "muzzleOffsetY": 0.56,
+  "muzzleOffsetForward": 2.65,
+  "mode": "dual_projectile",
+  "effectKind": "laser",
+  "stats": {
+    "cooldownSec": 0.28,
+    "speed": 112,
+    "gravity": 0.8,
+    "damage": 0.34,
+    "knockback": 18,
+    "blastRadius": 3.6,
+    "ttlSec": 1.9
+  },
+  "visual": {
+    "visualKind": "fire_bolt",
+    "isFireball": false,
+    "coreColor": "#fff8c4",
+    "flameColor": "#ff5100",
+    "emberColor": "#facc15",
+    "smokeColor": "#27272a",
+    "scale": 1.04,
+    "tailLength": 2.25,
+    "glowSize": 2.35,
+    "muzzleFlameIntensity": 1,
+    "muzzleFlameSpread": 0.55,
+    "muzzleSparkCount": 12,
+    "trailFlameChance": 0.74,
+    "trailFlameIntensity": 0.55,
+    "trailSmokeChance": 0.38,
+    "trailEmberChance": 0.52
+  },
+  "explosion": {
+    "preset": "small_spark",
+    "heavyExplosion": false,
+    "impactFlameScale": 1.18,
+    "impactSparkCount": 18,
+    "waveColor": "#ff5500",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.22,
+    "scorchMark": false,
+    "durationSec": 0.36
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.74
+  }
+}

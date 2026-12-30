@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "pelabuhan_kontainer",
+  "kind": "standard",
+  "order": 10,
+  "name": "Pelabuhan Kontainer",
+  "description": "Dermaga laut luas dengan labirin kontainer warna-warni, truk trailer kargo, kapal laut, dan jalur tempur Roblox.",
+  "terrainPreset": "pelabuhan_kontainer",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.6,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "mega_ramp",
+  "kind": "standard",
+  "order": 17,
+  "name": "Mega Ramp Pelangi",
+  "description": "Arena stunt warna-warni penuh tanjakan lompat raksasa, domino, trampolin, dan bola raksasa untuk Shorts satisfying.",
+  "terrainPreset": "mega_ramp",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

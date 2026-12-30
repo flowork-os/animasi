@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "7",
+  "parentId": "number_block",
+  "labelId": "Tujuh",
+  "labelEn": "Seven",
+  "color": "#ec4899",
+  "audioId": "edu/angka_id/7",
+  "audioEn": "edu/angka_en/7",
+  "audioPhonics": null
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "kota_mini",
+  "kind": "standard",
+  "order": 15,
+  "name": "Kota Mini & Sekolah",
+  "description": "Jalanan kota rapi ramah anak lengkap dengan sekolah, polisi, pemadam, ambulans, bus kota, dan cuci mobil.",
+  "terrainPreset": "kota_mini",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

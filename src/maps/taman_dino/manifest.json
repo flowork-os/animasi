@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "taman_dino",
+  "kind": "standard",
+  "order": 16,
+  "name": "Taman Dino Prasejarah",
+  "description": "Hutan prasejarah lebat dengan sungai oasis, batu besar, titan raksasa, dan ekspedisi SUV off-road.",
+  "terrainPreset": "taman_dino",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.45,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

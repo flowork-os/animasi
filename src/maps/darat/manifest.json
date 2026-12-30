@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "darat",
+  "kind": "standard",
+  "order": 5,
+  "name": "Darat & Simpang Kota",
+  "description": "Daratan luas dengan jalan simpang empat ramai, perumahan, ngarai hangat, dan tabrakan kendaraan lintas jalur.",
+  "terrainPreset": "darat",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

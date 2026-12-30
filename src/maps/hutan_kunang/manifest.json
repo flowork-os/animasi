@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "hutan_kunang",
+  "kind": "standard",
+  "order": 22,
+  "name": "Hutan Kunang Mistis",
+  "description": "Lembah hutan malam bioluminesensi dengan sungai tosca bercahaya, jembatan goyang kayu, ratusan kunang-kunang terapung, dan Kitsune Cahaya.",
+  "terrainPreset": "hutan_kunang",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.7,
+  "safeHalfM": 158.4,
+  "defaultTimeOfDay": "malam",
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

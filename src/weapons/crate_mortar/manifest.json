@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "crate_mortar",
+  "defaultOwner": "cargo_truck",
+  "vehicleName": "Truk Kargo",
+  "name": "Pelontar Kontainer",
+  "shortDesc": "Mortir peti peledak berat dengan ledakan api & gelombang kejut.",
+  "hotkey": "E",
+  "color": "#ea580c",
+  "muzzleOffsetY": 2.8,
+  "muzzleOffsetForward": 2.2,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 1.4,
+    "speed": 34,
+    "gravity": 24,
+    "damage": 0.44,
+    "knockback": 22,
+    "blastRadius": 6.5,
+    "ttlSec": 3.2
+  },
+  "visual": {
+    "visualKind": "fire_crate",
+    "isFireball": false,
+    "coreColor": "#ffd56b",
+    "flameColor": "#ff4d00",
+    "emberColor": "#fb923c",
+    "smokeColor": "#292524",
+    "scale": 1.1,
+    "tailLength": 2.3,
+    "glowSize": 3.1,
+    "muzzleFlameIntensity": 1.45,
+    "muzzleFlameSpread": 0.95,
+    "muzzleSparkCount": 16,
+    "trailFlameChance": 0.85,
+    "trailFlameIntensity": 0.8,
+    "trailSmokeChance": 0.72,
+    "trailEmberChance": 0.55
+  },
+  "explosion": {
+    "preset": "missile_blast",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.55,
+    "impactSparkCount": 24,
+    "waveColor": "#ff4d00",
+    "waveInnerColor": "#fde047",
+    "screenShake": 0.58,
+    "scorchMark": true,
+    "durationSec": 0.86
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.86
+  }
+}

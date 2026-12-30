@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "19",
+  "parentId": "number_block",
+  "labelId": "Sembilan Belas",
+  "labelEn": "Nineteen",
+  "color": "#f59e0b",
+  "audioId": "edu/angka_id/19",
+  "audioEn": "edu/angka_en/19",
+  "audioPhonics": null
+}

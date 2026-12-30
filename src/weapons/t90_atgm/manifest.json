@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "t90_atgm",
+  "defaultOwner": "tank_t90",
+  "vehicleName": "T-90M Proryv",
+  "name": "Meriam 125mm & ATGM",
+  "shortDesc": "Rudal anti-tank berpemandu dari laras 125mm 2A46M-5 yang mengejar target otomatis.",
+  "hotkey": "E",
+  "color": "#ef4444",
+  "muzzleOffsetY": 1.52,
+  "muzzleOffsetForward": 4.35,
+  "mode": "homing",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 1.05,
+    "speed": 74,
+    "gravity": 1.8,
+    "damage": 0.86,
+    "knockback": 44,
+    "blastRadius": 9.2,
+    "ttlSec": 3.4
+  },
+  "visual": {
+    "visualKind": "inferno_rocket",
+    "isFireball": false,
+    "coreColor": "#ffe4e6",
+    "flameColor": "#ef4444",
+    "emberColor": "#fb923c",
+    "smokeColor": "#3f3f46",
+    "scale": 1.4,
+    "tailLength": 3.1,
+    "glowSize": 3.6,
+    "muzzleFlameIntensity": 1.85,
+    "muzzleFlameSpread": 1.05,
+    "muzzleSparkCount": 22,
+    "trailFlameChance": 0.94,
+    "trailFlameIntensity": 0.9,
+    "trailSmokeChance": 0.82,
+    "trailEmberChance": 0.66
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.9,
+    "impactSparkCount": 30,
+    "waveColor": "#ef4444",
+    "waveInnerColor": "#fde047",
+    "screenShake": 0.76,
+    "scorchMark": true,
+    "durationSec": 1
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.94
+  }
+}

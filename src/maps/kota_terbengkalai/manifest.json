@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "kota_terbengkalai",
+  "kind": "standard",
+  "order": 14,
+  "name": "Kota Terbengkalai",
+  "description": "Jalan tol retak berbarikade dengan mobil terbengkalai, gank motor, dan monster untuk mode survival & Wave.",
+  "terrainPreset": "kota_terbengkalai",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

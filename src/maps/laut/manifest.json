@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "laut",
+  "kind": "standard",
+  "order": 6,
+  "name": "Laut & Kepulauan",
+  "description": "Samudra biru luas dengan gugusan pulau pasir, jembatan dermaga, helikopter, dan jalur kendaraan lintas pulau.",
+  "terrainPreset": "laut",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.25,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

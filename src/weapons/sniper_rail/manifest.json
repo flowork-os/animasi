@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "sniper_rail",
+  "defaultOwner": "default",
+  "vehicleName": "Sniper",
+  "name": "Sniper Taktis",
+  "shortDesc": "Tembakan sniper api jarak jauh super cepat dengan ledakan bara mematikan.",
+  "hotkey": "E",
+  "color": "#ff5500",
+  "muzzleOffsetY": 2.15,
+  "muzzleOffsetForward": 2.1,
+  "mode": "beam",
+  "effectKind": "laser",
+  "stats": {
+    "cooldownSec": 0.65,
+    "speed": 220,
+    "gravity": 0,
+    "damage": 1,
+    "knockback": 28,
+    "blastRadius": 4.8,
+    "ttlSec": 0.34
+  },
+  "visual": {
+    "visualKind": "fire_beam",
+    "isFireball": false,
+    "coreColor": "#fff9d6",
+    "flameColor": "#ff5500",
+    "emberColor": "#facc15",
+    "smokeColor": "#27272a",
+    "scale": 1,
+    "tailLength": 1,
+    "glowSize": 1,
+    "muzzleFlameIntensity": 1.45,
+    "muzzleFlameSpread": 0.72,
+    "muzzleSparkCount": 20,
+    "trailFlameChance": 0,
+    "trailFlameIntensity": 0,
+    "trailSmokeChance": 0,
+    "trailEmberChance": 0
+  },
+  "explosion": {
+    "preset": "laser_burn",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.55,
+    "impactSparkCount": 26,
+    "waveColor": "#ff5500",
+    "waveInnerColor": "#fff5b8",
+    "screenShake": 0.46,
+    "scorchMark": true,
+    "durationSec": 0.52
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.86
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "12",
+  "parentId": "number_block",
+  "labelId": "Dua Belas",
+  "labelEn": "Twelve",
+  "color": "#ef4444",
+  "audioId": "edu/angka_id/12",
+  "audioEn": "edu/angka_en/12",
+  "audioPhonics": null
+}

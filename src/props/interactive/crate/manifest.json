@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "crate",
+  "name": "Peti Kayu",
+  "group": "interactive",
+  "interaction": "destructible",
+  "defaultColor": "#b47b3d",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.65,
+    "y": 0.65,
+    "z": 0.65
+  },
+  "mass": 40,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "peti",
+    "kayu",
+    "hancur"
+  ],
+  "description": "Peti kayu pengapalan berbingkai besi & paku (atau drum peledak berusuk dengan lampu peringatan berkedip)."
+}

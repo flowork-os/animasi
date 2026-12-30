@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "festival_lampion",
+  "kind": "standard",
+  "order": 20,
+  "name": "Festival Lampion Malam",
+  "description": "Desa tepi danau malam bermandikan ratusan lampion emas & koral, jembatan kayu, kanal bercahaya, dan arak-arakan malam.",
+  "terrainPreset": "festival_lampion",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.65,
+  "safeHalfM": 158.4,
+  "defaultTimeOfDay": "malam",
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

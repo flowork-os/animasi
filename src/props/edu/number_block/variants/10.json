@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "10",
+  "parentId": "number_block",
+  "labelId": "Sepuluh",
+  "labelEn": "Ten",
+  "color": "#10b981",
+  "audioId": "edu/angka_id/10",
+  "audioEn": "edu/angka_en/10",
+  "audioPhonics": null
+}

@@ -56,6 +56,10 @@ import {
   hasEntityBundle,
 } from '../entities/loader.ts';
 import type { EntityAudioSlot } from '../entities/types.ts';
+import {
+  getUniqueWeaponAudioUrlsToPreload,
+  getWeaponAudioUrls,
+} from '../weapons/loader.ts';
 
 /**
  * Formats an alphabet letter for clear TTS pronunciation (uppercase A–Z prevents
@@ -160,6 +164,7 @@ export class StudioAudioEngine {
   private echoInput: GainNode | null = null;
   private sfxBuffers = new Map<string, AudioBuffer[]>();
   private entityBuffers = new Map<string, AudioBuffer>();
+  private weaponBuffers = new Map<string, AudioBuffer>();
   private lastSfxIdxByFolder = new Map<string, number>();
   private sfxLoadPromise: Promise<number> | null = null;
   private lastAutoExplodeReactAt = -99;
@@ -761,8 +766,9 @@ export class StudioAudioEngine {
         }
         // Preload self-contained Entity Bundle MP3s (deduplicated per file URL)
         const entityUrls = getUniqueEntityAudioUrlsToPreload();
-        await Promise.all(
-          entityUrls.map(async (url) => {
+        const weaponUrls = getUniqueWeaponAudioUrlsToPreload();
+        await Promise.all([
+          ...entityUrls.map(async (url) => {
             if (!forceRescan && this.entityBuffers.has(url)) return;
             try {
               const eRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
@@ -776,7 +782,21 @@ export class StudioAudioEngine {
               // Keep bundle isolated without cross-fallback
             }
           }),
-        );
+          ...weaponUrls.map(async (url) => {
+            if (!forceRescan && this.weaponBuffers.has(url)) return;
+            try {
+              const wRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
+              if (!wRes.ok) return;
+              const ab = await wRes.arrayBuffer();
+              const buf = await ctx.decodeAudioData(ab);
+              if (this.ctx === ctx && ctx.state !== 'closed') {
+                this.weaponBuffers.set(url, buf);
+              }
+            } catch {
+              // Keep bundle isolated without cross-fallback
+            }
+          }),
+        ]);
       } catch {
         // Gracefully keep existing buffers / procedural fallback if offline
       }
@@ -3700,8 +3720,50 @@ export class StudioAudioEngine {
     });
   }
 
-  /** Thunderous multi-layer explosion boom (sub kick + blast crack + debris roar + echo) captured in recordings. */
-  public playExplosion(strength = 0.9, opts?: { priority?: boolean; distanceScale?: number }): void {
+  private playWeaponBundleSlot(
+    weaponId: string,
+    slot: 'fire' | 'explosion' | 'impact',
+    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number },
+  ): boolean {
+    const audio = getWeaponAudioUrls(weaponId);
+    const url = audio?.[slot] ?? null;
+    if (!url) return false;
+    if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return false;
+    if (!this.isChannelAllowed('world_sfx')) return false;
+    const buf = this.weaponBuffers.get(url);
+    if (!buf) return false;
+    const now = this.ctx.currentTime;
+    const bus = this.getChannelBus('world_sfx');
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const rMin = opts?.rateMin ?? 0.96;
+    const rMax = opts?.rateMax ?? 1.05;
+    src.playbackRate.value = rMin + Math.random() * (rMax - rMin);
+    const g = this.ctx.createGain();
+    const vol = (opts?.gain ?? 0.9) * (audio?.volume ?? 0.9) * this.sfxVol * this.getDuckFactor();
+    g.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, vol)), now);
+    src.connect(g);
+    g.connect(bus);
+    const echoSend = (opts?.echoMix ?? 0.14) > 0 ? this.sendEcho(g, opts?.echoMix ?? 0.14, 'world_sfx') : null;
+    src.onended = () => {
+      try {
+        src.disconnect();
+        g.disconnect();
+        echoSend?.disconnect();
+      } catch {
+        // already disconnected
+      }
+    };
+    try {
+      src.start(now);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Thunderous multi-layer explosion boom (Weapon Bundle MP3 + sub kick fallback) captured in recordings. */
+  public playExplosion(strength = 0.9, opts?: { priority?: boolean; distanceScale?: number; weaponId?: string }): void {
     if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
@@ -3711,6 +3773,11 @@ export class StudioAudioEngine {
     if (!priority && (!shouldTriggerCooldown(this.lastExplosionSfxAt, now, 0.16) || this.activeExplosionVoices >= 3)) return;
     if (priority && !shouldTriggerCooldown(this.lastExplosionSfxAt, now, 0.07)) return;
     this.lastExplosionSfxAt = now;
+    if (opts?.weaponId) {
+      if (this.playWeaponBundleSlot(opts.weaponId, 'explosion', { gain: Math.min(1.0, strength * distScale), echoMix: 0.22 })) {
+        return;
+      }
+    }
     this.activeExplosionVoices += 1;
 
     const bus = this.getChannelBus('world_sfx');
@@ -3937,10 +4004,6 @@ export class StudioAudioEngine {
   ): void {
     if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
-    if (kind === 'water_cannon') {
-      this.playWaterSpray();
-      return;
-    }
     const now = this.ctx.currentTime;
     const priority = Boolean(opts?.priority);
     const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
@@ -3948,6 +4011,14 @@ export class StudioAudioEngine {
     if (!priority && (!shouldTriggerCooldown(this.lastWeaponSfxAt, now, 0.08) || this.activeWeaponVoices >= 5)) return;
     if (priority && !shouldTriggerCooldown(this.lastWeaponSfxAt, now, 0.045)) return;
     this.lastWeaponSfxAt = now;
+    // Prefer real downloaded Weapon Bundle MP3 from `src/weapons/<id>/sfx/fire.mp3`
+    if (this.playWeaponBundleSlot(kind, 'fire', { gain: Math.min(1.0, 0.92 * distScale + 0.08), echoMix: 0.12 })) {
+      return;
+    }
+    if (kind === 'water_cannon') {
+      this.playWaterSpray();
+      return;
+    }
     this.activeWeaponVoices += 1;
 
     const voiceAtten = 1 / Math.sqrt(this.activeWeaponVoices);

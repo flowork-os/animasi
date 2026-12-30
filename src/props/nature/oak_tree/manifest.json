@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "oak_tree",
+  "name": "Pohon Rindang",
+  "group": "nature",
+  "interaction": "decor",
+  "defaultColor": "#3d7a37",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.8,
+    "y": 3.2,
+    "z": 1.8
+  },
+  "mass": 1000,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "pohon",
+    "alam",
+    "daun"
+  ],
+  "description": "Pohon rindang berakar kokoh dengan kanopi berlapis yang bergoyang tertiup angin."
+}

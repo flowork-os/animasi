@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "physics_ball",
+  "name": "Bola Fisika",
+  "group": "interactive",
+  "interaction": "dynamic",
+  "defaultColor": "#ec4899",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+  },
+  "mass": 160,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "bola",
+    "dinamis",
+    "main"
+  ],
+  "description": "Bola pantai/arena berpanel mengilap dengan jahitan karet & katup udara yang menggelinding mulus."
+}

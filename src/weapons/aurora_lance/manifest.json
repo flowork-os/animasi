@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "aurora_lance",
+  "defaultOwner": "penjelajah_aurora",
+  "vehicleName": "Penjelajah Aurora",
+  "name": "Tombak Aurora",
+  "shortDesc": "Tombak api kristal membara berpresisi tinggi yang meninggalkan jejak bara.",
+  "hotkey": "E",
+  "color": "#ff5e00",
+  "muzzleOffsetY": 1.5,
+  "muzzleOffsetForward": 1.5,
+  "mode": "projectile",
+  "effectKind": "electric",
+  "stats": {
+    "cooldownSec": 0.38,
+    "speed": 88,
+    "gravity": 0.4,
+    "damage": 0.68,
+    "knockback": 28,
+    "blastRadius": 4.8,
+    "ttlSec": 2.2
+  },
+  "visual": {
+    "visualKind": "fire_harpoon",
+    "isFireball": false,
+    "coreColor": "#fff8cf",
+    "flameColor": "#ff5e00",
+    "emberColor": "#fb923c",
+    "smokeColor": "#334155",
+    "scale": 1.08,
+    "tailLength": 2.25,
+    "glowSize": 2.35,
+    "muzzleFlameIntensity": 1.05,
+    "muzzleFlameSpread": 0.62,
+    "muzzleSparkCount": 14,
+    "trailFlameChance": 0.76,
+    "trailFlameIntensity": 0.55,
+    "trailSmokeChance": 0.3,
+    "trailEmberChance": 0.62
+  },
+  "explosion": {
+    "preset": "electric_burst",
+    "heavyExplosion": false,
+    "impactFlameScale": 1.2,
+    "impactSparkCount": 20,
+    "waveColor": "#ff6b00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.34,
+    "scorchMark": false,
+    "durationSec": 0.55
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.78
+  }
+}

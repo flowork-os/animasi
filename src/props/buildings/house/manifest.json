@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "house",
+  "name": "Rumah Minimalis",
+  "group": "buildings",
+  "interaction": "static",
+  "defaultColor": "#d6c7b2",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 3.8,
+    "y": 2.8,
+    "z": 3.2
+  },
+  "mass": 50000,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "bangunan",
+    "rumah",
+    "kota"
+  ],
+  "description": "Rumah modern beratap genteng dengan teras kayu, panel surya, cerobong, dan jendela hangat."
+}

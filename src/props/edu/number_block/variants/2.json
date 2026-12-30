@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "2",
+  "parentId": "number_block",
+  "labelId": "Dua",
+  "labelEn": "Two",
+  "color": "#10b981",
+  "audioId": "edu/angka_id/2",
+  "audioEn": "edu/angka_en/2",
+  "audioPhonics": null
+}

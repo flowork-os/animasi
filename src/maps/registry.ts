@@ -1,10 +1,10 @@
 import type { KidsMapPlugin, MapPlugin, StandardMapPlugin } from './types.ts';
-import { MAP_MODULES } from './index.ts';
+import { MAP_BUNDLE_PLUGINS } from './registry.generated.ts';
 
 /**
- * Auto-discovered list of all MapPlugins from `src/maps/*.ts`.
+ * Canonical list of all MapPlugins sourced from `src/maps/<id>/` bundles.
  */
-export const MAP_PLUGINS: MapPlugin[] = [...MAP_MODULES].sort((a, b) => {
+export const MAP_PLUGINS: MapPlugin[] = [...MAP_BUNDLE_PLUGINS].sort((a, b) => {
   const oa = a.order ?? 999;
   const ob = b.order ?? 999;
   if (oa !== ob) return oa - ob;

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "counting_tower",
+  "name": "Menara Hitung",
+  "group": "facilities",
+  "interaction": "decor",
+  "defaultColor": "#38bdf8",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.2,
+    "y": 6.2,
+    "z": 2.2
+  },
+  "mass": 1600,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "menara",
+    "hitung",
+    "angka",
+    "bola",
+    "edukasi",
+    "counting"
+  ],
+  "description": "Menara akrilik bening berskala 1–20 dengan tiang krom berbaut & corong atas untuk menjatuhkan bola angka."
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "14",
+  "parentId": "number_block",
+  "labelId": "Empat Belas",
+  "labelEn": "Fourteen",
+  "color": "#06b6d4",
+  "audioId": "edu/angka_id/14",
+  "audioEn": "edu/angka_en/14",
+  "audioPhonics": null
+}

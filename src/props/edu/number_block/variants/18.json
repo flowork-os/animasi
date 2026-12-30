@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "18",
+  "parentId": "number_block",
+  "labelId": "Delapan Belas",
+  "labelEn": "Eighteen",
+  "color": "#10b981",
+  "audioId": "edu/angka_id/18",
+  "audioEn": "edu/angka_en/18",
+  "audioPhonics": null
+}

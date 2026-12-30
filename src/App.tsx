@@ -4648,6 +4648,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         adBillboardsConfig={adBillboardsConfig}
         adBillboardsResetNonce={adBillboardsResetNonce}
         activeStudioSubMode={studioMainMode === 'auto' ? studioSubMode : 'manual'}
+        adSurfaceMode={
+          battleSettings.active || studioSubMode === 'battle'
+            ? 'battle'
+            : studioMainMode === 'auto' && studioSubMode === 'track'
+              ? 'track'
+              : studioMainMode === 'manual'
+                ? 'free'
+                : undefined
+        }
         onAdValidationReport={setAdValidationReport}
         onGarageSort={(colorKey, matched, phrase) => {
           showEduPopup(

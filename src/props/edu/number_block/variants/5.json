@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "5",
+  "parentId": "number_block",
+  "labelId": "Lima",
+  "labelEn": "Five",
+  "color": "#8b5cf6",
+  "audioId": "edu/angka_id/5",
+  "audioEn": "edu/angka_en/5",
+  "audioPhonics": null
+}

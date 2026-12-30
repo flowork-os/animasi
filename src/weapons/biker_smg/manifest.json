@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "biker_smg",
+  "defaultOwner": "gank_motor",
+  "vehicleName": "Motor Gank",
+  "name": "SMG Gank Motor",
+  "shortDesc": "Rentetan peluru kembar cepat khas gank motor sambil bermanuver kencang.",
+  "hotkey": "E",
+  "color": "#fb923c",
+  "muzzleOffsetY": 1.45,
+  "muzzleOffsetForward": 2,
+  "mode": "dual_projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.34,
+    "speed": 78,
+    "gravity": 1.8,
+    "damage": 0.28,
+    "knockback": 14,
+    "blastRadius": 3.4,
+    "ttlSec": 2.2
+  },
+  "visual": {
+    "visualKind": "fire_bolt",
+    "isFireball": false,
+    "coreColor": "#fff3b0",
+    "flameColor": "#ff5500",
+    "emberColor": "#fb923c",
+    "smokeColor": "#52525b",
+    "scale": 0.88,
+    "tailLength": 1.95,
+    "glowSize": 1.9,
+    "muzzleFlameIntensity": 0.92,
+    "muzzleFlameSpread": 0.48,
+    "muzzleSparkCount": 10,
+    "trailFlameChance": 0.65,
+    "trailFlameIntensity": 0.46,
+    "trailSmokeChance": 0.38,
+    "trailEmberChance": 0.48
+  },
+  "explosion": {
+    "preset": "small_spark",
+    "heavyExplosion": false,
+    "impactFlameScale": 1,
+    "impactSparkCount": 15,
+    "waveColor": "#ff5e00",
+    "waveInnerColor": "#fde68a",
+    "screenShake": 0.18,
+    "scorchMark": false,
+    "durationSec": 0.34
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.72
+  }
+}

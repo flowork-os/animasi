@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "pyramid",
+  "parentId": "shape_block",
+  "labelId": "Piramida",
+  "labelEn": "Pyramid",
+  "color": "#f59e0b",
+  "audioId": "edu/bentuk_id/pyramid",
+  "audioEn": "edu/bentuk_en/pyramid",
+  "audioPhonics": null
+}

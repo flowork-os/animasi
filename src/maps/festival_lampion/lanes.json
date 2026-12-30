@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "mapId": "festival_lampion",
+  "lanes": [
+    {
+      "id": "festival_lampion_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 0,
+          "z": 14
+        },
+        {
+          "x": 0,
+          "z": -32
+        },
+        {
+          "x": 22,
+          "z": -32
+        },
+        {
+          "x": 22,
+          "z": 14
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "festival_lampion_side_01_16x9",
+      "pair9x16SlotId": "festival_lampion_gate_01_9x16"
+    }
+  ]
+}

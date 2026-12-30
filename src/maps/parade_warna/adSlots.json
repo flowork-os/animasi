@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mapId": "parade_warna",
+  "brandingExclusionZones": [
+    {
+      "id": "floworkos_sign",
+      "x": -20,
+      "z": -24,
+      "radius": 46
+    },
+    {
+      "id": "subscribe_sign",
+      "x": 20,
+      "z": -24,
+      "radius": 46
+    }
+  ],
+  "slots": [
+    {
+      "id": "parade_warna_side_01_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 48.08,
+      "z": 18.74,
+      "headingRotY": -1.94,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "parade_warna_side_02_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 126.79,
+      "z": 8.13,
+      "headingRotY": -1.63,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "parade_warna_side_03_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 72.1,
+      "z": -54.04,
+      "headingRotY": -0.93,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "parade_warna_side_04_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 0,
+      "z": 82,
+      "headingRotY": -3.14,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "parade_warna_gate_01_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "videotron",
+      "x": 62.15,
+      "z": 6.1,
+      "headingRotY": 2.85,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "parade_warna_gate_02_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "billboard",
+      "x": 136,
+      "z": 6,
+      "headingRotY": -1.57,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    }
+  ]
+}

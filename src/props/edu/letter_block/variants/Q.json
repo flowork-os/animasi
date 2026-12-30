@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "Q",
+  "parentId": "letter_block",
+  "labelId": "Q",
+  "labelEn": "Q",
+  "color": "#ef4444",
+  "audioId": "edu/huruf_id/Q",
+  "audioEn": "edu/huruf_en/Q",
+  "audioPhonics": "edu/phonics_en/Q"
+}

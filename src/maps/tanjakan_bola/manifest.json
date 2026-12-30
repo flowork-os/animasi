@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "tanjakan_bola",
+  "kind": "kids",
+  "order": 2,
+  "name": "Aksi Tanjakan & Bola",
+  "description": "Lompat ramp menabrak peti & bola raksasa (auto-reset)",
+  "terrainPreset": "padang",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "kids",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

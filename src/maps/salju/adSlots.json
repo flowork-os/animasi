@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mapId": "salju",
+  "brandingExclusionZones": [
+    {
+      "id": "floworkos_sign",
+      "x": -20,
+      "z": -24,
+      "radius": 46
+    },
+    {
+      "id": "subscribe_sign",
+      "x": 20,
+      "z": -24,
+      "radius": 46
+    }
+  ],
+  "slots": [
+    {
+      "id": "salju_side_01_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 107.45,
+      "z": 46.91,
+      "headingRotY": -1.98,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "salju_side_02_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": -28,
+      "z": 100,
+      "headingRotY": 2.87,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "salju_side_03_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 106.54,
+      "z": -41.11,
+      "headingRotY": -1.2,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "salju_side_04_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": 62.82,
+      "z": 108.02,
+      "headingRotY": -2.61,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "salju_gate_01_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "videotron",
+      "x": -41.33,
+      "z": 94.78,
+      "headingRotY": 0,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "salju_gate_02_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "billboard",
+      "x": 104.77,
+      "z": 42.77,
+      "headingRotY": -1.57,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    }
+  ]
+}

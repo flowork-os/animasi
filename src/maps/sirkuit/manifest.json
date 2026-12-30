@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sirkuit",
+  "kind": "standard",
+  "order": 4,
+  "name": "Sirkuit Aspal",
+  "description": "Area sangat luas beraspal lengkap dengan lintasan lurus panjang, tikungan lebar, dan rintangan uji.",
+  "terrainPreset": "sirkuit",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

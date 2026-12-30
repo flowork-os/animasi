@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "mapId": "tanjakan_bola",
+  "lanes": [
+    {
+      "id": "tanjakan_bola_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 38,
+          "z": 0
+        },
+        {
+          "x": 35.1,
+          "z": 10.7
+        },
+        {
+          "x": 26.9,
+          "z": 19.8
+        },
+        {
+          "x": 14.5,
+          "z": 25.9
+        },
+        {
+          "x": 0,
+          "z": 28
+        },
+        {
+          "x": -14.5,
+          "z": 25.9
+        },
+        {
+          "x": -26.9,
+          "z": 19.8
+        },
+        {
+          "x": -35.1,
+          "z": 10.7
+        },
+        {
+          "x": -38,
+          "z": 0
+        },
+        {
+          "x": -35.1,
+          "z": -10.7
+        },
+        {
+          "x": -26.9,
+          "z": -19.8
+        },
+        {
+          "x": -14.5,
+          "z": -25.9
+        },
+        {
+          "x": 0,
+          "z": -28
+        },
+        {
+          "x": 14.5,
+          "z": -25.9
+        },
+        {
+          "x": 26.9,
+          "z": -19.8
+        },
+        {
+          "x": 35.1,
+          "z": -10.7
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "tanjakan_bola_side_01_16x9",
+      "pair9x16SlotId": "tanjakan_bola_gate_01_9x16"
+    }
+  ]
+}

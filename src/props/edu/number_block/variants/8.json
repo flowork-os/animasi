@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "8",
+  "parentId": "number_block",
+  "labelId": "Delapan",
+  "labelEn": "Eight",
+  "color": "#84cc16",
+  "audioId": "edu/angka_id/8",
+  "audioEn": "edu/angka_en/8",
+  "audioPhonics": null
+}

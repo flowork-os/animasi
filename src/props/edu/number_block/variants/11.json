@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "11",
+  "parentId": "number_block",
+  "labelId": "Sebelas",
+  "labelEn": "Eleven",
+  "color": "#f59e0b",
+  "audioId": "edu/angka_id/11",
+  "audioEn": "edu/angka_en/11",
+  "audioPhonics": null
+}

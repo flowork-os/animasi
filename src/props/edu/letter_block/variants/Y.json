@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "Y",
+  "parentId": "letter_block",
+  "labelId": "Y",
+  "labelEn": "Y",
+  "color": "#ef4444",
+  "audioId": "edu/huruf_id/Y",
+  "audioEn": "edu/huruf_en/Y",
+  "audioPhonics": "edu/phonics_en/Y"
+}

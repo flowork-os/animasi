@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "mapId": "kebun_traktor",
+  "lanes": [
+    {
+      "id": "kebun_traktor_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 42,
+          "z": 0
+        },
+        {
+          "x": 37.8,
+          "z": 13
+        },
+        {
+          "x": 26.2,
+          "z": 23.5
+        },
+        {
+          "x": 9.3,
+          "z": 29.2
+        },
+        {
+          "x": -9.3,
+          "z": 29.2
+        },
+        {
+          "x": -26.2,
+          "z": 23.5
+        },
+        {
+          "x": -37.8,
+          "z": 13
+        },
+        {
+          "x": -42,
+          "z": 0
+        },
+        {
+          "x": -37.8,
+          "z": -13
+        },
+        {
+          "x": -26.2,
+          "z": -23.5
+        },
+        {
+          "x": -9.3,
+          "z": -29.2
+        },
+        {
+          "x": 9.3,
+          "z": -29.2
+        },
+        {
+          "x": 26.2,
+          "z": -23.5
+        },
+        {
+          "x": 37.8,
+          "z": -13
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "kebun_traktor_side_01_16x9",
+      "pair9x16SlotId": "kebun_traktor_gate_01_9x16"
+    }
+  ]
+}

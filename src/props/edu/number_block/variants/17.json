@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "17",
+  "parentId": "number_block",
+  "labelId": "Tujuh Belas",
+  "labelEn": "Seventeen",
+  "color": "#3b82f6",
+  "audioId": "edu/angka_id/17",
+  "audioEn": "edu/angka_en/17",
+  "audioPhonics": null
+}

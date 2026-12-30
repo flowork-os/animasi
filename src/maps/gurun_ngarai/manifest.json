@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "gurun_ngarai",
+  "kind": "standard",
+  "order": 13,
+  "name": "Gurun Ngarai & Tambang",
+  "description": "Tebing merah ala Grand Canyon dengan jembatan ngarai, area tambang batu, dan jalur konvoi truk dump.",
+  "terrainPreset": "gurun_ngarai",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

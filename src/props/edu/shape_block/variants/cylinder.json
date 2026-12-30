@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cylinder",
+  "parentId": "shape_block",
+  "labelId": "Tabung",
+  "labelEn": "Cylinder",
+  "color": "#06b6d4",
+  "audioId": "edu/bentuk_id/cylinder",
+  "audioEn": "edu/bentuk_en/cylinder",
+  "audioPhonics": null
+}

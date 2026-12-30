@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "ramp",
+  "name": "Tanjakan / Ramp",
+  "group": "surfaces",
+  "interaction": "surface",
+  "defaultColor": "#d97706",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.5,
+    "y": 1.15,
+    "z": 4.5
+  },
+  "mass": 4000,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "ramp",
+    "tanjakan",
+    "lompat",
+    "permukaan"
+  ],
+  "description": "Tanjakan stunt rangka baja berat lengkap dengan papan dek anti-selip, strip bahaya, dan reflektor samping."
+}

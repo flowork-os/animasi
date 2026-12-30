@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "naval_cannon",
+  "defaultOwner": "kapal_laut",
+  "vehicleName": "Kapal Laut",
+  "name": "Meriam Kapal",
+  "shortDesc": "Tembakan meriam laut berat berdaya ledak tinggi dari haluan kapal.",
+  "hotkey": "E",
+  "color": "#fb923c",
+  "muzzleOffsetY": 1.85,
+  "muzzleOffsetForward": 3.9,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.95,
+    "speed": 56,
+    "gravity": 11,
+    "damage": 0.48,
+    "knockback": 22,
+    "blastRadius": 5.8,
+    "ttlSec": 3
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#ffe082",
+    "flameColor": "#ff4800",
+    "emberColor": "#ff9500",
+    "smokeColor": "#1f2937",
+    "scale": 1.22,
+    "tailLength": 2.2,
+    "glowSize": 3.1,
+    "muzzleFlameIntensity": 1.55,
+    "muzzleFlameSpread": 1.05,
+    "muzzleSparkCount": 18,
+    "trailFlameChance": 0.82,
+    "trailFlameIntensity": 0.75,
+    "trailSmokeChance": 0.7,
+    "trailEmberChance": 0.5
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.5,
+    "impactSparkCount": 24,
+    "waveColor": "#ff4d00",
+    "waveInnerColor": "#fde047",
+    "screenShake": 0.62,
+    "scorchMark": true,
+    "durationSec": 0.9
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.88
+  }
+}

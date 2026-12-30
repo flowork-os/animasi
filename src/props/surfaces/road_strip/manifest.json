@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "road_strip",
+  "name": "Jalan Aspal",
+  "group": "surfaces",
+  "interaction": "surface",
+  "defaultColor": "#374151",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 3.6,
+    "y": 0.08,
+    "z": 6
+  },
+  "mass": 10000,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "jalan",
+    "aspal",
+    "permukaan"
+  ],
+  "description": "Segmen jalan aspal perkotaan dengan trotoar beton, selokan drainase, dan mata kucing reflektif."
+}

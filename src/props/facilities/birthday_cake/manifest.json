@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "birthday_cake",
+  "name": "Kue Ulang Tahun",
+  "group": "facilities",
+  "interaction": "decor",
+  "defaultColor": "#f472b6",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.8,
+    "y": 2.6,
+    "z": 2.8
+  },
+  "mass": 800,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "kue",
+    "ulang tahun",
+    "pesta",
+    "birthday",
+    "cake"
+  ],
+  "description": "Kue ulang tahun raksasa 3 tingkat dengan lelehan krim frosting, buah ceri, pita emas, dan 5 lilin berkedip."
+}

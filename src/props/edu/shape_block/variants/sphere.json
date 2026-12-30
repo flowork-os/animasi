@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sphere",
+  "parentId": "shape_block",
+  "labelId": "Bola",
+  "labelEn": "Sphere",
+  "color": "#3b82f6",
+  "audioId": "edu/bentuk_id/sphere",
+  "audioEn": "edu/bentuk_en/sphere",
+  "audioPhonics": null
+}

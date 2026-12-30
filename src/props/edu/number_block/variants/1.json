@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "1",
+  "parentId": "number_block",
+  "labelId": "Satu",
+  "labelEn": "One",
+  "color": "#3b82f6",
+  "audioId": "edu/angka_id/1",
+  "audioEn": "edu/angka_en/1",
+  "audioPhonics": null
+}

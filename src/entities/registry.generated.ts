@@ -236,8 +236,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -957,8 +957,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1025,8 +1025,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1062,8 +1062,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1201,8 +1201,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1236,8 +1236,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1303,8 +1303,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1373,8 +1373,8 @@ export const ENTITY_MANIFESTS: Readonly<Record<string, EntityManifest>> = {
     "audio": {
       "engine": null,
       "siren": null,
-      "voice": null,
-      "clue": null,
+      "voice": "sfx/voice.mp3",
+      "clue": "sfx/voice.mp3",
       "horn": null,
       "step": null
     },
@@ -1782,7 +1782,7 @@ export const ENTITY_AUDIO_URLS: Readonly<Record<string, EntityAudioMap>> = {
   "cargo_truck": {"engine":"/entities/cargo_truck/engine.mp3","siren":null,"voice":null,"clue":"/entities/cargo_truck/engine.mp3","horn":null,"step":null},
   "cat": {"engine":null,"siren":null,"voice":"/entities/cat/voice.mp3","clue":"/entities/cat/voice.mp3","horn":null,"step":null},
   "chick": {"engine":null,"siren":null,"voice":"/entities/chick/voice.mp3","clue":"/entities/chick/voice.mp3","horn":null,"step":null},
-  "citizen": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "citizen": {"engine":null,"siren":null,"voice":"/entities/citizen/voice.mp3","clue":"/entities/citizen/voice.mp3","horn":null,"step":null},
   "city_bus": {"engine":"/entities/city_bus/engine.mp3","siren":null,"voice":null,"clue":"/entities/city_bus/engine.mp3","horn":null,"step":null},
   "cow": {"engine":null,"siren":null,"voice":"/entities/cow/voice.mp3","clue":"/entities/cow/voice.mp3","horn":null,"step":null},
   "crow": {"engine":null,"siren":null,"voice":"/entities/crow/voice.mp3","clue":"/entities/crow/voice.mp3","horn":null,"step":null},
@@ -1804,19 +1804,19 @@ export const ENTITY_AUDIO_URLS: Readonly<Record<string, EntityAudioMap>> = {
   "monkey": {"engine":null,"siren":null,"voice":"/entities/monkey/voice.mp3","clue":"/entities/monkey/voice.mp3","horn":null,"step":null},
   "monster_titan": {"engine":null,"siren":null,"voice":"/entities/monster_titan/voice.mp3","clue":"/entities/monster_titan/voice.mp3","horn":null,"step":null},
   "monster_truck": {"engine":"/entities/monster_truck/engine.mp3","siren":null,"voice":null,"clue":"/entities/monster_truck/engine.mp3","horn":null,"step":null},
-  "ninja_unit": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "ninja_unit": {"engine":null,"siren":null,"voice":"/entities/ninja_unit/voice.mp3","clue":"/entities/ninja_unit/voice.mp3","horn":null,"step":null},
   "owl": {"engine":null,"siren":null,"voice":"/entities/owl/voice.mp3","clue":"/entities/owl/voice.mp3","horn":null,"step":null},
-  "penjaga_lampion": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
-  "penjelajah_aurora": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "penjaga_lampion": {"engine":null,"siren":null,"voice":"/entities/penjaga_lampion/voice.mp3","clue":"/entities/penjaga_lampion/voice.mp3","horn":null,"step":null},
+  "penjelajah_aurora": {"engine":null,"siren":null,"voice":"/entities/penjelajah_aurora/voice.mp3","clue":"/entities/penjelajah_aurora/voice.mp3","horn":null,"step":null},
   "pickup_raptor": {"engine":"/entities/pickup_raptor/engine.mp3","siren":null,"voice":null,"clue":"/entities/pickup_raptor/engine.mp3","horn":null,"step":null},
   "police_car": {"engine":null,"siren":"/entities/police_car/siren.mp3","voice":null,"clue":"/entities/police_car/siren.mp3","horn":null,"step":null},
   "prop_plane": {"engine":"/entities/prop_plane/engine.mp3","siren":null,"voice":null,"clue":"/entities/prop_plane/engine.mp3","horn":null,"step":null},
-  "roblox_avatar": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
-  "robot_unit": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "roblox_avatar": {"engine":null,"siren":null,"voice":"/entities/roblox_avatar/voice.mp3","clue":"/entities/roblox_avatar/voice.mp3","horn":null,"step":null},
+  "robot_unit": {"engine":null,"siren":null,"voice":"/entities/robot_unit/voice.mp3","clue":"/entities/robot_unit/voice.mp3","horn":null,"step":null},
   "rooster": {"engine":null,"siren":null,"voice":"/entities/rooster/voice.mp3","clue":"/entities/rooster/voice.mp3","horn":null,"step":null},
-  "satria_bintang": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "satria_bintang": {"engine":null,"siren":null,"voice":"/entities/satria_bintang/voice.mp3","clue":"/entities/satria_bintang/voice.mp3","horn":null,"step":null},
   "sheep": {"engine":null,"siren":null,"voice":"/entities/sheep/voice.mp3","clue":"/entities/sheep/voice.mp3","horn":null,"step":null},
-  "siluman_rubah": {"engine":null,"siren":null,"voice":null,"clue":null,"horn":null,"step":null},
+  "siluman_rubah": {"engine":null,"siren":null,"voice":"/entities/siluman_rubah/voice.mp3","clue":"/entities/siluman_rubah/voice.mp3","horn":null,"step":null},
   "songbird": {"engine":null,"siren":null,"voice":"/entities/songbird/voice.mp3","clue":"/entities/songbird/voice.mp3","horn":null,"step":null},
   "sport_car": {"engine":"/entities/sport_car/engine.mp3","siren":null,"voice":null,"clue":"/entities/sport_car/engine.mp3","horn":null,"step":null},
   "supercar_svj": {"engine":"/entities/supercar_svj/engine.mp3","siren":null,"voice":null,"clue":"/entities/supercar_svj/engine.mp3","horn":null,"step":null},

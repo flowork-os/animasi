@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "gunung",
+  "kind": "standard",
+  "order": 8,
+  "name": "Gunung & Lembah Kawah",
+  "description": "Puncak pegunungan tinggi berbatu, jalur berkelok ekstrem, jurang, jembatan, dan aksi tabrakan menanjak.",
+  "terrainPreset": "gunung",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

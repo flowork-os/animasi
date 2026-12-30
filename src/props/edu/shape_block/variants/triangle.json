@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "triangle",
+  "parentId": "shape_block",
+  "labelId": "Segitiga",
+  "labelEn": "Triangle",
+  "color": "#22c55e",
+  "audioId": "edu/bentuk_id/triangle",
+  "audioEn": "edu/bentuk_en/triangle",
+  "audioPhonics": null
+}

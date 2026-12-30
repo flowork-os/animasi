@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "kota_cyberpunk",
+  "kind": "standard",
+  "order": 12,
+  "name": "Kota Cyberpunk Neon",
+  "description": "Jalanan kota malam futuristik bercahaya neon cyan & magenta untuk kejar-kejaran gank motor dan duel Roblox.",
+  "terrainPreset": "kota_cyberpunk",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

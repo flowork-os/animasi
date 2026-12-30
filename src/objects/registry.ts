@@ -1,19 +1,18 @@
 import type { ObjectPlugin } from './types.ts';
-import { OBJECT_MODULES } from './index.ts';
 import { ENTITY_MODELS } from '../entities/registry.generated.ts';
+import { PROP_MODELS } from '../props/registry.generated.ts';
 
 /**
- * Unified runtime catalog combining:
- * - 51 isolated moving entity bundles from `src/entities/<bucket>/<id>/model.ts`
- * - 28 static/edu/facility props from `src/objects/*.ts` (pending Pilar `src/props/`)
+ * Unified runtime catalog powered 100% by isolated Nano-Modular Bundles:
+ * - 51 moving entity bundles from `src/entities/<bucket>/<id>/model.ts`
+ * - 28 static/edu/facility prop bundles from `src/props/<group>/<id>/model.ts`
  * Sorted by `order` ascending, then alphabetically by `id`.
  */
 const mergedById = new Map<string, ObjectPlugin>();
-for (const prop of OBJECT_MODULES) {
-  mergedById.set(prop.id, prop);
+for (const propModel of Object.values(PROP_MODELS)) {
+  mergedById.set(propModel.id, propModel);
 }
 for (const entityModel of Object.values(ENTITY_MODELS)) {
-  // Entity Bundles always take precedence as the canonical source of truth
   mergedById.set(entityModel.id, entityModel);
 }
 

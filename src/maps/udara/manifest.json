@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "udara",
+  "kind": "standard",
+  "order": 7,
+  "name": "Udara & Pulau Awan",
+  "description": "Arena terapung di atas samudra awan lengkap dengan gerbang cincin langit, balon udara, pesawat, dan mobil terbang.",
+  "terrainPreset": "udara",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -4.2,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "star",
+  "parentId": "shape_block",
+  "labelId": "Bintang",
+  "labelEn": "Star",
+  "color": "#facc15",
+  "audioId": "edu/bentuk_id/star",
+  "audioEn": "edu/bentuk_en/star",
+  "audioPhonics": null
+}

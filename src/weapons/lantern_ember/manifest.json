@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern_ember",
+  "defaultOwner": "penjaga_lampion",
+  "vehicleName": "Penjaga Lampion",
+  "name": "Bola Api Neraka",
+  "shortDesc": "Bola api membara berjelaga yang melesat kencang lalu meledak hebat dalam semburan api.",
+  "hotkey": "E",
+  "color": "#ff6d00",
+  "muzzleOffsetY": 1.48,
+  "muzzleOffsetForward": 1.45,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.48,
+    "speed": 64,
+    "gravity": 3.2,
+    "damage": 0.62,
+    "knockback": 26,
+    "blastRadius": 5.5,
+    "ttlSec": 2.6
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fff3a8",
+    "flameColor": "#ff6d00",
+    "emberColor": "#fbbf24",
+    "smokeColor": "#3b2f2f",
+    "scale": 1.18,
+    "tailLength": 2.1,
+    "glowSize": 3.1,
+    "muzzleFlameIntensity": 1.15,
+    "muzzleFlameSpread": 0.75,
+    "muzzleSparkCount": 16,
+    "trailFlameChance": 0.88,
+    "trailFlameIntensity": 0.72,
+    "trailSmokeChance": 0.45,
+    "trailEmberChance": 0.7
+  },
+  "explosion": {
+    "preset": "magma_inferno",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.35,
+    "impactSparkCount": 26,
+    "waveColor": "#ff7b00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.5,
+    "scorchMark": true,
+    "durationSec": 0.84
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.84
+  }
+}

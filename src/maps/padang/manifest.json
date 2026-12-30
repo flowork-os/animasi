@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "padang",
+  "kind": "standard",
+  "order": 1,
+  "name": "Padang Rumput",
+  "description": "Lembah hijau sangat luas dengan perbukitan halus, jalan lintas panjang, dan area uji kendaraan.",
+  "terrainPreset": "padang",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

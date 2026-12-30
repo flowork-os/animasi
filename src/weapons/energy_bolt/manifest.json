@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "energy_bolt",
+  "defaultOwner": "default",
+  "vehicleName": "Kendaraan",
+  "name": "Meriam Bola Api",
+  "shortDesc": "Bola api bertekanan tinggi dengan jejak bara & ledakan api.",
+  "hotkey": "E",
+  "color": "#ff5e00",
+  "muzzleOffsetY": 1.5,
+  "muzzleOffsetForward": 2.2,
+  "mode": "projectile",
+  "effectKind": "kinetic",
+  "stats": {
+    "cooldownSec": 0.65,
+    "speed": 62,
+    "gravity": 4,
+    "damage": 0.25,
+    "knockback": 12,
+    "blastRadius": 3,
+    "ttlSec": 1.8
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fff4b8",
+    "flameColor": "#ff5e00",
+    "emberColor": "#fbbf24",
+    "smokeColor": "#374151",
+    "scale": 1.05,
+    "tailLength": 1.95,
+    "glowSize": 2.75,
+    "muzzleFlameIntensity": 1,
+    "muzzleFlameSpread": 0.6,
+    "muzzleSparkCount": 12,
+    "trailFlameChance": 0.8,
+    "trailFlameIntensity": 0.62,
+    "trailSmokeChance": 0.45,
+    "trailEmberChance": 0.55
+  },
+  "explosion": {
+    "preset": "magma_inferno",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.18,
+    "impactSparkCount": 18,
+    "waveColor": "#ff6a00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.36,
+    "scorchMark": true,
+    "durationSec": 0.65
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.78
+  }
+}

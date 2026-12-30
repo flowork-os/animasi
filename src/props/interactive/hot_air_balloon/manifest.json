@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "hot_air_balloon",
+  "name": "Balon Udara",
+  "group": "interactive",
+  "interaction": "decor",
+  "defaultColor": "#f43f5e",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.5,
+    "y": 5,
+    "z": 2.5
+  },
+  "mass": 300,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "balon",
+    "wahana",
+    "langit"
+  ],
+  "description": "Balon udara berbentuk tetesan air bergaris gore dengan keranjang anyaman, karung pasir, dan api burner menyala."
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "donut",
+  "parentId": "shape_block",
+  "labelId": "Donat",
+  "labelEn": "Donut",
+  "color": "#ec4899",
+  "audioId": "edu/bentuk_id/donut",
+  "audioEn": "edu/bentuk_en/donut",
+  "audioPhonics": null
+}

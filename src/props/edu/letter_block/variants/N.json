@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "N",
+  "parentId": "letter_block",
+  "labelId": "N",
+  "labelEn": "N",
+  "color": "#6366f1",
+  "audioId": "edu/huruf_id/N",
+  "audioEn": "edu/huruf_en/N",
+  "audioPhonics": "edu/phonics_en/N"
+}

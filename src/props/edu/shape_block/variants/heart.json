@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "heart",
+  "parentId": "shape_block",
+  "labelId": "Hati",
+  "labelEn": "Heart",
+  "color": "#f43f5e",
+  "audioId": "edu/bentuk_id/heart",
+  "audioEn": "edu/bentuk_en/heart",
+  "audioPhonics": null
+}

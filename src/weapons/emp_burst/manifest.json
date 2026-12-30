@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "emp_burst",
+  "defaultOwner": "police_car",
+  "vehicleName": "Mobil Polisi",
+  "name": "Pulsa EMP Taktis",
+  "shortDesc": "Ledakan gelombang EMP berpercik api yang melumpuhkan kendaraan di dekatnya.",
+  "hotkey": "E",
+  "color": "#ff5a00",
+  "muzzleOffsetY": 1.5,
+  "muzzleOffsetForward": 0,
+  "mode": "radial_wave",
+  "effectKind": "electric",
+  "stats": {
+    "cooldownSec": 1.3,
+    "speed": 0,
+    "gravity": 0,
+    "damage": 0.22,
+    "knockback": 15,
+    "blastRadius": 13.5,
+    "ttlSec": 0.6
+  },
+  "visual": {
+    "visualKind": "fire_wave",
+    "isFireball": false,
+    "coreColor": "#fff4c2",
+    "flameColor": "#ff5a00",
+    "emberColor": "#facc15",
+    "smokeColor": "#27272a",
+    "scale": 1,
+    "tailLength": 1,
+    "glowSize": 1,
+    "muzzleFlameIntensity": 1.3,
+    "muzzleFlameSpread": 2.1,
+    "muzzleSparkCount": 22,
+    "trailFlameChance": 0,
+    "trailFlameIntensity": 0,
+    "trailSmokeChance": 0,
+    "trailEmberChance": 0
+  },
+  "explosion": {
+    "preset": "shockwave_ring",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.35,
+    "impactSparkCount": 24,
+    "waveColor": "#ff5e00",
+    "waveInnerColor": "#fde047",
+    "screenShake": 0.58,
+    "scorchMark": false,
+    "durationSec": 0.68
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.84
+  }
+}

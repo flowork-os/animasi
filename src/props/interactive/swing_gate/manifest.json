@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "swing_gate",
+  "name": "Pintu Ayun",
+  "group": "interactive",
+  "interaction": "decor",
+  "defaultColor": "#ec4899",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 4.1,
+    "y": 2.6,
+    "z": 1.2
+  },
+  "mass": 800,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "pintu",
+    "ayun",
+    "gerbang",
+    "playground",
+    "fisika",
+    "anak"
+  ],
+  "description": "Gerbang ganda berengsel pegas kuningan, papan header kotak-kotak, dan pintu berporthole membal."
+}

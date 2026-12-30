@@ -17,8 +17,8 @@
   "audio": {
     "engine": null,
     "siren": null,
-    "voice": null,
-    "clue": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
     "horn": null,
     "step": null
   },

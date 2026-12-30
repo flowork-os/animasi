@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "number_block",
+  "name": "Balok Angka 1–20",
+  "group": "edu",
+  "interaction": "destructible",
+  "defaultColor": "#3b82f6",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.05,
+    "y": 1.05,
+    "z": 1.05
+  },
+  "mass": 52,
+  "maxSpeed": 0,
+  "variantCount": 20,
+  "tags": [
+    "angka",
+    "number",
+    "123",
+    "edukasi",
+    "anak",
+    "hitung"
+  ],
+  "description": "Balok angka 1–20 berbingkai glossy & sudut membulat yang menyebut angka Bahasa Inggris saat ditabrak."
+}

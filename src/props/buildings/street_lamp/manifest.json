@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "street_lamp",
+  "name": "Lampu Jalan",
+  "group": "buildings",
+  "interaction": "static",
+  "defaultColor": "#475569",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.35,
+    "y": 3,
+    "z": 0.35
+  },
+  "mass": 300,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "lampu",
+    "malam",
+    "jalan"
+  ],
+  "description": "Tiang lampu jalan LED modern dengan dasar oktagonal, lengan melengkung, dan pendaran cahaya malam lembut."
+}

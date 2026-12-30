@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "dual_mg",
+  "defaultOwner": "prop_plane",
+  "vehicleName": "Pesawat Propeller",
+  "name": "Senapan Mesin Ganda",
+  "shortDesc": "Rentetan peluru tajam cepat dari kedua sayap pesawat.",
+  "hotkey": "E",
+  "color": "#fde047",
+  "muzzleOffsetY": 0.9,
+  "muzzleOffsetForward": 2.8,
+  "mode": "dual_projectile",
+  "effectKind": "kinetic",
+  "stats": {
+    "cooldownSec": 0.18,
+    "speed": 96,
+    "gravity": 1.5,
+    "damage": 0.18,
+    "knockback": 6,
+    "blastRadius": 2.5,
+    "ttlSec": 1.6
+  },
+  "visual": {
+    "visualKind": "fire_bolt",
+    "isFireball": false,
+    "coreColor": "#fff7c2",
+    "flameColor": "#ff7300",
+    "emberColor": "#fde047",
+    "smokeColor": "#64748b",
+    "scale": 0.78,
+    "tailLength": 1.85,
+    "glowSize": 1.65,
+    "muzzleFlameIntensity": 0.78,
+    "muzzleFlameSpread": 0.44,
+    "muzzleSparkCount": 8,
+    "trailFlameChance": 0.55,
+    "trailFlameIntensity": 0.4,
+    "trailSmokeChance": 0.35,
+    "trailEmberChance": 0.42
+  },
+  "explosion": {
+    "preset": "small_spark",
+    "heavyExplosion": false,
+    "impactFlameScale": 0.9,
+    "impactSparkCount": 14,
+    "waveColor": "#ff7b00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.12,
+    "scorchMark": false,
+    "durationSec": 0.28
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.65
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "trampoline",
+  "name": "Trampolin Lompat",
+  "group": "interactive",
+  "interaction": "decor",
+  "defaultColor": "#22c55e",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 3.1,
+    "y": 0.9,
+    "z": 3.1
+  },
+  "mass": 650,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "trampolin",
+    "lompat",
+    "boing",
+    "playground",
+    "fisika",
+    "anak"
+  ],
+  "description": "Trampolin bulat membal dengan kaki baja lengkung U, 16 pegas logam radial, dan bantalan cincin empuk."
+}

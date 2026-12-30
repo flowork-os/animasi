@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "bazoka_blok",
+  "defaultOwner": "roblox_avatar",
+  "vehicleName": "Karakter Roblox",
+  "name": "Bazoka Blok",
+  "shortDesc": "Tembakan roket bazoka berat berjejak asap tebal dengan ledakan besar & dorongan dahsyat.",
+  "hotkey": "E",
+  "color": "#ef4444",
+  "muzzleOffsetY": 2.18,
+  "muzzleOffsetForward": 2.25,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.72,
+    "speed": 52,
+    "gravity": 3.2,
+    "damage": 0.72,
+    "knockback": 32,
+    "blastRadius": 8.8,
+    "ttlSec": 3
+  },
+  "visual": {
+    "visualKind": "inferno_rocket",
+    "isFireball": false,
+    "coreColor": "#fff2a6",
+    "flameColor": "#ff3b00",
+    "emberColor": "#fb923c",
+    "smokeColor": "#475569",
+    "scale": 1.48,
+    "tailLength": 2.85,
+    "glowSize": 3.6,
+    "muzzleFlameIntensity": 1.55,
+    "muzzleFlameSpread": 0.95,
+    "muzzleSparkCount": 18,
+    "trailFlameChance": 0.92,
+    "trailFlameIntensity": 0.9,
+    "trailSmokeChance": 0.85,
+    "trailEmberChance": 0.65
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.75,
+    "impactSparkCount": 28,
+    "waveColor": "#ef4444",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.62,
+    "scorchMark": true,
+    "durationSec": 0.88
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.88
+  }
+}

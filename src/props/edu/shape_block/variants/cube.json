@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cube",
+  "parentId": "shape_block",
+  "labelId": "Kubus",
+  "labelEn": "Cube",
+  "color": "#ef4444",
+  "audioId": "edu/bentuk_id/cube",
+  "audioEn": "edu/bentuk_en/cube",
+  "audioPhonics": null
+}

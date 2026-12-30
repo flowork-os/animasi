@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "mapId": "teluk_aurora",
+  "lanes": [
+    {
+      "id": "teluk_aurora_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 0,
+          "z": 16
+        },
+        {
+          "x": -24,
+          "z": -8
+        },
+        {
+          "x": 0,
+          "z": -32
+        },
+        {
+          "x": 24,
+          "z": -8
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "teluk_aurora_side_01_16x9",
+      "pair9x16SlotId": "teluk_aurora_gate_01_9x16"
+    }
+  ]
+}

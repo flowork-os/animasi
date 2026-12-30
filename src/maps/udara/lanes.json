@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "mapId": "udara",
+  "lanes": [
+    {
+      "id": "udara_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 0,
+          "z": 22
+        },
+        {
+          "x": 24,
+          "z": -8
+        },
+        {
+          "x": 0,
+          "z": -28
+        },
+        {
+          "x": -24,
+          "z": -6
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "udara_side_01_16x9",
+      "pair9x16SlotId": "udara_gate_01_9x16"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "ladang",
+  "kind": "standard",
+  "order": 3,
+  "name": "Ladang Pertanian",
+  "description": "Lahan tanah subur luas dengan jalur traktor, gudang hasil panen, dan kontur bertingkat.",
+  "terrainPreset": "ladang",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

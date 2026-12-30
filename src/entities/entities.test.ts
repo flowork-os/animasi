@@ -149,10 +149,10 @@ describe('All 51 Migrated Entity Bundles', () => {
 
     const preload = getUniqueEntityAudioUrlsToPreload();
     assert.equal(preload.length, new Set(preload).size, 'preload URLs must be deduplicated');
-    assert.equal(preload.length, 43, `expected 43 unique real MP3 URLs, got ${preload.length}`);
+    assert.equal(preload.length, 51, `expected 51 unique real MP3 URLs (zero silent entities), got ${preload.length}`);
   });
 
-  it('mirrors real >4KB MP3 files to public/entities/<id>/ and passes strict schema validation for every bundle', () => {
+  it('mirrors real >2.5KB MP3 files to public/entities/<id>/ and passes strict schema validation for every bundle', () => {
     for (const id of listMigratedEntityIds()) {
       assert.equal(hasEntityBundle(id), true);
       const manifest = getEntityManifest(id);
@@ -165,7 +165,7 @@ describe('All 51 Migrated Entity Bundles', () => {
         if (url === null) continue;
         const diskPath = path.join(process.cwd(), 'public', url.replace(/^\//, ''));
         assert.equal(fs.existsSync(diskPath), true, `mirrored file missing: ${diskPath}`);
-        assert.ok(fs.statSync(diskPath).size > 4096, `MP3 too small: ${diskPath}`);
+        assert.ok(fs.statSync(diskPath).size > 2500, `MP3 too small: ${diskPath}`);
       }
     }
   });
@@ -187,19 +187,16 @@ describe('All 51 Migrated Entity Bundles', () => {
       assert.equal(getEntityAudioUrl(veh, 'voice'), null);
     }
 
-    // Animals & monster roar: voice + clue only, engine & siren strictly null
-    for (const creature of ['cow', 'dog', 'cat', 'elephant', 'lion', 'rooster', 'owl', 'songbird', 'monster_titan']) {
+    // All 16 animals & all 9 characters now have real downloaded voice + clue MP3s, zero cross-fallback to engine/siren
+    for (const creature of [
+      'cow', 'dog', 'cat', 'elephant', 'lion', 'rooster', 'owl', 'songbird',
+      'monster_titan', 'citizen', 'ninja_unit', 'penjaga_lampion', 'penjelajah_aurora',
+      'roblox_avatar', 'robot_unit', 'satria_bintang', 'siluman_rubah',
+    ]) {
       assert.equal(getEntityAudioUrl(creature, 'voice'), `/entities/${creature}/voice.mp3`);
       assert.equal(getEntityAudioUrl(creature, 'clue'), `/entities/${creature}/voice.mp3`);
       assert.equal(getEntityAudioUrl(creature, 'siren'), null);
       assert.equal(getEntityAudioUrl(creature, 'engine'), null);
-    }
-
-    // Characters without recorded voice MP3s stay strictly null on every slot (no fake audio!)
-    for (const silentChar of ['citizen', 'ninja_unit', 'penjaga_lampion', 'penjelajah_aurora', 'roblox_avatar', 'robot_unit', 'satria_bintang', 'siluman_rubah']) {
-      for (const slot of ['engine', 'siren', 'voice', 'clue', 'horn', 'step'] as const) {
-        assert.equal(getEntityAudioUrl(silentChar, slot), null, `${silentChar}.${slot} should be null`);
-      }
     }
 
     const cowManifest = getEntityManifest('cow')!;

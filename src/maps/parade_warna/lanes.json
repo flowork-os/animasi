@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "mapId": "parade_warna",
+  "lanes": [
+    {
+      "id": "parade_warna_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 48,
+          "z": 0
+        },
+        {
+          "x": 44.3,
+          "z": 12.2
+        },
+        {
+          "x": 33.9,
+          "z": 22.6
+        },
+        {
+          "x": 18.4,
+          "z": 29.6
+        },
+        {
+          "x": 0,
+          "z": 32
+        },
+        {
+          "x": -18.4,
+          "z": 29.6
+        },
+        {
+          "x": -33.9,
+          "z": 22.6
+        },
+        {
+          "x": -44.3,
+          "z": 12.2
+        },
+        {
+          "x": -48,
+          "z": 0
+        },
+        {
+          "x": -44.3,
+          "z": -12.2
+        },
+        {
+          "x": -33.9,
+          "z": -22.6
+        },
+        {
+          "x": -18.4,
+          "z": -29.6
+        },
+        {
+          "x": 0,
+          "z": -32
+        },
+        {
+          "x": 18.4,
+          "z": -29.6
+        },
+        {
+          "x": 33.9,
+          "z": -22.6
+        },
+        {
+          "x": 44.3,
+          "z": -12.2
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "parade_warna_side_01_16x9",
+      "pair9x16SlotId": "parade_warna_gate_01_9x16"
+    }
+  ]
+}

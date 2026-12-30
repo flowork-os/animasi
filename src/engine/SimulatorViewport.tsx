@@ -320,7 +320,7 @@ import {
   type ColorTunnelSettings,
   type PaintTunnelSpec,
 } from '../sim/colorTunnel.ts';
-import { updatePaintBoothColor } from '../objects/color_tunnel.ts';
+import { updatePaintBoothColor } from '../props/facilities/color_tunnel/model.ts';
 import { getCachedCustomModel } from './modelLoader.ts';
 import {
   createContactShadowTexture,
@@ -391,6 +391,7 @@ import {
   type AdModeKey,
   type AdValidationReport,
 } from '../sim/adPlatform.ts';
+import { getMapAdSlotsFile } from '../maps/loader.ts';
 import {
   computeProjectedCoverageRatio,
   computeShortsNdcClipHalfX,
@@ -486,6 +487,7 @@ export interface SimulatorViewportProps {
   adBillboardsConfig?: AdBillboardsConfig;
   adBillboardsResetNonce?: number;
   activeStudioSubMode?: string;
+  adSurfaceMode?: 'battle' | 'track' | 'free' | 'manual';
   onAdValidationReport?: (report: AdValidationReport) => void;
   onGarageSort?: (colorKey: string, matched: boolean, phrase: string) => void;
   onCountingTick?: (count: number, word: string) => void;
@@ -1983,7 +1985,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         const ordSig = orderedTargets
           .map((t) => `${t.id ?? ''}:${Math.round(t.x)},${Math.round(t.z)}`)
           .join(';');
-        const sig = `${active ? modeTag : 'none'}|sp:${spellSig}|gs:${gsSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
+        const surfaceMode: 'battle' | 'track' | 'free' | 'manual' | undefined =
+          cur.adSurfaceMode ??
+          (sub === 'battle'
+            ? 'battle'
+            : sub === 'track'
+              ? 'track'
+              : sub === 'manual'
+                ? 'free'
+                : undefined);
+        const mapAdSlots = getMapAdSlotsFile(cur.terrain.presetId)?.slots ?? [];
+        const sig = `${active ? modeTag : 'none'}|sm:${surfaceMode ?? 'none'}|ms:${mapAdSlots.length}|sp:${spellSig}|gs:${gsSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
 
         return {
           ctx: {
@@ -1994,6 +2006,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             orderedTargets: active ? orderedTargets : [],
             brandingZones,
             washStations,
+            surfaceMode,
+            mapAdSlots,
           },
           sig,
         };
@@ -2011,7 +2025,6 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         lastAdBillboardSig = sig;
         clearAdBillboards();
         if (!cfg || !cfg.enabled) return;
-        if (cfg.pattern !== 'wash_only' && !eduCtx.active && cfg.items.length === 0) return;
 
         const effWater =
           cur.terrain.customMapWaterLevel !== undefined

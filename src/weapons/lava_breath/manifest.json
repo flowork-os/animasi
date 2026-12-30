@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "lava_breath",
+  "defaultOwner": "monster_titan",
+  "vehicleName": "Monster Raksasa",
+  "name": "Palu Magma & Lava",
+  "shortDesc": "Hantaman Palu Magma Titan & bola lava raksasa yang memicu gelombang ledakan api dahsyat.",
+  "hotkey": "E",
+  "color": "#ff5500",
+  "muzzleOffsetY": 3.35,
+  "muzzleOffsetForward": 2.35,
+  "mode": "projectile",
+  "effectKind": "fire",
+  "stats": {
+    "cooldownSec": 0.78,
+    "speed": 52,
+    "gravity": 5.5,
+    "damage": 0.92,
+    "knockback": 46,
+    "blastRadius": 11.5,
+    "ttlSec": 3.2
+  },
+  "visual": {
+    "visualKind": "fireball",
+    "isFireball": true,
+    "coreColor": "#fff8c4",
+    "flameColor": "#ff3300",
+    "emberColor": "#ff7700",
+    "smokeColor": "#1c1917",
+    "scale": 1.92,
+    "tailLength": 3.1,
+    "glowSize": 4.8,
+    "muzzleFlameIntensity": 2.25,
+    "muzzleFlameSpread": 1.4,
+    "muzzleSparkCount": 26,
+    "trailFlameChance": 0.96,
+    "trailFlameIntensity": 1.15,
+    "trailSmokeChance": 0.78,
+    "trailEmberChance": 0.75
+  },
+  "explosion": {
+    "preset": "magma_inferno",
+    "heavyExplosion": true,
+    "impactFlameScale": 2.1,
+    "impactSparkCount": 34,
+    "waveColor": "#ff3b00",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.82,
+    "scorchMark": true,
+    "durationSec": 1.1
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.95
+  }
+}

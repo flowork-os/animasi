@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "pantai_pesawat",
+  "kind": "kids",
+  "order": 4,
+  "name": "Pesawat & Balon Udara",
+  "description": "Pesawat melewati gerbang udara & balon warna di pesisir",
+  "terrainPreset": "pesisir",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.35,
+  "safeHalfM": 158.4,
+  "tags": [
+    "kids",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "gunung_berapi",
+  "kind": "standard",
+  "order": 11,
+  "name": "Gunung Berapi & Lava",
+  "description": "Kawah gunung berapi dengan sungai lava menyala, jembatan batu, cover batu tajam, dan arena Boss Raksasa dramatis.",
+  "terrainPreset": "gunung_berapi",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.5,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

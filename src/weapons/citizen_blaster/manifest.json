@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "citizen_blaster",
+  "defaultOwner": "citizen",
+  "vehicleName": "Superhero Petir",
+  "name": "Palu Petir Super",
+  "shortDesc": "Tembakan sambaran petir emas berkecepatan tinggi dengan gelombang kejut listrik.",
+  "hotkey": "E",
+  "color": "#facc15",
+  "muzzleOffsetY": 1.4,
+  "muzzleOffsetForward": 1.35,
+  "mode": "projectile",
+  "effectKind": "electric",
+  "stats": {
+    "cooldownSec": 0.38,
+    "speed": 78,
+    "gravity": 0.4,
+    "damage": 0.64,
+    "knockback": 30,
+    "blastRadius": 5.6,
+    "ttlSec": 2.2
+  },
+  "visual": {
+    "visualKind": "fire_bolt",
+    "isFireball": false,
+    "coreColor": "#fffbe0",
+    "flameColor": "#ff7700",
+    "emberColor": "#facc15",
+    "smokeColor": "#3f3f46",
+    "scale": 1.32,
+    "tailLength": 2.35,
+    "glowSize": 2.9,
+    "muzzleFlameIntensity": 1.28,
+    "muzzleFlameSpread": 0.82,
+    "muzzleSparkCount": 18,
+    "trailFlameChance": 0.78,
+    "trailFlameIntensity": 0.64,
+    "trailSmokeChance": 0.34,
+    "trailEmberChance": 0.72
+  },
+  "explosion": {
+    "preset": "electric_burst",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.3,
+    "impactSparkCount": 24,
+    "waveColor": "#ff8800",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.45,
+    "scorchMark": false,
+    "durationSec": 0.62
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.8
+  }
+}

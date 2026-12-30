@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "pine_tree",
+  "name": "Pohon Pinus",
+  "group": "nature",
+  "interaction": "decor",
+  "defaultColor": "#1f5e3b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.4,
+    "y": 3.8,
+    "z": 1.4
+  },
+  "mass": 800,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "pohon",
+    "pinus",
+    "hutan"
+  ],
+  "description": "Pohon pinus tinggi bertingkat dengan ranting menjuntai yang bergoyang lentur tertiup angin."
+}

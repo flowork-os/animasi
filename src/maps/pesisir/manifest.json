@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "pesisir",
+  "kind": "standard",
+  "order": 2,
+  "name": "Pesisir Pantai",
+  "description": "Garis pantai berpasir luas berbatasan dengan laut biru jernih dan perbukitan karang.",
+  "terrainPreset": "pesisir",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.35,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

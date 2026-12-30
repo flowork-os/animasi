@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "leopard_l55",
+  "defaultOwner": "tank_leopard",
+  "vehicleName": "Leopard 2A7+",
+  "name": "Meriam L/55 Precision",
+  "shortDesc": "Tembakan presisi jarak jauh laras panjang Rheinmetall 120mm L/55 berkecepatan supersonik.",
+  "hotkey": "E",
+  "color": "#eab308",
+  "muzzleOffsetY": 1.62,
+  "muzzleOffsetForward": 5.05,
+  "mode": "projectile",
+  "effectKind": "kinetic",
+  "stats": {
+    "cooldownSec": 0.88,
+    "speed": 98,
+    "gravity": 2.6,
+    "damage": 0.9,
+    "knockback": 40,
+    "blastRadius": 8.2,
+    "ttlSec": 3.1
+  },
+  "visual": {
+    "visualKind": "fire_shell",
+    "isFireball": false,
+    "coreColor": "#fefce8",
+    "flameColor": "#eab308",
+    "emberColor": "#fde047",
+    "smokeColor": "#27272a",
+    "scale": 1.34,
+    "tailLength": 3.25,
+    "glowSize": 3.45,
+    "muzzleFlameIntensity": 1.95,
+    "muzzleFlameSpread": 1.15,
+    "muzzleSparkCount": 22,
+    "trailFlameChance": 0.88,
+    "trailFlameIntensity": 0.9,
+    "trailSmokeChance": 0.62,
+    "trailEmberChance": 0.62
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.8,
+    "impactSparkCount": 28,
+    "waveColor": "#eab308",
+    "waveInnerColor": "#fef9c3",
+    "screenShake": 0.7,
+    "scorchMark": true,
+    "durationSec": 0.92
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.92
+  }
+}

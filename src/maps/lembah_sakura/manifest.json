@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "lembah_sakura",
+  "kind": "standard",
+  "order": 18,
+  "name": "Lembah Sakura Senja",
+  "description": "Lembah bunga sakura bernuansa senja ungu-persik dengan sungai jernih, jembatan merah, lampion udara, dan desa kuil Jepang yang damai sekaligus seru buat balapan & duel ninja.",
+  "terrainPreset": "lembah_sakura",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.45,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

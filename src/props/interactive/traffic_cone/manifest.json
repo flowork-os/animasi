@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "traffic_cone",
+  "name": "Cone Lalu Lintas",
+  "group": "interactive",
+  "interaction": "destructible",
+  "defaultColor": "#f97316",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.35,
+    "y": 0.45,
+    "z": 0.35
+  },
+  "mass": 5,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "cone",
+    "hancur",
+    "rintangan"
+  ],
+  "description": "Kerucut lalu lintas PVC dengan alas karet oktagonal berat dan dua pita reflektif."
+}

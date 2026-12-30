@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "3",
+  "parentId": "number_block",
+  "labelId": "Tiga",
+  "labelEn": "Three",
+  "color": "#f59e0b",
+  "audioId": "edu/angka_id/3",
+  "audioEn": "edu/angka_en/3",
+  "audioPhonics": null
+}

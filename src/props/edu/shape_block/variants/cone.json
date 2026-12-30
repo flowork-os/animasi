@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cone",
+  "parentId": "shape_block",
+  "labelId": "Kerucut",
+  "labelEn": "Cone",
+  "color": "#f97316",
+  "audioId": "edu/bentuk_id/cone",
+  "audioEn": "edu/bentuk_en/cone",
+  "audioPhonics": null
+}

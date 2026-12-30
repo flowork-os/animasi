@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "9",
+  "parentId": "number_block",
+  "labelId": "Sembilan",
+  "labelEn": "Nine",
+  "color": "#3b82f6",
+  "audioId": "edu/angka_id/9",
+  "audioEn": "edu/angka_en/9",
+  "audioPhonics": null
+}

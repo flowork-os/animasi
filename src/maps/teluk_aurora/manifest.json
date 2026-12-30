@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "teluk_aurora",
+  "kind": "standard",
+  "order": 21,
+  "name": "Teluk Aurora Utara",
+  "description": "Fjord kutub tengah malam di bawah langit aurora hijau-tosca, perairan es berkilau, gerbang cahaya utara, dan hujan salju halus.",
+  "terrainPreset": "teluk_aurora",
+  "terrainSize": 380,
+  "gridRes": 65,
+  "waterLevel": -0.85,
+  "safeHalfM": 167.2,
+  "defaultTimeOfDay": "malam",
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

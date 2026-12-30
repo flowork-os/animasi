@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-const RESERVED_TS = new Set(['index.ts', 'registry.ts', 'shared.ts', 'types.ts']);
+const RESERVED_TS = new Set(['index.ts', 'loader.ts', 'registry.generated.ts', 'registry.ts', 'shared.ts', 'types.ts']);
 const RUNTIME_OBJECT_EXTS = new Set(['.glb', '.gltf', '.obj', '.fbx', '.zip']);
 const RUNTIME_MAP_EXTS = new Set(['.json']);
 

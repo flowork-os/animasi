@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "kebun_traktor",
+  "kind": "kids",
+  "order": 3,
+  "name": "Kebun Traktor & Hewan",
+  "description": "Traktor gandeng mengelilingi ladang, sapi, domba & kuda",
+  "terrainPreset": "ladang",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": [
+    "kids",
+    "dry"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

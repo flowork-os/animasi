@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bridge",
+  "name": "Jembatan",
+  "group": "surfaces",
+  "interaction": "surface",
+  "defaultColor": "#94a3b8",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 3.2,
+    "y": 1.2,
+    "z": 7
+  },
+  "mass": 20000,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "jembatan",
+    "permukaan"
+  ],
+  "description": "Jembatan rangka baja dengan tanjakan landai sesuai fisika, pagar truss, dan lampu penanda."
+}

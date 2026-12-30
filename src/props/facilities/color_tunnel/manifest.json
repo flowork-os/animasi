@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "color_tunnel",
+  "name": "Terowongan Warna",
+  "group": "facilities",
+  "interaction": "decor",
+  "defaultColor": "#ec4899",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 4.4,
+    "y": 4.2,
+    "z": 3.8
+  },
+  "mass": 1800,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "terowongan",
+    "warna",
+    "carwash",
+    "pelangi",
+    "edukasi",
+    "anak"
+  ],
+  "description": "Booth pencucian & pengecatan warna otomatis dengan rol sikat berputar, tirai cat, semprotan aktif, tangki cat di atas, dan papan nama warna dinamis."
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "shape_block",
+  "name": "Bentuk Edukasi 3D",
+  "group": "edu",
+  "interaction": "destructible",
+  "defaultColor": "#22c55e",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+  },
+  "mass": 50,
+  "maxSpeed": 0,
+  "variantCount": 10,
+  "tags": [
+    "bentuk",
+    "shape",
+    "segitiga",
+    "bintang",
+    "edukasi",
+    "anak"
+  ],
+  "description": "10 bentuk 3D satin-gloss beraksen lis putih halus (Triangle, Star, Heart, Pyramid, Cone, Cylinder, Diamond, Donut, Cube, Sphere) bersuara bahasa Inggris."
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "6",
+  "parentId": "number_block",
+  "labelId": "Enam",
+  "labelEn": "Six",
+  "color": "#06b6d4",
+  "audioId": "edu/angka_id/6",
+  "audioEn": "edu/angka_en/6",
+  "audioPhonics": null
+}

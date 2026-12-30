@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "20",
+  "parentId": "number_block",
+  "labelId": "Dua Puluh",
+  "labelEn": "Twenty",
+  "color": "#ef4444",
+  "audioId": "edu/angka_id/20",
+  "audioEn": "edu/angka_en/20",
+  "audioPhonics": null
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "4",
+  "parentId": "number_block",
+  "labelId": "Empat",
+  "labelEn": "Four",
+  "color": "#ef4444",
+  "audioId": "edu/angka_id/4",
+  "audioEn": "edu/angka_en/4",
+  "audioPhonics": null
+}

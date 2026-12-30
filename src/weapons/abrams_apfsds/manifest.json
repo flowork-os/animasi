@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "abrams_apfsds",
+  "defaultOwner": "tank_abrams",
+  "vehicleName": "M1A2 Abrams",
+  "name": "Meriam 120mm APFSDS",
+  "shortDesc": "Peluru penetrator kinetik uranium M256 berkecepatan sangat tinggi dengan ledakan dahsyat.",
+  "hotkey": "E",
+  "color": "#f97316",
+  "muzzleOffsetY": 1.62,
+  "muzzleOffsetForward": 4.55,
+  "mode": "projectile",
+  "effectKind": "kinetic",
+  "stats": {
+    "cooldownSec": 0.92,
+    "speed": 86,
+    "gravity": 3.4,
+    "damage": 0.88,
+    "knockback": 42,
+    "blastRadius": 8.6,
+    "ttlSec": 3
+  },
+  "visual": {
+    "visualKind": "fire_shell",
+    "isFireball": false,
+    "coreColor": "#fff7cc",
+    "flameColor": "#f97316",
+    "emberColor": "#fbbf24",
+    "smokeColor": "#27272a",
+    "scale": 1.38,
+    "tailLength": 2.95,
+    "glowSize": 3.55,
+    "muzzleFlameIntensity": 2,
+    "muzzleFlameSpread": 1.25,
+    "muzzleSparkCount": 24,
+    "trailFlameChance": 0.9,
+    "trailFlameIntensity": 0.92,
+    "trailSmokeChance": 0.68,
+    "trailEmberChance": 0.65
+  },
+  "explosion": {
+    "preset": "heavy_shell_plume",
+    "heavyExplosion": true,
+    "impactFlameScale": 1.85,
+    "impactSparkCount": 30,
+    "waveColor": "#f97316",
+    "waveInnerColor": "#fef08a",
+    "screenShake": 0.72,
+    "scorchMark": true,
+    "durationSec": 0.95
+  },
+  "audio": {
+    "fire": "sfx/fire.mp3",
+    "explosion": "sfx/explosion.mp3",
+    "impact": "sfx/impact.mp3",
+    "volume": 0.92
+  }
+}

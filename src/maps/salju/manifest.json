@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "salju",
+  "kind": "standard",
+  "order": 9,
+  "name": "Salju & Danau Es",
+  "description": "Hamparan salju putih bersalju turun, bukit es berkilau, hutan pinus beku, dan balapan tabrakan musim dingin.",
+  "terrainPreset": "salju",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.4,
+  "safeHalfM": 158.4,
+  "tags": [
+    "standard",
+    "water"
+  ],
+  "recommendedModes": [
+    "spell",
+    "guess_sound",
+    "colors",
+    "az",
+    "shapes",
+    "quiz",
+    "track",
+    "battle",
+    "free",
+    "manual"
+  ]
+}

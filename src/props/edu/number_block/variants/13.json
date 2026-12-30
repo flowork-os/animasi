@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "13",
+  "parentId": "number_block",
+  "labelId": "Tiga Belas",
+  "labelEn": "Thirteen",
+  "color": "#8b5cf6",
+  "audioId": "edu/angka_id/13",
+  "audioEn": "edu/angka_en/13",
+  "audioPhonics": null
+}
