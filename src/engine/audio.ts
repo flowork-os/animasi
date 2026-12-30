@@ -34,6 +34,12 @@ import {
   type VocalReactionKind,
   type WeaponAudioKind,
 } from '../sim/battleVoices.ts';
+import {
+  computeVehicleAudioParams,
+  resolveStepIntervalSec,
+  resolveStepSoundProfile,
+  resolveVehicleMovementSound,
+} from '../sim/movementSounds.ts';
 
 /**
  * Formats an alphabet letter for clear TTS pronunciation (uppercase A–Z prevents
@@ -73,6 +79,18 @@ export class StudioAudioEngine {
   private ambientVol = 0.2;
   private musicVol = 0.55;
   private currentClass: EngineSoundClass = 'truck';
+  private currentAssetId: string | null = null;
+  private engineWhineOsc: OscillatorNode | null = null;
+  private engineWhineGain: GainNode | null = null;
+  private engineNoiseFilter: BiquadFilterNode | null = null;
+  private engineNoiseGain: GainNode | null = null;
+  private lastEnginePulseAt = 0;
+  private prevEngineSpeedAbs = 0;
+  private lastAirBrakeAt = 0;
+  private lastTrailerRattleAt = 0;
+  private lastStepAtByAsset = new Map<string, number>();
+  private stepSideToggle = new Map<string, number>();
+  private lastMovingSirenAt = new Map<string, number>();
   private hornOsc: OscillatorNode | null = null;
   private hornGain: GainNode | null = null;
   private lastTickTime = 0;
@@ -326,6 +344,17 @@ export class StudioAudioEngine {
     this.engineOsc = null;
     this.engineSubOsc = null;
     this.engineFilter = null;
+    this.engineWhineOsc = null;
+    this.engineWhineGain = null;
+    this.engineNoiseFilter = null;
+    this.engineNoiseGain = null;
+    this.lastEnginePulseAt = 0;
+    this.prevEngineSpeedAbs = 0;
+    this.lastAirBrakeAt = 0;
+    this.lastTrailerRattleAt = 0;
+    this.lastStepAtByAsset.clear();
+    this.stepSideToggle.clear();
+    this.lastMovingSirenAt.clear();
     this.ambientGain = null;
     this.ambientFilter = null;
     this.limiter = null;
@@ -503,6 +532,33 @@ export class StudioAudioEngine {
       this.engineGain.connect(this.masterGain);
       this.engineOsc.start();
       this.engineSubOsc.start();
+
+      // Secondary turbine / supercharger / jet whine oscillator
+      this.engineWhineOsc = this.ctx.createOscillator();
+      this.engineWhineOsc.type = 'sine';
+      this.engineWhineOsc.frequency.value = 320;
+      this.engineWhineGain = this.ctx.createGain();
+      this.engineWhineGain.gain.value = 0;
+      this.engineWhineOsc.connect(this.engineWhineGain);
+      this.engineWhineGain.connect(this.masterGain);
+      this.engineWhineOsc.start();
+
+      // Continuous surface/air texture noise (offroad gravel, jet whoosh, boat spray, rotor wash)
+      if (this.noiseBuffer) {
+        const engNoise = this.ctx.createBufferSource();
+        engNoise.buffer = this.noiseBuffer;
+        engNoise.loop = true;
+        this.engineNoiseFilter = this.ctx.createBiquadFilter();
+        this.engineNoiseFilter.type = 'bandpass';
+        this.engineNoiseFilter.frequency.value = 420;
+        this.engineNoiseFilter.Q.value = 0.9;
+        this.engineNoiseGain = this.ctx.createGain();
+        this.engineNoiseGain.gain.value = 0;
+        engNoise.connect(this.engineNoiseFilter);
+        this.engineNoiseFilter.connect(this.engineNoiseGain);
+        this.engineNoiseGain.connect(this.masterGain);
+        engNoise.start();
+      }
 
       // Gentle ambient wind noise
       const bufSize = this.ctx.sampleRate * 2;
@@ -1179,17 +1235,129 @@ export class StudioAudioEngine {
   }
 
   public setEngineClass(cls: EngineSoundClass): void {
+    this.setEngineAsset(null, cls);
+  }
+
+  /** Set the active vehicle assetId + fallback class so oscillator timbre matches each exact vehicle. */
+  public setEngineAsset(assetId: string | null | undefined, cls: EngineSoundClass): void {
     this.currentClass = cls;
-    if (!this.engineOsc || !this.engineSubOsc) return;
-    if (cls === 'truck' || cls === 'tractor') {
-      this.engineOsc.type = 'sawtooth';
-      this.engineSubOsc.type = 'square';
-    } else if (cls === 'aircraft' || cls === 'heli') {
-      this.engineOsc.type = 'triangle';
-      this.engineSubOsc.type = 'sawtooth';
-    } else {
-      this.engineOsc.type = 'sawtooth';
-      this.engineSubOsc.type = 'triangle';
+    this.currentAssetId = assetId ?? null;
+    if (!this.engineOsc || !this.engineSubOsc || !this.engineFilter) return;
+    const profile = resolveVehicleMovementSound(this.currentAssetId, cls);
+    this.engineOsc.type = profile.oscType;
+    this.engineSubOsc.type = profile.subOscType;
+    this.engineFilter.Q.value = profile.filterQ;
+  }
+
+  private playVehiclePulse(kind: string, speedRatio: number, assetId: string | null): void {
+    if (!this.ctx || !this.masterGain || !this.noiseBuffer || this.muted) return;
+    const bus = this.sfxGainNode ?? this.masterGain;
+    const now = this.ctx.currentTime;
+    const duck = this.getEngineDuckFactor();
+    if (kind === 'tracks') {
+      // Metallic tank track clatter
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 760 + Math.random() * 280;
+      filt.Q.value = 3.2;
+      const g = this.ctx.createGain();
+      const peak = (0.045 + speedRatio * 0.055) * this.engineVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(bus);
+      src.start(now, Math.random() * 0.8, 0.07);
+    } else if (kind === 'rotor') {
+      // Helicopter blade "wop-wop" chop
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(68 + speedRatio * 20, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + 0.085);
+      const g = this.ctx.createGain();
+      const peak = (0.095 + speedRatio * 0.08) * this.engineVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } else if (kind === 'chug') {
+      // Diesel tractor / prop-plane piston cylinder chug
+      const isProp = assetId === 'prop_plane';
+      const osc = this.ctx.createOscillator();
+      osc.type = isProp ? 'sawtooth' : 'square';
+      const startHz = isProp ? 95 + speedRatio * 48 : 54 + speedRatio * 28;
+      osc.frequency.setValueAtTime(startHz, now);
+      osc.frequency.exponentialRampToValueAtTime(startHz * 0.55, now + (isProp ? 0.045 : 0.075));
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = isProp ? 460 : 210;
+      const g = this.ctx.createGain();
+      const peak = (isProp ? 0.042 : 0.065) * this.engineVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (isProp ? 0.05 : 0.085));
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(bus);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } else if (kind === 'boat_wake') {
+      // Soft sea splash / bow wake whoosh
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(420 + speedRatio * 340, now);
+      filt.frequency.exponentialRampToValueAtTime(240, now + 0.28);
+      filt.Q.value = 0.7;
+      const g = this.ctx.createGain();
+      const peak = (0.048 + speedRatio * 0.055) * this.engineVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(bus);
+      src.start(now, Math.random() * 0.6, 0.38);
+    } else if (kind === 'exhaust_crackle' && speedRatio > 0.32 && Math.random() < 0.45) {
+      // Subtle sport/supercar/motor/monster exhaust pop
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = assetId === 'gank_motor' ? 1150 : 640 + Math.random() * 340;
+      filt.Q.value = 2.1;
+      const g = this.ctx.createGain();
+      const peak = (0.038 + speedRatio * 0.03) * this.engineVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(bus);
+      src.start(now, Math.random() * 0.8, 0.06);
+    } else if (kind === 'air_brake') {
+      // Bus / heavy truck compressed air-brake hiss
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'highpass';
+      filt.frequency.value = 1800;
+      const g = this.ctx.createGain();
+      const peak = 0.065 * this.sfxVol * duck;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(bus);
+      src.start(now, Math.random() * 0.5, 0.38);
     }
   }
 
@@ -1200,42 +1368,196 @@ export class StudioAudioEngine {
     const now = this.ctx.currentTime;
     if (!active) {
       this.engineGain.gain.setTargetAtTime(0, now, 0.12);
+      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.12);
+      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.12);
+      this.prevEngineSpeedAbs = 0;
       return;
     }
+    const profile = resolveVehicleMovementSound(this.currentAssetId, this.currentClass);
+    const p = computeVehicleAudioParams(profile, speedAbs, maxSpeed);
+    const duck = this.getEngineDuckFactor();
 
-    const ratio = Math.min(1.4, speedAbs / Math.max(5, maxSpeed));
-    let baseFreq = 62;
-    let maxFreq = 165;
-    let filterBase = 260;
-
-    if (this.currentClass === 'truck') {
-      baseFreq = 42;
-      maxFreq = 108;
-      filterBase = 210;
-    } else if (this.currentClass === 'tractor') {
-      baseFreq = 32;
-      maxFreq = 78;
-      filterBase = 175;
-    } else if (this.currentClass === 'aircraft') {
-      baseFreq = 95;
-      maxFreq = 240;
-      filterBase = 520;
-    } else if (this.currentClass === 'heli') {
-      baseFreq = 22;
-      maxFreq = 48;
-      filterBase = 180;
-    }
-
-    const f = baseFreq + (maxFreq - baseFreq) * ratio;
-    this.engineOsc.frequency.setTargetAtTime(f, now, 0.06);
-    this.engineSubOsc.frequency.setTargetAtTime(f * 0.5, now, 0.06);
-    this.engineFilter.frequency.setTargetAtTime(filterBase + ratio * 920, now, 0.06);
+    this.engineOsc.frequency.setTargetAtTime(p.freq, now, 0.06);
+    this.engineSubOsc.frequency.setTargetAtTime(p.subFreq, now, 0.06);
+    this.engineFilter.frequency.setTargetAtTime(p.filterFreq, now, 0.06);
+    this.engineFilter.Q.value = profile.filterQ;
     this.engineGain.gain.setTargetAtTime(
-      Math.max(0.015, (0.095 + ratio * 0.17) * this.engineVol * this.getEngineDuckFactor()),
+      Math.max(0.015, p.gain * this.engineVol * duck),
       now,
       0.07,
     );
+
+    if (this.engineWhineOsc && this.engineWhineGain) {
+      if (p.whineGain > 0.001) {
+        this.engineWhineOsc.frequency.setTargetAtTime(p.whineFreq, now, 0.07);
+        this.engineWhineGain.gain.setTargetAtTime(p.whineGain * this.engineVol * duck, now, 0.08);
+      } else {
+        this.engineWhineGain.gain.setTargetAtTime(0, now, 0.08);
+      }
+    }
+
+    if (this.engineNoiseFilter && this.engineNoiseGain) {
+      if (p.noiseGain > 0.001) {
+        this.engineNoiseFilter.frequency.setTargetAtTime(p.noiseFreq, now, 0.08);
+        this.engineNoiseFilter.Q.value = profile.noiseQ ?? 0.9;
+        this.engineNoiseGain.gain.setTargetAtTime(p.noiseGain * this.engineVol * duck, now, 0.08);
+      } else {
+        this.engineNoiseGain.gain.setTargetAtTime(0, now, 0.08);
+      }
+    }
+
+    // Air-brake hiss when heavy bus/truck/fire_truck decelerates sharply toward low speed
+    if (
+      profile.pulseKind === 'air_brake' &&
+      this.prevEngineSpeedAbs > 5.2 &&
+      speedAbs < 2.2 &&
+      now - this.lastAirBrakeAt > 2.4
+    ) {
+      this.lastAirBrakeAt = now;
+      this.playVehiclePulse('air_brake', p.ratio, this.currentAssetId);
+    }
+
+    // Rhythmic signature pulse (tank tracks, helicopter rotor, tractor/prop chug, boat wake, exhaust crackle)
+    if (
+      profile.pulseKind !== 'none' &&
+      profile.pulseKind !== 'air_brake' &&
+      (speedAbs > 0.35 || profile.pulseKind === 'rotor') &&
+      now - this.lastEnginePulseAt >= p.pulseIntervalSec
+    ) {
+      this.lastEnginePulseAt = now;
+      this.playVehiclePulse(profile.pulseKind, p.ratio, this.currentAssetId);
+    }
+
+    this.prevEngineSpeedAbs = speedAbs;
     this.applyMusicDuckVolume();
+  }
+
+  /** Subtle rolling rattle for hitched trailers (cargo_trailer, farm_trailer). */
+  public playTrailerRattle(assetId: string, speedAbs: number): void {
+    if (this.eduCleanAudioMode || speedAbs < 0.8 || this.muted) return;
+    if (!this.ensureContextReady() || !this.ctx || !this.masterGain || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime;
+    const interval = Math.max(0.22, 0.62 - Math.min(1, speedAbs / 18) * 0.36);
+    if (now - this.lastTrailerRattleAt < interval) return;
+    this.lastTrailerRattleAt = now;
+    const isWood = assetId === 'farm_trailer';
+    const bus = this.sfxGainNode ?? this.masterGain;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filt = this.ctx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.value = isWood ? 360 + Math.random() * 140 : 880 + Math.random() * 320;
+    filt.Q.value = isWood ? 1.8 : 3.0;
+    const g = this.ctx.createGain();
+    const peak = (0.025 + Math.min(1, speedAbs / 18) * 0.03) * this.sfxVol * this.getEngineDuckFactor();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (isWood ? 0.08 : 0.055));
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(bus);
+    src.start(now, Math.random() * 0.7, 0.1);
+  }
+
+  /** Plays a unique, speed-responsive footstep / hoof / paw sound for any moving character or animal. */
+  public tickMovementStep(assetId: string, speedAbs: number, maxSpeed: number, clockSec: number): void {
+    if (speedAbs < 0.35 || this.muted) return;
+    const profile = resolveStepSoundProfile(assetId);
+    if (!profile) return;
+    const interval = resolveStepIntervalSec(profile, speedAbs, maxSpeed);
+    const lastAt = this.lastStepAtByAsset.get(assetId) ?? -99;
+    if (clockSec - lastAt < interval) return;
+    this.lastStepAtByAsset.set(assetId, clockSec);
+    if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const bus = this.sfxGainNode ?? this.masterGain;
+    const duck = this.getEngineDuckFactor();
+    const stepIdx = (this.stepSideToggle.get(assetId) ?? 0) + 1;
+    this.stepSideToggle.set(assetId, stepIdx);
+    const pitchJitter = stepIdx % 2 === 0 ? 1.0 : 1.08;
+    const speedBoost = 0.78 + Math.min(1, speedAbs / Math.max(3, maxSpeed)) * 0.35;
+
+    // Primary footstep / hoof body impact
+    const osc = this.ctx.createOscillator();
+    osc.type = profile.bodyType;
+    osc.frequency.setValueAtTime(profile.bodyFreq * pitchJitter, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, profile.bodyFreqEnd * pitchJitter), now + profile.bodyDurSec);
+    const bodyG = this.ctx.createGain();
+    const bodyPeak = profile.bodyGain * speedBoost * this.sfxVol * duck;
+    bodyG.gain.setValueAtTime(0.001, now);
+    bodyG.gain.linearRampToValueAtTime(bodyPeak, now + 0.006);
+    bodyG.gain.exponentialRampToValueAtTime(0.001, now + profile.bodyDurSec + 0.015);
+    osc.connect(bodyG);
+    bodyG.connect(bus);
+    osc.start(now);
+    osc.stop(now + profile.bodyDurSec + 0.025);
+
+    // Optional signature accent layer (electric spark, lantern bell, aurora crystal, servo whirr, horse clop)
+    if (profile.accentFreq && profile.accentDurSec && profile.accentGain) {
+      const aOsc = this.ctx.createOscillator();
+      aOsc.type = profile.accentType ?? 'sine';
+      aOsc.frequency.setValueAtTime(profile.accentFreq * pitchJitter, now);
+      aOsc.frequency.exponentialRampToValueAtTime(
+        Math.max(20, (profile.accentFreqEnd ?? profile.accentFreq) * pitchJitter),
+        now + profile.accentDurSec,
+      );
+      const aG = this.ctx.createGain();
+      const aPeak = profile.accentGain * speedBoost * this.sfxVol * duck;
+      aG.gain.setValueAtTime(0.001, now);
+      aG.gain.linearRampToValueAtTime(aPeak, now + 0.005);
+      aG.gain.exponentialRampToValueAtTime(0.001, now + profile.accentDurSec + 0.02);
+      aOsc.connect(aG);
+      aG.connect(bus);
+      aOsc.start(now);
+      aOsc.stop(now + profile.accentDurSec + 0.03);
+    }
+
+    // Filtered ground-contact noise texture (boot crunch, paw scrape, hoof dirt)
+    if (this.noiseBuffer && profile.noiseGain > 0.001) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = profile.noiseFreq * (0.94 + Math.random() * 0.14);
+      filt.Q.value = profile.noiseQ;
+      const nG = this.ctx.createGain();
+      const nPeak = profile.noiseGain * speedBoost * this.sfxVol * duck;
+      nG.gain.setValueAtTime(0.001, now);
+      nG.gain.linearRampToValueAtTime(nPeak, now + 0.004);
+      nG.gain.exponentialRampToValueAtTime(0.001, now + profile.noiseDurSec);
+      src.connect(filt);
+      filt.connect(nG);
+      nG.connect(bus);
+      src.start(now, Math.random() * 0.8, profile.noiseDurSec + 0.02);
+    }
+
+    // Horse gallop adds a fast trailing second hoof-clop ("klo-tok")
+    if (profile.style === 'horse_gallop' && speedAbs > 2.2) {
+      const d = Math.max(0.055, interval * 0.34);
+      const hOsc = this.ctx.createOscillator();
+      hOsc.type = 'triangle';
+      hOsc.frequency.setValueAtTime(profile.bodyFreq * 0.86, now + d);
+      hOsc.frequency.exponentialRampToValueAtTime(98, now + d + 0.05);
+      const hG = this.ctx.createGain();
+      hG.gain.setValueAtTime(0.001, now + d);
+      hG.gain.linearRampToValueAtTime(bodyPeak * 0.68, now + d + 0.005);
+      hG.gain.exponentialRampToValueAtTime(0.001, now + d + 0.055);
+      hOsc.connect(hG);
+      hG.connect(bus);
+      hOsc.start(now + d);
+      hOsc.stop(now + d + 0.065);
+    }
+  }
+
+  /** Periodic emergency siren pulse while an ambulance, police car, or fire truck is actively moving. */
+  public tickMovingSiren(kind: 'police_car' | 'fire_truck' | 'ambulance', clockSec: number, urgent = false): void {
+    const profile = resolveVehicleMovementSound(kind, kind === 'fire_truck' ? 'truck' : 'sedan');
+    const baseInt = profile.sirenIntervalSec ?? 1.1;
+    const minInterval = urgent ? baseInt * 0.72 : baseInt * 1.15;
+    const lastAt = this.lastMovingSirenAt.get(kind) ?? -99;
+    if (clockSec - lastAt < minInterval) return;
+    this.lastMovingSirenAt.set(kind, clockSec);
+    this.playSirenPulse(kind, urgent ? 1.0 : 0.72);
   }
 
   public setHorn(on: boolean): void {
@@ -2636,29 +2958,83 @@ export class StudioAudioEngine {
     osc.stop(now + 0.065);
   }
 
-  /** Alternating kids-safe emergency siren pulse for police car, fire truck, and ambulance. */
-  public playSirenPulse(kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car'): void {
+  /** Alternating kids-safe emergency siren pulse with distinct patterns for ambulance (hi-lo), police (yelp), and fire truck (horn/wail). */
+  public playSirenPulse(kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car', intensity = 1): void {
     if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
-    if (this.playSfxFromFolders(['kendaraan/sirene'], { gain: 0.68, rateMin: 0.96, rateMax: 1.04, echoMix: 0.14 })) {
+    if (this.playSfxFromFolders(['kendaraan/sirene'], { gain: 0.68 * intensity, rateMin: 0.96, rateMax: 1.04, echoMix: 0.14 })) {
       return;
     }
+    const profile = resolveVehicleMovementSound(kind, kind === 'fire_truck' ? 'truck' : 'sedan');
     const now = this.ctx.currentTime;
+    const bus = this.sfxGainNode ?? this.masterGain;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    osc.type = kind === 'fire_truck' ? 'triangle' : 'sine';
-    const lo = kind === 'fire_truck' ? 520 : kind === 'ambulance' ? 590 : 660;
-    const hi = kind === 'fire_truck' ? 760 : kind === 'ambulance' ? 840 : 940;
-    osc.frequency.setValueAtTime(lo, now);
-    osc.frequency.linearRampToValueAtTime(hi, now + 0.18);
-    osc.frequency.linearRampToValueAtTime(lo, now + 0.36);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.055 * this.sfxVol * this.getDuckFactor(), now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.4);
+    const lo = profile.sirenLoHz ?? 620;
+    const hi = profile.sirenHiHz ?? 880;
+    const peak = 0.065 * intensity * this.sfxVol * this.getDuckFactor();
+
+    if (profile.sirenStyle === 'hilo') {
+      // Classic 2-tone ambulance hi-lo ("NEE-NAW / WI-WO")
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hi, now);
+      osc.frequency.setValueAtTime(lo, now + 0.28);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.03);
+      gain.gain.setValueAtTime(peak, now + 0.52);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+      osc.connect(gain);
+      gain.connect(bus);
+      this.sendEcho(gain, 0.18);
+      osc.start(now);
+      osc.stop(now + 0.65);
+    } else if (profile.sirenStyle === 'yelp') {
+      // Fast sweeping police yelp ("WEE-OO-WEE-OO")
+      osc.type = 'sawtooth';
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 1850;
+      osc.frequency.setValueAtTime(lo, now);
+      osc.frequency.linearRampToValueAtTime(hi, now + 0.14);
+      osc.frequency.linearRampToValueAtTime(lo, now + 0.28);
+      osc.frequency.linearRampToValueAtTime(hi, now + 0.42);
+      osc.frequency.linearRampToValueAtTime(lo, now + 0.56);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak * 0.78, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      osc.connect(filt);
+      filt.connect(gain);
+      gain.connect(bus);
+      this.sendEcho(gain, 0.16);
+      osc.start(now);
+      osc.stop(now + 0.62);
+    } else {
+      // Deep resonant fire truck horn/wail
+      osc.type = 'triangle';
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = 'sawtooth';
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 1280;
+      osc.frequency.setValueAtTime(lo, now);
+      osc.frequency.linearRampToValueAtTime(hi, now + 0.34);
+      osc.frequency.linearRampToValueAtTime(lo, now + 0.7);
+      osc2.frequency.setValueAtTime(lo * 0.5, now);
+      osc2.frequency.linearRampToValueAtTime(hi * 0.5, now + 0.34);
+      osc2.frequency.linearRampToValueAtTime(lo * 0.5, now + 0.7);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak * 0.9, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.74);
+      osc.connect(filt);
+      osc2.connect(filt);
+      filt.connect(gain);
+      gain.connect(bus);
+      this.sendEcho(gain, 0.22);
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 0.78);
+      osc2.stop(now + 0.78);
+    }
   }
 
   /** Pressurized water hose whoosh while a fire truck extinguishes flames. */
@@ -2897,6 +3273,7 @@ export class StudioAudioEngine {
 }
 
 export interface EngineAudioCandidate {
+  assetId?: string;
   soundClass: EngineSoundClass;
   speedAbs: number;
   maxSpeed: number;
@@ -2905,6 +3282,7 @@ export interface EngineAudioCandidate {
 
 export interface ActiveEngineDecision {
   active: boolean;
+  assetId?: string;
   soundClass: EngineSoundClass;
   speedAbs: number;
   maxSpeed: number;
@@ -3008,6 +3386,7 @@ export function resolveActiveEngineAudio(input: {
     if (input.paused) {
       return {
         active: false,
+        assetId: input.spellingRunner.assetId,
         soundClass: input.spellingRunner.soundClass,
         speedAbs: 0,
         maxSpeed: Math.max(5, input.spellingRunner.maxSpeed),
@@ -3015,6 +3394,7 @@ export function resolveActiveEngineAudio(input: {
     }
     return {
       active: !input.spellingRunner.isCharacter,
+      assetId: input.spellingRunner.assetId,
       soundClass: input.spellingRunner.soundClass,
       speedAbs: Math.max(0.6, input.spellingRunner.speedAbs),
       maxSpeed: Math.max(5, input.spellingRunner.maxSpeed),
@@ -3024,6 +3404,7 @@ export function resolveActiveEngineAudio(input: {
     const moving = (input.rescueActIndex ?? 0) > 0;
     return {
       active: true,
+      assetId: 'cargo_truck',
       soundClass: 'truck',
       speedAbs: moving ? 8.5 : 1.5,
       maxSpeed: 18,
@@ -3039,6 +3420,7 @@ export function resolveActiveEngineAudio(input: {
     if (!best.isCharacter) {
       return {
         active: true,
+        assetId: best.assetId,
         soundClass: best.soundClass,
         speedAbs: Math.max(0.6, best.speedAbs),
         maxSpeed: Math.max(5, best.maxSpeed),
@@ -3048,6 +3430,7 @@ export function resolveActiveEngineAudio(input: {
   if (input.manualVehicle && !input.manualVehicle.isCharacter) {
     return {
       active: true,
+      assetId: input.manualVehicle.assetId,
       soundClass: input.manualVehicle.soundClass,
       speedAbs: input.manualVehicle.speedAbs,
       maxSpeed: Math.max(5, input.manualVehicle.maxSpeed),

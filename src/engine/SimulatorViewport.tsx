@@ -5164,6 +5164,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (meta.interaction === 'animal' && rig.limbs.length > 0) {
             const ds = dynMap.get(meta.id);
             const speedNow = Math.abs(ds?.speed ?? 0);
+            if (cur.mode === 'play' && !cur.runSettings.paused && speedNow > 0.35) {
+              cur.audioEngine.tickMovementStep(meta.assetId, speedNow, Math.max(4, meta.maxSpeed || 10), clockElapsed);
+            }
             const am = computeAnimalMotion({
               assetId: meta.assetId,
               speed: speedNow,
@@ -6338,11 +6341,24 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 runnerDyn.speed = liveSpellSpeed;
               }
               spellingEngineCandidate = {
+                assetId: runner.meta.assetId,
                 soundClass: runner.meta.soundClass ?? 'truck',
                 speedAbs: liveSpellSpeed,
                 maxSpeed: Math.max(5, runner.meta.maxSpeed || 18),
-                isCharacter: runner.meta.interaction === 'character',
+                isCharacter: runner.meta.interaction === 'character' || runner.meta.interaction === 'animal',
               };
+              if (
+                (runner.meta.interaction === 'character' || runner.meta.interaction === 'animal') &&
+                !cur.runSettings.paused &&
+                tl.phase !== 'celebrating'
+              ) {
+                cur.audioEngine.tickMovementStep(
+                  runner.meta.assetId,
+                  liveSpellSpeed,
+                  Math.max(5, runner.meta.maxSpeed || 10),
+                  clockElapsed,
+                );
+              }
               if (tl.phase !== 'celebrating' && !cur.runSettings.paused) {
                 const spellWheelR = resolveVehicleProfile(runner.meta.assetId).wheelRadius;
                 runner.rig.wheels.forEach((w) => { w.rotation.x -= (spellingLayout!.speedMs * dt) / spellWheelR; });
@@ -6576,11 +6592,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             });
             if (activeSpd > 0.1) {
               autoRunEngineMovers.push({
+                assetId: runner.meta.assetId,
                 soundClass: runner.meta.soundClass ?? 'sedan',
                 speedAbs: activeSpd,
                 maxSpeed: Math.max(5, runner.meta.maxSpeed || cruiseSpeed),
-                isCharacter: runner.meta.interaction === 'character',
+                isCharacter: runner.meta.interaction === 'character' || runner.meta.interaction === 'animal',
               });
+              if (runner.meta.interaction === 'character' && cur.mode === 'play' && !cur.runSettings.paused) {
+                cur.audioEngine.tickMovementStep(
+                  runner.meta.assetId,
+                  activeSpd,
+                  Math.max(5, runner.meta.maxSpeed || 12),
+                  clockElapsed,
+                );
+              }
             }
             if (runElev.isAirborne) {
               const am = computeAircraftMotion({
@@ -6864,11 +6889,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
             if (activeSpd > 0.1) {
               autoRunEngineMovers.push({
+                assetId: entry.meta.assetId,
                 soundClass: entry.meta.soundClass ?? 'sedan',
                 speedAbs: activeSpd,
                 maxSpeed: Math.max(5, entry.meta.maxSpeed || 20),
-                isCharacter: entry.meta.interaction === 'character',
+                isCharacter: entry.meta.interaction === 'character' || entry.meta.interaction === 'animal',
               });
+              if (entry.meta.interaction === 'character' && cur.mode === 'play' && !cur.runSettings.paused) {
+                cur.audioEngine.tickMovementStep(
+                  entry.meta.assetId,
+                  activeSpd,
+                  Math.max(5, entry.meta.maxSpeed || 12),
+                  clockElapsed,
+                );
+              }
             }
           });
 
@@ -10324,11 +10358,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
             // Audio sync candidate for manual driving (unified arbiter applies engine audio after all modes update)
             manualEngineCandidate = {
+              assetId: activeEntry.meta.assetId,
               soundClass: activeEntry.meta.soundClass ?? 'sedan',
               speedAbs: Math.abs(nextState.speed),
               maxSpeed: activeEntry.meta.maxSpeed,
-              isCharacter,
+              isCharacter: isCharacter || activeEntry.meta.interaction === 'animal',
             };
+            if ((isCharacter || activeEntry.meta.interaction === 'animal') && Math.abs(nextState.speed) > 0.35) {
+              cur.audioEngine.tickMovementStep(
+                activeEntry.meta.assetId,
+                Math.abs(nextState.speed),
+                Math.max(4, activeEntry.meta.maxSpeed || 10),
+                clockElapsed,
+              );
+            }
             cur.audioEngine.tickTurnSignal(cur.turnSignal !== 'none', clockElapsed);
             if (cur.hornPressed) cur.audioEngine.setHorn(true);
 
@@ -10696,6 +10739,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             if (dsT) {
               dsT.position = { ...nextT.position };
               dsT.rotationY = nextT.rotationY;
+            }
+            if (cur.mode === 'play' && !cur.runSettings.paused && dsP && Math.abs(dsP.speed) > 0.8) {
+              cur.audioEngine.playTrailerRattle(tEntry.meta.assetId, Math.abs(dsP.speed));
             }
           });
 
@@ -12318,9 +12364,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             entry.rig.sirenBlueMeshes?.forEach((m) => {
               (m.material as THREE.MeshStandardMaterial).emissiveIntensity = sir.blueIntensity;
             });
-            if (anyCrisis && cur.mode === 'play' && clockElapsed - sirenTickAt > 1.35) {
-              sirenTickAt = clockElapsed;
-              cur.audioEngine.playSirenPulse(erole);
+            const dsEmergency = dynMap.get(vid);
+            const isEmergencyMoving = Math.abs(dsEmergency?.speed ?? 0) > 1.2;
+            if (cur.mode === 'play' && !cur.runSettings.paused && (anyCrisis || isEmergencyMoving)) {
+              cur.audioEngine.tickMovingSiren(erole, clockElapsed, anyCrisis);
             }
           }
 
@@ -13154,7 +13201,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           autoRunMovers: autoRunEngineMovers,
           manualVehicle: manualEngineCandidate,
         });
-        cur.audioEngine.setEngineClass(engDecision.soundClass);
+        cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);
         cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed);
 
         // #33 Birthday Mode (Giant 3-tier cake + live 3D name plaque + bobbing balloons)
