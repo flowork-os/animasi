@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  BarChart3,
   Copy,
+  Download,
   Image as ImageIcon,
   Megaphone,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
+  Shield,
   Shuffle,
   Trash2,
   Type,
@@ -21,12 +26,30 @@ import {
   countTotalAdInstances,
   createDefaultAdItem,
   evaluateMediaFit,
+  exportAdCampaignsJson,
+  importAdCampaignsJson,
   type AdBillboardItem,
   type AdBillboardsConfig,
   type AdFrameStyle,
   type AdMediaFit,
   type AdSpreadPattern,
 } from '../sim/adBillboards.ts';
+import {
+  AD_MODE_ORDER,
+  AD_MODE_POLICY_TABLE,
+  MRC_MIN_SCREEN_COVERAGE,
+  MRC_MIN_VIEWABLE_SEC,
+  type AdModeKey,
+  type AdValidationReport,
+  type AdVideoFormat,
+} from '../sim/adPlatform.ts';
+import {
+  clearProofOfPlayEntries,
+  exportProofOfPlayCsv,
+  loadProofOfPlayEntries,
+  summarizeProofOfPlay,
+  type ProofOfPlayEntry,
+} from '../sim/adProofOfPlay.ts';
 import { deleteAdMediaBlob, resolveAdMediaUrl, saveAdMediaBlob } from '../engine/adMediaStore.ts';
 
 function readMediaDimensions(file: File, kind: 'image' | 'video'): Promise<{ width?: number; height?: number }> {
@@ -58,6 +81,7 @@ function readMediaDimensions(file: File, kind: 'image' | 'video'): Promise<{ wid
 interface AdBillboardsModalProps {
   open: boolean;
   config: AdBillboardsConfig;
+  validationReport?: AdValidationReport | null;
   onChange: (next: AdBillboardsConfig) => void;
   onResetFallen: () => void;
   onClose: () => void;
@@ -143,9 +167,31 @@ function AdPreviewBox({ item }: { item: AdBillboardItem }) {
   );
 }
 
+type ModalTab = 'ads' | 'policy' | 'proof';
+
+const MODE_SHORT_LABEL: Record<AdModeKey, string> = {
+  colors: 'Warna',
+  spell: 'Eja',
+  az: 'A→Z',
+  shapes: 'Shape',
+  quiz: 'Quiz',
+  manual: 'Manual',
+};
+
+function triggerTextDownload(filename: string, content: string, mime: string): void {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function AdBillboardsModal({
   open,
   config,
+  validationReport,
   onChange,
   onResetFallen,
   onClose,
@@ -154,8 +200,17 @@ export function AdBillboardsModal({
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
+  const importJsonRef = useRef<HTMLInputElement | null>(null);
   const replaceTargetRef = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState<ModalTab>('ads');
+  const [proofEntries, setProofEntries] = useState<Record<string, ProofOfPlayEntry>>({});
+
+  useEffect(() => {
+    if (open && activeTab === 'proof') {
+      setProofEntries(loadProofOfPlayEntries());
+    }
+  }, [open, activeTab]);
 
   if (!open) return null;
 
@@ -305,19 +360,246 @@ export function AdBillboardsModal({
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                Bebas area branding neon floworkos.com &amp; FLOW KIDS TV · Eja Kata: tiap huruf kanan→kiri · A→Z &amp; Shape: tiap ke-5 di bawah billboard · Warna: samping tiap terowongan · Find It!: 1 ya, 2–3 tidak (loop)
+                Bebas area floworkos.com &amp; FLOW KIDS TV · Semua iklan dirotasi bergiliran · Find It!: min target 36m, min billboard 78m, maks 12 plang (1 ya, 2–3 tidak loop)
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup Reklame"
-            className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-700/60 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-md bg-slate-950/80 border border-slate-700/60 p-0.5 text-[11px]">
+              {(
+                [
+                  ['ads', 'Reklame'],
+                  ['policy', 'Policy & Peta'],
+                  ['proof', 'Proof of Play'],
+                ] as Array<[ModalTab, string]>
+              ).map(([tabKey, tabLabel]) => (
+                <button
+                  key={tabKey}
+                  type="button"
+                  onClick={() => setActiveTab(tabKey)}
+                  className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
+                    activeTab === tabKey
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {tabLabel}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup Reklame"
+              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-700/60 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
+
+        {activeTab === 'policy' && (
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-900/75 border border-slate-700/60">
+              <div>
+                <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-emerald-400" />
+                  Proteksi Sponsor Mode Edukasi
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Billboard tetap berdiri utuh (hanya goyang ringan) saat tersenggol di semua mode edukasi agar logo sponsor tetap terbaca.
+                </div>
+              </div>
+              <label className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-xs font-semibold text-emerald-200 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={config.protectInEdu !== false}
+                  onChange={(e) => onChange({ ...config, protectInEdu: e.target.checked })}
+                  className="accent-emerald-400"
+                />
+                <span>{config.protectInEdu !== false ? 'Aktif' : 'Nonaktif'}</span>
+              </label>
+            </div>
+
+            <div className="p-3 rounded-lg bg-slate-900/75 border border-slate-700/60 space-y-2">
+              <div className="text-xs font-bold text-slate-100">
+                Status Validator Peta Aktif
+              </div>
+              {validationReport ? (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span
+                      className={`px-2 py-0.5 rounded font-bold border ${
+                        validationReport.ok
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
+                          : 'bg-amber-500/15 text-amber-200 border-amber-400/40'
+                      }`}
+                    >
+                      {validationReport.ok ? 'VALID & BEBAS BRANDING' : `${validationReport.issues.length} PERINGATAN`}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono-num">
+                      Mode: {AD_MODE_POLICY_TABLE[validationReport.mode].label}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-300 font-mono-num">
+                      Slot: {validationReport.placedCount}/{validationReport.maxAllowed}
+                    </span>
+                    {validationReport.minObservedSpacingM !== null && (
+                      <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300 font-mono-num">
+                        Jarak Min: {validationReport.minObservedSpacingM}m
+                      </span>
+                    )}
+                  </div>
+                  {validationReport.issues.length > 0 && (
+                    <ul className="space-y-1 text-[11px] text-amber-200 list-disc pl-5">
+                      {validationReport.issues.slice(0, 6).map((iss, idx) => (
+                        <li key={`${iss.instanceId}_${idx}`}>{iss.message}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                <div className="text-[11px] text-slate-400">
+                  Menunggu laporan validasi dari peta 3D aktif.
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-slate-700/60 overflow-hidden">
+              <div className="px-3 py-2 bg-slate-900/90 border-b border-slate-700/60 text-xs font-bold text-slate-100">
+                Tabel Aturan Tunggal (Single Source of Truth)
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-slate-950/70 text-slate-400">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">Mode</th>
+                      <th className="px-3 py-2 font-semibold">Aturan Penempatan</th>
+                      <th className="px-3 py-2 font-semibold">Maks Slot</th>
+                      <th className="px-3 py-2 font-semibold">Proteksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {AD_MODE_ORDER.map((mk) => {
+                      const pol = AD_MODE_POLICY_TABLE[mk];
+                      return (
+                        <tr key={mk} className="bg-slate-900/40">
+                          <td className="px-3 py-2 font-bold text-amber-300 whitespace-nowrap">{pol.label}</td>
+                          <td className="px-3 py-2 text-slate-300">{pol.description}</td>
+                          <td className="px-3 py-2 font-mono-num text-slate-200 whitespace-nowrap">{pol.maxBillboards}</td>
+                          <td className="px-3 py-2 whitespace-nowrap">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                pol.protectByDefault
+                                  ? 'bg-emerald-500/15 text-emerald-300'
+                                  : 'bg-slate-800 text-slate-400'
+                              }`}
+                            >
+                              {pol.protectByDefault ? 'Tegak' : 'Bisa Jatuh'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'proof' && (() => {
+          const rows = summarizeProofOfPlay(proofEntries);
+          const totalImp = rows.reduce((s, r) => s + r.totalImpressions, 0);
+          const totalSec = rows.reduce((s, r) => s + r.totalViewableSec, 0);
+          return (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-900/75 border border-slate-700/60">
+                <div>
+                  <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                    <BarChart3 className="w-4 h-4 text-sky-400" />
+                    Laporan Tayang IAB / MRC (Proof of Play)
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    Dihitung sah jika ≥ {Math.round(MRC_MIN_SCREEN_COVERAGE * 100)}% bidang iklan masuk layar selama minimal {MRC_MIN_VIEWABLE_SEC.toFixed(1)} detik terus-menerus.
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={Object.keys(proofEntries).length === 0}
+                    onClick={() => {
+                      const csv = exportProofOfPlayCsv(proofEntries);
+                      triggerTextDownload('proof-of-play-reklame.csv', csv, 'text/csv;charset=utf-8');
+                      onNotify?.('Laporan Proof of Play (CSV) diunduh.');
+                    }}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-sky-500/20 hover:bg-sky-500/30 disabled:opacity-40 border border-sky-400/40 text-sky-200 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Ekspor CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearProofOfPlayEntries();
+                      setProofEntries({});
+                      onNotify?.('Data Proof of Play direset.');
+                    }}
+                    className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-slate-300 cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-700/50">
+                  <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Impresi Sah</div>
+                  <div className="text-xl font-black font-mono-num text-amber-300 mt-0.5">{totalImp}</div>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-700/50">
+                  <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Durasi Tayang</div>
+                  <div className="text-xl font-black font-mono-num text-emerald-300 mt-0.5">{totalSec.toFixed(1)} dtk</div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-slate-700/60 overflow-hidden">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-slate-950/70 text-slate-400">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">Kampanye / Iklan</th>
+                      <th className="px-3 py-2 font-semibold">Impresi Sah</th>
+                      <th className="px-3 py-2 font-semibold">Durasi</th>
+                      <th className="px-3 py-2 font-semibold">Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {rows.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
+                          Belum ada tayangan tercatat. Putar simulasi 3D saat billboard terlihat di kamera.
+                        </td>
+                      </tr>
+                    ) : (
+                      rows.map((r) => (
+                        <tr key={r.campaignId} className="bg-slate-900/40">
+                          <td className="px-3 py-2 font-semibold text-slate-100">{r.label}</td>
+                          <td className="px-3 py-2 font-mono-num text-amber-300 font-bold">{r.totalImpressions}</td>
+                          <td className="px-3 py-2 font-mono-num text-emerald-300">{r.totalViewableSec.toFixed(1)} dtk</td>
+                          <td className="px-3 py-2 text-slate-400">
+                            {r.modes.map((m) => MODE_SHORT_LABEL[m]).join(', ')}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
+
+        {activeTab === 'ads' && (
+        <>
 
         {/* Global Controls */}
         <div className="px-4 py-3 border-b border-slate-700/50 bg-slate-900/40 flex flex-wrap items-center gap-2">
@@ -354,6 +636,47 @@ export function AdBillboardsModal({
               </button>
             ))}
           </div>
+
+          <div
+            className="flex items-center rounded-md border border-rose-500/40 bg-slate-900/80 p-0.5 text-[11px]"
+            title="Auto: ikut rasio rekaman. 9:16 Shorts mengubah iklan menjadi Gerbang Tengah (bisa dilewati) + Banner Aspal!"
+          >
+            {(
+              [
+                ['auto', 'Auto'],
+                ['16:9', '16:9 Panjang'],
+                ['9:16', '9:16 Shorts'],
+              ] as Array<[AdVideoFormat, string]>
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => onChange({ ...config, videoFormat: val })}
+                className={`px-2 py-1 rounded font-semibold transition-colors cursor-pointer ${
+                  (config.videoFormat ?? 'auto') === val
+                    ? val === '9:16'
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-sky-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <label
+            title="Tampilkan batas aman tombol Like/Komentar & caption di bingkai 9:16 saat preview (tidak ikut terekam)"
+            className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-rose-500/10 border border-rose-400/35 text-[11px] font-medium text-rose-200 cursor-pointer select-none"
+          >
+            <input
+              type="checkbox"
+              checked={config.showShortsSafeZone !== false}
+              onChange={(e) => onChange({ ...config, showShortsSafeZone: e.target.checked })}
+              className="accent-rose-500"
+            />
+            <span>Safe Zone</span>
+          </label>
 
           {config.pattern !== 'wash_only' && (
             <label
@@ -485,7 +808,49 @@ export function AdBillboardsModal({
               void handleReplaceMedia(f);
             }}
           />
-          {busy && <span className="text-[11px] text-amber-300 ml-auto">Menyimpan file...</span>}
+          <input
+            ref={importJsonRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              f.text().then((txt) => {
+                const parsed = importAdCampaignsJson(txt);
+                if (!parsed) {
+                  onNotify?.('File JSON kampanye tidak valid.');
+                  return;
+                }
+                onChange(parsed);
+                onNotify?.(`Kampanye diimpor (${parsed.items.length} iklan).`);
+              });
+            }}
+          />
+          <div className="flex items-center gap-1.5 ml-auto">
+            {busy && <span className="text-[11px] text-amber-300 mr-1">Menyimpan file...</span>}
+            <button
+              type="button"
+              onClick={() => {
+                const json = exportAdCampaignsJson(config);
+                triggerTextDownload('kampanye-reklame.json', json, 'application/json');
+                onNotify?.('Konfigurasi kampanye (JSON) diekspor.');
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-slate-200 cursor-pointer"
+            >
+              <Download className="w-3 h-3" />
+              <span>Ekspor JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => importJsonRef.current?.click()}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-slate-200 cursor-pointer"
+            >
+              <Upload className="w-3 h-3" />
+              <span>Impor JSON</span>
+            </button>
+          </div>
         </div>
 
         {/* Recommended Image & Video Size Guide */}
@@ -746,11 +1111,89 @@ export function AdBillboardsModal({
                       </select>
                     </label>
                   </div>
+                  {/* Commercial Campaign Controls: Active/Pause, Protected Slot, Schedule & Mode Targeting */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-800/80 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => updateItem(item.id, { paused: !item.paused })}
+                      className={`flex items-center gap-1 px-2 py-0.5 rounded border font-semibold cursor-pointer ${
+                        item.paused
+                          ? 'bg-slate-800 border-slate-600/60 text-slate-400'
+                          : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                      }`}
+                    >
+                      {item.paused ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                      <span>{item.paused ? 'Pause' : 'Tayang'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => updateItem(item.id, { protectedSlot: !item.protectedSlot })}
+                      title="Jika aktif, reklame selalu berdiri utuh (hanya goyang ringan) di semua mode"
+                      className={`flex items-center gap-1 px-2 py-0.5 rounded border font-semibold cursor-pointer ${
+                        item.protectedSlot
+                          ? 'bg-sky-500/20 border-sky-400/45 text-sky-200'
+                          : 'bg-slate-950/70 border-slate-700/60 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Shield className="w-3 h-3" />
+                      <span>{item.protectedSlot ? 'Kebal Sponsor' : 'Bisa Jatuh'}</span>
+                    </button>
+
+                    <label className="flex items-center gap-1 text-slate-400">
+                      <span>Mulai</span>
+                      <input
+                        type="date"
+                        value={item.startAt ?? ''}
+                        onChange={(e) => updateItem(item.id, { startAt: e.target.value || undefined })}
+                        className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700/70 text-slate-200 font-mono-num"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1 text-slate-400">
+                      <span>Sampai</span>
+                      <input
+                        type="date"
+                        value={item.endAt ?? ''}
+                        onChange={(e) => updateItem(item.id, { endAt: e.target.value || undefined })}
+                        className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700/70 text-slate-200 font-mono-num"
+                      />
+                    </label>
+
+                    <div className="flex flex-wrap items-center gap-1 ml-auto">
+                      {AD_MODE_ORDER.map((mk) => {
+                        const selected = Boolean(item.targetModes?.includes(mk));
+                        const allModes = !item.targetModes || item.targetModes.length === 0;
+                        return (
+                          <button
+                            key={mk}
+                            type="button"
+                            onClick={() => {
+                              const cur = new Set(item.targetModes ?? []);
+                              if (cur.has(mk)) cur.delete(mk);
+                              else cur.add(mk);
+                              const next = Array.from(cur);
+                              updateItem(item.id, { targetModes: next.length > 0 ? next : undefined });
+                            }}
+                            title={allModes ? 'Kosong = tampil di semua mode' : 'Klik untuk filter mode tayang'}
+                            className={`px-1.5 py-0.5 rounded font-semibold cursor-pointer ${
+                              selected
+                                ? 'bg-amber-500/30 text-amber-200 border border-amber-400/50'
+                                : 'bg-slate-950/60 text-slate-500 border border-slate-800 hover:text-slate-300'
+                            }`}
+                          >
+                            {MODE_SHORT_LABEL[mk]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             ))
           )}
         </div>
+        </>
+        )}
 
         {/* Footer */}
         <div className="px-4 py-2.5 border-t border-slate-700/60 bg-slate-900/70 flex items-center justify-between text-[11px] text-slate-400">

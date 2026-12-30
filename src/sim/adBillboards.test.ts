@@ -145,7 +145,7 @@ test('branding exclusion zones block billboards near floworkos.com and FLOW KIDS
     focalTargets: [],
     brandingZones,
     orderedTargets: [
-      { id: 'inside', x: 0, z: -20, headingRotY: 0 }, // inside branding sanctuary -> skipped
+      { id: 'inside', x: 0, z: -20, headingRotY: 0 }, // both sides inside branding sanctuary -> skipped
       { id: 'far1', x: -120, z: 80, headingRotY: 0 },
       { id: 'far2', x: 120, z: 80, headingRotY: 0 },
     ],
@@ -202,7 +202,7 @@ test('Eja Kata (spell) places a billboard at EVERY letter alternating Right then
   }
 });
 
-test('A→Z (az) and Shape (shapes) place a billboard at every 5th object directly behind/under it', () => {
+test('A→Z (az) and Shape (shapes) copy Mode Warna side-by-side placement on every 5th object', () => {
   const cfgDefault = normalizeAdBillboardsConfig({
     ...DEFAULT_AD_BILLBOARDS_CONFIG,
     enabled: true,
@@ -224,12 +224,13 @@ test('A→Z (az) and Shape (shapes) place a billboard at every 5th object direct
     focalTargets: [],
     orderedTargets: azTargets,
   });
-  // Indices 4 (E), 9 (J), 14 (O), 19 (T), 24 (Y) => 5 billboards
+  // Indices 4 (E), 9 (J), 14 (O), 19 (T), 24 (Y) => 5 grounded side billboards beside each block
   assert.equal(azPlacements.length, 5);
   for (const [k, targetIdx] of [4, 9, 14, 19, 24].entries()) {
     assert.ok(azPlacements[k].instanceId.startsWith(`edu_az_${targetIdx}__`));
+    assert.ok(!azPlacements[k].overhead, 'Must use Mode Warna grounded side billboard (not overhead gantry)');
     const dist = Math.hypot(azPlacements[k].x - azTargets[targetIdx].x, azPlacements[k].z - azTargets[targetIdx].z);
-    assert.ok(dist <= 4.5, `A→Z #${targetIdx + 1} billboard should frame target directly, got ${dist.toFixed(1)}m`);
+    assert.ok(dist >= 9 && dist <= 20, `A→Z #${targetIdx + 1} side billboard dist=${dist.toFixed(2)}m`);
   }
 
   const shapeTargets = Array.from({ length: 12 }, (_, i) => ({
@@ -245,10 +246,16 @@ test('A→Z (az) and Shape (shapes) place a billboard at every 5th object direct
     focalTargets: [],
     orderedTargets: shapeTargets,
   });
-  // Indices 4, 9 => 2 billboards
+  // Indices 4, 9 => 2 grounded side billboards beside each shape
   assert.equal(shapePlacements.length, 2);
   assert.ok(shapePlacements[0].instanceId.startsWith('edu_shapes_4__'));
   assert.ok(shapePlacements[1].instanceId.startsWith('edu_shapes_9__'));
+  assert.ok(!shapePlacements[0].overhead);
+  assert.ok(!shapePlacements[1].overhead);
+  const s0Dist = Math.hypot(shapePlacements[0].x - shapeTargets[4].x, shapePlacements[0].z - shapeTargets[4].z);
+  const s1Dist = Math.hypot(shapePlacements[1].x - shapeTargets[9].x, shapePlacements[1].z - shapeTargets[9].z);
+  assert.ok(s0Dist >= 9 && s0Dist <= 20, `Shape #5 side billboard dist=${s0Dist.toFixed(2)}m`);
+  assert.ok(s1Dist >= 9 && s1Dist <= 20, `Shape #10 side billboard dist=${s1Dist.toFixed(2)}m`);
 });
 
 test('Warna (colors) places a billboard beside EVERY tunnel without skipping close booths', () => {
@@ -279,7 +286,7 @@ test('Warna (colors) places a billboard beside EVERY tunnel without skipping clo
   }
 });
 
-test('Find It! (quiz) alternates strictly: 1st under billboard, 2nd & 3rd clear, 4th under billboard (i % 3 === 0)', () => {
+test('Find It! (quiz) alternates strictly (1 yes, 2 no) using Mode Warna side-by-side placement', () => {
   const cfgDefault = normalizeAdBillboardsConfig({
     ...DEFAULT_AD_BILLBOARDS_CONFIG,
     enabled: true,
@@ -300,12 +307,13 @@ test('Find It! (quiz) alternates strictly: 1st under billboard, 2nd & 3rd clear,
     focalTargets: [],
     orderedTargets: quizTargets,
   });
-  // Indices 0, 3, 6, 9 => 4 billboards
+  // Indices 0, 3, 6, 9 => 4 grounded side billboards beside each target
   assert.equal(placed.length, 4);
   for (const [k, targetIdx] of [0, 3, 6, 9].entries()) {
     assert.ok(placed[k].instanceId.startsWith(`edu_quiz_${targetIdx}__`));
+    assert.ok(!placed[k].overhead, 'Must use Mode Warna grounded side billboard (not overhead gantry)');
     const dist = Math.hypot(placed[k].x - quizTargets[targetIdx].x, placed[k].z - quizTargets[targetIdx].z);
-    assert.ok(dist <= 4.5, `Quiz #${targetIdx + 1} billboard should frame target directly, got ${dist.toFixed(1)}m`);
+    assert.ok(dist >= 9 && dist <= 20, `Quiz #${targetIdx + 1} side billboard dist=${dist.toFixed(2)}m`);
   }
 });
 

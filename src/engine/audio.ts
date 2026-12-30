@@ -1283,6 +1283,7 @@ export class StudioAudioEngine {
   }
 
   public playImpact(strength = 0.6): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const s = Math.max(0.25, Math.min(1, strength));
     const vol = s * this.sfxVol * this.getDuckFactor();
@@ -1448,6 +1449,7 @@ export class StudioAudioEngine {
   private lastLetterVoiceAt = 0;
 
   public playCrash(strength = 0.7): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     if (!shouldTriggerCooldown(this.lastCrashAt, now, 0.14)) return;
@@ -1488,7 +1490,7 @@ export class StudioAudioEngine {
     kind: VocalReactionKind | 'blast',
     opts?: { priority?: boolean; distanceScale?: number; seed?: number },
   ): void {
-    if (this.vocalReactionsSuppressed) return;
+    if (kind !== 'animal' && (this.vocalReactionsSuppressed || this.eduCleanAudioMode)) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
@@ -1696,6 +1698,7 @@ export class StudioAudioEngine {
 
   private ttsSuppressed = false;
   private vocalReactionsSuppressed = false;
+  private eduCleanAudioMode = false;
   private safeRecordNoTts = false;
   private ttsSpeakSeq = 0;
   private lastQuizPraiseAt = 0;
@@ -1718,6 +1721,14 @@ export class StudioAudioEngine {
   /** Mute scream/yelp/rage/groan/cheer vocal reactions so educational voice stays clean. */
   public setVocalReactionsSuppressed(suppressed: boolean): void {
     this.vocalReactionsSuppressed = suppressed;
+  }
+
+  /**
+   * Clean educational audio mode: strictly silences ALL war/battle/weapon/explosion/crash/impact/
+   * fire/siren SFX and human screams so viewers stay focused on spoken letters, words, shapes, colors & chimes.
+   */
+  public setEduCleanAudioMode(enabled: boolean): void {
+    this.eduCleanAudioMode = enabled;
   }
 
   /** Suppress all TTS announcements (e.g. during Mode Tempur) while keeping weapon & explosion SFX active. */
@@ -2533,6 +2544,7 @@ export class StudioAudioEngine {
 
   /** Thunderous multi-layer explosion boom (sub kick + blast crack + debris roar + echo) captured in recordings. */
   public playExplosion(strength = 0.9, opts?: { priority?: boolean; distanceScale?: number }): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const priority = Boolean(opts?.priority);
@@ -2608,6 +2620,7 @@ export class StudioAudioEngine {
 
   /** Subtle warm fire crackle tick for burning vehicles. */
   public playFireCrackle(): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.started || !this.ctx || !this.masterGain || this.muted) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
@@ -2625,6 +2638,7 @@ export class StudioAudioEngine {
 
   /** Alternating kids-safe emergency siren pulse for police car, fire truck, and ambulance. */
   public playSirenPulse(kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car'): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     if (this.playSfxFromFolders(['kendaraan/sirene'], { gain: 0.68, rateMin: 0.96, rateMax: 1.04, echoMix: 0.14 })) {
       return;
@@ -2695,6 +2709,7 @@ export class StudioAudioEngine {
     kind: WeaponAudioKind,
     opts?: { priority?: boolean; distanceScale?: number },
   ): void {
+    if (this.eduCleanAudioMode) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     if (kind === 'water_cannon') {
       this.playWaterSpray();

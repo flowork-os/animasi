@@ -350,6 +350,7 @@ import {
   DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
   computeAdBillboardPlacements,
   createAdBillboardSmash,
+  shouldProtectAdBillboard,
   stepAdBillboardSmash,
   type AdBillboardPlacement,
   type AdBillboardSmashState,
@@ -359,6 +360,22 @@ import {
   type EduStrategicContext,
   type WashStationTarget,
 } from '../sim/adBillboards.ts';
+import {
+  normalizeAdModeKey,
+  resolveEffectiveAdVideoFormat,
+  validateAdPlacements,
+  type AdEffectiveVideoFormat,
+  type AdModeKey,
+  type AdValidationReport,
+} from '../sim/adPlatform.ts';
+import {
+  computeProjectedCoverageRatio,
+  computeShortsNdcClipHalfX,
+  createProofOfPlayStore,
+  loadProofOfPlayEntries,
+  recordVisibilitySample,
+  saveProofOfPlayEntries,
+} from '../sim/adProofOfPlay.ts';
 import {
   createAdBillboardRig,
   type AdBillboardRig,
@@ -445,6 +462,8 @@ export interface SimulatorViewportProps {
   brandingSettings?: BrandingSettings;
   adBillboardsConfig?: AdBillboardsConfig;
   adBillboardsResetNonce?: number;
+  activeStudioSubMode?: string;
+  onAdValidationReport?: (report: AdValidationReport) => void;
   onGarageSort?: (colorKey: string, matched: boolean, phrase: string) => void;
   onCountingTick?: (count: number, word: string) => void;
   onPlaygroundEvent?: (kind: string, label: string, color: string) => void;
@@ -1663,9 +1682,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         rig: AdBillboardRig;
         placement: AdBillboardPlacement;
         smash: AdBillboardSmashState | null;
+        wobbleTimer: number;
       }
       const adBillboardEntries = new Map<string, AdBillboardEntry>();
       let lastAdBillboardSig = '';
+      let activeAdModeKey: AdModeKey = 'manual';
+      let activeAdVideoFormat: AdEffectiveVideoFormat = '16:9';
+      const proofStore = createProofOfPlayStore(loadProofOfPlayEntries());
+      let lastProofSampleAt = -1;
+      let lastProofSaveAt = 0;
+      let proofDirty = false;
+      const _proofCorner = new THREE.Vector3();
       const clearAdBillboards = () => {
         adBillboardEntries.forEach((entry) => {
           adBillboardsGroup.remove(entry.rig.group);
@@ -1676,6 +1703,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const resetAdBillboardPoses = () => {
         adBillboardEntries.forEach((entry) => {
           entry.smash = null;
+          entry.wobbleTimer = 0;
           entry.rig.group.position.set(entry.placement.x, entry.placement.y, entry.placement.z);
           entry.rig.group.rotation.set(0, entry.placement.rotationY, 0);
           entry.rig.group.visible = true;
@@ -1739,20 +1767,43 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           else if (o.assetId === 'shape_block') shapeCount += 1;
         }
 
-        const isSpellMode = Boolean(cur.spellingHud) || Boolean(cur.spelling?.active) || Boolean(activeSpellingLayout);
-        const isQuizMode = Boolean(cur.quizBanner);
-        const isColorMode = Boolean(cur.colorTunnelSettings?.active) || colorTunnelCount > 0;
+        const isSpellMode =
+          cur.activeStudioSubMode === 'spell' ||
+          Boolean(cur.spellingHud) ||
+          Boolean(cur.spelling?.active) ||
+          Boolean(activeSpellingLayout);
+        const isQuizMode = cur.activeStudioSubMode === 'quiz' || Boolean(cur.quizBanner);
+        const isColorMode =
+          cur.activeStudioSubMode === 'colors' || Boolean(cur.colorTunnelSettings?.active);
         const isCountingMode = Boolean(cur.countingDropActive);
-        const hasEduTargets = eduBlockCount >= 2 || isColorMode || isSpellMode || isQuizMode || isCountingMode;
+        const sub = cur.activeStudioSubMode;
 
         let modeTag = 'none';
         if (isSpellMode) modeTag = 'spell';
         else if (isQuizMode) modeTag = 'quiz';
         else if (isColorMode) modeTag = 'colors';
+        else if (sub === 'shapes') modeTag = 'shapes';
+        else if (sub === 'az') modeTag = 'az';
+        else if (sub === 'track' || sub === 'battle') modeTag = 'none';
         else if (isCountingMode) modeTag = 'count';
+        else if (colorTunnelCount > 0) modeTag = 'colors';
         else if (shapeCount >= 2 && shapeCount >= letterCount) modeTag = 'shapes';
         else if (letterCount >= 2) modeTag = 'az';
         else if (eduBlockCount >= 2) modeTag = 'edu_blocks';
+
+        const hasEduTargets =
+          modeTag === 'colors'
+            ? washStations.length > 0 || isColorMode
+            : modeTag === 'quiz'
+              ? cur.objects.some(
+                  (o) =>
+                    o.visible !== false &&
+                    (o.assetId === 'letter_block' ||
+                      o.assetId === 'number_block' ||
+                      o.assetId === 'shape_block' ||
+                      o.interaction === 'animal'),
+                )
+              : eduBlockCount >= 2 || isSpellMode || isCountingMode;
 
         let orderedTargets: EduOrderedTarget[] = [];
         if (modeTag === 'spell') {
@@ -1777,6 +1828,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         } else if (modeTag === 'az') {
           const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'letter_block');
           const picked: EduOrderedTarget[] = [];
+          const usedIds = new Set<string>();
           let curX = 0;
           let curZ = 0;
           for (const targetCh of ALPHABET_LETTERS) {
@@ -1790,14 +1842,26 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 Math.hypot(b.position.x - curX, b.position.z - curZ),
             );
             const chosen = matches[0];
+            usedIds.add(chosen.id);
             picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: targetCh });
             curX = chosen.position.x;
             curZ = chosen.position.z;
+          }
+          // Append remaining duplicate letter blocks in stable order so every 5th block on the map obeys the rule
+          const extras = blocks.filter((b) => !usedIds.has(b.id));
+          for (const extra of extras) {
+            picked.push({
+              id: extra.id,
+              x: extra.position.x,
+              z: extra.position.z,
+              label: normalizeAlphabetLetter(extra.decalText ?? extra.name) ?? extra.name,
+            });
           }
           orderedTargets = picked;
         } else if (modeTag === 'shapes') {
           const blocks = cur.objects.filter((o) => o.visible !== false && o.assetId === 'shape_block');
           const picked: EduOrderedTarget[] = [];
+          const usedIds = new Set<string>();
           let curX = 0;
           let curZ = 0;
           for (const def of SHAPE_DEFS) {
@@ -1811,14 +1875,32 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                 Math.hypot(b.position.x - curX, b.position.z - curZ),
             );
             const chosen = matches[0];
+            usedIds.add(chosen.id);
             picked.push({ id: chosen.id, x: chosen.position.x, z: chosen.position.z, label: def.labelEn });
             curX = chosen.position.x;
             curZ = chosen.position.z;
           }
+          // Append remaining duplicate shape blocks in stable order so every 5th shape on the map obeys the rule
+          const extras = blocks.filter((b) => !usedIds.has(b.id));
+          for (const extra of extras) {
+            picked.push({
+              id: extra.id,
+              x: extra.position.x,
+              z: extra.position.z,
+              label: extra.decalText ?? extra.name,
+            });
+          }
           orderedTargets = picked;
         } else if (modeTag === 'quiz') {
           orderedTargets = cur.objects
-            .filter((o) => o.visible !== false && isEduObj(o.assetId))
+            .filter(
+              (o) =>
+                o.visible !== false &&
+                (o.assetId === 'letter_block' ||
+                  o.assetId === 'number_block' ||
+                  o.assetId === 'shape_block' ||
+                  o.interaction === 'animal'),
+            )
             .slice()
             .sort((a, b) => {
               const angA = Math.atan2(a.position.z, a.position.x);
@@ -1861,9 +1943,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const syncAdBillboards = (force = false, activeSpellingLayout: SpellingLayout | null = null) => {
         const cur = propsRef.current;
         const cfg = cur.adBillboardsConfig;
+        const effFormat = resolveEffectiveAdVideoFormat(cfg?.videoFormat, cur.recordAspect);
         const { ctx: eduCtx, sig: eduSig } = buildEduStrategicContext(cur, activeSpellingLayout);
         const sig = cfg
-          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${eduSig}|${JSON.stringify(cfg)}`
+          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|${eduSig}|${JSON.stringify(cfg)}`
           : 'none';
         if (!force && sig === lastAdBillboardSig) return;
         lastAdBillboardSig = sig;
@@ -1899,13 +1982,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           },
           avoidPoints,
           eduCtx,
+          effFormat,
         );
+        activeAdModeKey = normalizeAdModeKey(eduCtx.active ? eduCtx.modeTag : 'manual');
+        activeAdVideoFormat = effFormat;
+        const report = validateAdPlacements(
+          placements,
+          cur.terrain.size,
+          eduCtx.brandingZones ?? [],
+          activeAdModeKey,
+          effFormat,
+        );
+        cur.onAdValidationReport?.(report);
         for (const pl of placements) {
-          const rig = createAdBillboardRig(pl.item, cfg.doubleSided);
+          const rig = createAdBillboardRig(
+            pl.item,
+            cfg.doubleSided,
+            pl.overhead === true,
+            pl.placementKind ?? 'side',
+            pl.decalW,
+            pl.decalD,
+          );
           rig.group.position.set(pl.x, pl.y, pl.z);
           rig.group.rotation.set(0, pl.rotationY, 0);
           adBillboardsGroup.add(rig.group);
-          adBillboardEntries.set(pl.instanceId, { rig, placement: pl, smash: null });
+          adBillboardEntries.set(pl.instanceId, { rig, placement: pl, smash: null, wobbleTimer: 0 });
         }
       };
 
@@ -5307,6 +5408,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         ) => {
           if (entry.smash) return;
           const cfg = cur.adBillboardsConfig;
+          // Protected Sponsor Slot: stay upright and wobble gently so commercial branding stays intact!
+          if (cfg && shouldProtectAdBillboard(entry.rig.item, cfg, activeAdModeKey)) {
+            entry.wobbleTimer = Math.max(entry.wobbleTimer, 0.55);
+            const center = new THREE.Vector3(
+              entry.placement.x,
+              entry.placement.y + entry.rig.collider.boardCenterY,
+              entry.placement.z,
+            );
+            spawnBurst(center, entry.placement.item.frameColor || '#fbbf24', 10);
+            return;
+          }
           const respawnDelay = cfg?.respawnOnHit ? Math.max(3, cfg.respawnDelaySec || 10) : null;
           entry.smash = createAdBillboardSmash(
             { x: entry.placement.x, y: entry.placement.y, z: entry.placement.z },
@@ -5449,7 +5561,18 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           adBillboardEntries.forEach((entry) => {
             if (entry.smash) return;
             if (!entry.rig.group.visible) return;
+            if (entry.placement.placementKind === 'road_decal') return;
             if (pos.y > entry.placement.y + entry.rig.collider.maxY + 0.3) return;
+            // Let vehicles drive cleanly underneath overhead edu arches to hit the target block inside
+            if (entry.placement.overhead) {
+              const dx = pos.x - entry.rig.group.position.x;
+              const dz = pos.z - entry.rig.group.position.z;
+              const cosR = Math.cos(entry.placement.rotationY);
+              const sinR = Math.sin(entry.placement.rotationY);
+              const localX = cosR * dx - sinR * dz;
+              const clearHalfGap = (entry.placement.poleHalfSpan ?? 4.0) - actorRadius * 0.7 - 0.55;
+              if (Math.abs(localX) < clearHalfGap) return;
+            }
             const hit = testObbCirclePush(
               pos,
               actorRadius,
@@ -5540,6 +5663,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
           adBillboardEntries.forEach((entry) => {
             if (entry.smash || !entry.rig.group.visible) return;
+            if (entry.placement.placementKind === 'road_decal') return;
             const hit = testObbCirclePush(
               origin,
               radius,
@@ -6250,46 +6374,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               const lrNext = spellingLetterRigs[nextIdx];
               if (lrNext && !lrNext.fly) {
                 const origin = runner.rig.root.position;
-                const yaw = runner.rig.root.rotation.y;
-                const fX = -Math.sin(yaw);
-                const fZ = -Math.cos(yaw);
-                const rX = Math.cos(yaw);
-                const rZ = -Math.sin(yaw);
-                const muzzlePos = new THREE.Vector3(
-                  origin.x + rX * 0.78 + fX * 2.15,
-                  origin.y + 2.14,
-                  origin.z + rZ * 0.78 + fZ * 2.15,
-                );
-                const targetPos = new THREE.Vector3(lrNext.x, lrNext.y + 1.85, lrNext.z);
-                const distToTarget = muzzlePos.distanceTo(targetPos);
-
-                // Fire rocket ~0.92s ahead (or when within ~16m) so rocket flies dramatically toward the letter block!
-                if (!spellingRocketFiredSet.has(nextIdx) && (tl.secToNextLetter <= 0.92 || distToTarget <= 15.5) && distToTarget >= 2.2) {
-                  spellingRocketFiredSet.add(nextIdx);
-                  const bazSpec = getWeaponForObject(runner.meta);
-                  const flightSec = Math.max(0.28, Math.min(0.62, tl.secToNextLetter - 0.34));
-                  const dir = targetPos.clone().sub(muzzlePos).normalize();
-                  const speed = Math.max(20, Math.min(62, distToTarget / flightSec));
-                  const vel = dir.multiplyScalar(speed);
-                  weaponFx.spawnProjectile(muzzlePos, vel, bazSpec, runner.meta.id, null);
-
-                  // Roaring launch SFX + front muzzle blast + authentic RPG rear backblast + recoil!
-                  cur.audioEngine.playWeaponFire(bazSpec.weaponId);
-                  robloxRecoilUntilMap.set(runner.meta.id, clockElapsed + 0.32);
-                  const backPos = new THREE.Vector3(
-                    origin.x + rX * 0.78 - fX * 1.45,
-                    origin.y + 2.08,
-                    origin.z + rZ * 0.78 - fZ * 1.45,
-                  );
-                  realisticVfx.emitFlame(muzzlePos, 1.2, 0.75);
-                  realisticVfx.emitSmoke(muzzlePos, '#e2e8f0', 4, 1.1, 0.52);
-                  realisticVfx.emitFlame(backPos, 1.05, 0.6);
-                  realisticVfx.emitSmoke(backPos, '#94a3b8', 6, 1.35, 0.64);
-                  cameraShake = Math.max(cameraShake, 0.3);
-                }
-
-                // Detonate & blast the letter block away BEFORE Roblox reaches/rams it (~0.35s early)!
-                if (spellingRocketFiredSet.has(nextIdx) && !spellingBlastedSet.has(nextIdx) && tl.secToNextLetter <= 0.36) {
+                // Friendly educational hit pop & voice (no war rocket/explosion SFX!)
+                if (!spellingBlastedSet.has(nextIdx) && tl.secToNextLetter <= 0.36) {
                   spellingBlastedSet.add(nextIdx);
                   const blastPt = new THREE.Vector3(lrNext.x, lrNext.y + 1.85, lrNext.z);
                   const awayDir = blastPt.clone().sub(origin).setY(0).normalize();
@@ -6303,12 +6389,9 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                     active: true,
                     hideAt: clockElapsed + 2.4,
                   };
-                  realisticVfx.emitExplosionPlume(blastPt);
-                  weaponFx.spawnWave(blastPt, 9.6, 0.55, '#ef4444');
-                  cur.audioEngine.playExplosion(0.68);
                   spawnBurst(blastPt, lrNext.color, 30);
                   cur.audioEngine.playLetterVoice(lrNext.letter, spellCfg.voiceLang);
-                  cameraShake = Math.max(cameraShake, 0.38);
+                  cameraShake = Math.max(cameraShake, 0.14);
                 }
               }
             }
@@ -6699,9 +6782,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
             if (isHeroCharacter(entry.meta)) {
               animateRobloxWalkPose(entry.rig, id, activeSpd, false, isNinjaAsset(entry.meta));
-              // Auto-fire weapon at any alphabet/number/shape block ahead on the RUN track so hero clears blocks stylishly!
+              const isEduModeRun =
+                Boolean(cur.quizBanner) ||
+                Boolean(cur.colorTunnelSettings?.active) ||
+                cur.activeStudioSubMode === 'spell' ||
+                cur.activeStudioSubMode === 'az' ||
+                cur.activeStudioSubMode === 'shapes' ||
+                cur.activeStudioSubMode === 'colors' ||
+                cur.activeStudioSubMode === 'quiz';
+              // Auto-fire weapon only outside Education modes so learning stays calm & distraction-free!
               const lastBaz = weaponCooldownMap.get(id) ?? -99;
-              if (activeSpd > 0.5 && clockElapsed - lastBaz >= 0.65) {
+              if (!isEduModeRun && activeSpd > 0.5 && clockElapsed - lastBaz >= 0.65) {
                 const fX = -Math.sin(sample.rotationY);
                 const fZ = -Math.cos(sample.rotationY);
                 let bestTgt: { oid: string; pos: THREE.Vector3; dist: number } | null = null;
@@ -6824,7 +6915,15 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
                   Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale,
                 );
                 if (hit.colliding) {
-                  if (actor.meta.assetId === 'roblox_avatar') {
+                  const isEduModeHit =
+                    Boolean(cur.quizBanner) ||
+                    Boolean(cur.colorTunnelSettings?.active) ||
+                    cur.activeStudioSubMode === 'spell' ||
+                    cur.activeStudioSubMode === 'az' ||
+                    cur.activeStudioSubMode === 'shapes' ||
+                    cur.activeStudioSubMode === 'colors' ||
+                    cur.activeStudioSubMode === 'quiz';
+                  if (actor.meta.assetId === 'roblox_avatar' && !isEduModeHit) {
                     const bPt = other.rig.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
                     realisticVfx.emitExplosionPlume(bPt);
                     weaponFx.spawnWave(bPt, 8.2, 0.5, '#ef4444');
@@ -7640,7 +7739,17 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         // Mode Tempur (Wide-map Roblox, Monster Raksasa, Gank Motor & Cars Autonomous Combat!)
         const battleCfg = cur.battleSettings;
-        const battleActiveNow = Boolean(battleCfg?.active) && !spellingActiveNow && !cur.runSettings.paused;
+        const eduFocusActiveNow =
+          spellingActiveNow ||
+          Boolean(cur.quizBanner) ||
+          Boolean(cur.colorTunnelSettings?.active) ||
+          cur.activeStudioSubMode === 'spell' ||
+          cur.activeStudioSubMode === 'az' ||
+          cur.activeStudioSubMode === 'shapes' ||
+          cur.activeStudioSubMode === 'colors' ||
+          cur.activeStudioSubMode === 'quiz';
+        const battleActiveNow =
+          Boolean(battleCfg?.active) && !eduFocusActiveNow && !cur.runSettings.paused;
         if (battleActiveNow && !battleWasActive) {
           battleStats.heroKos = 0;
           battleStats.monsterKos = 0;
@@ -11269,10 +11378,21 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
-        // Animate toppling/falling custom Reklame Bisnis billboards (settle flat on ground!)
+        // Animate toppling/falling custom Reklame Bisnis billboards (or protective sponsor wobble!)
         adBillboardEntries.forEach((entry) => {
           const s = entry.smash;
-          if (!s) return;
+          if (!s) {
+            if (entry.wobbleTimer > 0) {
+              entry.wobbleTimer = Math.max(0, entry.wobbleTimer - dt);
+              const env = entry.wobbleTimer / 0.55;
+              const shake = Math.sin(clockElapsed * 28) * 0.08 * env;
+              entry.rig.group.rotation.set(shake, entry.placement.rotationY, shake * 0.5);
+              if (entry.wobbleTimer === 0) {
+                entry.rig.group.rotation.set(0, entry.placement.rotationY, 0);
+              }
+            }
+            return;
+          }
           const gy = sampleWorldGround(cur.terrain, objs, s.x, s.z);
           const status = stepAdBillboardSmash(s, dt, gy, boundsHalf, clockElapsed);
           if (status === 'falling' || status === 'fallen') {
@@ -11289,6 +11409,79 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             );
           }
         });
+
+        // IAB / MRC Proof of Play viewability sampler (~4Hz, zero React setState inside RAF)
+        if (adBillboardEntries.size > 0 && clockElapsed - lastProofSampleAt >= 0.25) {
+          const sampleDt = lastProofSampleAt < 0 ? 0.25 : Math.min(0.6, clockElapsed - lastProofSampleAt);
+          lastProofSampleAt = clockElapsed;
+          const mapId = cur.terrain.customMapName || cur.terrain.presetId || 'map';
+          const clipHalfX =
+            activeAdVideoFormat === '9:16' ? computeShortsNdcClipHalfX(camera.aspect || 16 / 9) : 1;
+          adBillboardEntries.forEach((entry) => {
+            if (!entry.rig.group.visible || entry.smash) return;
+            const col = entry.rig.collider;
+            const cx = entry.placement.x;
+            const cy = entry.placement.y + col.boardCenterY;
+            const cz = entry.placement.z;
+            const distSq = camera.position.distanceToSquared(_proofCorner.set(cx, cy, cz));
+            if (distSq > 165 * 165) return;
+            const ry = entry.placement.rotationY;
+            const hw = col.boardW * 0.5;
+            const hh = col.boardH * 0.5;
+            const cosR = Math.cos(ry);
+            const sinR = Math.sin(ry);
+            let minX = Infinity;
+            let maxX = -Infinity;
+            let minY = Infinity;
+            let maxY = -Infinity;
+            let anyInFront = false;
+            if (entry.placement.placementKind === 'road_decal') {
+              for (const sx of [-1, 1]) {
+                for (const sz of [-1, 1]) {
+                  const lx = sx * hw;
+                  const lz = sz * hh;
+                  _proofCorner.set(cx + cosR * lx + sinR * lz, entry.placement.y + 0.085, cz - sinR * lx + cosR * lz);
+                  _proofCorner.project(camera);
+                  if (_proofCorner.z >= -1 && _proofCorner.z <= 1) anyInFront = true;
+                  if (_proofCorner.x < minX) minX = _proofCorner.x;
+                  if (_proofCorner.x > maxX) maxX = _proofCorner.x;
+                  if (_proofCorner.y < minY) minY = _proofCorner.y;
+                  if (_proofCorner.y > maxY) maxY = _proofCorner.y;
+                }
+              }
+            } else {
+              for (const sx of [-1, 1]) {
+                for (const sy of [-1, 1]) {
+                  _proofCorner.set(cx + cosR * sx * hw, cy + sy * hh, cz - sinR * sx * hw);
+                  _proofCorner.project(camera);
+                  if (_proofCorner.z >= -1 && _proofCorner.z <= 1) anyInFront = true;
+                  if (_proofCorner.x < minX) minX = _proofCorner.x;
+                  if (_proofCorner.x > maxX) maxX = _proofCorner.x;
+                  if (_proofCorner.y < minY) minY = _proofCorner.y;
+                  if (_proofCorner.y > maxY) maxY = _proofCorner.y;
+                }
+              }
+            }
+            const cov = computeProjectedCoverageRatio(minX, maxX, minY, maxY, !anyInFront, clipHalfX);
+            if (cov > 0) {
+              recordVisibilitySample(proofStore, {
+                instanceId: entry.placement.instanceId,
+                campaignId: entry.placement.item.campaignId || entry.placement.item.id,
+                label: entry.placement.item.text || entry.placement.item.mediaName || 'Reklame',
+                mode: activeAdModeKey,
+                mapId,
+                coverageRatio: cov,
+                dtSec: sampleDt,
+              });
+              proofDirty = true;
+            }
+          });
+          if (proofDirty && clockElapsed - lastProofSaveAt >= 4.0) {
+            saveProofOfPlayEntries(proofStore.entries);
+            lastProofSaveAt = clockElapsed;
+            proofDirty = false;
+          }
+        }
 
         // Animate flying/tumbling/respawning hardcoded studio props (countingTowerGroup & birthdayGroup)
         for (const key of ['counting_tower', 'birthday_cake'] as const) {
@@ -11806,6 +11999,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           if (!hitObjId && !hitWorldProp) {
             for (const entry of adBillboardEntries.values()) {
               if (entry.smash || !entry.rig.group.visible) continue;
+              if (entry.placement.placementKind === 'road_decal') continue;
               if (
                 testObbProjectileHit(
                   next.pos,

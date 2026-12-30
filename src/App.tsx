@@ -135,9 +135,16 @@ import {
 } from './components/LiveStudioModal.tsx';
 import { AdBillboardsModal } from './components/AdBillboardsModal.tsx';
 import {
+  DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
+  QUIZ_MIN_TARGET_SPACING_M,
+  QUIZ_TARGETS_PER_BILLBOARD,
   countTotalAdInstances,
+  selectQuizBillboardTargets,
+  sortQuizTargetsSpatially,
   type AdBillboardsConfig,
 } from './sim/adBillboards.ts';
+import type { AdValidationReport } from './sim/adPlatform.ts';
+import { computeNeonPlanksLayout } from './engine/neonPlanks.ts';
 import {
   loadAdBillboardsConfig,
   saveAdBillboardsConfig,
@@ -835,19 +842,6 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     saveColorTunnelSettings(colorTunnelSettings);
   }, [colorTunnelSettings]);
 
-  useEffect(() => {
-    const isEduFocusMode =
-      mode === 'play' &&
-      (spelling.active ||
-        quiz.active ||
-        colorTunnelSettings.active ||
-        (runSettings.active && (studioSubMode === 'az' || studioSubMode === 'shapes' || studioSubMode === 'colors')));
-    audioEngine.setVocalReactionsSuppressed(isEduFocusMode);
-    return () => {
-      audioEngine.setVocalReactionsSuppressed(false);
-    };
-  }, [audioEngine, mode, spelling.active, quiz.active, runSettings.active, studioSubMode]);
-
   const [visibility, setVisibility] = useState<PanelVisibility>(DEFAULT_VISIBILITY);
   const [uiHidden, setUiHidden] = useState(false);
 
@@ -871,6 +865,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [adBillboardsOpen, setAdBillboardsOpen] = useState(false);
   const [adBillboardsConfig, setAdBillboardsConfig] = useState<AdBillboardsConfig>(() => loadAdBillboardsConfig());
   const [adBillboardsResetNonce, setAdBillboardsResetNonce] = useState(0);
+  const [adValidationReport, setAdValidationReport] = useState<AdValidationReport | null>(null);
   useEffect(() => {
     saveAdBillboardsConfig(adBillboardsConfig);
   }, [adBillboardsConfig]);
@@ -890,6 +885,36 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [phonicsMode, setPhonicsMode] = useState(false);
   const [cartoonEyes, setCartoonEyes] = useState(false);
   const [countingDropActive, setCountingDropActive] = useState(false);
+
+  useEffect(() => {
+    const isEduAutoTab =
+      studioMainMode === 'auto' &&
+      (studioSubMode === 'spell' ||
+        studioSubMode === 'az' ||
+        studioSubMode === 'shapes' ||
+        studioSubMode === 'colors' ||
+        studioSubMode === 'quiz');
+    const isEduFocusMode =
+      isEduAutoTab ||
+      spelling.active ||
+      quiz.active ||
+      colorTunnelSettings.active ||
+      countingDropActive;
+    audioEngine.setVocalReactionsSuppressed(isEduFocusMode);
+    audioEngine.setEduCleanAudioMode(isEduFocusMode);
+    return () => {
+      audioEngine.setVocalReactionsSuppressed(false);
+      audioEngine.setEduCleanAudioMode(false);
+    };
+  }, [
+    audioEngine,
+    studioMainMode,
+    studioSubMode,
+    spelling.active,
+    quiz.active,
+    colorTunnelSettings.active,
+    countingDropActive,
+  ]);
   const [rescueModeActive, setRescueModeActive] = useState(false);
   const [rescueSubtitle, setRescueSubtitle] = useState<string | null>(null);
   const [themeEffect, setThemeEffect] = useState<SceneThemeEffect>('none');
@@ -2413,7 +2438,42 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         (trackTargetObj
           ? { x: trackTargetObj.position.x, z: trackTargetObj.position.z }
           : { x: 0, z: 0 });
-      const next = pickQuizTarget(sourceObjs, excludeId, anchor);
+      const rawQuizTargets = sourceObjs
+        .filter(
+          (o) =>
+            o.visible !== false &&
+            (o.assetId === 'letter_block' ||
+              o.assetId === 'number_block' ||
+              o.assetId === 'shape_block' ||
+              o.interaction === 'animal'),
+        )
+        .map((o) => ({ id: o.id, x: o.position.x, z: o.position.z, label: o.decalText ?? o.name }));
+      const planksLayout = computeNeonPlanksLayout(terrain.size);
+      const brandingRadius = Math.min(
+        DEFAULT_BRANDING_EXCLUSION_RADIUS_M,
+        Math.max(24, terrain.size * 0.2),
+      );
+      const brandingZones = [
+        { x: planksLayout.leftPlank.x, z: planksLayout.leftPlank.z, radius: brandingRadius },
+        { x: planksLayout.rightPlank.x, z: planksLayout.rightPlank.z, radius: brandingRadius },
+      ];
+      const { billboardTargetIds } = adBillboardsConfig.enabled
+        ? selectQuizBillboardTargets(
+            sortQuizTargetsSpatially(rawQuizTargets),
+            terrain.size,
+            brandingZones,
+          )
+        : { billboardTargetIds: new Set<string>() };
+      const shouldHitBillboard =
+        adBillboardsConfig.enabled &&
+        billboardTargetIds.size > 0 &&
+        prevScore % QUIZ_TARGETS_PER_BILLBOARD === 0;
+      const next = pickQuizTarget(sourceObjs, excludeId, anchor, Math.random, {
+        minDistM: QUIZ_MIN_TARGET_SPACING_M,
+        maxDistM: 165,
+        preferObjectIds: shouldHitBillboard ? billboardTargetIds : undefined,
+        avoidObjectIds: !shouldHitBillboard && billboardTargetIds.size > 0 ? billboardTargetIds : undefined,
+      });
       if (!next) {
         showToast('Tidak ada objek edukasi untuk kuis di peta ini.');
         return;
@@ -2437,7 +2497,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         spelling.voiceLang,
       );
     },
-    [objects, trackTargetObj, audioEngine, spelling.voiceLang, showToast],
+    [objects, trackTargetObj, terrain.size, adBillboardsConfig.enabled, audioEngine, spelling.voiceLang, showToast],
   );
 
   const handleToggleQuiz = useCallback(() => {
@@ -4437,6 +4497,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         brandingSettings={brandingSettings}
         adBillboardsConfig={adBillboardsConfig}
         adBillboardsResetNonce={adBillboardsResetNonce}
+        activeStudioSubMode={studioMainMode === 'auto' ? studioSubMode : 'manual'}
+        onAdValidationReport={setAdValidationReport}
         onGarageSort={(colorKey, matched, phrase) => {
           showEduPopup(
             matched ? 'GARAGE MATCH!' : 'GARAGE',
@@ -4790,7 +4852,22 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
                 ? 'border-solid border-rose-500/80 shadow-[0_0_24px_rgba(244,63,94,0.35)]'
                 : 'border-dashed border-amber-300/85'
             }`}
-          />
+          >
+            {!isRecordingVideo && adBillboardsConfig.showShortsSafeZone !== false && (
+              <>
+                <div className="absolute right-0 bottom-[22%] w-[18%] h-[42%] bg-rose-500/12 border-l border-y border-dashed border-rose-400/50 rounded-l-md flex items-center justify-center">
+                  <span className="-rotate-90 text-[9px] font-bold tracking-wider uppercase text-rose-200/80 whitespace-nowrap">
+                    UI Shorts
+                  </span>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 h-[18%] bg-rose-500/12 border-t border-dashed border-rose-400/50 flex items-start justify-center pt-1.5">
+                  <span className="text-[9px] font-bold tracking-wider uppercase text-rose-200/80">
+                    Area Caption Shorts — Iklan Aman di Tengah Atas
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
           <div className={`flex-1 h-full ${isRecordingVideo ? 'bg-slate-950/65' : 'bg-slate-950/48'}`} />
         </div>
       )}
@@ -5233,6 +5310,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       <AdBillboardsModal
         open={adBillboardsOpen}
         config={adBillboardsConfig}
+        validationReport={adValidationReport}
         onChange={setAdBillboardsConfig}
         onResetFallen={() => setAdBillboardsResetNonce((n) => n + 1)}
         onClose={() => setAdBillboardsOpen(false)}

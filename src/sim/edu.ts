@@ -407,27 +407,64 @@ export function buildQuizCandidates(objects: SceneObject[]): QuizCandidate[] {
   return out;
 }
 
+export interface QuizPickOptions {
+  /** Minimum distance in meters from anchorPos before falling back to closer objects. */
+  minDistM?: number;
+  /** Maximum preferred distance in meters from anchorPos so rounds stay snappy. */
+  maxDistM?: number;
+  /** When non-empty, prefer picking one of these object IDs (e.g., targets directly under an ad billboard). */
+  preferObjectIds?: ReadonlySet<string>;
+  /** When non-empty, prefer avoiding these object IDs (e.g., skip billboards on intermediate rounds). */
+  avoidObjectIds?: ReadonlySet<string>;
+}
+
 export function pickQuizTarget(
   objects: SceneObject[],
   excludeObjectId?: string | null,
   anchorPos?: { x: number; z: number },
   rng: () => number = Math.random,
+  options?: QuizPickOptions,
 ): QuizCandidate | null {
   const all = buildQuizCandidates(objects);
   if (all.length === 0) return null;
   let pool = all.filter((c) => c.objectId !== excludeObjectId);
   if (pool.length === 0) pool = all;
 
-  // Prefer reachable nearby objects within ~75m so the player/viewer can find it quickly
+  const objMap = anchorPos ? new Map(objects.map((o) => [o.id, o])) : null;
+  const distFromAnchor = (c: QuizCandidate): number => {
+    if (!anchorPos || !objMap) return Infinity;
+    const obj = objMap.get(c.objectId);
+    if (!obj) return Infinity;
+    return Math.hypot(obj.position.x - anchorPos.x, obj.position.z - anchorPos.z);
+  };
+
+  // Apply billboard preference/avoidance FIRST so the player strictly passes a billboard every cycle
+  if (options?.preferObjectIds && options.preferObjectIds.size > 0) {
+    const preferred = pool.filter((c) => options.preferObjectIds!.has(c.objectId));
+    if (preferred.length > 0) pool = preferred;
+  } else if (options?.avoidObjectIds && options.avoidObjectIds.size > 0) {
+    const nonBillboard = pool.filter((c) => !options.avoidObjectIds!.has(c.objectId));
+    if (nonBillboard.length > 0) pool = nonBillboard;
+  }
+
+  // Enforce comfortable minimum target distance (and soft max radius) when enough targets exist
   if (anchorPos) {
-    const objMap = new Map(objects.map((o) => [o.id, o]));
-    const nearby = pool.filter((c) => {
-      const obj = objMap.get(c.objectId);
-      if (!obj) return false;
-      return Math.hypot(obj.position.x - anchorPos.x, obj.position.z - anchorPos.z) < 85;
-    });
-    if (nearby.length >= 4) {
-      pool = nearby;
+    const minDist = options?.minDistM ?? 0;
+    const maxDist = options?.maxDistM ?? 145;
+    if (minDist > 0) {
+      const band = pool.filter((c) => {
+        const d = distFromAnchor(c);
+        return d >= minDist && d <= maxDist;
+      });
+      if (band.length > 0) {
+        pool = band;
+      } else {
+        const farEnough = pool.filter((c) => distFromAnchor(c) >= minDist);
+        if (farEnough.length > 0) pool = farEnough;
+      }
+    } else {
+      const nearby = pool.filter((c) => distFromAnchor(c) < 85);
+      if (nearby.length >= 4) pool = nearby;
     }
   }
 

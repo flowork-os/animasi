@@ -1,3 +1,23 @@
+import {
+  AD_MODE_POLICY_TABLE,
+  SHORTS_GATE_CLEARANCE_Y_M,
+  SHORTS_GATE_DRIVE_HALF_SPAN_M,
+  SHORTS_GATE_MAX_BOARD_H_M,
+  SHORTS_GATE_MAX_BOARD_W_M,
+  SHORTS_ROAD_DECAL_D_M,
+  SHORTS_ROAD_DECAL_W_M,
+  STANDARD_EDU_OBJECT_HALF_W,
+  STANDARD_LOCAL_Z_OFFSET,
+  isAdCampaignActive,
+  isEduAdMode,
+  normalizeAdModeKey,
+  resolveSideAnchorPlacement,
+  type AdEffectiveVideoFormat,
+  type AdModeKey,
+  type AdPlacementKind,
+  type AdVideoFormat,
+} from './adPlatform.ts';
+
 export type AdMediaKind = 'text' | 'image' | 'video';
 export type AdMediaFit = 'cover' | 'contain';
 export type AdFrameStyle = 'billboard' | 'videotron' | 'totem';
@@ -5,6 +25,8 @@ export type AdSpreadPattern = 'wash_only' | 'random_all' | 'center_cluster' | 'r
 
 export interface AdBillboardItem {
   id: string;
+  /** Optional advertiser campaign ID used for Proof of Play grouping (defaults to `id`). */
+  campaignId?: string;
   kind: AdMediaKind;
   /** Primary headline for text ads (or short label for image/video ads). */
   text: string;
@@ -26,6 +48,16 @@ export interface AdBillboardItem {
   scale: number;
   /** Number of physical copies of THIS single fixed ad scattered across the map. */
   copies: number;
+  /** When true, campaign stays saved but does not render on any map. */
+  paused?: boolean;
+  /** Optional inclusive start date (`YYYY-MM-DD`). */
+  startAt?: string;
+  /** Optional inclusive end date (`YYYY-MM-DD`). */
+  endAt?: string;
+  /** Optional mode restriction (empty/undefined = eligible in ALL modes). */
+  targetModes?: AdModeKey[];
+  /** When true, billboard stays upright (gentle wobble only) instead of smashing flat. */
+  protectedSlot?: boolean;
 }
 
 export interface AdBillboardsConfig {
@@ -37,6 +69,12 @@ export interface AdBillboardsConfig {
   /** When false (default), smashed billboards stay fallen flat on the ground until reset/reload. */
   respawnOnHit: boolean;
   respawnDelaySec: number;
+  /** When true (default), billboards stay upright & protected in all Education modes for commercial sponsor safety. */
+  protectInEdu?: boolean;
+  /** Video layout format: `'auto'` follows recorder aspect (`16:9` side vs `9:16` Shorts center gate + road decal). */
+  videoFormat?: AdVideoFormat;
+  /** When true (default), displays subtle YouTube Shorts UI danger-zone guides inside the 9:16 preview frame (never recorded). */
+  showShortsSafeZone?: boolean;
   seed: number;
   /** Schema version so older saved configs migrate smoothly to wash_only default once. */
   modeVersion?: number;
@@ -102,6 +140,15 @@ export interface AdBillboardPlacement {
   y: number;
   z: number;
   rotationY: number;
+  /** When true, the billboard straddles the learning object directly overhead with wide twin poles. */
+  overhead?: boolean;
+  /** World-space half-span between the outer gantry poles when `overhead` is true. */
+  poleHalfSpan?: number;
+  /** Physical 3D mount style (`side` for 16:9, `shorts_gate` / `road_decal` / `backdrop` for 9:16 Shorts). */
+  placementKind?: AdPlacementKind;
+  /** Optional world width/depth override for flat `road_decal` banners. */
+  decalW?: number;
+  decalD?: number;
 }
 
 export interface AdBillboardCollider {
@@ -139,7 +186,28 @@ export interface AdBillboardSmashState {
 
 export const AD_BILLBOARDS_STORAGE_KEY = 'flow_animation_reklame_v1';
 export const MAX_TOTAL_AD_BILLBOARDS = 24;
+/** Separate cap for exact rule-based edu modes (enough for full alphabet/long spelling words without lag). */
+export const MAX_EDU_RULE_BILLBOARDS = 26;
 export const MAX_COPIES_PER_AD = 12;
+
+/**
+ * Find It! (`quiz`) spatial rules:
+ * - Minimum spacing between consecutive target candidates (`36m`) prevents cramped clusters.
+ * - Minimum center-to-center spacing between any two ad billboards (`78m`, floor `62m` on small maps).
+ * - Mandatory cycle (`3` → 1st under billboard, 2nd & 3rd clear, 4th under billboard, looping).
+ * - Hard cap (`12`) keeps large maps (e.g. 127 objects) visually clean and smooth.
+ */
+export const QUIZ_MIN_TARGET_SPACING_M = 36;
+export const QUIZ_MIN_BILLBOARD_SPACING_M = 78;
+export const QUIZ_MIN_BILLBOARD_FLOOR_M = 62;
+export const QUIZ_TARGETS_PER_BILLBOARD = 3;
+export const QUIZ_MAX_BILLBOARDS = 12;
+
+export function computeQuizMinBillboardSpacing(terrainSize: number): number {
+  return Math.round(
+    Math.max(QUIZ_MIN_BILLBOARD_FLOOR_M, Math.min(QUIZ_MIN_BILLBOARD_SPACING_M, terrainSize * 0.165)),
+  );
+}
 
 export const AD_STYLE_DIMS: Record<
   AdFrameStyle,
@@ -258,6 +326,9 @@ export const DEFAULT_AD_BILLBOARDS_CONFIG: AdBillboardsConfig = {
   doubleSided: true,
   respawnOnHit: false,
   respawnDelaySec: 10,
+  protectInEdu: true,
+  videoFormat: 'auto',
+  showShortsSafeZone: true,
   seed: 2026,
   modeVersion: 2,
   items: [],
@@ -330,8 +401,26 @@ export function normalizeAdItem(raw: Partial<AdBillboardItem> & { id: string }):
     raw.style === 'videotron' || raw.style === 'totem' ? raw.style : 'billboard';
   const copies = Math.max(1, Math.min(MAX_COPIES_PER_AD, Math.round(Number(raw.copies) || 1)));
   const scale = Number(Math.max(0.65, Math.min(1.65, Number(raw.scale) || 1)).toFixed(2));
+  const VALID_MODES: ReadonlySet<AdModeKey> = new Set([
+    'colors',
+    'spell',
+    'az',
+    'shapes',
+    'quiz',
+    'manual',
+  ]);
+  const cleanDate = (v: unknown): string | undefined =>
+    typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : undefined;
+  const cleanModes = (v: unknown): AdModeKey[] | undefined => {
+    if (!Array.isArray(v)) return undefined;
+    const picked = Array.from(
+      new Set(v.filter((m): m is AdModeKey => typeof m === 'string' && VALID_MODES.has(m as AdModeKey))),
+    );
+    return picked.length > 0 ? picked : undefined;
+  };
   return {
     id: String(raw.id).trim() || `ad_${Math.floor(Math.random() * 1e6)}`,
+    campaignId: typeof raw.campaignId === 'string' && raw.campaignId.trim() ? raw.campaignId.trim().slice(0, 64) : undefined,
     kind,
     text: String(raw.text ?? '').slice(0, 80),
     subtext: String(raw.subtext ?? '').slice(0, 100),
@@ -347,7 +436,48 @@ export function normalizeAdItem(raw: Partial<AdBillboardItem> & { id: string }):
     frameColor: normalizeHex(raw.frameColor, '#f59e0b'),
     scale,
     copies,
+    paused: Boolean(raw.paused) || undefined,
+    startAt: cleanDate(raw.startAt),
+    endAt: cleanDate(raw.endAt),
+    targetModes: cleanModes(raw.targetModes),
+    protectedSlot: Boolean(raw.protectedSlot) || undefined,
   };
+}
+
+export function shouldProtectAdBillboard(
+  item: Pick<AdBillboardItem, 'protectedSlot'>,
+  config: Pick<AdBillboardsConfig, 'protectInEdu'>,
+  modeTag?: string | null,
+): boolean {
+  if (item.protectedSlot) return true;
+  if (config.protectInEdu === false) return false;
+  return isEduAdMode(normalizeAdModeKey(modeTag));
+}
+
+export function exportAdCampaignsJson(config: AdBillboardsConfig): string {
+  return JSON.stringify(
+    {
+      schema: 'flow_ad_campaigns_v1',
+      exportedAt: new Date().toISOString(),
+      config: normalizeAdBillboardsConfig(config),
+    },
+    null,
+    2,
+  );
+}
+
+export function importAdCampaignsJson(rawJson: string): AdBillboardsConfig | null {
+  try {
+    const parsed = JSON.parse(rawJson) as unknown;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const candidate =
+      'config' in (parsed as Record<string, unknown>)
+        ? (parsed as { config: unknown }).config
+        : parsed;
+    return normalizeAdBillboardsConfig(candidate);
+  } catch {
+    return null;
+  }
 }
 
 export function normalizeAdBillboardsConfig(raw: unknown): AdBillboardsConfig {
@@ -366,6 +496,8 @@ export function normalizeAdBillboardsConfig(raw: unknown): AdBillboardsConfig {
         .map((it) => normalizeAdItem(it))
     : [];
   const respawnDelaySec = Math.max(3, Math.min(60, Math.round(Number(obj.respawnDelaySec) || 10)));
+  const videoFormat: AdVideoFormat =
+    obj.videoFormat === '16:9' || obj.videoFormat === '9:16' ? obj.videoFormat : 'auto';
   return {
     enabled: obj.enabled !== false,
     pattern,
@@ -373,6 +505,9 @@ export function normalizeAdBillboardsConfig(raw: unknown): AdBillboardsConfig {
     doubleSided: obj.doubleSided !== false,
     respawnOnHit: Boolean(obj.respawnOnHit),
     respawnDelaySec,
+    protectInEdu: obj.protectInEdu !== false,
+    videoFormat,
+    showShortsSafeZone: obj.showShortsSafeZone !== false,
     seed: Number.isFinite(Number(obj.seed)) ? Math.floor(Number(obj.seed)) : 2026,
     modeVersion: 2,
     items,
@@ -548,6 +683,39 @@ function distanceToPolyline(
   return best;
 }
 
+/**
+ * Shared placement helper copied directly from Mode Warna (`color_tunnel`):
+ * places a normal grounded billboard cleanly BESIDE the object (never straddling it overhead),
+ * angled gently inward toward the approaching driver/camera (`ry - side * 0.28`).
+ * Automatically flips to the opposite side if the preferred side enters a branding exclusion
+ * zone or exceeds the safe map boundary; returns `null` only when BOTH sides are blocked.
+ */
+function buildSideBillboardCandidate(
+  targetX: number,
+  targetZ: number,
+  targetRotY: number,
+  objectHalfW: number,
+  localZOffset: number,
+  preferredSide: 1 | -1,
+  item: AdBillboardItem,
+  safeHalf: number,
+  brandingZones?: ReadonlyArray<EduBrandingZone>,
+): { x: number; z: number; rotY: number; side: 1 | -1 } | null {
+  const adScale = Math.max(0.65, Math.min(1.65, item.scale || 1));
+  const dims = AD_STYLE_DIMS[item.style] ?? AD_STYLE_DIMS.billboard;
+  return resolveSideAnchorPlacement({
+    targetX,
+    targetZ,
+    targetRotY,
+    objectHalfW,
+    localZOffset,
+    preferredSide,
+    boardWWorld: dims.boardW * adScale,
+    safeHalf,
+    brandingZones,
+  });
+}
+
 function buildWashStationCandidate(
   station: WashStationTarget,
   item: AdBillboardItem,
@@ -556,68 +724,187 @@ function buildWashStationCandidate(
 ): { x: number; z: number; rotY: number } | null {
   const bScale = Math.max(0.5, Math.min(2.5, station.scale || 1));
   const boothHalfW = (station.assetId === 'foam_car_wash' ? 4.85 : 5.15) * bScale;
-  const adScale = Math.max(0.65, Math.min(1.65, item.scale || 1));
-  const dims = AD_STYLE_DIMS[item.style] ?? AD_STYLE_DIMS.billboard;
-  const boardHalfW = (dims.boardW * adScale) * 0.5;
   const localZ = -1.4 * bScale;
-  const sideOffset = boothHalfW + boardHalfW * 0.9 + 1.9;
-  const ry = station.rotationY || 0;
-  const cosR = Math.cos(ry);
-  const sinR = Math.sin(ry);
+  return buildSideBillboardCandidate(
+    station.x,
+    station.z,
+    station.rotationY || 0,
+    boothHalfW,
+    localZ,
+    1,
+    item,
+    safeHalf,
+    brandingZones,
+  );
+}
 
-  const computeWorld = (side: 1 | -1) => {
-    const lx = side * sideOffset;
-    const wx = Math.max(-safeHalf, Math.min(safeHalf, station.x + cosR * lx + sinR * localZ));
-    const wz = Math.max(-safeHalf, Math.min(safeHalf, station.z - sinR * lx + cosR * localZ));
-    return { x: wx, z: wz, side };
-  };
-
-  const primary = computeWorld(1);
-  const secondary = computeWorld(-1);
-  const primaryBlocked = isInsideBrandingZone(primary.x, primary.z, brandingZones);
-  const secondaryBlocked = isInsideBrandingZone(secondary.x, secondary.z, brandingZones);
-
-  let chosen = primary;
-  if (primaryBlocked && !secondaryBlocked) {
-    chosen = secondary;
-  } else if (primaryBlocked && secondaryBlocked) {
-    return null;
-  } else if (
-    !secondaryBlocked &&
-    (Math.abs(station.x + cosR * sideOffset + sinR * localZ) > safeHalf ||
-      Math.abs(station.z - sinR * sideOffset + cosR * localZ) > safeHalf) &&
-    Math.hypot(secondary.x, secondary.z) < Math.hypot(primary.x, primary.z)
-  ) {
-    chosen = secondary;
+export function interleaveAdInstancesByItem(
+  instances: ReadonlyArray<AdBillboardInstance>,
+): AdBillboardInstance[] {
+  if (instances.length <= 1) return instances.slice();
+  const buckets = new Map<string, AdBillboardInstance[]>();
+  const order: string[] = [];
+  for (const inst of instances) {
+    let bucket = buckets.get(inst.item.id);
+    if (!bucket) {
+      bucket = [];
+      buckets.set(inst.item.id, bucket);
+      order.push(inst.item.id);
+    }
+    bucket.push(inst);
   }
+  const out: AdBillboardInstance[] = [];
+  let round = 0;
+  let added = true;
+  while (added) {
+    added = false;
+    for (const id of order) {
+      const bucket = buckets.get(id)!;
+      if (round < bucket.length) {
+        out.push(bucket[round]);
+        added = true;
+      }
+    }
+    round += 1;
+  }
+  return out;
+}
 
+function buildAdPoolOrDefault(
+  config: AdBillboardsConfig,
+  activeMode?: AdModeKey,
+  nowMs = Date.now(),
+): {
+  uniqueItems: AdBillboardItem[];
+  pool: AdBillboardInstance[];
+  uniquePool: AdBillboardInstance[];
+} {
+  const activeItems = config.items.filter((it) => isAdCampaignActive(it, nowMs, activeMode));
+  if (activeItems.length === 0) {
+    const defInst: AdBillboardInstance = {
+      instanceId: `${DEFAULT_EMPTY_WASH_AD_ITEM.id}__0`,
+      copyIndex: 0,
+      item: DEFAULT_EMPTY_WASH_AD_ITEM,
+    };
+    return {
+      uniqueItems: [DEFAULT_EMPTY_WASH_AD_ITEM],
+      pool: [defInst],
+      uniquePool: [defInst],
+    };
+  }
+  const uniquePool: AdBillboardInstance[] = activeItems.map((item) => ({
+    instanceId: `${item.id}__0`,
+    copyIndex: 0,
+    item,
+  }));
+  const filteredCfg: AdBillboardsConfig = { ...config, items: activeItems };
   return {
-    x: chosen.x,
-    z: chosen.z,
-    rotY: ry - chosen.side * 0.28,
+    uniqueItems: activeItems,
+    pool: interleaveAdInstancesByItem(expandAdInstances(filteredCfg)),
+    uniquePool,
   };
 }
 
-function buildAdPoolOrDefault(config: AdBillboardsConfig): {
-  uniqueItems: AdBillboardItem[];
-  pool: AdBillboardInstance[];
+export function computeOverheadArchMetrics(item: AdBillboardItem): {
+  scale: number;
+  elevLocal: number;
+  poleLocalX: number;
+  poleHalfSpanWorld: number;
 } {
-  if (config.items.length === 0) {
-    return {
-      uniqueItems: [DEFAULT_EMPTY_WASH_AD_ITEM],
-      pool: [
-        {
-          instanceId: `${DEFAULT_EMPTY_WASH_AD_ITEM.id}__0`,
-          copyIndex: 0,
-          item: DEFAULT_EMPTY_WASH_AD_ITEM,
-        },
-      ],
-    };
-  }
+  const scale = Math.max(0.65, Math.min(1.65, item.scale || 1));
+  const d = AD_STYLE_DIMS[item.style] ?? AD_STYLE_DIMS.billboard;
+  // Guarantee >= 4.6m headroom above ground and >= 8.0m drive-through gap in world space
+  const elevLocal = Math.max(d.elevationY, 4.6 / scale);
+  const poleLocalX = Math.max(d.boardW * 0.44, 4.0 / scale);
   return {
-    uniqueItems: config.items,
-    pool: expandAdInstances(config),
+    scale,
+    elevLocal,
+    poleLocalX,
+    poleHalfSpanWorld: poleLocalX * scale,
   };
+}
+
+/**
+ * Compact, uncroppable pass-through gate dimensions tailored for 9:16 vertical video (YouTube Shorts).
+ * Keeps the banner tight along the center axis (`<= 9.2m × 5.2m`) while guaranteeing >= 4.9m headroom
+ * and >= 8.9m drive-through width so vehicles & characters pass straight underneath cleanly.
+ */
+export function computeShortsGateMetrics(item: AdBillboardItem): {
+  boardW: number;
+  boardH: number;
+  elevY: number;
+  poleHalfSpan: number;
+} {
+  const sc = Math.max(0.7, Math.min(1.25, item.scale || 1));
+  const isPortrait = item.style === 'totem';
+  const boardW = Number(
+    Math.min(SHORTS_GATE_MAX_BOARD_W_M, (isPortrait ? 5.6 : 8.6) * sc).toFixed(2),
+  );
+  const boardH = Number(
+    Math.min(SHORTS_GATE_MAX_BOARD_H_M, (isPortrait ? 5.2 : 4.6) * sc).toFixed(2),
+  );
+  const elevY = SHORTS_GATE_CLEARANCE_Y_M;
+  const poleHalfSpan = Number(Math.max(SHORTS_GATE_DRIVE_HALF_SPAN_M, boardW * 0.5 + 0.35).toFixed(2));
+  return { boardW, boardH, elevY, poleHalfSpan };
+}
+
+function appendShortsGateAndDecal(
+  out: AdBillboardPlacement[],
+  opts: {
+    idPrefix: string;
+    item: AdBillboardItem;
+    anchorX: number;
+    anchorZ: number;
+    headingRotY: number;
+    gateForwardOffset: number;
+    decalForwardOffset: number;
+    safeHalf: number;
+    sampleY: (x: number, z: number) => number;
+    brandingZones?: ReadonlyArray<EduBrandingZone>;
+    includeDecal?: boolean;
+  },
+): boolean {
+  const ry = opts.headingRotY || 0;
+  // Travel forward along Three.js heading (-sin, -cos); positive offset pushes IN FRONT of the target along approach (-fx, -fz)
+  const backX = Math.sin(ry);
+  const backZ = Math.cos(ry);
+  const clamp = (v: number) => Math.max(-opts.safeHalf, Math.min(opts.safeHalf, v));
+
+  const gx = clamp(opts.anchorX + backX * opts.gateForwardOffset);
+  const gz = clamp(opts.anchorZ + backZ * opts.gateForwardOffset);
+  if (isInsideBrandingZone(gx, gz, opts.brandingZones)) return false;
+
+  const gateMetrics = computeShortsGateMetrics(opts.item);
+  out.push({
+    instanceId: `${opts.idPrefix}_gate__${opts.item.id}`,
+    item: opts.item,
+    x: Number(gx.toFixed(2)),
+    y: opts.sampleY(gx, gz),
+    z: Number(gz.toFixed(2)),
+    rotationY: ry,
+    overhead: true,
+    poleHalfSpan: gateMetrics.poleHalfSpan,
+    placementKind: 'shorts_gate',
+  });
+
+  if (opts.includeDecal !== false) {
+    const dx = clamp(opts.anchorX + backX * opts.decalForwardOffset);
+    const dz = clamp(opts.anchorZ + backZ * opts.decalForwardOffset);
+    if (!isInsideBrandingZone(dx, dz, opts.brandingZones)) {
+      out.push({
+        instanceId: `${opts.idPrefix}_decal__${opts.item.id}`,
+        item: opts.item,
+        x: Number(dx.toFixed(2)),
+        y: opts.sampleY(dx, dz),
+        z: Number(dz.toFixed(2)),
+        rotationY: ry,
+        placementKind: 'road_decal',
+        decalW: SHORTS_ROAD_DECAL_W_M,
+        decalD: SHORTS_ROAD_DECAL_D_M,
+      });
+    }
+  }
+  return true;
 }
 
 function resolveApproachVector(
@@ -654,12 +941,115 @@ function resolveApproachVector(
 }
 
 /**
- * Places reklame billboards using exact per-mode rules across ALL 5 Education modes:
- * - Always excludes special branding zones (`floworkos.com` & `FLOW KIDS TV`).
- * - `spell` (Eja Kata): EVERY letter gets a billboard, strictly alternating Right → Left → Right → Left.
- * - `az` (A→Z) & `shapes` (Shape): skip 4 objects, place every 5th (`(i + 1) % 5 === 0`) right behind/above the object.
- * - `colors` (Warna): EVERY wash tunnel (`color_tunnel` & `foam_car_wash`) gets a billboard beside it.
- * - `quiz` (Find It!): repeating 3-step cycle (`i % 3 === 0` → 1st yes, 2nd & 3rd no, 4th yes, ...).
+ * Orders Find It! (`quiz`) candidates along a deterministic nearest-neighbor sweep
+ * starting closest to the map origin so consecutive targets flow naturally.
+ */
+export function sortQuizTargetsSpatially(
+  targets: ReadonlyArray<EduOrderedTarget>,
+): EduOrderedTarget[] {
+  if (targets.length <= 2) return targets.slice();
+  const remaining = targets.slice().sort((a, b) => {
+    const da = Math.hypot(a.x, a.z);
+    const db = Math.hypot(b.x, b.z);
+    if (Math.abs(da - db) > 1e-3) return da - db;
+    return (a.id ?? '').localeCompare(b.id ?? '');
+  });
+  const ordered: EduOrderedTarget[] = [remaining.shift()!];
+  while (remaining.length > 0) {
+    const last = ordered[ordered.length - 1];
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < remaining.length; i++) {
+      const d = Math.hypot(remaining[i].x - last.x, remaining[i].z - last.z);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    ordered.push(remaining.splice(bestIdx, 1)[0]);
+  }
+  return ordered;
+}
+
+export interface QuizBillboardSelection {
+  spacedTargets: EduOrderedTarget[];
+  billboardTargets: EduOrderedTarget[];
+  billboardTargetIds: Set<string>;
+}
+
+/**
+ * Shared single source of truth for Find It! (`quiz`) spacing & ad rhythm:
+ * - Enforces minimum `QUIZ_MIN_TARGET_SPACING_M` (36m) between counted targets.
+ * - Enforces minimum `computeQuizMinBillboardSpacing(terrainSize)` (78m, 62m floor) between billboards.
+ * - Applies repeating `1 yes, 2 no` cycle (`QUIZ_TARGETS_PER_BILLBOARD = 3`).
+ * - Excludes special branding zones (`floworkos.com` & `FLOW KIDS TV`).
+ * - Caps total billboards at `QUIZ_MAX_BILLBOARDS` (12) so large maps stay clean & fast.
+ */
+export function selectQuizBillboardTargets(
+  rawTargets: ReadonlyArray<EduOrderedTarget>,
+  terrainSize: number,
+  brandingZones?: ReadonlyArray<EduBrandingZone>,
+): QuizBillboardSelection {
+  const safeHalf = Math.max(48, terrainSize * 0.44);
+  const clampIn = (v: number) => Math.max(-safeHalf * 0.94, Math.min(safeHalf * 0.94, v));
+  const minBbSpacing = computeQuizMinBillboardSpacing(terrainSize);
+
+  const spacedTargets: EduOrderedTarget[] = [];
+  for (const cand of rawTargets) {
+    if (isInsideBrandingZone(cand.x, cand.z, brandingZones)) continue;
+    let tooCloseToTarget = false;
+    for (const prev of spacedTargets) {
+      if (Math.hypot(cand.x - prev.x, cand.z - prev.z) < QUIZ_MIN_TARGET_SPACING_M) {
+        tooCloseToTarget = true;
+        break;
+      }
+    }
+    if (!tooCloseToTarget) spacedTargets.push(cand);
+  }
+
+  const billboardTargets: EduOrderedTarget[] = [];
+  const billboardTargetIds = new Set<string>();
+  const placedCoords: Array<{ x: number; z: number }> = [];
+  let targetsSinceBillboard = QUIZ_TARGETS_PER_BILLBOARD - 1;
+
+  for (let i = 0; i < spacedTargets.length && billboardTargets.length < QUIZ_MAX_BILLBOARDS; i++) {
+    const target = spacedTargets[i];
+    const wantsBillboard = targetsSinceBillboard >= QUIZ_TARGETS_PER_BILLBOARD - 1;
+    if (!wantsBillboard) {
+      targetsSinceBillboard += 1;
+      continue;
+    }
+
+    const cx = clampIn(target.x);
+    const cz = clampIn(target.z);
+    if (isInsideBrandingZone(cx, cz, brandingZones)) continue;
+
+    let tooCloseToBillboard = false;
+    for (const p of placedCoords) {
+      if (Math.hypot(cx - p.x, cz - p.z) < minBbSpacing) {
+        tooCloseToBillboard = true;
+        break;
+      }
+    }
+    if (tooCloseToBillboard) continue;
+
+    billboardTargets.push(target);
+    if (target.id) billboardTargetIds.add(target.id);
+    placedCoords.push({ x: cx, z: cz });
+    targetsSinceBillboard = 0;
+  }
+
+  return { spacedTargets, billboardTargets, billboardTargetIds };
+}
+
+/**
+ * Places reklame billboards across ALL 5 Education modes using Mode Warna's exact
+ * grounded side-by-side layout (`buildSideBillboardCandidate`):
+ * - Always excludes special branding zones (`floworkos.com` & `FLOW KIDS TV`), flipping to the opposite side when possible.
+ * - `spell` (Eja Kata): EVERY letter gets a side billboard, strictly alternating Right → Left → Right → Left.
+ * - `az` (A→Z) & `shapes` (Shape): skip 4 objects, every 5th (`(i + 1) % 5 === 0`) gets a side billboard beside it.
+ * - `colors` (Warna): EVERY wash tunnel (`color_tunnel` & `foam_car_wash`) gets a side billboard beside it.
+ * - `quiz` (Find It!): repeating 3-step cycle (1st yes, 2nd & 3rd no, 4th yes) with side billboards beside selected targets.
  * - Other edu modes fall back to psychology-spaced roadside/corridor placement.
  */
 export function computeEduStrategicPlacements(
@@ -669,80 +1059,155 @@ export function computeEduStrategicPlacements(
   sampleY: (x: number, z: number) => number,
   avoidPoints: ReadonlyArray<{ x: number; z: number; radius: number }> = [],
   seed = 2026,
+  videoFormat: AdEffectiveVideoFormat = '16:9',
 ): AdBillboardPlacement[] {
   if (instances.length === 0) return [];
   const safeHalf = Math.max(48, terrainSize * 0.44);
-  const clampIn = (v: number) => Math.max(-safeHalf * 0.94, Math.min(safeHalf * 0.94, v));
+  const clampSafeHalf = safeHalf * 0.94;
+  const clampIn = (v: number) => Math.max(-clampSafeHalf, Math.min(clampSafeHalf, v));
   const brandingZones = context.brandingZones ?? [];
   const placed: AdBillboardPlacement[] = [];
+  const modeKey = normalizeAdModeKey(context.modeTag);
+  const policy = AD_MODE_POLICY_TABLE[modeKey];
+  const isShorts = videoFormat === '9:16';
 
-  // 1) EJA KATA (`spell`): billboard at EVERY letter, alternating Right (+1), Left (-1), Right, Left...
+  // 1) EJA KATA (`spell`): 16:9 side billboard OR 9:16 centered pass-through gate + road decal at EVERY letter
   if (context.modeTag === 'spell') {
     const targets: ReadonlyArray<EduOrderedTarget> =
       context.orderedTargets && context.orderedTargets.length > 0
         ? context.orderedTargets
         : context.focalTargets;
-    for (let i = 0; i < targets.length && placed.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
+    let primaryCount = 0;
+    for (let i = 0; i < targets.length && primaryCount < policy.maxBillboards; i++) {
+      if (i % policy.everyN !== policy.cycleOffset) continue;
       const target = targets[i];
-      const inst = instances[placed.length % instances.length];
+      const inst = instances[primaryCount % instances.length];
       const { fx, fz } = resolveApproachVector(target, i, targets);
-      const rx = -fz;
-      const rz = fx;
-      const side: 1 | -1 = i % 2 === 0 ? 1 : -1;
-      const adScale = Math.max(0.65, Math.min(1.65, inst.item.scale || 1));
-      const dims = AD_STYLE_DIMS[inst.item.style] ?? AD_STYLE_DIMS.billboard;
-      const boardHalfW = dims.boardW * adScale * 0.5;
-      const sideOff = 8.4 + boardHalfW * 0.62;
-      const cx = clampIn(target.x + rx * side * sideOff);
-      const cz = clampIn(target.z + rz * side * sideOff);
-      if (isInsideBrandingZone(cx, cz, brandingZones)) continue;
-      const faceX = -fx * 0.86 - rx * side * 0.5;
-      const faceZ = -fz * 0.86 - rz * side * 0.5;
+      const headingRotY = Math.atan2(-fx, -fz);
+      if (isShorts) {
+        const added = appendShortsGateAndDecal(placed, {
+          idPrefix: `edu_spell_${i}`,
+          item: inst.item,
+          anchorX: target.x,
+          anchorZ: target.z,
+          headingRotY,
+          gateForwardOffset: 0.4,
+          decalForwardOffset: 8.6,
+          safeHalf: clampSafeHalf,
+          sampleY,
+          brandingZones,
+        });
+        if (added) primaryCount += 1;
+        continue;
+      }
+      const preferredSide: 1 | -1 = !policy.alternateSides || i % 2 === 0 ? 1 : -1;
+      const cand = buildSideBillboardCandidate(
+        target.x,
+        target.z,
+        headingRotY,
+        STANDARD_EDU_OBJECT_HALF_W,
+        STANDARD_LOCAL_Z_OFFSET,
+        preferredSide,
+        inst.item,
+        clampSafeHalf,
+        brandingZones,
+      );
+      if (!cand) continue;
       placed.push({
-        instanceId: `edu_spell_${i}_${side > 0 ? 'R' : 'L'}__${inst.item.id}`,
+        instanceId: `edu_spell_${i}_${cand.side > 0 ? 'R' : 'L'}__${inst.item.id}`,
         item: inst.item,
-        x: Number(cx.toFixed(2)),
-        y: sampleY(cx, cz),
-        z: Number(cz.toFixed(2)),
-        rotationY: Math.atan2(faceX, faceZ),
+        x: Number(cand.x.toFixed(2)),
+        y: sampleY(cand.x, cand.z),
+        z: Number(cand.z.toFixed(2)),
+        rotationY: cand.rotY,
+        placementKind: 'side',
       });
+      primaryCount += 1;
     }
     return placed;
   }
 
-  // 2) A→Z (`az`) & 3) SHAPE (`shapes`): skip 4, every 5th object sits directly under/in front of a billboard
+  // 2) A→Z (`az`) & 3) SHAPE (`shapes`): every 5th object (side in 16:9, centered gate + decal in 9:16)
   if (context.modeTag === 'az' || context.modeTag === 'shapes') {
     const targets: ReadonlyArray<EduOrderedTarget> =
       context.orderedTargets && context.orderedTargets.length > 0
         ? context.orderedTargets
         : context.focalTargets;
-    for (let i = 0; i < targets.length && placed.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
-      if ((i + 1) % 5 !== 0) continue;
+    let primaryCount = 0;
+    for (let i = 0; i < targets.length && primaryCount < policy.maxBillboards; i++) {
+      if (i % policy.everyN !== policy.cycleOffset) continue;
       const target = targets[i];
-      const inst = instances[placed.length % instances.length];
+      const inst = instances[primaryCount % instances.length];
       const { fx, fz } = resolveApproachVector(target, i, targets);
-      const behindOff = 3.4;
-      const cx = clampIn(target.x + fx * behindOff);
-      const cz = clampIn(target.z + fz * behindOff);
-      if (isInsideBrandingZone(cx, cz, brandingZones)) continue;
+      const headingRotY = Math.atan2(-fx, -fz);
+      if (isShorts) {
+        const added = appendShortsGateAndDecal(placed, {
+          idPrefix: `edu_${context.modeTag}_${i}`,
+          item: inst.item,
+          anchorX: target.x,
+          anchorZ: target.z,
+          headingRotY,
+          gateForwardOffset: 0.4,
+          decalForwardOffset: 8.8,
+          safeHalf: clampSafeHalf,
+          sampleY,
+          brandingZones,
+        });
+        if (added) primaryCount += 1;
+        continue;
+      }
+      const preferredSide: 1 | -1 = !policy.alternateSides || primaryCount % 2 === 0 ? 1 : -1;
+      const cand = buildSideBillboardCandidate(
+        target.x,
+        target.z,
+        headingRotY,
+        STANDARD_EDU_OBJECT_HALF_W,
+        STANDARD_LOCAL_Z_OFFSET,
+        preferredSide,
+        inst.item,
+        clampSafeHalf,
+        brandingZones,
+      );
+      if (!cand) continue;
       placed.push({
         instanceId: `edu_${context.modeTag}_${i}__${inst.item.id}`,
         item: inst.item,
-        x: Number(cx.toFixed(2)),
-        y: sampleY(cx, cz),
-        z: Number(cz.toFixed(2)),
-        rotationY: Math.atan2(-fx, -fz),
+        x: Number(cand.x.toFixed(2)),
+        y: sampleY(cand.x, cand.z),
+        z: Number(cand.z.toFixed(2)),
+        rotationY: cand.rotY,
+        placementKind: 'side',
       });
+      primaryCount += 1;
     }
     return placed;
   }
 
-  // 4) WARNA (`colors`): EVERY wash tunnel (`color_tunnel` & `foam_car_wash`) gets a billboard beside it
+  // 4) WARNA (`colors`): EVERY wash tunnel (side in 16:9, clear entrance gate + road decal in 9:16)
   if (context.modeTag === 'colors') {
     const stations = context.washStations ?? [];
-    for (let i = 0; i < stations.length && placed.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
+    let primaryCount = 0;
+    for (let i = 0; i < stations.length && primaryCount < policy.maxBillboards; i++) {
       const station = stations[i];
-      const inst = instances[placed.length % instances.length];
+      const inst = instances[primaryCount % instances.length];
+      if (isShorts) {
+        const bScale = Math.max(0.5, Math.min(2.5, station.scale || 1));
+        const added = appendShortsGateAndDecal(placed, {
+          idPrefix: `edu_color_${station.id}`,
+          item: inst.item,
+          anchorX: station.x,
+          anchorZ: station.z,
+          headingRotY: station.rotationY || 0,
+          // Place cleanly ahead of tunnel arches & overhead paint tank (height ~8.25m) so zero clipping
+          gateForwardOffset: 9.2 * bScale,
+          decalForwardOffset: 16.0 * bScale,
+          safeHalf: clampSafeHalf,
+          sampleY,
+          brandingZones,
+        });
+        if (added) primaryCount += 1;
+        continue;
+      }
       const cand = buildWashStationCandidate(station, inst.item, safeHalf, brandingZones);
       if (!cand) continue;
       placed.push({
@@ -752,34 +1217,67 @@ export function computeEduStrategicPlacements(
         y: sampleY(cand.x, cand.z),
         z: Number(cand.z.toFixed(2)),
         rotationY: cand.rotY,
+        placementKind: 'side',
       });
+      primaryCount += 1;
     }
     return placed;
   }
 
-  // 5) FIND IT! (`quiz`): 1st under billboard, 2nd & 3rd clear, 4th under billboard, ... (`i % 3 === 0`)
+  // 5) FIND IT! (`quiz`): 1-yes / 2-no cycle (side in 16:9, centered gate + decal in 9:16)
   if (context.modeTag === 'quiz') {
-    const targets: ReadonlyArray<EduOrderedTarget> =
+    const rawTargets: ReadonlyArray<EduOrderedTarget> =
       context.orderedTargets && context.orderedTargets.length > 0
         ? context.orderedTargets
         : context.focalTargets;
-    for (let i = 0; i < targets.length && placed.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
-      if (i % 3 !== 0) continue;
-      const target = targets[i];
-      const inst = instances[placed.length % instances.length];
-      const { fx, fz } = resolveApproachVector(target, i, targets, true);
-      const behindOff = 3.4;
-      const cx = clampIn(target.x + fx * behindOff);
-      const cz = clampIn(target.z + fz * behindOff);
-      if (isInsideBrandingZone(cx, cz, brandingZones)) continue;
+    const { billboardTargets } = selectQuizBillboardTargets(rawTargets, terrainSize, brandingZones);
+    let primaryCount = 0;
+    for (let i = 0; i < billboardTargets.length && primaryCount < policy.maxBillboards; i++) {
+      const target = billboardTargets[i];
+      const inst = instances[primaryCount % instances.length];
+      const { fx, fz } = resolveApproachVector(target, i, billboardTargets, true);
+      const headingRotY = Math.atan2(-fx, -fz);
+      const rawIdx = rawTargets.indexOf(target);
+      const labelIdx = rawIdx >= 0 ? rawIdx : i;
+      if (isShorts) {
+        const added = appendShortsGateAndDecal(placed, {
+          idPrefix: `edu_quiz_${labelIdx}`,
+          item: inst.item,
+          anchorX: target.x,
+          anchorZ: target.z,
+          headingRotY,
+          gateForwardOffset: 0.4,
+          decalForwardOffset: 8.6,
+          safeHalf: clampSafeHalf,
+          sampleY,
+          brandingZones,
+        });
+        if (added) primaryCount += 1;
+        continue;
+      }
+      const preferredSide: 1 | -1 = !policy.alternateSides || primaryCount % 2 === 0 ? 1 : -1;
+      const cand = buildSideBillboardCandidate(
+        target.x,
+        target.z,
+        headingRotY,
+        STANDARD_EDU_OBJECT_HALF_W,
+        STANDARD_LOCAL_Z_OFFSET,
+        preferredSide,
+        inst.item,
+        clampSafeHalf,
+        brandingZones,
+      );
+      if (!cand) continue;
       placed.push({
-        instanceId: `edu_quiz_${i}__${inst.item.id}`,
+        instanceId: `edu_quiz_${labelIdx}__${inst.item.id}`,
         item: inst.item,
-        x: Number(cx.toFixed(2)),
-        y: sampleY(cx, cz),
-        z: Number(cz.toFixed(2)),
-        rotationY: Math.atan2(-fx, -fz),
+        x: Number(cand.x.toFixed(2)),
+        y: sampleY(cand.x, cand.z),
+        z: Number(cand.z.toFixed(2)),
+        rotationY: cand.rotY,
+        placementKind: 'side',
       });
+      primaryCount += 1;
     }
     return placed;
   }
@@ -954,6 +1452,7 @@ export function computeWashStationPlacements(
   terrainSize: number,
   sampleY: (x: number, z: number) => number,
   brandingZones?: ReadonlyArray<EduBrandingZone>,
+  videoFormat: AdEffectiveVideoFormat = '16:9',
 ): AdBillboardPlacement[] {
   if (!config.enabled || washStations.length === 0) return [];
   const safeHalf = Math.max(48, terrainSize * 0.46);
@@ -962,20 +1461,45 @@ export function computeWashStationPlacements(
   if (pool.length === 0) return [];
 
   const placed: AdBillboardPlacement[] = [];
+  const primaryCoords: Array<{ x: number; z: number }> = [];
 
-  for (let i = 0; i < washStations.length && placed.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
+  for (let i = 0; i < washStations.length && primaryCoords.length < MAX_TOTAL_AD_BILLBOARDS; i++) {
     const station = washStations[i];
     const item =
-      placed.length < uniqueItems.length
-        ? uniqueItems[placed.length]
-        : pool[placed.length % pool.length].item;
+      primaryCoords.length < uniqueItems.length
+        ? uniqueItems[primaryCoords.length]
+        : pool[primaryCoords.length % pool.length].item;
+
+    if (videoFormat === '9:16') {
+      const bScale = Math.max(0.5, Math.min(2.5, station.scale || 1));
+      const beforeLen = placed.length;
+      const gx = station.x + Math.sin(station.rotationY || 0) * (9.2 * bScale);
+      const gz = station.z + Math.cos(station.rotationY || 0) * (9.2 * bScale);
+      if (primaryCoords.some((p) => Math.hypot(gx - p.x, gz - p.z) < minSpacing)) continue;
+      const added = appendShortsGateAndDecal(placed, {
+        idPrefix: `wash_${station.id}_0`,
+        item,
+        anchorX: station.x,
+        anchorZ: station.z,
+        headingRotY: station.rotationY || 0,
+        gateForwardOffset: 9.2 * bScale,
+        decalForwardOffset: 16.0 * bScale,
+        safeHalf,
+        sampleY,
+        brandingZones,
+      });
+      if (added && placed.length > beforeLen) {
+        primaryCoords.push({ x: placed[beforeLen].x, z: placed[beforeLen].z });
+      }
+      continue;
+    }
 
     const cand = buildWashStationCandidate(station, item, safeHalf, brandingZones);
     if (!cand) continue;
 
     // Anti-spam check: skip duplicate billboard if another billboard already stands within minSpacing
     let tooClose = false;
-    for (const p of placed) {
+    for (const p of primaryCoords) {
       if (Math.hypot(cand.x - p.x, cand.z - p.z) < minSpacing) {
         tooClose = true;
         break;
@@ -990,7 +1514,9 @@ export function computeWashStationPlacements(
       y: sampleY(cand.x, cand.z),
       z: Number(cand.z.toFixed(2)),
       rotationY: cand.rotY,
+      placementKind: 'side',
     });
+    primaryCoords.push({ x: cand.x, z: cand.z });
   }
 
   return placed;
@@ -1002,9 +1528,8 @@ export function computeWashStationPlacements(
  * - In ALL 5 Education modes (`A→Z`, `Eja Kata`, `Shape`, `Warna`, `Find It!`), ALWAYS lines
  *   every active path / seek corridor with strategic billboards (anchoring wash stations first),
  *   falling back to `ads@floworkos.com` if no custom ads are added yet.
- * - Outside Education modes:
- *   - `'wash_only'` attaches billboards strictly to wash stations (`color_tunnel` & `foam_car_wash`).
- *   - `'random_all' | 'center_cluster' | 'ring'` scatter across the map honoring `minSpacing`.
+ * - When `videoFormat === '9:16'`, automatically switches every mode to centered pass-through
+ *   `shorts_gate` + flat `road_decal` banners so ads stay 100% readable in vertical YouTube Shorts!
  */
 export function computeAdBillboardPlacements(
   config: AdBillboardsConfig,
@@ -1012,6 +1537,7 @@ export function computeAdBillboardPlacements(
   sampleY: (x: number, z: number) => number,
   avoidPoints: ReadonlyArray<{ x: number; z: number; radius: number }> = [],
   eduContext?: EduStrategicContext | null,
+  videoFormat: AdEffectiveVideoFormat = '16:9',
 ): AdBillboardPlacement[] {
   if (!config.enabled) return [];
 
@@ -1023,26 +1549,34 @@ export function computeAdBillboardPlacements(
       (eduContext?.orderedTargets?.length ?? 0) > 0 ||
       (eduContext?.washStations?.length ?? 0) > 0);
 
-  // ALL 5 Edu modes apply their exact per-mode rules (and strictly avoid branding zones!)
+  const activeModeKey = normalizeAdModeKey(eduContext?.active ? eduContext.modeTag : 'manual');
+
+  // ALL 5 Edu modes apply their exact SSOT Mode Policy rules (rotating evenly across eligible active ads!)
   if (isEduActive && eduContext && (config.autoEduStrategic || config.pattern === 'wash_only')) {
-    const { pool } = buildAdPoolOrDefault(config);
+    const { uniquePool } = buildAdPoolOrDefault(config, activeModeKey);
     const strategic = computeEduStrategicPlacements(
-      pool,
+      uniquePool,
       eduContext,
       terrainSize,
       sampleY,
       avoidPoints,
       config.seed,
+      videoFormat,
     );
     return strategic;
   }
 
   if (config.pattern === 'wash_only') {
     const stations = eduContext?.washStations ?? [];
-    return computeWashStationPlacements(config, stations, terrainSize, sampleY, brandingZones);
+    const activeCfg: AdBillboardsConfig = {
+      ...config,
+      items: config.items.filter((it) => isAdCampaignActive(it, Date.now(), 'manual')),
+    };
+    return computeWashStationPlacements(activeCfg, stations, terrainSize, sampleY, brandingZones, videoFormat);
   }
 
-  const instances = expandAdInstances(config);
+  const activeItems = config.items.filter((it) => isAdCampaignActive(it, Date.now(), 'manual'));
+  const instances = interleaveAdInstancesByItem(expandAdInstances({ ...config, items: activeItems }));
   if (instances.length === 0) return [];
 
   const safeHalf = Math.max(48, terrainSize * 0.41);
@@ -1057,6 +1591,8 @@ export function computeAdBillboardPlacements(
     return false;
   };
 
+  const isShortsScatter = videoFormat === '9:16';
+
   if (config.pattern === 'ring') {
     const ringR = Math.max(28, safeHalf * 0.72);
     const maxOnRing = Math.max(1, Math.min(instances.length, Math.floor((2 * Math.PI * ringR) / minSpacing)));
@@ -1070,6 +1606,7 @@ export function computeAdBillboardPlacements(
       const z = Math.max(-safeHalf * 0.9, Math.min(safeHalf * 0.9, Math.sin(ang) * (ringR + jitterR)));
       if (isInsideBrandingZone(x, z, brandingZones)) continue;
       if (placedRing.some((p) => Math.hypot(x - p.x, z - p.z) < minSpacing)) continue;
+      const gm = isShortsScatter ? computeShortsGateMetrics(inst.item) : null;
       placedRing.push({
         instanceId: inst.instanceId,
         item: inst.item,
@@ -1077,6 +1614,8 @@ export function computeAdBillboardPlacements(
         y: sampleY(x, z),
         z: Number(z.toFixed(2)),
         rotationY: Math.atan2(-x, -z),
+        placementKind: isShortsScatter ? 'shorts_gate' : 'side',
+        ...(gm ? { overhead: true, poleHalfSpan: gm.poleHalfSpan } : {}),
       });
     }
     return placedRing;
@@ -1116,6 +1655,7 @@ export function computeAdBillboardPlacements(
 
     const faceToCenter = Math.atan2(-bestX, -bestZ);
     const rotY = faceToCenter + (rng() - 0.5) * 1.15;
+    const gm = isShortsScatter ? computeShortsGateMetrics(inst.item) : null;
     placed.push({
       instanceId: inst.instanceId,
       item: inst.item,
@@ -1123,6 +1663,8 @@ export function computeAdBillboardPlacements(
       y: sampleY(bestX, bestZ),
       z: Number(bestZ.toFixed(2)),
       rotationY: rotY,
+      placementKind: isShortsScatter ? 'shorts_gate' : 'side',
+      ...(gm ? { overhead: true, poleHalfSpan: gm.poleHalfSpan } : {}),
     });
   }
 
