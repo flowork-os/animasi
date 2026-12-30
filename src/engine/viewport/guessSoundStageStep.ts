@@ -103,30 +103,49 @@ export function stepGuessSoundStage(
         const actorPos = deps.stage.getActorWorldPos();
         const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
 
+        const camStyleLift = gsPlan.cameraStyle === 'high_arc' ? 2.2 : gsPlan.cameraStyle === 'low_hero' ? -0.9 : 0;
+        const styleLatScale = gsPlan.cameraStyle === 'chase' ? 0.65 : gsPlan.cameraStyle === 'orbit' ? 1.0 : 0.85;
         if (state.machine.phase === 'HOOK' || state.machine.phase === 'SETUP') {
-          const backDist = isPortrait ? 19 : 16.5;
-          const latOff = (isPortrait ? 4.2 : 8.0) * side;
-          deps.camLookTarget.set(
-            activeRound.stopPos.x,
-            stopGy + 3.8,
-            activeRound.stopPos.z,
+          const backDist = isPortrait ? 25 : 16.5;
+          const latOff = isPortrait ? 0 : 8.0 * side * styleLatScale;
+          const midX = isPortrait ? (actorPos.x + activeRound.stopPos.x) * 0.5 : activeRound.stopPos.x;
+          const midZ = isPortrait ? (actorPos.z + activeRound.stopPos.z) * 0.5 : activeRound.stopPos.z;
+          deps.camLookTarget.set(midX, stopGy + 3.2, midZ);
+          deps.camPosTarget.set(
+            (isPortrait ? midX : actorPos.x) - fx * backDist + rx * latOff,
+            Math.max(actorPos.y, stopGy) + (isPortrait ? 9.2 : 6.4) + camStyleLift,
+            (isPortrait ? midZ : actorPos.z) - fz * backDist + rz * latOff,
           );
-          deps.camPosTarget.set(actorPos.x - fx * backDist + rx * latOff, Math.max(actorPos.y, stopGy) + (isPortrait ? 7.8 : 6.4), actorPos.z - fz * backDist + rz * latOff);
         } else if (state.machine.phase === 'ACTION' || state.machine.phase === 'COUNTDOWN') {
-          const backDist = isPortrait ? 28 : 25;
-          const latOff = (isPortrait ? 5.2 : 11.0) * side + Math.sin(clockElapsed * 0.55) * 1.2;
-          deps.camLookTarget.set(activeRound.stopPos.x - fx * 3.8, stopGy + 3.6, activeRound.stopPos.z - fz * 3.8);
-          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 8.6 : 7.0), activeRound.stopPos.z - fz * backDist + rz * latOff);
+          const backDist = isPortrait ? 31 : 25;
+          const latOff = isPortrait
+            ? Math.sin(clockElapsed * 0.45) * 0.55
+            : 11.0 * side * styleLatScale + Math.sin(clockElapsed * 0.55) * 1.2;
+          const lookShift = isPortrait ? 5.6 : 3.8;
+          deps.camLookTarget.set(activeRound.stopPos.x - fx * lookShift, stopGy + 3.2, activeRound.stopPos.z - fz * lookShift);
+          deps.camPosTarget.set(
+            activeRound.stopPos.x - fx * backDist + rx * latOff,
+            stopGy + (isPortrait ? 9.6 : 7.0) + camStyleLift,
+            activeRound.stopPos.z - fz * backDist + rz * latOff,
+          );
         } else if (state.machine.phase === 'REVEAL') {
-          const backDist = isPortrait ? 20 : 17.0;
-          const latOff = (isPortrait ? 2.6 : 6.4) * side;
-          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 3.0, activeRound.stopPos.z);
-          deps.camPosTarget.set(activeRound.stopPos.x - fx * backDist + rx * latOff, stopGy + (isPortrait ? 6.6 : 5.4), activeRound.stopPos.z - fz * backDist + rz * latOff);
+          const backDist = isPortrait ? 24 : 17.0;
+          const latOff = isPortrait ? 0 : 6.4 * side * styleLatScale;
+          deps.camLookTarget.set(activeRound.stopPos.x, stopGy + 2.8, activeRound.stopPos.z);
+          deps.camPosTarget.set(
+            activeRound.stopPos.x - fx * backDist + rx * latOff,
+            stopGy + (isPortrait ? 7.6 : 5.4) + camStyleLift * 0.6,
+            activeRound.stopPos.z - fz * backDist + rz * latOff,
+          );
         } else {
-          const backDist = isPortrait ? 20 : 16.5;
-          const latOff = (isPortrait ? 3.8 : 7.8) * side;
-          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.6, actorPos.z);
-          deps.camPosTarget.set(actorPos.x - fx * backDist + rx * latOff, actorPos.y + (isPortrait ? 7.5 : 6.2), actorPos.z - fz * backDist + rz * latOff);
+          const backDist = isPortrait ? 25 : 16.5;
+          const latOff = isPortrait ? 0 : 7.8 * side * styleLatScale;
+          deps.camLookTarget.set(actorPos.x, actorPos.y + 2.5, actorPos.z);
+          deps.camPosTarget.set(
+            actorPos.x - fx * backDist + rx * latOff,
+            actorPos.y + (isPortrait ? 8.8 : 6.2) + camStyleLift * 0.6,
+            actorPos.z - fz * backDist + rz * latOff,
+          );
         }
 
         if (snapCamera) {

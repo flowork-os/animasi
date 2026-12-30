@@ -202,9 +202,13 @@ export function loadColorTunnelSettings(): ColorTunnelSettings {
             isCustom: true,
           }))
       : [];
+    const validIds = new Set(getAllColorOptions(customColors).map((c) => c.id));
+    const filteredIds = Array.isArray(parsed.selectedColorIds)
+      ? parsed.selectedColorIds.filter((id): id is string => typeof id === 'string' && validIds.has(id))
+      : [];
     const selectedColorIds =
-      Array.isArray(parsed.selectedColorIds) && parsed.selectedColorIds.length > 0
-        ? parsed.selectedColorIds.filter((id): id is string => typeof id === 'string')
+      filteredIds.length > 0
+        ? Array.from(new Set(filteredIds))
         : [...DEFAULT_COLOR_TUNNEL_SETTINGS.selectedColorIds];
     const range = clampIntervalRange(
       Number(parsed.intervalMinSec ?? DEFAULT_COLOR_TUNNEL_SETTINGS.intervalMinSec),

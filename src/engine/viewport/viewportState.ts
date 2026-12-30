@@ -169,6 +169,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     spellingLastHudEmit: 0,
     spellingWordsCount: 1,
     spellingWordIdx: 0,
+    spellingPendingWordIndex: null as number | null,
     spellingLastArchetype: undefined as SpellingRouteArchetype | undefined,
     spellingLastTrailDust: 0,
     spellingSmoothYaw: 0,

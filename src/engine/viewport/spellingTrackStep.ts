@@ -34,6 +34,8 @@ export interface SpellingTrackState {
   spellingZoomFactor: number;
   spellingFocusEntry: { rig: ModelRig; meta: SceneObject } | null;
   spellingEngineCandidate: EngineAudioCandidate | null;
+  spellingPendingWordIndex: number | null;
+  spellingDidReset: boolean;
 }
 
 export interface SpellingTrackDeps extends SpellingRunnerPoseDeps {
@@ -72,9 +74,19 @@ export function stepSpellingTrack(
   state.spellingEngineCandidate = null;
 
   if (spellCfg?.active && activeModeProfileId === 'edu_spell') {
-    const wantKey = `${spellCfg.rawInput}|${spellCfg.secondsPerLetter}|${spellCfg.celebrateSec}|${spellCfg.wordIndex}|${spellCfg.rerollSeed ?? 0}|${cur.terrain.size}`;
+    if (state.spellingPendingWordIndex !== null && spellCfg.wordIndex === state.spellingPendingWordIndex) {
+      state.spellingPendingWordIndex = null;
+    }
+    const effectiveWordIndex = state.spellingPendingWordIndex ?? spellCfg.wordIndex;
+    const wantKey = `${spellCfg.rawInput}|${spellCfg.secondsPerLetter}|${spellCfg.celebrateSec}|${effectiveWordIndex}|${spellCfg.rerollSeed ?? 0}|${cur.terrain.size}`;
     if (wantKey !== deps.getSpellingBuildKey()) {
-      deps.rebuildSpellingLane(spellCfg, cur.terrain, objs);
+      deps.rebuildSpellingLane({ ...spellCfg, wordIndex: effectiveWordIndex }, cur.terrain, objs);
+      state.spellingElapsed = 0;
+      state.spellingLastHitCount = 0;
+      state.spellingCelebrated = false;
+      state.spellingYawInit = false;
+      state.spellingLastHudEmit = -10;
+      state.spellingDidReset = true;
     }
     const spellingLayout = deps.getSpellingLayout();
     if (!spellingLayout) return;
@@ -185,6 +197,7 @@ export function stepSpellingTrack(
       if (state.spellingFocusEntry) {
         deps.triggerPartyEffects(state.spellingFocusEntry.rig.root.position, true);
       }
+      const celebrateBuildKey = deps.getSpellingBuildKey();
       if (isBday) {
         const fwCenter = deps.birthdayGroup.visible
           ? deps.birthdayGroup.position.clone()
@@ -194,6 +207,7 @@ export function stepSpellingTrack(
         cur.onBirthdayFinale?.(spellingLayout.word);
         const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
         window.setTimeout(() => {
+          if (deps.getSpellingBuildKey() !== celebrateBuildKey) return;
           deps.getLatestProps().onDriverCta?.(ctaLine);
           deps.getLatestProps().audioEngine.playCtaVoice(ctaLine, activeLang);
         }, 1600);
@@ -201,6 +215,7 @@ export function stepSpellingTrack(
         cur.audioEngine.playWordVoice(spellingLayout.word, spellCfg.voiceLang === 'id' ? 'id' : 'en');
         const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
         window.setTimeout(() => {
+          if (deps.getSpellingBuildKey() !== celebrateBuildKey) return;
           deps.getLatestProps().onDriverCta?.(ctaLine);
         }, 900);
       }
@@ -223,11 +238,24 @@ export function stepSpellingTrack(
 
     if (tl.finishedWord) {
       const nextIdx = (deps.getSpellingWordIdx() + 1) % Math.max(1, deps.getSpellingWordsCount());
+      state.spellingPendingWordIndex = nextIdx;
       cur.onSpellingWordIndex?.(nextIdx);
       deps.rebuildSpellingLane({ ...spellCfg, wordIndex: nextIdx }, cur.terrain, objs);
+      state.spellingElapsed = 0;
+      state.spellingLastHitCount = 0;
+      state.spellingCelebrated = false;
+      state.spellingYawInit = false;
+      state.spellingLastHudEmit = -10;
+      state.spellingDidReset = true;
     }
   } else if (deps.getSpellingBuildKey() !== '') {
     deps.clearSpellingScene();
+    state.spellingElapsed = 0;
+    state.spellingLastHitCount = 0;
+    state.spellingCelebrated = false;
+    state.spellingYawInit = false;
+    state.spellingPendingWordIndex = null;
+    state.spellingDidReset = true;
     cur.onSpellingHud?.(null);
   }
 }

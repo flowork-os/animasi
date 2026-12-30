@@ -78,13 +78,24 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
   let hiddenActorAssetId: string | null = null;
   let hiddenActorBaseYOffset = 0;
   let hostVehicleRig: ModelRig | null = null;
+  let hostVehicleAssetId: string | null = null;
+  let hostVehicleColor: string | null = null;
   let hostVehicleBaseYOffset = 0;
   let activeLang: EpisodeLang = 'id';
   const hostWorldPos = new THREE.Vector3();
 
-  const ensureHostVehicle = () => {
-    if (hostVehicleRig) return;
-    const rig = buildSceneObjectRig(makeTempSceneObject('suv_offroad', '#f59e0b', 999));
+  const ensureHostVehicle = (assetId = 'suv_offroad', color = '#f59e0b') => {
+    if (hostVehicleRig && hostVehicleAssetId === assetId && hostVehicleColor === color) return;
+    if (hostVehicleRig) {
+      hostVehicleContainer.remove(hostVehicleRig.root);
+      hostVehicleRig = null;
+    }
+    let rig: ModelRig;
+    try {
+      rig = buildSceneObjectRig(makeTempSceneObject(assetId, color, 999));
+    } catch {
+      rig = buildSceneObjectRig(makeTempSceneObject('suv_offroad', color, 999));
+    }
     const box = new THREE.Box3().setFromObject(rig.root);
     const size = new THREE.Vector3();
     box.getSize(size);
@@ -94,6 +105,8 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     hostVehicleBaseYOffset = -fittedBox.min.y + 0.08;
     hostVehicleContainer.add(rig.root);
     hostVehicleRig = rig;
+    hostVehicleAssetId = assetId;
+    hostVehicleColor = color;
   };
 
   const clearActor = () => {
@@ -106,6 +119,8 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     if (hostVehicleRig) {
       hostVehicleContainer.remove(hostVehicleRig.root);
       hostVehicleRig = null;
+      hostVehicleAssetId = null;
+      hostVehicleColor = null;
       hostVehicleBaseYOffset = 0;
     }
   };
@@ -143,7 +158,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     lang: EpisodeLang,
   ) => {
     activeLang = lang;
-    ensureHostVehicle();
+    ensureHostVehicle(hostVehicleAssetId ?? 'suv_offroad', hostVehicleColor ?? '#f59e0b');
     if (hiddenActorRig) {
       hiddenActorContainer.remove(hiddenActorRig.root);
       hiddenActorRig = null;
@@ -205,7 +220,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     clearGarages();
     activeLang = plan.lang;
     root.position.set(0, 0, 0);
-    ensureHostVehicle();
+    ensureHostVehicle(plan.hostActorId, plan.hostColor);
     for (const round of plan.rounds) {
       const gy = groundSampler(round.stopPos.x, round.stopPos.z);
       const bay = buildGarageBay(round, plan.lang, gy, sharedStopTex);

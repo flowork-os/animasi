@@ -141,7 +141,8 @@ export function stepPaintTunnels(
         }
       } else if (st.phase === 'exiting') {
         deps.activePaintTunnelIds.add(pt.id);
-        if (!pass.inside && Math.abs(pass.localZ) >= 6.8 * sc) {
+        const exitTimedOut = clockElapsed - st.phaseStartedAt >= 4.0;
+        if ((!pass.inside && Math.abs(pass.localZ) >= 6.8 * sc) || exitTimedOut) {
           deps.spawnBurst(new THREE.Vector3(ap.x, ap.y + 1.6 * actor.meta.scale, ap.z), st.activeSpec.hex, Math.max(16, Math.round(20 * sprayIntensity)));
           if (isPrimaryOrEdu) {
             const phrase = buildColorExitPhrase(st.activeSpec, activeLang, phraseStyle, actor.meta.name, actor.meta.name);

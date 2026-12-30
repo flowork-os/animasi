@@ -53,6 +53,8 @@ export function runTickEduAndTraffic(
     spellingActiveNow: false, spellingZoomFactor: 0,
     spellingFocusEntry: null as { rig: ModelRig; meta: SceneObject } | null,
     spellingEngineCandidate: null as EngineAudioCandidate | null,
+    spellingPendingWordIndex: st.spellingPendingWordIndex,
+    spellingDidReset: false,
   };
   stepSpellingTrack(
     {
@@ -69,13 +71,22 @@ export function runTickEduAndTraffic(
     },
     spState, cur, objs, activeModeProfile.id, st.activeControlId, st.activeBiomeWaterBaseY, dt, clockElapsed,
   );
-  st.spellingElapsed = spState.spellingElapsed;
-  st.spellingSmoothYaw = spState.spellingSmoothYaw;
-  st.spellingYawInit = spState.spellingYawInit;
-  st.spellingLastTrailDust = spState.spellingLastTrailDust;
-  st.spellingLastHitCount = spState.spellingLastHitCount;
-  st.spellingCelebrated = spState.spellingCelebrated;
-  st.spellingLastHudEmit = spState.spellingLastHudEmit;
+  st.spellingPendingWordIndex = spState.spellingPendingWordIndex;
+  if (spState.spellingDidReset) {
+    st.spellingElapsed = 0;
+    st.spellingLastHitCount = 0;
+    st.spellingCelebrated = false;
+    st.spellingYawInit = false;
+    st.spellingLastHudEmit = -10;
+  } else {
+    st.spellingElapsed = spState.spellingElapsed;
+    st.spellingSmoothYaw = spState.spellingSmoothYaw;
+    st.spellingYawInit = spState.spellingYawInit;
+    st.spellingLastTrailDust = spState.spellingLastTrailDust;
+    st.spellingLastHitCount = spState.spellingLastHitCount;
+    st.spellingCelebrated = spState.spellingCelebrated;
+    st.spellingLastHudEmit = spState.spellingLastHudEmit;
+  }
   st.riderCelebrateTimer = spState.riderCelebrateTimer;
   st.cameraShake = spState.cameraShake;
 

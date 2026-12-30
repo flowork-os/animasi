@@ -71,19 +71,22 @@ export function stepPlayOrEditorCamera(
         const bRightX = Math.cos(bRy);
         const bRightZ = -Math.sin(bRy);
         const sc = boothShot.boothScale || 1;
-        const tx = boothShot.boothPos.x - bFwdX * 14.0 * sc + bRightX * 5.2 * sc;
-        const tz = boothShot.boothPos.z - bFwdZ * 14.0 * sc + bRightZ * 5.2 * sc;
-        const ty = Math.max(deps.sampleWorldGround(cur.terrain, objs, tx, tz) + 2.2, boothShot.boothPos.y + 5.2 * sc);
+        const backOff = (isShortPlay ? 21.0 : 14.0) * sc;
+        const sideOff = (isShortPlay ? 0.0 : 5.2) * sc;
+        const tx = boothShot.boothPos.x - bFwdX * backOff + bRightX * sideOff;
+        const tz = boothShot.boothPos.z - bFwdZ * backOff + bRightZ * sideOff;
+        const ty = Math.max(deps.sampleWorldGround(cur.terrain, objs, tx, tz) + 2.2, boothShot.boothPos.y + (isShortPlay ? 7.2 : 5.2) * sc);
         deps.camDesired.set(tx, ty, tz);
         deps.camera.position.lerp(deps.camDesired, zoomDamp);
         deps.lookTarget.set(boothShot.boothPos.x, boothShot.boothPos.y + 2.6 * sc, boothShot.boothPos.z);
       } else {
         const sc = activeEntry.meta.scale || 1;
-        const heroDist = activeEntry.meta.interaction === 'aircraft' ? 10.5 : Math.max(7.2, activeEntry.meta.halfExtents.z * sc * 3.05);
-        const heroSide = activeEntry.meta.interaction === 'aircraft' ? 5.2 : Math.max(4.4, activeEntry.meta.halfExtents.x * sc * 2.8);
+        const baseHeroDist = activeEntry.meta.interaction === 'aircraft' ? 10.5 : Math.max(7.2, activeEntry.meta.halfExtents.z * sc * 3.05);
+        const heroDist = isShortPlay ? baseHeroDist * 1.38 : baseHeroDist;
+        const heroSide = isShortPlay ? 0.8 : (activeEntry.meta.interaction === 'aircraft' ? 5.2 : Math.max(4.4, activeEntry.meta.halfExtents.x * sc * 2.8));
         const tx = p.x + deps.fwdVec.x * heroDist + deps.rightVec.x * heroSide;
         const tz = p.z + deps.fwdVec.z * heroDist + deps.rightVec.z * heroSide;
-        const ty = Math.max(deps.sampleWorldGround(cur.terrain, objs, tx, tz) + 1.3, p.y + Math.max(2.3, activeEntry.meta.halfExtents.y * sc * 1.55));
+        const ty = Math.max(deps.sampleWorldGround(cur.terrain, objs, tx, tz) + 1.3, p.y + Math.max(2.3, activeEntry.meta.halfExtents.y * sc * (isShortPlay ? 2.0 : 1.55)));
         deps.camDesired.set(tx, ty, tz);
         deps.camera.position.lerp(deps.camDesired, zoomDamp);
         deps.lookTarget.set(p.x, p.y + Math.max(1.1, activeEntry.meta.halfExtents.y * sc * 0.72), p.z);

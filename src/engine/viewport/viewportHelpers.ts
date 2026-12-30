@@ -190,6 +190,7 @@ export function createViewportHelpers(
           st.dynMap.clear(); st.trafficAgentMap.clear(); st.runDistMap.clear(); st.actorAirHopMap.clear();
           st.smashFlyMap.clear(); st.knockbackMap.clear(); st.ballVelMap.clear(); st.fireStateMap.clear();
           st.damageMap.clear(); st.squashMap.clear(); st.battleSmoothYMap.clear(); st.battleRepelVelMap.clear();
+          st.paintTunnelStateMap.clear(); st.boothCooldownMap.clear(); st.activeBoothCameraInfo = null;
           st.activeControlId = null; st.driverCharacterId = null; st.boardedVehicleId = null;
           markObjectsDirty();
         },

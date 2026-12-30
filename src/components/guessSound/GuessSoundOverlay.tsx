@@ -3,10 +3,11 @@ import { getGuessSoundLaneLabel, type GuessSoundHudSnapshot } from '../../sim/ed
 
 interface GuessSoundHUDProps {
   hud: GuessSoundHudSnapshot | null;
+  shortMode?: boolean;
   onNextRandom?: () => void;
 }
 
-export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
+export function GuessSoundHUD({ hud, shortMode = false, onNextRandom }: GuessSoundHUDProps) {
   if (!hud || !hud.active || hud.phase === 'IDLE') return null;
 
   const isEn = hud.lang === 'en';
@@ -17,9 +18,9 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
   return (
     <div
       data-testid="guess-sound-hud"
-      className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-between pt-16 pb-36 px-4"
+      className={`pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-between pt-16 pb-36 ${shortMode ? 'px-2' : 'px-4'}`}
     >
-      <div className="flex flex-col items-center gap-2 max-w-lg text-center">
+      <div className={`flex flex-col items-center gap-2 text-center ${shortMode ? 'w-full max-w-[330px]' : 'max-w-lg'}`}>
         <div className="flex items-center gap-2 rounded-full bg-slate-950/85 border border-amber-400/60 px-4 py-1.5 shadow-lg">
           <Volume2 className="w-4 h-4 text-amber-300" />
           <span className="text-xs font-extrabold tracking-wider text-amber-200 uppercase">
@@ -112,8 +113,8 @@ export function GuessSoundHUD({ hud, onNextRandom }: GuessSoundHUDProps) {
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-2 w-full max-w-2xl">
-        <div className="grid grid-cols-3 gap-2.5 w-full">
+      <div className={`flex flex-col items-center gap-2 w-full ${shortMode ? 'max-w-[330px]' : 'max-w-2xl'}`}>
+        <div className={`grid grid-cols-3 w-full ${shortMode ? 'gap-1.5' : 'gap-2.5'}`}>
           {hud.gates.map((g) => {
             const revealed = showReveal || hud.phase === 'CTA' || hud.phase === 'DONE';
             const highlight = revealed && g.isWinner;

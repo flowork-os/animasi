@@ -43,7 +43,12 @@ export function runTickModeAndSync(
     st.prevModeProfileId = activeModeProfile.id;
     if (modeCleanup.flushTransientAudio) cur.audioEngine.flushAllTransientAudio();
     if (modeCleanup.clearTrafficAgents) st.trafficAgentMap.clear();
-    if (modeCleanup.clearRunDistances) st.runDistMap.clear();
+    if (modeCleanup.clearRunDistances) {
+      st.runDistMap.clear();
+      st.paintTunnelStateMap.clear();
+      st.boothCooldownMap.clear();
+      st.activeBoothCameraInfo = null;
+    }
     if (modeCleanup.clearQuizLatch) st.quizHitSentForId = null;
     if (modeCleanup.clearCrashMemory) st.lastCrashSpot = null;
     if (modeCleanup.restoreSandboxHidden) h.restoreSandboxHiddenObjects();

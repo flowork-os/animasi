@@ -58,14 +58,14 @@ export function stepSpellingCamera(
     deps.lookTarget.set(fp.x, fp.y + 1.8, fp.z);
   } else if (isShortFrame) {
     if (spellingZoomFactor > 0.01) {
-      const zoomDist = THREE.MathUtils.lerp(17.5, 11.8, spellingZoomFactor);
-      const zoomH = THREE.MathUtils.lerp(5.8, 3.8, spellingZoomFactor);
-      const sway = Math.sin(clockElapsed * 0.55) * 2.2 * spellingZoomFactor;
+      const zoomDist = THREE.MathUtils.lerp(20.0, 14.0, spellingZoomFactor);
+      const zoomH = THREE.MathUtils.lerp(6.4, 4.4, spellingZoomFactor);
+      const sway = Math.sin(clockElapsed * 0.45) * 0.75 * spellingZoomFactor;
       deps.camDesired.set(fp.x - deps.fwdVec.x * zoomDist + deps.rightVec.x * sway, fp.y + zoomH, fp.z - deps.fwdVec.z * zoomDist + deps.rightVec.z * sway);
-      deps.lookTarget.set(fp.x + deps.fwdVec.x * 2.5, fp.y + 3.0, fp.z + deps.fwdVec.z * 2.5);
+      deps.lookTarget.set(fp.x + deps.fwdVec.x * 2.2, fp.y + 2.8, fp.z + deps.fwdVec.z * 2.2);
     } else {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 17.5, fp.y + 5.8, fp.z - deps.fwdVec.z * 17.5);
-      deps.lookTarget.set(fp.x + deps.fwdVec.x * 10.0, fp.y + 2.8, fp.z + deps.fwdVec.z * 10.0);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 20.5, fp.y + 6.4, fp.z - deps.fwdVec.z * 20.5);
+      deps.lookTarget.set(fp.x + deps.fwdVec.x * 9.0, fp.y + 2.6, fp.z + deps.fwdVec.z * 9.0);
     }
   } else if (spellingZoomFactor > 0.01) {
     const zoomDist = THREE.MathUtils.lerp(14.0, 7.6, spellingZoomFactor);

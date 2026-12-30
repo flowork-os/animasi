@@ -66,6 +66,10 @@ export function useGuessSound(p: UseGuessSoundParams) {
       format: guessSoundFormat,
       theme: guessSoundTheme,
       mapSize: loaded.nextTerrain.size,
+      mapId: spec.mapId,
+      hostActorId: spec.actorId,
+      cameraStyle: spec.cameraStyle,
+      answerSlots: spec.answerSlots,
     });
     p.setVisual((v) => ({ ...v, timeOfDay: spec.timeOfDay, weather: spec.weather, ...TIME_OF_DAY_PRESETS[spec.timeOfDay] }));
     p.deactivateAllModesExcept('edu_guess_sound');

@@ -24,11 +24,10 @@ export function playLetterVoice(
   ensureReady();
   const spokenLetter = formatLetterTtsText(rawLetter);
   playEduChime(rt, ensureReady, getLetterNoteFreq(spokenLetter), 0.45);
-  speakEdu(rt, spokenLetter, lang, 'tts-only', {
-    rate: 0.78,
-    pitch: 1.04,
-    minDuckMs: 1350,
-    allowEvenIfNoTts: true,
+  playEduCue(rt, ensureReady, [buildLetterSfxKey(spokenLetter, lang), buildLetterSfxKey(spokenLetter, 'en')], {
+    fallbackText: spokenLetter,
+    lang,
+    mode: 'hybrid',
   });
 }
 
@@ -92,7 +91,7 @@ export function playShapeVoice(
   playEduCue(rt, ensureReady, [buildShapeSfxKey(shapeId, lang), buildShapeSfxKey(shapeId, 'en')], {
     fallbackText: label,
     lang,
-    mode: 'clip',
+    mode: 'hybrid',
   });
 }
 

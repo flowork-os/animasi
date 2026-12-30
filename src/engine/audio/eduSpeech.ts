@@ -183,10 +183,11 @@ export function playEduCue(
   }
   if (opts.fallbackText && canUseTts(rt, opts.mode ?? 'clip')) {
     const lang = opts.lang ?? 'en';
+    const mode = opts.mode ?? 'clip';
     if (lang === 'en' || lang === 'id') {
-      speakEdu(rt, opts.fallbackText, lang);
+      speakEdu(rt, opts.fallbackText, lang, mode);
     } else {
-      playGlobalSpeech(rt, opts.fallbackText, lang);
+      playGlobalSpeech(rt, opts.fallbackText, lang, mode);
     }
     return true;
   }

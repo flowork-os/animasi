@@ -81,6 +81,9 @@ export interface GuessSoundEpisodePlan {
   theme: SoundQuizTheme;
   mapId: string;
   lanePreset: string;
+  hostActorId: string;
+  hostColor: string;
+  cameraStyle: string;
   rounds: GuessSoundRound[];
   roundCount: number;
   totalDurationSec: number;
@@ -125,6 +128,9 @@ const GARAGE_COLORS: GuessSoundGarageColor[] = [
   { key: 'violet', hex: '#a855f7', labelId: 'Ungu', labelEn: 'Purple' },
 ];
 
+const HOST_COLORS = ['#f59e0b', '#38bdf8', '#22c55e', '#f43f5e', '#a855f7', '#06b6d4', '#fb923c', '#eab308'];
+const HOST_VEHICLE_FALLBACKS = ['suv_offroad', 'sport_car', 'pickup_raptor', 'suv_g63', 'supercar_svj', 'city_bus'];
+
 const ANIMAL_ACTORS: SoundQuizActorMeta[] = [
   { id: 'cow', assetId: 'cow', labelId: 'Sapi', labelEn: 'Cow', kind: 'animal', family: 'animal', color: '#f8fafc', emoji: '🐄', soundHint: 'MOO!', soundHintId: 'MOO! MOO!', soundHintEn: 'MOO! MOO!' },
   { id: 'dog', assetId: 'dog', labelId: 'Anjing', labelEn: 'Dog', kind: 'animal', family: 'animal', color: '#d97706', emoji: '🐶', soundHint: 'WOOF!', soundHintId: 'GUK! GUK!', soundHintEn: 'WOOF! WOOF!' },
@@ -168,6 +174,11 @@ export function buildGuessSoundEpisodePlan(opts: {
   theme: SoundQuizTheme;
   roundCount?: number;
   mapSize?: number;
+  mapId?: string;
+  hostActorId?: string;
+  hostColor?: string;
+  cameraStyle?: string;
+  answerSlots?: readonly number[];
 }): GuessSoundEpisodePlan {
   const seed = (opts.seed ?? Date.now()) >>> 0;
   const rng = createSeededRng(seed);
@@ -178,8 +189,13 @@ export function buildGuessSoundEpisodePlan(opts: {
         ? VEHICLE_ACTORS
         : [...ANIMAL_ACTORS, ...VEHICLE_ACTORS];
   const roundCount = opts.roundCount ?? (opts.format === 'short_9_16' ? 4 : 8);
-  const slots = buildBalancedAnswerSlots(roundCount, 3, rng);
+  const baseSlots = buildBalancedAnswerSlots(roundCount, 3, rng);
+  const slots = Array.from({ length: roundCount }, (_, idx) => {
+    const provided = opts.answerSlots?.[idx];
+    return typeof provided === 'number' && provided >= 0 && provided < 3 ? provided : baseSlots[idx];
+  });
   const shuffled = shuffleWithRng(pool, rng);
+  const palette = shuffleWithRng(GARAGE_COLORS, rng);
   const rounds: GuessSoundRound[] = [];
 
   const mapSize = Math.max(180, opts.mapSize ?? 260);
@@ -203,7 +219,7 @@ export function buildGuessSoundEpisodePlan(opts: {
       else optionsArr.push(distractors[dIdx++]);
     }
     const gates: GuessSoundGateItem[] = optionsArr.map((act, sIdx) => {
-      const col = GARAGE_COLORS[sIdx % GARAGE_COLORS.length];
+      const col = palette[(sIdx + i) % palette.length];
       return {
         slotIndex: sIdx,
         label: getSoundQuizLabel(act, opts.lang),
@@ -236,7 +252,7 @@ export function buildGuessSoundEpisodePlan(opts: {
       x: Number((stopX + fx * exitAhead + rx * 12).toFixed(2)),
       z: Number((stopZ + fz * exitAhead + rz * 12).toFixed(2)),
     };
-    const garageColor = GARAGE_COLORS[i % GARAGE_COLORS.length];
+    const garageColor = palette[i % palette.length];
     rounds.push({
       index: i,
       roundIndex: i,
@@ -262,6 +278,9 @@ export function buildGuessSoundEpisodePlan(opts: {
   }
 
   const seedCode = `GS-${seed.toString(36).toUpperCase().slice(0, 6).padStart(6, '0')}`;
+  const hostActorId =
+    opts.hostActorId || HOST_VEHICLE_FALLBACKS[Math.floor(rng() * HOST_VEHICLE_FALLBACKS.length)];
+  const hostColor = opts.hostColor || HOST_COLORS[Math.floor(rng() * HOST_COLORS.length)];
   return {
     seed,
     seedCode,
@@ -270,8 +289,11 @@ export function buildGuessSoundEpisodePlan(opts: {
     lang: opts.lang,
     format: opts.format,
     theme: opts.theme,
-    mapId: 'padang',
+    mapId: opts.mapId || 'padang',
     lanePreset: 'garage',
+    hostActorId,
+    hostColor,
+    cameraStyle: opts.cameraStyle || 'orbit',
     rounds,
     roundCount,
     totalDurationSec: roundCount * 11,
