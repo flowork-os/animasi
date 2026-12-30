@@ -7,7 +7,7 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`429` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`441` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`42
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 9 selesai (`14.030` → `4.641` baris | −9.389 baris / 66,9% | 74 nano-modul `<= 250` baris di `src/engine/viewport/`)**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 11 selesai (`14.030` → `2.660` baris | −11.370 baris / 81,0% | 86 nano-modul `<= 250` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
 - [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
 - [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
@@ -117,6 +117,18 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [x] `viewport/playerCollisionsSolid.ts` (`122`) — pantulan/penyok/api kendaraan-kendaraan, tinju kendaraan Roblox & hancur/mental rintangan solid
 - [x] `viewport/battleKoAndCover.ts` (`216`) — kill feed, streak, ragdoll launch, callout KO, evolusi hero, counter boss/monster/gank & damage cover arena
 - [x] `viewport/battleBarrelExplosion.ts` (`101`) — ledakan barel berantai & damage area terhadap cover, kendaraan dan petarung
+- [x] `viewport/manualFireSniper.ts` (`161`) — tembakan manual sniper scope, auto-aim target terkunci & damage/KO kendaraan/petarung
+- [x] `viewport/manualFireWaterAndBeam.ts` (`184`) — semprotan air pemadam manual, gelombang radial/heal & sinar laser/beam
+- [x] `viewport/manualFireCore.ts` (`177`) — dispatcher tembakan manual `fireActiveWeapon`, muzzle VFX, lompat-tebas Ninja & proyektil/homing
+- [x] `viewport/battleFireWeapon.ts` (`232`) — tembakan AI tempur (muzzle FX, SFX, beam, melee_slash, radial_wave, water_stream & evo burst)
+- [x] `viewport/battleNinjaLeapStep.ts` (`208`) — inisiasi lompat-dash Ninja, homing udara, plunge X-cross slam & debu pendaratan
+- [x] `viewport/battleCombatantPoseStep.ts` (`155`) — pose tempur Roblox/monster/pesawat/kapal/gank/kendaraan, sinkron `dynMap` & pemicu cooldown tembak
+- [x] `viewport/battleHudStep.ts` (`225`) — blip minimap radar, ghost HP, kill feed, streak, HUD senjata, event badge & emit HUD throttled
+- [x] `viewport/battleSessionReset.ts` (`192`) — reset sesi mulai/berhenti pertempuran, sembunyikan mesh arena & pulihkan state hero
+- [x] `viewport/battleZoneAndDirector.ts` (`167`) — seleksi hero tempur, auto-eject kendaraan saat KO, perubahan wave, Auto-Director & teleport zona
+- [x] `viewport/battleCombatantSetup.ts` (`235`) — koleksi kandidat target, ragdoll/respawn/retarget/gerak per agen & repulsi + grounding
+- [x] `viewport/battleCameraStep.ts` (`189`) — kamera tempur (sniper hide/lock/FOV, closeup KO, 9:16 Shorts, top/follow/wide drone & laser sight)
+- [x] `viewport/liveAndSpellingCameraStep.ts` (`168`) — kamera otomatis mode Eja Kata & kamera Live Director sinematik
 - [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
 - [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
 - [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)
