@@ -7,7 +7,7 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`406` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`414` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`40
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 6 selesai (`14.030` → `7.590` baris | −6.440 baris | 51 nano-modul `<= 247` baris di `src/engine/viewport/`)**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 7 selesai (`14.030` → `6.763` baris | −7.267 baris | 59 nano-modul `<= 247` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
 - [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
 - [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
@@ -94,6 +94,14 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [x] `viewport/paintTunnelStep.ts` (`189`) — siklus 4 fase bilik cat semprot (driving → washing → exiting → showcase) & rotasi warna otomatis
 - [x] `viewport/mudAndCarWashStep.ts` (`212`) — akumulasi lumpur & siklus 3 tahap car wash otomatis (sabun → bilas → bersih/padam)
 - [x] `viewport/emergencyVehiclesStep.ts` (`197`) — sirene darurat, lampu otomatis non-player, water cannon pemadam & healing ambulans
+- [x] `viewport/trafficMoveStep.ts` (`224`) — traffic otonom kendaraan, dispatch darurat, hindar koridor eja, suspensi & putaran roda
+- [x] `viewport/trafficCollisionsStep.ts` (`192`) — kolisi traffic ke properti dunia/pohon/bola & tabrakan all-pairs antar kendaraan
+- [x] `viewport/livingWorldRoamStep.ts` (`134`) — jelajah otonom hewan & karakter beserta animasi anggota tubuh
+- [x] `viewport/antiStuckAndDayNightStep.ts` (`69`) — auto-respawn anti-stuck & siklus pencahayaan siang-malam otomatis
+- [x] `viewport/trailerAndPromptsStep.ts` (`111`) — kinematika gandengan trailer & prompt interaksi naik/turun/hitch
+- [x] `viewport/hudTelemetryStep.ts` (`91`) — pembangun payload telemetri HUD throttled (~10Hz)
+- [x] `viewport/battleHookAndAuraStep.ts` (`153`) — ledakan pembuka `#50`, aura skin hero `#49` & air drop parasut `#45`
+- [x] `viewport/battleAirstrikeStep.ts` (`152`) — barrage meteor/airstrike `#46`, ring peringatan, kawah & KO tempur
 - [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
 - [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
 - [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)

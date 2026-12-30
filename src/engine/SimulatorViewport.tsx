@@ -15,7 +15,6 @@ import type {
 } from '../sim/types.ts';
 import {
   computeSpellingTimeline,
-  isPointInSpellingCorridor,
   sampleSpellingPath,
   shortestAngleDelta,
   type SpellingLayout,
@@ -24,10 +23,8 @@ import {
 import {
   computeBounceSpeed,
   computeCoverCrop,
-  computeDayNightPhase,
   computeVehicleDent,
   isHeavyStructure,
-  isObjectStuckOrOutOfBounds,
   isSolidObstacle,
   isTreeAsset,
   pickAutoCameraShot,
@@ -48,26 +45,17 @@ import {
 } from '../sim/carwash.ts';
 import {
   applyDamageTick,
-  computeTrafficSeparation,
-  getVehicleRole,
   isAutonomousTrafficEligible,
-  pickTrafficTarget,
   shouldTriggerCameraShake,
   shouldTriggerEduTts,
-  stepAutonomousTrafficPose,
   type TrafficAgentState,
-  type TrafficNeighbor,
   type VehicleFireState,
 } from '../sim/traffic.ts';
 import {
   computeAutoVehicleLights,
   computeTireSurfaceEffect,
-  findNearestBurningTarget,
-  findNearestDamagedTarget,
-  getEmergencyRole,
   stepSlowMoState,
   triggerSlowMo,
-  type EmergencyCandidate,
   type LightningState,
   type SlowMoState,
 } from '../sim/realism.ts';
@@ -78,10 +66,8 @@ import {
   computeWeaponSpawn,
   findWeaponTargetInCone,
   getWeaponById,
-  getWeaponCooldownRatio,
   getWeaponForAsset,
   getWeaponForObject,
-  WEAPON_HOTKEY,
   type WeaponSpec,
 } from '../sim/weapons.ts';
 import { getWeaponFireProfile } from '../sim/weaponVisuals.ts';
@@ -93,11 +79,8 @@ import {
   BATTLE_HERO_RESPAWN_SEC,
   BATTLE_MONSTER_MAX_HP_SCALE,
   BATTLE_RIVAL_RESPAWN_SEC,
-  HERO_SKIN_PRESETS,
   applyBattleDamage,
   computeAimPitch,
-  computeAirDropSpawn,
-  computeAirstrikeTargets,
   computeBattleArenaLimit,
   computeBattleMovement,
   computeChaseWaypoints,
@@ -116,7 +99,6 @@ import {
   isGankMotorAsset,
   isHeroCharacter,
   isMonsterAsset,
-  isNaturalNightHeroAsset,
   isNinjaAsset,
   isRoboCopAsset,
   isRobloxCharacter,
@@ -151,13 +133,8 @@ import {
   pickPlayMainCharacter,
   resolveActorSurfaceY,
   resolveTourMainActor,
-  shouldAutoTrafficMoveActor,
 } from '../sim/actorModes.ts';
 import {
-  createLivingWanderState,
-  nudgeOutsideSpellingCorridor,
-  shouldLivingCreatureRoam,
-  stepLivingCreatureWander,
   type LivingWanderState,
 } from '../sim/livingWorld.ts';
 import {
@@ -165,7 +142,6 @@ import {
   getNaturalGaitStyle,
   isNaturalCharacterId,
   stepNaturalCharacterPose,
-  type NaturalMotionState,
 } from '../sim/naturalMotion.ts';
 import { createWeaponVisualSystem } from './weaponFx.ts';
 import type { BattleCanvasHudData } from './recordOverlays.ts';
@@ -206,7 +182,6 @@ import {
 } from '../sim/battleV4.ts';
 import {
   computeCirclePush,
-  normalizeAngleDeg,
   sampleSurfaceHeight,
   sampleTerrainHeight,
   sampleTerrainNormal,
@@ -214,7 +189,6 @@ import {
   CHARACTER_JUMP_IMPULSE,
   stepAircraftKinematics,
   stepGroundJump,
-  stepTrailerHitch,
   stepVehicleKinematics,
   VEHICLE_JUMP_IMPULSE,
   type VehicleDynState,
@@ -336,6 +310,14 @@ import { stepProjectiles } from './viewport/projectileStep.ts';
 import { stepEmergencyVehicles } from './viewport/emergencyVehiclesStep.ts';
 import { stepPaintTunnels, type PaintTunnelEntry } from './viewport/paintTunnelStep.ts';
 import { stepMudAndCarWash, type FacilityEntry } from './viewport/mudAndCarWashStep.ts';
+import { stepAutonomousTrafficMove } from './viewport/trafficMoveStep.ts';
+import { stepTrafficPropCollision, stepTrafficVehiclePairCollisions } from './viewport/trafficCollisionsStep.ts';
+import { stepLivingWorldRoam } from './viewport/livingWorldRoamStep.ts';
+import { stepAntiStuckAndDayNight } from './viewport/antiStuckAndDayNightStep.ts';
+import { stepTrailersAndPrompts } from './viewport/trailerAndPromptsStep.ts';
+import { emitHudTelemetry } from './viewport/hudTelemetryStep.ts';
+import { stepBattleHookAuraAndAirDrop } from './viewport/battleHookAndAuraStep.ts';
+import { stepBattleAirstrikes } from './viewport/battleAirstrikeStep.ts';
 
 export type { SimulatorViewportHandle, SimulatorViewportProps };
 
@@ -3275,519 +3257,42 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         }
 
         if (autoTrafficEnabled) {
-          const wideBattleActive = !spellingActiveNow && Boolean(cur.battleSettings?.active);
-          const arenaLimit = Math.max(wideBattleActive ? 98 : 84, boundsHalf - 14);
-          const spellingRunnerId = spellingActiveNow ? spellingFocusEntry?.meta.id ?? null : null;
-          const autoTrafficCtx = {
-            battleActive: wideBattleActive,
-            runActive: spellingActiveNow ? false : cur.runSettings.active,
-            isPlayMode: spellingActiveNow ? false : cur.mode === 'play',
-            activeControlId: spellingActiveNow ? spellingRunnerId : activeControlId,
+          const tcDeps = {
+            rigMap, dynMap, trafficAgentMap, brokenSet, smashFlyMap, treeToppleMap,
+            ballVelMap, vehiclePairCrashCooldown, realisticVfx,
+            handlePlaygroundInteraction, triggerTreeTopple, triggerSmashLaunch,
+            collideActorWithWorldProps, spawnCrashDebris, applyVehicleFireDamage,
           };
-          const eligibleEntries = Array.from(rigMap.entries()).filter(
-            ([eid, e]) =>
-              eid !== spellingRunnerId &&
-              !spellingHiddenIds.has(eid) &&
-              shouldAutoTrafficMoveActor(e.meta, {
-                ...autoTrafficCtx,
-                isMainVehicle: e.meta.isMainVehicle,
-              }),
+          stepAutonomousTrafficMove(
+            {
+              rigMap, dynMap, trafficAgentMap, fireStateMap, damageMap,
+              spellingHiddenIds, waterMesh, hashPhaseSeed, sampleWorldGround,
+              getChassisState, animateRobloxWalkPose,
+              onTrafficEntryMoved: spellingActiveNow
+                ? undefined
+                : (entry, id, prevDyn, speed) => stepTrafficPropCollision(tcDeps, entry, id, prevDyn, speed),
+            },
+            cur, objs, spellingActiveNow, spellingLayout, spellingFocusEntry,
+            activeControlId, activeBiomeWaterBaseY, lastCrashSpot, boundsHalf, dt, clockElapsed,
           );
-          const totalEligible = eligibleEntries.length;
-          const trafficNeighbors: TrafficNeighbor[] = eligibleEntries.map(([nid, ne]) => ({
-            id: nid,
-            x: ne.rig.root.position.x,
-            z: ne.rig.root.position.z,
-          }));
-          const slotById = new Map<string, number>();
-          eligibleEntries.forEach(([eid], idx) => slotById.set(eid, idx));
-
-          rigMap.forEach((entry, id) => {
-            if (id === spellingRunnerId || spellingHiddenIds.has(id)) return;
-            if (
-              !shouldAutoTrafficMoveActor(entry.meta, {
-                ...autoTrafficCtx,
-                isMainVehicle: entry.meta.isMainVehicle,
-              })
-            ) {
-              return;
-            }
-            // Skip exploded wrecks while waiting to auto-respawn
-            const fs = fireStateMap.get(id);
-            if (fs?.stage === 'exploded') return;
-
-            const role = getVehicleRole(entry.meta);
-            let agent = trafficAgentMap.get(id);
-            if (!agent || clockElapsed >= agent.retargetAt) {
-              // Spread away from both current vehicle positions and already-claimed traffic targets
-              const occupied: TrafficNeighbor[] = [];
-              for (const n of trafficNeighbors) {
-                if (n.id === id) continue;
-                occupied.push(n);
-                const claimed = trafficAgentMap.get(n.id);
-                if (claimed) {
-                  occupied.push({ id: `${n.id}_tgt`, x: claimed.targetX, z: claimed.targetZ });
-                }
-              }
-              agent = pickTrafficTarget(
-                id,
-                entry.rig.root.position,
-                arenaLimit * 0.88,
-                clockElapsed,
-                role,
-                occupied,
-                agent?.angleSeed,
-                slotById.get(id) ?? 0,
-                totalEligible,
-              );
-              if (
-                spellingActiveNow &&
-                spellingLayout &&
-                entry.meta.interaction !== 'aircraft' &&
-                isPointInSpellingCorridor(agent.targetX, agent.targetZ, spellingLayout, 14.5)
-              ) {
-                const safeTgt = nudgeOutsideSpellingCorridor(
-                  agent.targetX,
-                  agent.targetZ,
-                  spellingLayout,
-                  15.5,
-                  arenaLimit,
-                  Math.round(hashPhaseSeed(id) * 100),
-                );
-                agent.targetX = safeTgt.x;
-                agent.targetZ = safeTgt.z;
-              }
-              trafficAgentMap.set(id, agent);
-            }
-
-            const prevDyn = dynMap.get(id) ?? {
-              position: {
-                x: entry.rig.root.position.x,
-                y: entry.rig.root.position.y,
-                z: entry.rig.root.position.z,
-              },
-              rotationY: entry.rig.root.rotation.y,
-              speed: agent.cruiseSpeed * 0.6,
-              steerAngle: 0,
-              wheelSpin: 0,
-              pitch: 0,
-              roll: 0,
-              verticalVel: 0,
-            };
-
-            const isAir = entry.meta.interaction === 'aircraft';
-            const emergencyRole = getEmergencyRole(entry.meta.assetId);
-            const emergencyCandidates: EmergencyCandidate[] = eligibleEntries.map(([eid, ee]) => ({
-              id: eid,
-              position: ee.rig.root.position,
-              damage: damageMap.get(eid) ?? 0,
-              stage: fireStateMap.get(eid)?.stage ?? 'intact',
-            }));
-
-            let aimX = agent.targetX;
-            let aimZ = agent.targetZ;
-            let speedTarget = isAir ? Math.max(15, agent.cruiseSpeed * 1.25) : agent.cruiseSpeed;
-
-            if (emergencyRole === 'fire_truck') {
-              const fireTarget = findNearestBurningTarget(entry.rig.root.position, emergencyCandidates, id);
-              if (fireTarget) {
-                const distFire = Math.hypot(
-                  fireTarget.position.x - entry.rig.root.position.x,
-                  fireTarget.position.z - entry.rig.root.position.z,
-                );
-                aimX = fireTarget.position.x;
-                aimZ = fireTarget.position.z;
-                speedTarget = distFire < 12 ? 0 : 16.5;
-              }
-            } else if (emergencyRole === 'ambulance') {
-              const injured = findNearestDamagedTarget(entry.rig.root.position, emergencyCandidates, id);
-              if (injured) {
-                const distInj = Math.hypot(
-                  injured.position.x - entry.rig.root.position.x,
-                  injured.position.z - entry.rig.root.position.z,
-                );
-                aimX = injured.position.x;
-                aimZ = injured.position.z;
-                speedTarget = distInj < 9.5 ? 0 : 17;
-              }
-            } else if (emergencyRole === 'police_car' && lastCrashSpot && clockElapsed - lastCrashSpot.at < 12) {
-              const distCrash = Math.hypot(
-                lastCrashSpot.x - entry.rig.root.position.x,
-                lastCrashSpot.z - entry.rig.root.position.z,
-              );
-              aimX = lastCrashSpot.x;
-              aimZ = lastCrashSpot.z;
-              speedTarget = distCrash < 11 ? 0 : 20;
-            }
-
-            const sep = computeTrafficSeparation(
-              id,
-              entry.rig.root.position,
-              trafficNeighbors,
-              isAir ? 16 : 13.5,
-            );
-            const step = stepAutonomousTrafficPose(
-              entry.rig.root.position,
-              entry.rig.root.rotation.y,
-              prevDyn.speed,
-              aimX,
-              aimZ,
-              speedTarget,
-              dt,
-              arenaLimit,
-              isAir ? 1.5 : 2.35,
-              sep,
-            );
-            if (step.arrived && !emergencyRole) {
-              agent.retargetAt = 0;
-            }
-            // Keep ground traffic outside the active spelling corridor so it drives beside the track instead of crossing it
-            if (
-              spellingActiveNow &&
-              spellingLayout &&
-              !isAir &&
-              isPointInSpellingCorridor(step.x, step.z, spellingLayout, 14.5)
-            ) {
-              const outside = nudgeOutsideSpellingCorridor(
-                step.x,
-                step.z,
-                spellingLayout,
-                15.5,
-                arenaLimit,
-                Math.round(hashPhaseSeed(id) * 100),
-              );
-              step.x = outside.x;
-              step.z = outside.z;
-              trafficAgentMap.delete(id);
-            }
-
-            const groundY = sampleWorldGround(cur.terrain, objs, step.x, step.z);
-            const isBoatOnWater =
-              entry.meta.assetId === 'kapal_laut' &&
-              waterMesh.visible &&
-              groundY < activeBiomeWaterBaseY;
-            const ny = isAir
-              ? Math.max(groundY + 11, entry.meta.position.y + Math.sin(clockElapsed * 0.7 + id.length) * 1.6)
-              : isBoatOnWater
-                ? activeBiomeWaterBaseY - 0.12 + Math.sin(clockElapsed * 2.3 + id.length) * 0.14
-                : groundY;
-
-            entry.rig.root.position.set(step.x, ny, step.z);
-            entry.rig.root.rotation.y = step.rotationY;
-            entry.shadowDisc.position.set(step.x, groundY + 0.04, step.z);
-            if (isHeroCharacter(entry.meta)) {
-              animateRobloxWalkPose(entry.rig, id, step.speed, false, isNinjaAsset(entry.meta));
-            } else if (isMonsterAsset(entry.meta)) {
-              const mp = computeMonsterStompPose(clockElapsed, step.speed, hashPhaseSeed(id), null);
-              if (entry.rig.limbs.length >= 4) {
-                entry.rig.limbs[0].rotation.x = mp.legLX;
-                entry.rig.limbs[1].rotation.x = mp.legRX;
-                entry.rig.limbs[2].rotation.x = mp.armLX;
-                entry.rig.limbs[3].rotation.x = mp.armRX;
-              }
-              entry.rig.bodyGroup.position.y = mp.bodyY;
-              entry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
-            } else if (!isAir && !isBoatOnWater && entry.meta.interaction === 'vehicle') {
-              const tNorm = sampleTerrainNormal(cur.terrain, step.x, step.z);
-              const ch = stepVehicleChassis(getChassisState(id), {
-                assetId: entry.meta.assetId,
-                speed: step.speed,
-                yaw: step.rotationY,
-                groundY,
-                normal: tNorm,
-                targetSteer: 0,
-                clockSec: clockElapsed,
-                dt,
-                phaseSeed: hashPhaseSeed(id),
-              });
-              entry.rig.bodyGroup.rotation.set(ch.pitch, 0, ch.roll);
-              entry.rig.bodyGroup.position.y = ch.bodyOffsetY;
-              entry.rig.wheels.forEach((w) => {
-                w.rotation.x -= ch.wheelDelta;
-              });
-            } else if (entry.meta.assetId === 'kapal_laut') {
-              const bm = computeBoatMotion({
-                speed: step.speed,
-                basePitch: 0,
-                baseRoll: 0,
-                clockSec: clockElapsed,
-                phaseSeed: hashPhaseSeed(id),
-              });
-              entry.rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
-              entry.rig.bodyGroup.position.y = bm.heaveY;
-            } else {
-              const wr = resolveVehicleProfile(entry.meta.assetId).wheelRadius;
-              entry.rig.wheels.forEach((w) => {
-                w.rotation.x -= (step.speed * dt) / wr;
-              });
-            }
-            prevDyn.position = { x: step.x, y: ny, z: step.z };
-            prevDyn.rotationY = step.rotationY;
-            prevDyn.speed = step.speed;
-            dynMap.set(id, prevDyn);
-
-            // Dynamic traffic also hits playground objects, balls, destructibles, trees & ALL solid obstacles
-            // (Skip destructive crashes during Spelling Mode so letter track & audio stay clean!)
-            if (!spellingActiveNow) {
-              const tRad = Math.max(entry.meta.halfExtents.x, entry.meta.halfExtents.z) * 0.74 * entry.meta.scale;
-              rigMap.forEach((other, oid) => {
-                if (oid === id || brokenSet.has(oid) || smashFlyMap.has(oid) || !other.rig.root.visible) return;
-                if (other.meta.assetId === 'trampoline' || other.meta.assetId === 'domino_block' || other.meta.assetId === 'swing_gate' || other.meta.assetId === 'foam_car_wash' || other.meta.assetId === 'wobble_bridge') {
-                  handlePlaygroundInteraction(entry, other, step.speed);
-                  return;
-                }
-                if (isTreeAsset(other.meta.assetId)) {
-                  if (treeToppleMap.has(oid)) return;
-                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, 1.05 * other.meta.scale);
-                  if (hit.colliding) {
-                    triggerTreeTopple(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)));
-                    prevDyn.speed *= 0.65;
-                    entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.08);
-                    entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.08);
-                    prevDyn.position.x = entry.rig.root.position.x;
-                    prevDyn.position.z = entry.rig.root.position.z;
-                  }
-                } else if (other.meta.interaction === 'destructible') {
-                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * other.meta.scale);
-                  if (hit.colliding) {
-                    triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(9, Math.abs(step.speed)), false, false);
-                  }
-                } else if (other.meta.interaction === 'dynamic') {
-                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, other.meta.halfExtents.x * other.meta.scale);
-                  if (hit.colliding) {
-                    const imp = Math.max(9, Math.abs(step.speed) * 1.6);
-                    ballVelMap.set(oid, { vx: hit.nx * imp, vy: 6.8, vz: hit.nz * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
-                    other.rig.root.position.x += hit.nx * (hit.overlap + 0.12);
-                    other.rig.root.position.z += hit.nz * (hit.overlap + 0.12);
-                  }
-                } else if (isSolidObstacle(other.meta) || (other.meta.interaction === 'trailer' && other.meta.hitchedToId !== id)) {
-                  const obsRad =
-                    other.meta.assetId === 'street_lamp'
-                      ? 0.65 * other.meta.scale
-                      : Math.max(other.meta.halfExtents.x, other.meta.halfExtents.z) * 0.78 * other.meta.scale;
-                  const hit = computeCirclePush(entry.rig.root.position, tRad, other.rig.root.position, obsRad);
-                  if (hit.colliding) {
-                    const isHeavy = isHeavyStructure(other.meta.assetId);
-                    entry.rig.root.position.x -= hit.nx * (hit.overlap + 0.1);
-                    entry.rig.root.position.z -= hit.nz * (hit.overlap + 0.1);
-                    prevDyn.position.x = entry.rig.root.position.x;
-                    prevDyn.position.z = entry.rig.root.position.z;
-                    if (Math.abs(step.speed) > 2.2) {
-                      triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(10, Math.abs(step.speed)), isHeavy, false);
-                      prevDyn.speed *= isHeavy ? -0.35 : 0.72;
-                    } else {
-                      prevDyn.speed *= -0.4;
-                    }
-                    trafficAgentMap.delete(id);
-                  }
-                }
-              });
-              collideActorWithWorldProps(
-                entry.rig.root.position,
-                tRad,
-                Math.abs(prevDyn.speed),
-                false,
-                (dx, dz) => {
-                  entry.rig.root.position.x += dx;
-                  entry.rig.root.position.z += dz;
-                  prevDyn.position.x = entry.rig.root.position.x;
-                  prevDyn.position.z = entry.rig.root.position.z;
-                },
-                (isHeavy) => {
-                  prevDyn.speed *= isHeavy ? -0.35 : 0.68;
-                  trafficAgentMap.delete(id);
-                },
-              );
-            }
-          });
-
-          // All-Pairs Vehicle-to-Vehicle Collisions -> bounce, sparks, crunch, fire, explosions!
           if (!spellingActiveNow) {
-            const movers = Array.from(rigMap.entries()).filter(
-              ([, e]) => isAutonomousTrafficEligible(e.meta),
-            );
-            for (let i = 0; i < movers.length; i++) {
-              const [aid, a] = movers[i];
-              const aRad = Math.max(a.meta.halfExtents.x, a.meta.halfExtents.z) * 0.74 * a.meta.scale;
-              for (let j = i + 1; j < movers.length; j++) {
-                const [bid, b] = movers[j];
-                if (Math.abs(a.rig.root.position.y - b.rig.root.position.y) > 4.5) continue;
-                const bRad = Math.max(b.meta.halfExtents.x, b.meta.halfExtents.z) * 0.74 * b.meta.scale;
-                const hit = computeCirclePush(a.rig.root.position, aRad, b.rig.root.position, bRad);
-                if (!hit.colliding) continue;
-
-                const pairKey = aid < bid ? `${aid}|${bid}` : `${bid}|${aid}`;
-                const lastHit = vehiclePairCrashCooldown.get(pairKey) ?? -99;
-
-                // Separate overlapping vehicles cleanly
-                const push = hit.overlap * 0.52 + 0.12;
-                a.rig.root.position.x -= hit.nx * push;
-                a.rig.root.position.z -= hit.nz * push;
-                b.rig.root.position.x += hit.nx * push;
-                b.rig.root.position.z += hit.nz * push;
-
-                const aDyn = dynMap.get(aid);
-                const bDyn = dynMap.get(bid);
-                if (aDyn) {
-                  aDyn.position.x = a.rig.root.position.x;
-                  aDyn.position.z = a.rig.root.position.z;
-                }
-                if (bDyn) {
-                  bDyn.position.x = b.rig.root.position.x;
-                  bDyn.position.z = b.rig.root.position.z;
-                }
-
-                if (clockElapsed - lastHit > 0.65) {
-                  vehiclePairCrashCooldown.set(pairKey, clockElapsed);
-                  const impact = Math.max(
-                    6,
-                    Math.abs(aDyn?.speed ?? 8) + Math.abs(bDyn?.speed ?? 8),
-                  );
-                  // Re-target both vehicles slightly after crash so they peel apart then cross again
-                  trafficAgentMap.delete(aid);
-                  trafficAgentMap.delete(bid);
-                  if (aDyn) aDyn.speed *= -0.4;
-                  if (bDyn) bDyn.speed *= -0.4;
-
-                  const midPos = new THREE.Vector3(
-                    (a.rig.root.position.x + b.rig.root.position.x) * 0.5,
-                    (a.rig.root.position.y + b.rig.root.position.y) * 0.5 + 1.0,
-                    (a.rig.root.position.z + b.rig.root.position.z) * 0.5,
-                  );
-                  realisticVfx.emitSparks(midPos, 16, 1.2);
-                  realisticVfx.emitSmoke(midPos, '#475569', 2, 0.85, 0.45);
-                  if (impact > 12) spawnCrashDebris(midPos, 5, a.meta.color);
-                  lastCrashSpot = { x: midPos.x, z: midPos.z, at: clockElapsed };
-                  cur.audioEngine.playCrash(Math.min(1, impact / 22));
-                  if (shouldTriggerCameraShake([aid, bid], primaryVehicleId)) {
-                    cameraShake = Math.max(cameraShake, Math.min(0.45, impact / 45));
-                    if (impact > 15 && (cur.runSettings.crashSlowMo ?? true)) {
-                      slowMoState = triggerSlowMo(midPos, 1.15);
-                    }
-                  }
-
-                  const dmgAmount = Math.min(0.38, 0.16 + impact / 110);
-                  applyVehicleFireDamage(aid, dmgAmount);
-                  applyVehicleFireDamage(bid, dmgAmount);
-                }
-              }
-            }
+            const tcState = { lastCrashSpot, cameraShake, slowMoState };
+            stepTrafficVehiclePairCollisions(tcDeps, tcState, cur, primaryVehicleId, clockElapsed);
+            lastCrashSpot = tcState.lastCrashSpot;
+            cameraShake = tcState.cameraShake;
+            slowMoState = tcState.slowMoState;
           }
         }
 
-        // Autonomous Living Creature Roam Loop (ALL 4 animals + ALL 9 characters actively walk across EVERY mode including Mode Eja Kata!)
-        if (!cur.runSettings.paused) {
-          const battleActiveForLiving = Boolean(cur.battleSettings?.active) && !spellingActiveNow;
-          const livingArenaLimit = Math.max(78, boundsHalf - 14);
-          const livingCorridorOpts =
-            spellingActiveNow && spellingLayout
-              ? { corridorLayout: spellingLayout, corridorMargin: 13.5 }
-              : undefined;
-          const livingCtx = {
-            paused: cur.runSettings.paused,
-            spellingActive: spellingActiveNow,
-            spellingRunnerId: spellingFocusEntry?.meta.id ?? null,
-            battleActive: battleActiveForLiving,
-            runActive: cur.runSettings.active,
-            isPlayMode: cur.mode === 'play',
-            activeControlId,
-            selectedId: cur.selectedId,
-            hiddenIds: spellingHiddenIds,
-            brokenIds: brokenSet,
-          };
-
-          rigMap.forEach((entry, id) => {
-            if (knockbackMap.has(id) || smashFlyMap.has(id)) return;
-            if (!shouldLivingCreatureRoam(entry.meta, livingCtx)) return;
-
-            let agent = livingAgentMap.get(id);
-            if (!agent) {
-              agent = createLivingWanderState(
-                id,
-                entry.rig.root.position.x,
-                entry.rig.root.position.z,
-                entry.meta.assetId,
-                entry.meta.interaction,
-                livingArenaLimit,
-                clockElapsed,
-                livingCorridorOpts,
-              );
-              livingAgentMap.set(id, agent);
-            }
-
-            const prevX = entry.rig.root.position.x;
-            const prevZ = entry.rig.root.position.z;
-            const step = stepLivingCreatureWander(
-              agent,
-              prevX,
-              prevZ,
-              entry.rig.root.rotation.y,
-              entry.meta.assetId,
-              entry.meta.interaction,
-              livingArenaLimit,
-              dt,
-              clockElapsed,
-              livingCorridorOpts,
-            );
-
-            let finalX = step.x;
-            let finalZ = step.z;
-            let finalY = sampleWorldGround(cur.terrain, objs, finalX, finalZ);
-            // Prevent land creatures from strolling deep underwater
-            if (waterMesh.visible && finalY < activeBiomeWaterBaseY - 0.15) {
-              const prevY = sampleWorldGround(cur.terrain, objs, prevX, prevZ);
-              if (prevY >= activeBiomeWaterBaseY - 0.15) {
-                finalX = prevX;
-                finalZ = prevZ;
-                finalY = prevY;
-                livingAgentMap.delete(id);
-              }
-            }
-
-            entry.rig.root.position.set(finalX, finalY, finalZ);
-            entry.rig.root.rotation.y = step.rotationY;
-            entry.shadowDisc.position.set(finalX, finalY + 0.04, finalZ);
-
-            // Natural night heroes (penjaga_lampion, penjelajah_aurora, siluman_rubah) & animals
-            // are driven directly by dynMap.speed in the ambient loop (zero double-stepping!).
-            if (isHeroCharacter(entry.meta) && !isNaturalNightHeroAsset(entry.meta)) {
-              animateRobloxWalkPose(entry.rig, id, step.speed, false, isNinjaAsset(entry.meta));
-            } else if (isMonsterAsset(entry.meta)) {
-              const mp = computeMonsterStompPose(clockElapsed, step.speed, hashPhaseSeed(id), null);
-              if (entry.rig.limbs.length >= 4) {
-                entry.rig.limbs[0].rotation.x = mp.legLX;
-                entry.rig.limbs[1].rotation.x = mp.legRX;
-                entry.rig.limbs[2].rotation.x = mp.armLX;
-                entry.rig.limbs[3].rotation.x = mp.armRX;
-              }
-              entry.rig.bodyGroup.position.y = mp.bodyY;
-              entry.rig.bodyGroup.rotation.set(mp.bodyPitch, 0, mp.bodyRoll);
-            } else if (entry.meta.interaction === 'character' && !isNaturalNightHeroAsset(entry.meta)) {
-              const amp = step.speed > 0.25 ? 0.56 : 0.04;
-              entry.rig.limbs.forEach((l, i) => {
-                l.rotation.x = Math.sin(clockElapsed * 9 + i * Math.PI) * amp;
-              });
-              entry.rig.bodyGroup.position.y =
-                step.speed > 0.25 ? Math.abs(Math.sin(clockElapsed * 9)) * 0.1 : 0;
-              entry.rig.bodyGroup.rotation.set(0, 0, 0);
-            }
-
-            const prevDyn = dynMap.get(id) ?? {
-              position: { x: finalX, y: finalY, z: finalZ },
-              rotationY: step.rotationY,
-              speed: step.speed,
-              steerAngle: 0,
-              wheelSpin: 0,
-              pitch: 0,
-              roll: 0,
-              verticalVel: 0,
-            };
-            prevDyn.position = { x: finalX, y: finalY, z: finalZ };
-            prevDyn.rotationY = step.rotationY;
-            prevDyn.speed = step.speed;
-            dynMap.set(id, prevDyn);
-          });
-        }
+        stepLivingWorldRoam(
+          {
+            rigMap, dynMap, livingAgentMap, knockbackMap, smashFlyMap,
+            spellingHiddenIds, brokenSet, waterMesh, hashPhaseSeed,
+            sampleWorldGround, animateRobloxWalkPose,
+          },
+          cur, objs, spellingActiveNow, spellingLayout, spellingFocusEntry,
+          activeControlId, activeBiomeWaterBaseY, boundsHalf, dt, clockElapsed,
+        );
 
         // Mode Tempur (Wide-map Roblox, Monster Raksasa, Gank Motor & Cars Autonomous Combat!)
         const battleCfg = cur.battleSettings;
@@ -5162,210 +4667,34 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           }
 
-          // #50 Opening Hook Explosion timed to fire right after auto-record starts so Shorts capture it!
-          if (!battleHookDone && battleCfg.openingHook !== false && battleHeroEntry && clockElapsed - battleStartElapsed >= battleHookTriggerAt) {
-            battleHookDone = true;
-            const hp = battleHeroEntry.rig.root.position;
-            const hy = battleHeroEntry.rig.root.rotation.y;
-            const hx = hp.x - Math.sin(hy) * 16;
-            const hz = hp.z - Math.cos(hy) * 16;
-            const hgy = sampleWorldGround(cur.terrain, objs, hx, hz);
-            const hookPos = new THREE.Vector3(hx, hgy + 0.6, hz);
-            realisticVfx.emitExplosionPlume(hookPos);
-            realisticVfx.emitFlame(hookPos, 2.2, 1.3);
-            realisticVfx.emitSparks(hookPos, 28, 1.9);
-            weaponFx.spawnWave(hookPos, 18, 0.72, '#f97316');
-            cameraShake = Math.max(cameraShake, 0.48);
-            cur.audioEngine.playExplosion(0.85, { priority: true, distanceScale: 1 });
-          }
+          const bhaState = { battleHookDone, cameraShake, activeAirDrop, battleNextAirDropAt };
+          stepBattleHookAuraAndAirDrop(
+            {
+              heroAuraMat, heroAuraRing, airDropGroup, adCrate, adCrateMat,
+              adCanopy, adBeaconRing, adBeaconMat, battleAgentMap,
+              realisticVfx, weaponFx, sampleWorldGround, emitHitMarker,
+            },
+            bhaState, cur, objs, battleCfg, battleHeroEntry, heroId, heroEvo,
+            battleEffectiveCamPreset, battleStartElapsed, battleHookTriggerAt, arenaLimit, dt, clockElapsed,
+          );
+          battleHookDone = bhaState.battleHookDone;
+          cameraShake = bhaState.cameraShake;
+          activeAirDrop = bhaState.activeAirDrop;
+          battleNextAirDropAt = bhaState.battleNextAirDropAt;
 
-          // #49 Hero Glowing Skin Aura Ring & Running Particle Trail
-          if (battleHeroEntry && battleHeroEntry.rig.root.visible) {
-            const skinPreset =
-              HERO_SKIN_PRESETS.find((s) => s.id === battleCfg.heroSkin) ?? HERO_SKIN_PRESETS[1];
-            const evoColor = battleCfg.comboEvolution !== false && heroEvo.level >= 2 ? heroEvo.auraColor : skinPreset.auraColor;
-            const evoScale = battleCfg.comboEvolution !== false ? 1 + (heroEvo.level - 1) * 0.16 : 1;
-            heroAuraMat.color.set(evoColor);
-            const pulse = (1 + Math.sin(clockElapsed * 6.5) * 0.14) * evoScale;
-            heroAuraRing.position.set(
-              battleHeroEntry.rig.root.position.x,
-              battleHeroEntry.rig.root.position.y + 0.24,
-              battleHeroEntry.rig.root.position.z,
-            );
-            heroAuraRing.scale.setScalar(pulse);
-            heroAuraRing.rotation.y += dt * (1.4 + (heroEvo.level - 1) * 0.6);
-            heroAuraRing.visible = battleEffectiveCamPreset !== 'sniper';
-            if (Math.random() < 0.26 && battleEffectiveCamPreset !== 'sniper') {
-              realisticVfx.emitMist(battleHeroEntry.rig.root.position, skinPreset.trailColor, 1, 0.55);
-            }
-          } else {
-            heroAuraRing.visible = false;
-          }
-
-          // #45 Parachute Air Drop Supply Crate
-          if (battleCfg.airDrops !== false && battleHeroEntry) {
-            if (!activeAirDrop && clockElapsed >= battleNextAirDropAt) {
-              const sp = computeAirDropSpawn(battleHeroEntry.rig.root.position, arenaLimit, clockElapsed * 3.1);
-              const gy = sampleWorldGround(cur.terrain, objs, sp.x, sp.z);
-              activeAirDrop = {
-                x: sp.x,
-                y: sp.startY,
-                z: sp.z,
-                groundY: gy,
-                landed: false,
-                color: sp.color,
-                spawnedAt: clockElapsed,
-              };
-              adCrateMat.color.set(sp.color);
-              adCrateMat.emissive.set(sp.color);
-              adBeaconMat.color.set(sp.color);
-              adCanopy.visible = true;
-              airDropGroup.visible = true;
-            }
-            if (activeAirDrop) {
-              if (!activeAirDrop.landed) {
-                activeAirDrop.y = Math.max(activeAirDrop.groundY, activeAirDrop.y - dt * 7.8);
-                if (Math.random() < 0.45) {
-                  realisticVfx.emitSmoke(
-                    new THREE.Vector3(activeAirDrop.x, activeAirDrop.y + 1.4, activeAirDrop.z),
-                    activeAirDrop.color,
-                    1,
-                    0.95,
-                    0.5,
-                  );
-                }
-                if (activeAirDrop.y <= activeAirDrop.groundY + 0.05) {
-                  activeAirDrop.landed = true;
-                  adCanopy.visible = false;
-                  weaponFx.spawnWave(new THREE.Vector3(activeAirDrop.x, activeAirDrop.groundY, activeAirDrop.z), 9, 0.5, activeAirDrop.color);
-                }
-              }
-              airDropGroup.position.set(activeAirDrop.x, activeAirDrop.y, activeAirDrop.z);
-              adCrate.rotation.y += dt * 0.9;
-              adBeaconRing.scale.setScalar(1 + Math.sin(clockElapsed * 6) * 0.25);
-
-              const distHero = Math.hypot(
-                battleHeroEntry.rig.root.position.x - activeAirDrop.x,
-                battleHeroEntry.rig.root.position.z - activeAirDrop.z,
-              );
-              if ((activeAirDrop.landed && distHero < 8.5) || clockElapsed - activeAirDrop.spawnedAt > 24) {
-                if (activeAirDrop.landed && distHero < 8.5) {
-                  const pt = new THREE.Vector3(activeAirDrop.x, activeAirDrop.groundY + 1, activeAirDrop.z);
-                  weaponFx.spawnWave(pt, 16, 0.65, '#facc15');
-                  realisticVfx.emitSparks(pt, 26, 1.7);
-                  const hBag = heroId ? battleAgentMap.get(heroId) : undefined;
-                  if (hBag) hBag.hp = 1.0;
-                  cur.audioEngine.playExplosion(0.55, { priority: true, distanceScale: 1 });
-                  cur.audioEngine.playVocalReaction('cheer', { priority: true, distanceScale: 0.88 });
-                  cur.onAirDropPickup?.();
-                  emitHitMarker('kill');
-                }
-                activeAirDrop = null;
-                airDropGroup.visible = false;
-                battleNextAirDropAt = clockElapsed + 11;
-              }
-            }
-          } else {
-            airDropGroup.visible = false;
-            activeAirDrop = null;
-          }
-
-          // #46 Meteor / Airstrike Barrage with pulsing red ground warning rings
-          if (battleCfg.airstrikeMode !== false && battleHeroEntry) {
-            if (clockElapsed >= battleNextAirstrikeAt && airstrikes.every((s) => !s.active)) {
-              const enemyPts: Array<{ x: number; y: number; z: number }> = [];
-              for (const [cid, ce] of combatantEntries) {
-                if (cid !== heroId && ce.rig.root.visible) {
-                  enemyPts.push({ x: ce.rig.root.position.x, y: ce.rig.root.position.y, z: ce.rig.root.position.z });
-                }
-              }
-              const targets = computeAirstrikeTargets(enemyPts, battleHeroEntry.rig.root.position, arenaLimit, 3, clockElapsed * 2.3);
-              targets.forEach((t, i) => {
-                const slot = airstrikes[i];
-                if (!slot) return;
-                const gy = sampleWorldGround(cur.terrain, objs, t.x, t.z);
-                slot.active = true;
-                slot.x = t.x;
-                slot.z = t.z;
-                slot.groundY = gy;
-                slot.radius = t.radius;
-                slot.startAt = clockElapsed + i * 0.25;
-                slot.impactAt = slot.startAt + 1.55;
-                slot.ring.position.set(t.x, gy + 0.16, t.z);
-                slot.ring.scale.setScalar(t.radius);
-                slot.ring.visible = true;
-                slot.meteor.visible = false;
-              });
-              battleNextAirstrikeAt = clockElapsed + 9.5 + Math.random() * 4;
-            }
-            for (const s of airstrikes) {
-              if (!s.active) continue;
-              const progress = (clockElapsed - s.startAt) / Math.max(0.1, s.impactAt - s.startAt);
-              if (progress < 0) continue;
-              s.ring.scale.setScalar(s.radius * Math.max(0.28, 1 - progress * 0.72));
-              s.ringMat.opacity = 0.45 + Math.sin(clockElapsed * 22) * 0.35;
-              if (progress > 0.35 && progress < 1) {
-                const mY = s.groundY + (1 - (progress - 0.35) / 0.65) * 62;
-                s.meteor.position.set(s.x, mY, s.z);
-                s.meteor.rotation.x += dt * 9;
-                s.meteor.rotation.z += dt * 7;
-                s.meteor.visible = true;
-                if (Math.random() < 0.7) {
-                  realisticVfx.emitFlame(s.meteor.position, 1.3, 0.9);
-                  realisticVfx.emitSmoke(s.meteor.position, '#475569', 1, 1.1, 0.5);
-                }
-              }
-              if (clockElapsed >= s.impactAt) {
-                s.active = false;
-                s.ring.visible = false;
-                s.meteor.visible = false;
-                const imp = new THREE.Vector3(s.x, s.groundY + 0.3, s.z);
-                realisticVfx.emitExplosionPlume(imp);
-                realisticVfx.emitFlame(imp, 2.4, 1.4);
-                realisticVfx.emitSparks(imp, 28, 1.9);
-                weaponFx.spawnWave(imp, s.radius * 2.1, 0.68, '#ef4444');
-                cameraShake = Math.max(cameraShake, 0.45);
-                const dCam = camera.position.distanceTo(imp);
-                if (dCam < 95) cur.audioEngine.playExplosion(0.75, { priority: false, distanceScale: Math.max(0.15, 1 - dCam / 100) });
-                const mSc = scorchPool[scorchIdx++ % scorchPool.length];
-                mSc.mesh.position.set(s.x, s.groundY + 0.06, s.z);
-                mSc.mesh.scale.setScalar(1.4);
-                mSc.mesh.visible = true;
-                mSc.mat.opacity = 0.78;
-                mSc.life = 18;
-                applyTerrainCraterAt(s.x, s.z, Math.max(5.5, s.radius * 0.9), 0.75);
-                blastWorldProps(imp, s.radius + 2.5, 22);
-                rigMap.forEach((o, oid) => {
-                  if (!o.rig.root.visible) return;
-                  const dist = o.rig.root.position.distanceTo(imp);
-                  if (dist > s.radius + 2.5) return;
-                  if (o.meta.isExplosiveBarrel && !detonatedBarrelIds.has(oid)) {
-                    detonateExplosiveBarrel(oid, heroId ?? '', 0);
-                  } else if (isBattleCombatant(o.meta) && oid !== heroId) {
-                    const bag = battleAgentMap.get(oid);
-                    if (bag && bag.respawnAt === null) {
-                      const dr = applyBattleDamage(bag.hp, false, 1.6, clockElapsed, BATTLE_RIVAL_RESPAWN_SEC, false, getHpScale(o.meta, oid));
-                      bag.hp = dr.nextHp;
-                      bag.respawnAt = dr.respawnAt;
-                      if (dr.justKo) {
-                        recordBattleKo(o.meta, oid, heroId ?? '', 'METEOR', o.rig.root.position, false);
-                      }
-                    }
-                  } else if (isTreeAsset(o.meta.assetId)) {
-                    triggerTreeTopple(oid, o.rig.root.position.x - s.x, o.rig.root.position.z - s.z, 22);
-                  } else if (o.meta.interaction === 'destructible' || isSolidObstacle(o.meta)) {
-                    triggerSmashLaunch(oid, o.rig.root.position.x - s.x, o.rig.root.position.z - s.z, 22, isHeavyStructure(o.meta.assetId), false);
-                  }
-                });
-              }
-            }
-          } else {
-            airstrikes.forEach((s) => {
-              s.active = false;
-              s.ring.visible = false;
-              s.meteor.visible = false;
-            });
-          }
+          const asState = { battleNextAirstrikeAt, cameraShake, scorchIdx };
+          stepBattleAirstrikes(
+            {
+              airstrikes, rigMap, battleAgentMap, detonatedBarrelIds, scorchPool,
+              camera, realisticVfx, weaponFx, sampleWorldGround, applyTerrainCraterAt,
+              blastWorldProps, detonateExplosiveBarrel, getHpScale, recordBattleKo,
+              triggerTreeTopple, triggerSmashLaunch,
+            },
+            asState, cur, objs, battleCfg, combatantEntries, battleHeroEntry, heroId, arenaLimit, dt, clockElapsed,
+          );
+          battleNextAirstrikeAt = asState.battleNextAirstrikeAt;
+          cameraShake = asState.cameraShake;
+          scorchIdx = asState.scorchIdx;
 
           // Battle v4: Decay combo timer safely without dropping weapon evolution level
           if (battleCfg.comboEvolution !== false) {
@@ -5898,53 +5227,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
-        // Anti-Stuck & Auto-Respawn for live safety
-        if (live?.antiStuck) {
-          rigMap.forEach((entry, id) => {
-            if (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'character') return;
-            const ds = dynMap.get(id);
-            const speed = ds?.speed ?? 0;
-            const isMovingRun = cur.runSettings.active && !cur.runSettings.paused && entry.meta.waypoints.length >= 2;
-            const stuckPrev = stuckTimerMap.get(id) ?? 0;
-            const stuckNext = isMovingRun && Math.abs(speed) < 0.15 ? stuckPrev + dt : 0;
-            stuckTimerMap.set(id, stuckNext);
-            if (isObjectStuckOrOutOfBounds(entry.rig.root.position, speed, stuckNext, boundsHalf)) {
-              const target = entry.meta.waypoints[0] ?? { x: 0, y: 0, z: 0 };
-              const gy = sampleWorldGround(cur.terrain, objs, target.x, target.z);
-              entry.rig.root.position.set(target.x, gy, target.z);
-              if (ds) {
-                ds.position = { x: target.x, y: gy, z: target.z };
-                ds.speed = 0;
-              }
-              runDistMap.set(id, 0);
-              stuckTimerMap.set(id, 0);
-            }
-          });
-        }
-
-        // Auto Day-to-Night Loop
-        if (live?.autoDayNight) {
-          const dn = computeDayNightPhase(clockElapsed, live.dayCycleMin);
-          const az = THREE.MathUtils.degToRad(dn.sunAzimuth);
-          const el = THREE.MathUtils.degToRad(dn.sunElevation);
-          const r = 75;
-          sun.position.set(Math.cos(el) * Math.sin(az) * r, Math.sin(el) * r, Math.cos(el) * Math.cos(az) * r);
-          sun.intensity = dn.sunIntensity;
-          scene.background = new THREE.Color(dn.skyMixHex);
-          scene.fog = new THREE.Fog(dn.skyMixHex, Math.max(40, cur.visual.fogDistance * 0.42), cur.visual.fogDistance);
-          hemi.intensity = 0.48 + (1 - dn.nightFactor) * 0.42;
-          const lampGlow = dn.nightFactor > 0.35 ? 2.5 : 0.2;
-          rigMap.forEach(({ rig }) => {
-            rig.lampBulbMeshes.forEach((b) => {
-              (b.material as THREE.MeshStandardMaterial).emissiveIntensity = lampGlow;
-            });
-            if (dn.nightFactor > 0.45) {
-              rig.headlightMeshes.forEach((h) => {
-                (h.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.4;
-              });
-            }
-          });
-        }
+        stepAntiStuckAndDayNight(
+          { scene, sun, hemi, rigMap, dynMap, stuckTimerMap, runDistMap, sampleWorldGround },
+          cur, objs, boundsHalf, dt, clockElapsed,
+        );
 
         // Play mode player control
         const activeEntry = activeControlId ? rigMap.get(activeControlId) : undefined;
@@ -6716,77 +6002,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             }
           }
 
-          // Update hitched trailers
-          rigMap.forEach((tEntry, tid) => {
-            if (tEntry.meta.interaction !== 'trailer' || !tEntry.meta.hitchedToId) return;
-            const parent = rigMap.get(tEntry.meta.hitchedToId);
-            if (!parent) return;
-            if (parent.meta.id === activeEntry.meta.id) isHitched = true;
-            const gy = sampleTerrainHeight(cur.terrain, tEntry.rig.root.position.x, tEntry.rig.root.position.z);
-            const nextT = stepTrailerHitch(
-              parent.rig.root.position,
-              parent.rig.root.rotation.y,
-              parent.meta.halfExtents.z * parent.meta.scale,
-              tEntry.rig.root.position,
-              tEntry.rig.root.rotation.y,
-              tEntry.meta.halfExtents.z * tEntry.meta.scale,
-              gy,
-            );
-            tEntry.rig.root.position.set(nextT.position.x, gy, nextT.position.z);
-            tEntry.rig.root.rotation.y = nextT.rotationY;
-            tEntry.shadowDisc.position.set(nextT.position.x, gy + 0.04, nextT.position.z);
-            const dsP = dynMap.get(parent.meta.id);
-            const tNorm = sampleTerrainNormal(cur.terrain, nextT.position.x, nextT.position.z);
-            const tCh = stepVehicleChassis(getChassisState(tid), {
-              assetId: tEntry.meta.assetId,
-              speed: dsP ? dsP.speed : 0,
-              yaw: nextT.rotationY,
-              groundY: gy,
-              normal: tNorm,
-              targetSteer: 0,
-              clockSec: clockElapsed,
-              dt,
-              phaseSeed: hashPhaseSeed(tid),
-            });
-            tEntry.rig.bodyGroup.rotation.set(tCh.pitch, 0, tCh.roll);
-            tEntry.rig.bodyGroup.position.y = tCh.bodyOffsetY;
-            tEntry.rig.wheels.forEach((w) => { w.rotation.x = -tCh.wheelAngle; });
-            const dsT = dynMap.get(tid);
-            if (dsT) {
-              dsT.position = { ...nextT.position };
-              dsT.rotationY = nextT.rotationY;
-            }
-            if (cur.mode === 'play' && !cur.runSettings.paused && dsP && Math.abs(dsP.speed) > 0.8) {
-              cur.audioEngine.playTrailerRattle(tEntry.meta.assetId, Math.abs(dsP.speed));
-            }
-          });
-
-          // Context prompts (enter vehicle / exit boarded vehicle / hitch trailer)
-          if (isCharacter) {
-            let bestDist = 7.5;
-            rigMap.forEach((c) => {
-              if (c.rig.root.visible && (c.meta.interaction === 'vehicle' || c.meta.interaction === 'aircraft')) {
-                const dist = c.rig.root.position.distanceTo(activeEntry.rig.root.position);
-                if (dist < bestDist) {
-                  bestDist = dist;
-                  canEnterName = c.meta.name;
-                }
-              }
-            });
-          } else if (isVehicle || isAircraft) {
-            if (driverCharacterId) {
-              canExitName = activeEntry.meta.name;
-            }
-            if (isVehicle) {
-              rigMap.forEach((c) => {
-                if (c.meta.interaction === 'trailer' && !c.meta.hitchedToId) {
-                  if (c.rig.root.position.distanceTo(activeEntry.rig.root.position) < 9.0) {
-                    canHitch = true;
-                  }
-                }
-              });
-            }
-          }
+          const tpRes = stepTrailersAndPrompts(
+            { rigMap, dynMap, hashPhaseSeed, getChassisState },
+            cur, activeEntry, isCharacter, isVehicle, isAircraft, driverCharacterId, dt, clockElapsed,
+          );
+          canEnterName = tpRes.canEnterName;
+          canExitName = tpRes.canExitName;
+          canHitch = tpRes.canHitch;
+          isHitched = tpRes.isHitched;
         }
 
         // Restore unblended gameplay camera from previous frame's occasional ad zoom (zero camera drift!)
@@ -7471,61 +6694,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Throttled HUD telemetry (~10Hz)
         if (now - lastHudEmit > 100) {
           lastHudEmit = now;
-          const actDyn = activeEntry ? dynMap.get(activeEntry.meta.id) : undefined;
-          const speedMs = actDyn?.speed ?? 0;
-          const groundH = activeEntry
-            ? sampleWorldGround(cur.terrain, objs, activeEntry.rig.root.position.x, activeEntry.rig.root.position.z)
-            : 0;
-          const alt = activeEntry ? Math.max(0, activeEntry.rig.root.position.y - groundH) : 0;
-          const destructibleTotal = objs.filter((o) => o.interaction === 'destructible').length;
-
-          cur.onTelemetry({
-            speedKmh: Math.round(Math.abs(speedMs) * 3.6),
-            altitudeM: Math.round(alt),
-            gear: speedMs < -0.5 ? 'R' : Math.abs(speedMs) < 0.3 ? 'N' : `${Math.min(6, Math.max(1, Math.ceil(Math.abs(speedMs) / 6)))}`,
-            headingDeg: normalizeAngleDeg(-(activeEntry?.rig.root.rotation.y ?? 0)),
-            activeObjectName: activeEntry?.meta.name ?? '-',
-            activeCategory: activeEntry?.meta.category ?? 'none',
-            isAircraft: activeEntry?.meta.interaction === 'aircraft',
-            isCharacter: activeEntry?.meta.interaction === 'character',
-            isVehicle: activeEntry?.meta.interaction === 'vehicle',
-            canEnterVehicle: canEnterName,
-            canExitVehicle: canExitName,
-            isRidingVehicle: Boolean(driverCharacterId),
-            canHitchTrailer: canHitch,
-            isHitched,
-            hoverActive: cur.hoverActive,
-            lightMode: cur.lightMode,
-            turnSignal: cur.turnSignal,
-            brokenCount: brokenSet.size,
-            destructibleTotal,
-            gateCount,
-            damagePct: Math.round(((activeEntry ? damageMap.get(activeEntry.meta.id) : 0) ?? 0) * 100),
-            dirtPct: Math.round(((activeEntry ? vehicleDirtMap.get(activeEntry.meta.id) : 0) ?? 0) * 100),
-            playerPos: activeEntry
-              ? {
-                  x: activeEntry.rig.root.position.x,
-                  y: activeEntry.rig.root.position.y,
-                  z: activeEntry.rig.root.position.z,
-                }
-              : { x: 0, y: 0, z: 0 },
-            playerRotY: activeEntry?.rig.root.rotation.y ?? 0,
-            fps: currentFps,
-            activeAssetId: activeEntry?.meta.assetId,
-            activeWeaponId: activeEntry ? getWeaponForObject(activeEntry.meta).weaponId : undefined,
-            activeWeaponName: activeEntry ? getWeaponForObject(activeEntry.meta).weaponName : undefined,
-            activeWeaponKey: WEAPON_HOTKEY,
-            activeWeaponReadyPct: activeEntry
-              ? Math.round(
-                  getWeaponCooldownRatio(
-                    weaponCooldownMap.get(activeEntry.meta.id) ?? -99,
-                    clockElapsed,
-                    getWeaponForObject(activeEntry.meta),
-                  ) * 100,
-                )
-              : 100,
-            activeWeaponColor: activeEntry ? getWeaponForObject(activeEntry.meta).color : undefined,
-          });
+          emitHudTelemetry(
+            { dynMap, brokenSet, damageMap, vehicleDirtMap, weaponCooldownMap, sampleWorldGround },
+            cur, objs,
+            { activeEntry, canEnterName, canExitName, driverCharacterId, canHitch, isHitched, gateCount, currentFps, clockElapsed },
+          );
         }
 
         afterDraw(tick);

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-30T11:52:17.019Z",
+  "updatedAt": "2026-12-30T11:59:44.668Z",
   "hardCeiling": 250,
   "monolithThreshold": 300,
-  "totalScanned": 406,
+  "totalScanned": 414,
   "monolithCount": 56,
   "ceilings": {
-    "src/engine/SimulatorViewport.tsx": 7590,
+    "src/engine/SimulatorViewport.tsx": 6763,
     "src/components/AdBillboardsModal.tsx": 1215,
     "src/components/RunPanel.tsx": 1199,
     "src/components/EditorDock.tsx": 1119,
