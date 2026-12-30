@@ -1,7 +1,51 @@
-# GOLDEN RULES — FLOW-ANIMATION Mode Sandbox & Arsitektur Standar Industri
+# GOLDEN RULES — FLOW-ANIMATION (Hukum Tertinggi: Nano-Modular "Everything is Plugin" & Mode Sandbox)
 
-> Dokumen ini adalah **aturan wajib** setiap kali membuat, mengubah, atau merapikan mode di **FLOW-ANIMATION** (Edukasi Otomatis, Battle, Playground, Live, maupun Simulasi Bebas).
-> Tujuannya: **nol kebocoran suara, nol objek/mobil pengganggu di latar, nol tabrakan logika antar mode, dan 100% konsisten saat rekam Shorts `9:16` / YouTube `16:9`.**
+> Dokumen ini adalah **konstitusi arsitektur wajib** setiap kali membuat, mengubah, memecah, atau merapikan kode di **FLOW-ANIMATION** (Edukasi Otomatis, Battle, Playground, Live, Simulasi Bebas, Audio, UI, 3D, maupun Script).
+> **Hirarki Otoritas (dari tertinggi ke terendah):**
+> 1. **Bagian 0 — Hukum Tertinggi (Otoritas Tertinggi): 1 File = 1 Fungsi, Nano-Modular, Plug & Play ("Everything is Plugin")**
+> 2. **Bagian 1B — Exclusive Single-Active-Mode Lock (1 Mode = 1 Pemilik)**
+> 3. **Bagian 2 — Deny-by-Default JSON Mode Manifest**
+> 4. **Bagian 4 — 10 Golden Rules Pembuatan Mode Baru**
+
+---
+
+## 0. HUKUM TERTINGGI (OTORITAS TERTINGGI): Nano-Modular, 1 File = 1 Fungsi, Plug & Play ("Everything is Plugin")
+
+> **STATUS: WAJIB MUTLAK — OTORITAS TERTINGGI DI SELURUH REPOSITORI.**
+> Aturan ini **mengalahkan** jalan pintas, *quick patch*, kenyamanan sesaat, maupun kebiasaan menaruh kode baru ke file monolitik lama. Jika terjadi konflik dengan kebiasaan kode lama, **Bagian 0 ini selalu menang**.
+
+### Prinsip Inti ("Everything is Plugin")
+1. **1 File = 1 Fungsi (Single Responsibility mutlak):**
+   - Setiap file kode **hanya boleh memiliki 1 tanggung jawab yang bisa dijelaskan dalam 1 kalimat pendek**.
+   - **Soft Cap: `<= 150` baris** per file.
+   - **Hard Ceiling: `<= 250` baris** per file.
+   - **Pelanggaran Berat (Monolit):** File non-generated **`>= 300` baris** wajib masuk daftar pecah di `ROADMAP.md`.
+   - **Pengecualian sah satu-satunya:** file hasil generator otomatis (`*.generated.ts`) dan file data JSON statis murni.
+2. **Everything is Plugin (Plug & Play Total):**
+   - **Semua** subsistem adalah plugin mandiri dalam folder sendiri (`manifest.json` + file-file nano single-purpose + opsional `sfx/`, `variants/`, dan `*.test.ts`):
+     - Entitas (`src/entities/<tipe>/<id>/`)
+     - Senjata (`src/weapons/<id>/`)
+     - Properti & Fasilitas (`src/props/<kategori>/<id>/`)
+     - Peta (`src/maps/<id>/`)
+     - Mode (`src/modes/<id>/`)
+     - Sistem Audio, Kamera/Director, Fisika, VFX, Overlay Rekam, HUD, Panel, Tab Modal, dan Script CLI.
+   - Plugin **didaftarkan otomatis** lewat `scripts/sync-*.mjs` → `registry.generated.ts`, **bukan** dengan mengedit file orkestrator pusat (`App.tsx`, `SimulatorViewport.tsx`, `audio.ts`).
+3. **Kunci Anti-Gendut (*Zero Monolith Growth / Boy Scout Lock*):**
+   - **DILARANG** menambah fitur atau logika baru langsung ke dalam file monolitik (`SimulatorViewport.tsx`, `App.tsx`, `audio.ts`, `adBillboards.ts`, `battle.ts`, atau file `>= 300` baris lainnya).
+   - Setiap perubahan fitur baru **wajib** dibuat sebagai plugin/modul baru (`<= 250` baris), lalu file induk **hanya** memanggil 1 adapter tipis (1–5 baris) — dan bila memungkinkan sekalian mengekstrak bagian lama yang tersentuh.
+4. **Pemisahan Lapisan Keras (*Pure Sim ↔ Engine 3D ↔ Thin UI*):**
+   - `src/sim/` — logika murni TypeScript (aturan, matematika, state, scoring, placement). **Nol import `three`, nol DOM/React**, wajib mudah diuji dengan `node:test`.
+   - `src/engine/` — adapter tipis Three.js / Web Audio / Canvas / MediaRecorder.
+   - `src/components/` — tampilan UI tipis & hook presentasi (tanpa logika simulasi/fisika panjang).
+   - `scripts/` — utilitas CLI modular (1 script = 1 tugas, masing-masing `<= 250` baris).
+5. **Drop-In Add & Drop-Out Delete Safety:**
+   - Menambah 1 plugin cukup **taruh 1 folder** → jalankan `sync-*` → langsung terdeteksi & bisa dimainkan.
+   - Menghapus 1 plugin cukup **hapus 1 folder** → jalankan `sync-*` → aplikasi **tetap compile 0 error** tanpa merusak fitur lain.
+6. **Gerbang Verifikasi Wajib Setiap Pecah/Tambah Plugin:**
+   - Ukuran file hasil pecah `<= 250` baris (idealnya `<= 150` baris).
+   - Logika murni memiliki unit test `node:test` yang lulus.
+   - `tsc --noEmit` (`lint_applet`) dan `npm run build` (`compile_applet`) **0 error**.
+   - Nol import menggantung dan perilaku runtime tetap sama / teruji.
 
 ---
 
@@ -268,7 +312,7 @@ Berdasarkan audit langsung kode sumber (`SimulatorViewport.tsx`, `App.tsx`, `aud
 
 ## 5. Ide Tambahan Standar Industri (Ringkas)
 
-- **Central `ModeLifecycleManager` (Enter / Tick / Exit):** Setiap mode didaftarkan sebagai modul kecil `{ id, manifest, onEnter, onTick, onExit }` (pola *Strategy/State Pattern*), sehingga `SimulatorViewport.tsx` tidak makin gemuk (saat ini sudah 13.700+ baris).
+- **Central `ModeLifecycleManager` (Enter / Tick / Exit):** Setiap mode didaftarkan sebagai modul kecil `{ id, manifest, onEnter, onTick, onExit }` (pola *Strategy/State Pattern*), sehingga `SimulatorViewport.tsx` tidak makin gemuk (saat audit terakhir sudah **14.030 baris** — target di `ROADMAP.md` dipecah ke shell tipis + plugin).
 - **JSON Schema Validation (`zod` / validator TS murni):** Validasi otomatis file `modeManifests.json` di unit test & dev mode supaya tidak pernah ada salah ketik key/tipe.
 - **Dev Inspector Badge (opsional hanya saat dev):** 1 baris kecil opsional saat debug untuk melihat *Mode Aktif*, *Background Movers*, dan *Audio Channel ON/OFF* secara real-time.
 - **Per-Mode Error Boundary & Fallback:** Jika 1 aset/round gagal dimuat, mode batal dengan aman & kembali ke state bersih tanpa meninggalkan audio/mesh menggantung.
