@@ -133,6 +133,15 @@ import {
   LiveOverlays,
   LiveStudioModal,
 } from './components/LiveStudioModal.tsx';
+import { AdBillboardsModal } from './components/AdBillboardsModal.tsx';
+import {
+  countTotalAdInstances,
+  type AdBillboardsConfig,
+} from './sim/adBillboards.ts';
+import {
+  loadAdBillboardsConfig,
+  saveAdBillboardsConfig,
+} from './engine/adMediaStore.ts';
 import {
   OPERATOR_CHANNEL_NAME,
   RemoteOperatorView,
@@ -858,6 +867,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
 
   // Pro Studio states (#22–#34, #37)
   const [globalLang, setGlobalLang] = useState<GlobalLangCode>('en');
+  // Global Reklame Bisnis (persists across ALL maps & ALL modes)
+  const [adBillboardsOpen, setAdBillboardsOpen] = useState(false);
+  const [adBillboardsConfig, setAdBillboardsConfig] = useState<AdBillboardsConfig>(() => loadAdBillboardsConfig());
+  const [adBillboardsResetNonce, setAdBillboardsResetNonce] = useState(0);
+  useEffect(() => {
+    saveAdBillboardsConfig(adBillboardsConfig);
+  }, [adBillboardsConfig]);
   const [highlightReelOpen, setHighlightReelOpen] = useState(false);
   const [highlightEvents, setHighlightEvents] = useState<HighlightEvent[]>([]);
   const highlightSeqRef = useRef(0);
@@ -4419,6 +4435,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         themeEffect={themeEffect}
         birthdaySettings={birthdaySettings}
         brandingSettings={brandingSettings}
+        adBillboardsConfig={adBillboardsConfig}
+        adBillboardsResetNonce={adBillboardsResetNonce}
         onGarageSort={(colorKey, matched, phrase) => {
           showEduPopup(
             matched ? 'GARAGE MATCH!' : 'GARAGE',
@@ -4740,6 +4758,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onToggleVisual={() => setVisualOpen((v) => !v)}
           onOpenLive={() => setLiveModalOpen(true)}
           onOpenPro={() => setProOpen(true)}
+          onOpenReklame={() => setAdBillboardsOpen(true)}
+          reklameCount={adBillboardsConfig.enabled ? countTotalAdInstances(adBillboardsConfig) : 0}
           onOpenInfo={() => setInfoOpen(true)}
           onQuickSave={handleQuickSave}
           onOpenSaveMap={() => setSaveMapOpen(true)}
@@ -5210,6 +5230,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onClose={() => setLiveModalOpen(false)}
         />
       )}
+      <AdBillboardsModal
+        open={adBillboardsOpen}
+        config={adBillboardsConfig}
+        onChange={setAdBillboardsConfig}
+        onResetFallen={() => setAdBillboardsResetNonce((n) => n + 1)}
+        onClose={() => setAdBillboardsOpen(false)}
+        onNotify={showToast}
+      />
       <ProStudioModal
         open={proOpen}
         onClose={() => setProOpen(false)}

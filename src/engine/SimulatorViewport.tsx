@@ -344,6 +344,18 @@ import {
   type BorderTreeData,
   type WorldPropSmashState,
 } from '../sim/worldColliders.ts';
+import {
+  computeAdBillboardPlacements,
+  createAdBillboardSmash,
+  stepAdBillboardSmash,
+  type AdBillboardPlacement,
+  type AdBillboardSmashState,
+  type AdBillboardsConfig,
+} from '../sim/adBillboards.ts';
+import {
+  createAdBillboardRig,
+  type AdBillboardRig,
+} from './adBillboards3d.ts';
 
 export interface SimulatorViewportHandle {
   focusObject: (id: string) => void;
@@ -424,6 +436,8 @@ export interface SimulatorViewportProps {
   themeEffect?: SceneThemeEffect;
   birthdaySettings?: BirthdaySettings;
   brandingSettings?: BrandingSettings;
+  adBillboardsConfig?: AdBillboardsConfig;
+  adBillboardsResetNonce?: number;
   onGarageSort?: (colorKey: string, matched: boolean, phrase: string) => void;
   onCountingTick?: (count: number, word: string) => void;
   onPlaygroundEvent?: (kind: string, label: string, color: string) => void;
@@ -1633,6 +1647,73 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         propsRef.current.brandingSettings?.neonGlowEnabled !== false,
       );
       scene.add(neonPlanks.group);
+
+      // Custom Business Ad Billboards ("Reklame Bisnis") — global across ALL maps & ALL modes
+      const adBillboardsGroup = new THREE.Group();
+      adBillboardsGroup.name = 'custom_ad_billboards';
+      scene.add(adBillboardsGroup);
+      interface AdBillboardEntry {
+        rig: AdBillboardRig;
+        placement: AdBillboardPlacement;
+        smash: AdBillboardSmashState | null;
+      }
+      const adBillboardEntries = new Map<string, AdBillboardEntry>();
+      let lastAdBillboardSig = '';
+      const clearAdBillboards = () => {
+        adBillboardEntries.forEach((entry) => {
+          adBillboardsGroup.remove(entry.rig.group);
+          entry.rig.dispose();
+        });
+        adBillboardEntries.clear();
+      };
+      const resetAdBillboardPoses = () => {
+        adBillboardEntries.forEach((entry) => {
+          entry.smash = null;
+          entry.rig.group.position.set(entry.placement.x, entry.placement.y, entry.placement.z);
+          entry.rig.group.rotation.set(0, entry.placement.rotationY, 0);
+          entry.rig.group.visible = true;
+        });
+      };
+      const syncAdBillboards = (force = false) => {
+        const cur = propsRef.current;
+        const cfg = cur.adBillboardsConfig;
+        const sig = cfg
+          ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${JSON.stringify(cfg)}`
+          : 'none';
+        if (!force && sig === lastAdBillboardSig) return;
+        lastAdBillboardSig = sig;
+        clearAdBillboards();
+        if (!cfg || !cfg.enabled || cfg.items.length === 0) return;
+
+        const effWater =
+          cur.terrain.customMapWaterLevel !== undefined
+            ? cur.terrain.customMapWaterLevel
+            : getPreset(cur.terrain.presetId).waterLevel;
+        const avoidPoints: Array<{ x: number; z: number; radius: number }> = [
+          { x: 0, z: 0, radius: 18 },
+        ];
+        for (const o of cur.objects) {
+          if (o.assetId === 'color_tunnel') {
+            avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 15 });
+          }
+        }
+        const placements = computeAdBillboardPlacements(
+          cfg,
+          cur.terrain.size,
+          (px, pz) => {
+            const gy = sampleTerrainHeight(cur.terrain, px, pz);
+            return effWater !== null ? Math.max(effWater + 0.35, gy) : gy;
+          },
+          avoidPoints,
+        );
+        for (const pl of placements) {
+          const rig = createAdBillboardRig(pl.item, cfg.doubleSided);
+          rig.group.position.set(pl.x, pl.y, pl.z);
+          rig.group.rotation.set(0, pl.rotationY, 0);
+          adBillboardsGroup.add(rig.group);
+          adBillboardEntries.set(pl.instanceId, { rig, placement: pl, smash: null });
+        }
+      };
 
       // Waving 3D Rider Mascot ("orang-orangan") riding on the active vehicle during Birthday & Spelling Mode
       const riderGroup = new THREE.Group();
@@ -3640,6 +3721,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
           worldBillboardSmash.clear();
           studioPropSmash.clear();
+          resetAdBillboardPoses();
           neonPlanks.domainPlank.visible = true;
           neonPlanks.ctaPlank.visible = true;
           const resetCur = propsRef.current;
@@ -5022,6 +5104,43 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
         };
 
+        // Helper: break off & topple/fall a custom Reklame Bisnis billboard when hit
+        const triggerAdBillboardSmash = (
+          entry: AdBillboardEntry,
+          nx: number,
+          nz: number,
+          impactSpd: number,
+        ) => {
+          if (entry.smash) return;
+          const cfg = cur.adBillboardsConfig;
+          const respawnDelay = cfg?.respawnOnHit ? Math.max(3, cfg.respawnDelaySec || 10) : null;
+          entry.smash = createAdBillboardSmash(
+            { x: entry.placement.x, y: entry.placement.y, z: entry.placement.z },
+            entry.placement.rotationY,
+            nx,
+            nz,
+            impactSpd,
+            clockElapsed,
+            entry.rig.collider.thickness,
+            respawnDelay,
+          );
+          const center = new THREE.Vector3(
+            entry.placement.x,
+            entry.placement.y + entry.rig.collider.boardCenterY,
+            entry.placement.z,
+          );
+          spawnBurst(center, entry.placement.item.frameColor || '#f59e0b', 24);
+          realisticVfx.emitSparks(center, 22, 1.45);
+          realisticVfx.emitSmoke(
+            new THREE.Vector3(entry.placement.x, entry.placement.y + 0.8, entry.placement.z),
+            '#94a3b8',
+            5,
+            1.1,
+            0.55,
+          );
+          cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.42, impactSpd / 15)));
+        };
+
         // Helper: trigger smash/launch on studio mode props (countingTowerGroup / birthdayGroup)
         const triggerStudioPropSmash = (key: 'counting_tower' | 'birthday_cake', nx: number, nz: number, impactSpd: number) => {
           if (studioPropSmash.has(key)) return;
@@ -5132,6 +5251,31 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               onHitHeavy(false);
             }
           }
+          // 2b) Custom Business Ad Billboards (break & fall flat when rammed!)
+          adBillboardEntries.forEach((entry) => {
+            if (entry.smash) return;
+            if (!entry.rig.group.visible) return;
+            if (pos.y > entry.placement.y + entry.rig.collider.maxY + 0.3) return;
+            const hit = testObbCirclePush(
+              pos,
+              actorRadius,
+              entry.rig.group.position,
+              entry.placement.rotationY,
+              entry.rig.collider.halfW,
+              entry.rig.collider.halfD,
+            );
+            if (!hit.colliding) return;
+            if (isRoblox || impactSpd > 1.2) {
+              triggerAdBillboardSmash(entry, hit.nx, hit.nz, isRoblox ? 20 : Math.max(8, impactSpd));
+              if (!isRoblox) {
+                onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+                onHitHeavy(true);
+              }
+            } else {
+              onPush(-hit.nx * (hit.overlap + 0.06), -hit.nz * (hit.overlap + 0.06));
+              onHitHeavy(false);
+            }
+          });
           // 3) Hardcoded Studio Props (Counting Tower, Birthday Cake, Rescue Trucks)
           if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
             const hit = computeCirclePush(pos, actorRadius, countingTowerGroup.position, 2.5);
@@ -5200,6 +5344,20 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               triggerWorldBillboardSmash(key, -hit.nx, -hit.nz, impactSpd);
             }
           }
+          adBillboardEntries.forEach((entry) => {
+            if (entry.smash || !entry.rig.group.visible) return;
+            const hit = testObbCirclePush(
+              origin,
+              radius,
+              entry.rig.group.position,
+              entry.placement.rotationY,
+              entry.rig.collider.halfW,
+              entry.rig.collider.halfD,
+            );
+            if (hit.colliding) {
+              triggerAdBillboardSmash(entry, -hit.nx, -hit.nz, impactSpd);
+            }
+          });
           if (countingTowerGroup.visible && !studioPropSmash.has('counting_tower')) {
             const d = Math.hypot(countingTowerGroup.position.x - origin.x, countingTowerGroup.position.z - origin.z);
             if (d <= radius + 2.5) {
@@ -10917,6 +11075,27 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         }
 
+        // Animate toppling/falling custom Reklame Bisnis billboards (settle flat on ground!)
+        adBillboardEntries.forEach((entry) => {
+          const s = entry.smash;
+          if (!s) return;
+          const gy = sampleWorldGround(cur.terrain, objs, s.x, s.z);
+          const status = stepAdBillboardSmash(s, dt, gy, boundsHalf, clockElapsed);
+          if (status === 'falling' || status === 'fallen') {
+            entry.rig.group.position.set(s.x, s.y, s.z);
+            entry.rig.group.rotation.set(s.tiltRad, s.homeRotY, s.rollRad);
+          } else if (status === 'respawned') {
+            entry.smash = null;
+            entry.rig.group.position.set(s.homeX, s.homeY, s.homeZ);
+            entry.rig.group.rotation.set(0, s.homeRotY, 0);
+            spawnBurst(
+              new THREE.Vector3(s.homeX, s.homeY + entry.rig.collider.boardCenterY, s.homeZ),
+              entry.placement.item.frameColor || '#f59e0b',
+              12,
+            );
+          }
+        });
+
         // Animate flying/tumbling/respawning hardcoded studio props (countingTowerGroup & birthdayGroup)
         for (const key of ['counting_tower', 'birthday_cake'] as const) {
           const ws = studioPropSmash.get(key);
@@ -11426,6 +11605,30 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
               ) {
                 hitWorldProp = true;
                 triggerWorldBillboardSmash(key, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(18, p.spec.knockback));
+                break;
+              }
+            }
+          }
+          if (!hitObjId && !hitWorldProp) {
+            for (const entry of adBillboardEntries.values()) {
+              if (entry.smash || !entry.rig.group.visible) continue;
+              if (
+                testObbProjectileHit(
+                  next.pos,
+                  entry.rig.group.position,
+                  entry.placement.rotationY,
+                  entry.rig.collider.halfW,
+                  entry.rig.collider.halfD,
+                  entry.rig.collider.maxY,
+                )
+              ) {
+                hitWorldProp = true;
+                triggerAdBillboardSmash(
+                  entry,
+                  next.pos.x - p.mesh.position.x,
+                  next.pos.z - p.mesh.position.z,
+                  Math.max(16, p.spec.knockback),
+                );
                 break;
               }
             }
@@ -12725,6 +12928,11 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cur.brandingSettings?.neonGlowEnabled !== false,
         );
         neonPlanks.updatePulse(clockElapsed);
+        syncAdBillboards();
+        const adNightFactor = cur.visual.timeOfDay === 'malam' ? 1 : cur.visual.timeOfDay === 'senja' ? 0.55 : 0.08;
+        adBillboardEntries.forEach((entry) => {
+          entry.rig.setLitBoost(adNightFactor);
+        });
         if (wEffect !== 'none') {
           const pAttr = weatherGeo.getAttribute('position') as THREE.BufferAttribute;
           const fallMul = wEffect === 'storm' ? 3.8 : wEffect === 'rainbow_rain' ? 2.8 : wEffect === 'snow' ? 0.65 : -0.35;
@@ -12880,6 +13088,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         rainStreakTex.dispose();
         softSnowTex.dispose();
         neonPlanks.dispose();
+        clearAdBillboards();
         renderer.dispose();
       };
     }, []);
