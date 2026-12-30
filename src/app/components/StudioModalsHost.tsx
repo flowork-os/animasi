@@ -68,9 +68,7 @@ export function StudioModalsHost(p: StudioModalsHostProps) {
           p.audioEngine.unlock(); p.audioEngine.playBirthdaySongChime(); p.audioEngine.playBirthdayVoice(buildBirthdayBanner(next, p.globalLang), p.globalLang);
           p.setSpelling((s) => ({ ...s, active: true, rawInput: safeWord, wordIndex: 0, voiceLang: p.globalLang === 'id' ? 'id' : 'en' }));
           p.setMode('play'); p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false })); p.setProOpen(false);
-          p.setDriverCtaMsg(GLOBAL_LANGUAGES[p.globalLang].ctaNameRequest);
-          if (p.ctaTimerRef.current) window.clearTimeout(p.ctaTimerRef.current);
-          p.ctaTimerRef.current = window.setTimeout(() => p.setDriverCtaMsg(null), 5500);
+          p.setDriverCtaMsg(null);
           p.showToast(`Pesta & Eja Nama "${safeWord}" dimulai!`);
         }}
         batchStatus={p.batchStatus} onStartBatchShorts={p.handleStartBatchShorts} onStopBatchShorts={p.stopBatchShorts}

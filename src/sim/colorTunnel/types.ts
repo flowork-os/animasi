@@ -80,7 +80,7 @@ export interface BoothCycleState {
   travelDir: 1 | -1;
 }
 
-export const COLOR_TUNNEL_STORAGE_KEY = 'flow_color_tunnel_settings_v3';
+export const COLOR_TUNNEL_STORAGE_KEY = 'flow_color_tunnel_settings_v4';
 export const COLOR_TUNNEL_DECAL_PREFIX = 'PAINT:';
 
 /** Built-in palette — first 8 match pre-recorded clips under public/sfx/edu/warna_{en,id}/. */

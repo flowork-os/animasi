@@ -61,6 +61,8 @@ export interface GuessSoundRound {
   garageColor: GuessSoundGarageColor;
   options: [SoundQuizActorMeta, SoundQuizActorMeta, SoundQuizActorMeta];
   approachPos: GuessSoundVec2;
+  driveFromPos: GuessSoundVec2;
+  curveCtrlPos: GuessSoundVec2;
   stopPos: GuessSoundVec2;
   exitPos: GuessSoundVec2;
   adAnchorPos: GuessSoundVec2;
@@ -198,12 +200,45 @@ export function buildGuessSoundEpisodePlan(opts: {
   const palette = shuffleWithRng(GARAGE_COLORS, rng);
   const rounds: GuessSoundRound[] = [];
 
-  const mapSize = Math.max(180, opts.mapSize ?? 260);
-  const circuitR = Math.max(66, Math.min(165, mapSize * 0.31));
+  const mapSize = Math.max(200, opts.mapSize ?? 320);
+  const safeHalf = Math.max(70, mapSize * 0.41);
   const startAngle = rng() * Math.PI * 2;
   const hostStandOff = 12.5;
   const approachBack = 20.0;
   const exitAhead = 28.0;
+  // Scatter garages organically across inner/mid/outer map bands so driving tours the entire map past billboards
+  const zoneBands: Array<[number, number]> = [
+    [0.34, 0.56],
+    [0.62, 0.88],
+    [0.44, 0.72],
+    [0.66, 0.92],
+  ];
+  const rawStops: GuessSoundVec2[] = [];
+  for (let i = 0; i < roundCount; i++) {
+    const sector = (i / roundCount) * Math.PI * 2;
+    const band = zoneBands[i % zoneBands.length];
+    let pt: GuessSoundVec2 | null = null;
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const ang = startAngle + sector + (rng() - 0.5) * 0.48;
+      const rFrac = band[0] + rng() * (band[1] - band[0]);
+      const r = Math.min(safeHalf * 0.92, safeHalf * rFrac);
+      const cx = Number((Math.cos(ang) * r).toFixed(2));
+      const cz = Number((Math.sin(ang) * r).toFixed(2));
+      if (rawStops.every((s) => Math.hypot(cx - s.x, cz - s.z) >= Math.max(52, safeHalf * 0.48))) {
+        pt = { x: cx, z: cz };
+        break;
+      }
+    }
+    if (!pt) {
+      const fallbackR = safeHalf * (i % 2 === 0 ? 0.52 : 0.82);
+      pt = {
+        x: Number((Math.cos(startAngle + sector) * fallbackR).toFixed(2)),
+        z: Number((Math.sin(startAngle + sector) * fallbackR).toFixed(2)),
+      };
+    }
+    rawStops.push(pt);
+  }
+  let prevExitPos: GuessSoundVec2 | null = null;
 
   for (let i = 0; i < roundCount; i++) {
     const correctActor = shuffled[i % shuffled.length];
@@ -232,14 +267,19 @@ export function buildGuessSoundEpisodePlan(opts: {
       };
     });
 
-    // Distribute closed garages evenly around a wide loop across the map
-    const angle = startAngle + (i / roundCount) * Math.PI * 2;
-    const stopX = Number((Math.cos(angle) * circuitR).toFixed(2));
-    const stopZ = Number((Math.sin(angle) * circuitR).toFixed(2));
-    // Face the garage front (+local Z) along the incoming tangent so host drives straight up to it
-    const tanX = -Math.sin(angle);
-    const tanZ = Math.cos(angle);
-    const headingRotY = Math.atan2(-tanX, -tanZ);
+    const stopX = rawStops[i].x;
+    const stopZ = rawStops[i].z;
+    const prevStop = rawStops[(i - 1 + roundCount) % roundCount];
+    const nextStop = rawStops[(i + 1) % roundCount];
+    let dirX = stopX - prevStop.x;
+    let dirZ = stopZ - prevStop.z;
+    if (Math.hypot(dirX, dirZ) < 1) {
+      dirX = nextStop.x - stopX;
+      dirZ = nextStop.z - stopZ;
+    }
+    if (Math.hypot(dirX, dirZ) < 1) { dirX = 0; dirZ = -1; }
+    const dirLen = Math.hypot(dirX, dirZ);
+    const headingRotY = Math.atan2(-(dirX / dirLen), -(dirZ / dirLen));
     const fx = -Math.sin(headingRotY);
     const fz = -Math.cos(headingRotY);
     const rx = -fz;
@@ -252,6 +292,24 @@ export function buildGuessSoundEpisodePlan(opts: {
       x: Number((stopX + fx * exitAhead + rx * 12).toFixed(2)),
       z: Number((stopZ + fz * exitAhead + rz * 12).toFixed(2)),
     };
+    // Drive smoothly from the previous garage's exit across the map (or far across map on round 0)
+    const driveFromPos: GuessSoundVec2 = prevExitPos
+      ? { x: prevExitPos.x, z: prevExitPos.z }
+      : {
+          x: Number((prevStop.x * 0.55 - fx * 18).toFixed(2)),
+          z: Number((prevStop.z * 0.55 - fz * 18).toFixed(2)),
+        };
+    const hostStopX = stopX - fx * hostStandOff;
+    const hostStopZ = stopZ - fz * hostStandOff;
+    const curveSide = i % 2 === 0 ? 1 : -1;
+    const midX = (driveFromPos.x + hostStopX) * 0.5;
+    const midZ = (driveFromPos.z + hostStopZ) * 0.5;
+    const curveCtrlPos: GuessSoundVec2 = {
+      x: Number((midX + (hostStopX - fx * 24 - midX) * 0.45 + rx * 14 * curveSide).toFixed(2)),
+      z: Number((midZ + (hostStopZ - fz * 24 - midZ) * 0.45 + rz * 14 * curveSide).toFixed(2)),
+    };
+    prevExitPos = exitPos;
+
     const garageColor = palette[i % palette.length];
     rounds.push({
       index: i,
@@ -263,11 +321,13 @@ export function buildGuessSoundEpisodePlan(opts: {
       garageColor,
       options: optionsArr as [SoundQuizActorMeta, SoundQuizActorMeta, SoundQuizActorMeta],
       approachPos,
+      driveFromPos,
+      curveCtrlPos,
       stopPos: { x: stopX, z: stopZ },
       exitPos,
       adAnchorPos: {
-        x: Number((stopX - fx * 9 + rx * (i % 2 === 0 ? 10.5 : -10.5)).toFixed(2)),
-        z: Number((stopZ - fz * 9 + rz * (i % 2 === 0 ? 10.5 : -10.5)).toFixed(2)),
+        x: Number((stopX - fx * 10 + rx * (i % 2 === 0 ? 11 : -11)).toFixed(2)),
+        z: Number((stopZ - fz * 10 + rz * (i % 2 === 0 ? 11 : -11)).toFixed(2)),
       },
       headingRotY,
       cameraSide: i % 2 === 0 ? 1 : -1,

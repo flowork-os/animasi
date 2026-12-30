@@ -120,6 +120,8 @@ export function buildEduStrategicContext(
 
   if (modeTag === 'spell' && isGuessSoundMode && cur.guessSoundPlan) {
     routeWaypoints = cur.guessSoundPlan.rounds.flatMap((r) => [
+      r.driveFromPos,
+      r.curveCtrlPos,
       r.approachPos,
       r.stopPos,
       r.exitPos,

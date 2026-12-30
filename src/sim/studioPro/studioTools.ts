@@ -80,7 +80,7 @@ export function loadBrandingSettings(): BrandingSettings {
     showWatermark: false,
     showCta: false,
     logoDataUrl: null,
-    ctaText: 'LIKE & SUBSCRIBE!',
+    ctaText: '',
     primaryColor: '#f59e0b',
     accentColor: '#38bdf8',
     domainText: '',

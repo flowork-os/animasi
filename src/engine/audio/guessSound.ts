@@ -239,8 +239,6 @@ export function playGuessSoundReveal(
   );
 }
 
-export function playEduCta(rt: AudioRuntime, ensureReady: () => boolean, lang: 'en' | 'id' = 'id'): void {
-  if (rt.muted || !isChannelAllowed(rt, 'edu_quiz')) return;
-  const folder = lang === 'en' ? 'edu/cta_short_en' : 'edu/cta_short_id';
-  playSfxFromFolders(rt, ensureReady, [folder], { gain: 0.95, echoMix: 0.08, isEduVoice: true });
+export function playEduCta(_rt: AudioRuntime, _ensureReady: () => boolean, _lang: 'en' | 'id' = 'id'): void {
+  // Intentionally disabled: no subscribe / comment-your-name CTA voice
 }

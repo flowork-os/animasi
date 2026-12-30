@@ -95,9 +95,6 @@ export function GuessSoundHUD({ hud, shortMode = false, onNextRandom }: GuessSou
         {(hud.phase === 'CTA' || hud.phase === 'DONE') && (
           <div className="pointer-events-auto rounded-2xl bg-slate-950/90 border-2 border-amber-400 px-6 py-4 text-center shadow-2xl max-w-sm">
             <div className="text-xl font-black text-white">{isEn ? 'Great Job!' : 'Hebat Sekali!'}</div>
-            <div className="text-xs text-slate-300 mt-1">
-              {isEn ? 'Follow for more unique sound quizzes!' : 'Jangan lupa like & subscribe untuk kuis suara berikutnya!'}
-            </div>
             <div className="font-mono-num text-[10px] text-amber-300 mt-1.5">Seed: {hud.seedCode}</div>
             {onNextRandom && (
               <button

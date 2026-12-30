@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { resolveTourMainActor } from '../../sim/actorModes.ts';
 import { canBeBattleHero } from '../../sim/battle.ts';
 import { computeSpellingTimeline, type SpellingLayout } from '../../sim/spelling.ts';
-import { GLOBAL_LANGUAGES, type GlobalLangCode } from '../../sim/studioPro.ts';
 import type { SceneObject, SpellingSettings, TerrainState } from '../../sim/types.ts';
 import type { EngineAudioCandidate } from '../audio.ts';
 import type { ModelRig } from '../models.ts';
@@ -192,12 +191,10 @@ export function stepSpellingTrack(
     if (tl.phase === 'celebrating' && !state.spellingCelebrated) {
       state.spellingCelebrated = true;
       state.riderCelebrateTimer = 4.6;
-      const activeLang: GlobalLangCode = cur.globalLang ?? (spellCfg.voiceLang === 'id' ? 'id' : 'en');
       const isBday = Boolean(cur.birthdaySettings?.active);
       if (state.spellingFocusEntry) {
         deps.triggerPartyEffects(state.spellingFocusEntry.rig.root.position, true);
       }
-      const celebrateBuildKey = deps.getSpellingBuildKey();
       if (isBday) {
         const fwCenter = deps.birthdayGroup.visible
           ? deps.birthdayGroup.position.clone()
@@ -205,19 +202,8 @@ export function stepSpellingTrack(
         deps.triggerGrandFireworks(fwCenter);
         cur.audioEngine.playBirthdaySongChime();
         cur.onBirthdayFinale?.(spellingLayout.word);
-        const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
-        window.setTimeout(() => {
-          if (deps.getSpellingBuildKey() !== celebrateBuildKey) return;
-          deps.getLatestProps().onDriverCta?.(ctaLine);
-          deps.getLatestProps().audioEngine.playCtaVoice(ctaLine, activeLang);
-        }, 1600);
       } else {
         cur.audioEngine.playWordVoice(spellingLayout.word, spellCfg.voiceLang === 'id' ? 'id' : 'en');
-        const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
-        window.setTimeout(() => {
-          if (deps.getSpellingBuildKey() !== celebrateBuildKey) return;
-          deps.getLatestProps().onDriverCta?.(ctaLine);
-        }, 900);
       }
     }
 

@@ -89,10 +89,8 @@ export function playRescueActVoice(
   playEduCue(rt, ensureReady, folders, { fallbackText: fallbackLine, lang, mode: 'clip' });
 }
 
-export function playCtaVoice(rt: AudioRuntime, ensureReady: () => boolean, fallbackLine: string, lang: GlobalLangCode = 'en'): void {
-  if (rt.muted) return;
-  const folders = lang === 'en' || lang === 'id' ? [`edu/cta_short_${lang}`, 'edu/cta_short_en'] : [];
-  playEduCue(rt, ensureReady, folders, { fallbackText: fallbackLine, lang, mode: 'clip' });
+export function playCtaVoice(_rt: AudioRuntime, _ensureReady: () => boolean, _fallbackLine: string, _lang: GlobalLangCode = 'en'): void {
+  // Intentionally disabled: no subscribe / comment-your-name CTA voice
 }
 
 export function playBirthdayVoice(rt: AudioRuntime, ensureReady: () => boolean, bannerText: string, lang: GlobalLangCode = 'en'): void {

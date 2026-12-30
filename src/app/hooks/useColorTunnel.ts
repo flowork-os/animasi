@@ -3,9 +3,9 @@ import { createObjectId, createSceneObjectFromCatalog, MAP_PRESETS } from '../..
 import { resizeTerrain, sampleTerrainHeight } from '../../sim/physics.ts';
 import { applyVehicleRole } from '../../sim/traffic.ts';
 import {
-  buildColorTunnelBadgeLabel, buildColorTunnelLayout, isPaintTunnelObject,
-  isPointNearCorridor, loadColorTunnelSettings, pickSafeColorTunnelMap,
-  saveColorTunnelSettings, type ColorTunnelSettings, type PaintTunnelSpec,
+  DEFAULT_COLOR_TUNNEL_SETTINGS, buildColorTunnelBadgeLabel, buildColorTunnelLayout,
+  isPaintTunnelObject, isPointNearCorridor, loadColorTunnelSettings,
+  pickSafeColorTunnelMap, saveColorTunnelSettings, type ColorTunnelSettings, type PaintTunnelSpec,
 } from '../../sim/colorTunnel.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { AutoViewMode } from '../../components/RunPanel.tsx';
@@ -76,7 +76,14 @@ export function useColorTunnel(p: UseColorTunnelParams) {
       p.setVisual((prev) => ({ ...prev, fogDistance: Math.max(prev.fogDistance, Math.min(900, Math.round(720 * 1.15))) }));
       mapChanged = true;
     }
-    const layout = buildColorTunnelLayout(colorTunnelSettings, activeTerrain.size, (x, z) => sampleTerrainHeight(activeTerrain, x, z));
+    const effectiveSettings: ColorTunnelSettings =
+      colorTunnelSettings.selectedColorIds.length >= 2
+        ? colorTunnelSettings
+        : { ...colorTunnelSettings, selectedColorIds: [...DEFAULT_COLOR_TUNNEL_SETTINGS.selectedColorIds] };
+    const layout = buildColorTunnelLayout(effectiveSettings, activeTerrain.size, (x, z) => sampleTerrainHeight(activeTerrain, x, z));
+    if (effectiveSettings !== colorTunnelSettings) {
+      setColorTunnelSettings((prev) => ({ ...prev, selectedColorIds: [...DEFAULT_COLOR_TUNNEL_SETTINGS.selectedColorIds] }));
+    }
     const startColor = (layout.tunnels[0]?.colorOpt.hex.toLowerCase() ?? '#ef4444') === '#f8fafc' ? '#64748b' : '#f8fafc';
     const cleaned = baseObjects.filter((o) => {
       if (isPaintTunnelObject(o) || o.assetId === 'color_tunnel') return false;

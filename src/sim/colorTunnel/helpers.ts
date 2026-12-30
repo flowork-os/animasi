@@ -206,9 +206,10 @@ export function loadColorTunnelSettings(): ColorTunnelSettings {
     const filteredIds = Array.isArray(parsed.selectedColorIds)
       ? parsed.selectedColorIds.filter((id): id is string => typeof id === 'string' && validIds.has(id))
       : [];
+    const uniqueValidIds = Array.from(new Set(filteredIds));
     const selectedColorIds =
-      filteredIds.length > 0
-        ? Array.from(new Set(filteredIds))
+      uniqueValidIds.length >= 2
+        ? uniqueValidIds
         : [...DEFAULT_COLOR_TUNNEL_SETTINGS.selectedColorIds];
     const range = clampIntervalRange(
       Number(parsed.intervalMinSec ?? DEFAULT_COLOR_TUNNEL_SETTINGS.intervalMinSec),

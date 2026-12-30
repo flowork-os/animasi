@@ -198,8 +198,8 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     hiddenActorContainer.rotation.set(0, round.headingRotY + Math.PI, 0);
     hiddenActorContainer.visible = false;
 
-    const appGy = groundSampler(round.approachPos.x, round.approachPos.z);
-    hostVehicleContainer.position.set(round.approachPos.x, appGy + hostVehicleBaseYOffset, round.approachPos.z);
+    const appGy = groundSampler(round.driveFromPos.x, round.driveFromPos.z);
+    hostVehicleContainer.position.set(round.driveFromPos.x, appGy + hostVehicleBaseYOffset, round.driveFromPos.z);
     hostVehicleContainer.rotation.set(0, round.headingRotY, 0);
     hostWorldPos.copy(hostVehicleContainer.position);
 
@@ -251,13 +251,22 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     let hz = hostStopZ;
     let hYaw = round.headingRotY;
     if (pose.trackT <= 1) {
-      const t = Math.max(0, pose.trackT);
-      hx = round.approachPos.x + (hostStopX - round.approachPos.x) * t;
-      hz = round.approachPos.z + (hostStopZ - round.approachPos.z) * t;
-      hYaw = round.headingRotY;
+      const t = Math.max(0, Math.min(1, pose.trackT));
+      const u = 1 - t;
+      const p0 = round.driveFromPos;
+      const p1 = round.curveCtrlPos;
+      hx = u * u * p0.x + 2 * u * t * p1.x + t * t * hostStopX;
+      hz = u * u * p0.z + 2 * u * t * p1.z + t * t * hostStopZ;
+      const tx = 2 * u * (p1.x - p0.x) + 2 * t * (hostStopX - p1.x);
+      const tz = 2 * u * (p1.z - p0.z) + 2 * t * (hostStopZ - p1.z);
+      const tanYaw = Math.hypot(tx, tz) > 0.05 ? Math.atan2(-tx, -tz) : round.headingRotY;
+      // Smoothly align yaw to face the closed garage door as the host brakes to a stop
+      const alignBlend = t > 0.78 ? (t - 0.78) / 0.22 : 0;
+      const diff = Math.atan2(Math.sin(round.headingRotY - tanYaw), Math.cos(round.headingRotY - tanYaw));
+      hYaw = tanYaw + diff * alignBlend;
     } else {
       const t = Math.min(1, pose.trackT - 1);
-      // Swing slightly around the side of the garage toward the next garage on the loop
+      // Swing around the side of the garage toward the exit heading to the next scattered garage
       const passX = round.stopPos.x + rx * 11.5 * round.cameraSide;
       const passZ = round.stopPos.z + rz * 11.5 * round.cameraSide;
       if (t < 0.5) {

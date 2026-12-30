@@ -67,7 +67,6 @@ export function stepGuessSoundStage(
       for (const ev of stepped.events) {
         if (ev.type === 'round_start' && gsPlan.rounds[ev.roundIndex]) {
           state.countdownVal = 0;
-          snapCamera = true;
           deps.stage.setActiveRound(gsPlan.rounds[ev.roundIndex], sampleGroundGs, gsPlan.lang);
         } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
           state.countdownVal = 0;
@@ -85,7 +84,6 @@ export function stepGuessSoundStage(
           deps.triggerPartyEffects(new THREE.Vector3(activeRound.stopPos.x, stopGy + 3.4, activeRound.stopPos.z), true);
         } else if (ev.type === 'phase_enter' && ev.phase === 'CTA') {
           state.countdownVal = 0;
-          cur.audioEngine.playEduCta(gsPlan.lang);
         }
       }
 
@@ -106,15 +104,22 @@ export function stepGuessSoundStage(
         const camStyleLift = gsPlan.cameraStyle === 'high_arc' ? 2.2 : gsPlan.cameraStyle === 'low_hero' ? -0.9 : 0;
         const styleLatScale = gsPlan.cameraStyle === 'chase' ? 0.65 : gsPlan.cameraStyle === 'orbit' ? 1.0 : 0.85;
         if (state.machine.phase === 'HOOK' || state.machine.phase === 'SETUP') {
-          const backDist = isPortrait ? 25 : 16.5;
-          const latOff = isPortrait ? 0 : 8.0 * side * styleLatScale;
-          const midX = isPortrait ? (actorPos.x + activeRound.stopPos.x) * 0.5 : activeRound.stopPos.x;
-          const midZ = isPortrait ? (actorPos.z + activeRound.stopPos.z) * 0.5 : activeRound.stopPos.z;
-          deps.camLookTarget.set(midX, stopGy + 3.2, midZ);
+          // Chase behind host looking forward toward roadside reklame billboards and destination closed garage
+          const toGx = activeRound.stopPos.x - actorPos.x;
+          const toGz = activeRound.stopPos.z - actorPos.z;
+          const toGLen = Math.hypot(toGx, toGz);
+          const dfx = toGLen > 1 ? toGx / toGLen : fx;
+          const dfz = toGLen > 1 ? toGz / toGLen : fz;
+          const drx = -dfz;
+          const drz = dfx;
+          const backDist = isPortrait ? 20 : 17.5;
+          const latOff = isPortrait ? 0 : 7.0 * side * styleLatScale;
+          const lookAhead = Math.min(toGLen, isPortrait ? 18 : 22);
+          deps.camLookTarget.set(actorPos.x + dfx * lookAhead, actorPos.y + 3.0, actorPos.z + dfz * lookAhead);
           deps.camPosTarget.set(
-            (isPortrait ? midX : actorPos.x) - fx * backDist + rx * latOff,
-            Math.max(actorPos.y, stopGy) + (isPortrait ? 9.2 : 6.4) + camStyleLift,
-            (isPortrait ? midZ : actorPos.z) - fz * backDist + rz * latOff,
+            actorPos.x - dfx * backDist + drx * latOff,
+            actorPos.y + (isPortrait ? 8.8 : 6.8) + camStyleLift,
+            actorPos.z - dfz * backDist + drz * latOff,
           );
         } else if (state.machine.phase === 'ACTION' || state.machine.phase === 'COUNTDOWN') {
           const backDist = isPortrait ? 31 : 25;
