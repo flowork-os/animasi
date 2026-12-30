@@ -4,28 +4,37 @@
   "label": "Belajar Warna (Terowongan Cat)",
   "category": "edu",
   "status": "active",
-  "description": "Belajar warna melewati terowongan cat dengan billboard di tiap stasiun cuci.",
+  "description": "Belajar warna melewati terowongan cat 3D modern dengan semprotan partikel warna dan audio kendaraan.",
   "world": {
     "autoTraffic": false,
-    "backgroundMovers": "corridor_clean",
+    "backgroundMovers": "hide",
     "staticDecor": "keep",
+    "weatherParticles": false,
+    "destructibles": false,
+    "fireAndDamage": false,
     "carWashTriggers": true
   },
   "audio": {
     "engine": true,
+    "siren": true,
     "movementStep": true,
+    "worldSfx": true,
     "eduQuiz": true,
     "music": true,
     "ui": true,
-    "allowTtsFallback": true,
-    "siren": true
+    "allowTtsFallback": true
   },
   "camera": {
-    "director": "auto_run",
-    "allowUserOrbit": true
+    "director": "stage_auto",
+    "allowUserOrbit": false
   },
   "hud": {
     "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": false,
+    "defaultAspect": "9:16"
   },
   "ads": {
     "enabled": true,

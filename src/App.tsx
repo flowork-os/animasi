@@ -23,6 +23,7 @@ import { useLiveOperator } from './app/hooks/useLiveOperator.ts';
 import { useVideoClipsAndRecording } from './app/hooks/useVideoClipsAndRecording.ts';
 import { useModeSandboxSync } from './app/hooks/useModeSandboxSync.ts';
 import { useGuessSoundMode } from './app/hooks/useGuessSoundMode.ts';
+import { useColorMode } from './app/hooks/useColorMode.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -80,9 +81,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const rec = useVideoClipsAndRecording({ objects: st.objects, mapName: st.mapName, spelling: st.spelling, globalLang: extras.globalLang, birthdaySettings: extras.birthdaySettings, brandingSettings: extras.brandingSettings, battleSettings: st.battleSettings, recordAspect: st.recordAspect, recordResolution: st.recordResolution, isRecordingVideo: st.isRecordingVideo, setIsRecordingVideo: st.setIsRecordingVideo, isRecordingRef, battleAutoDownloadRef: st.battleAutoDownloadRef, battleBatchTimerRef: battle.battleBatchTimerRef, ensureMusicPlayingForRecording: music.ensureMusicPlayingForRecording, restoreMusicAfterDownload: music.restoreMusicAfterDownload, clearBattleAutoRecTimers: battle.clearBattleAutoRecTimers, handleStopBatchBattleShorts: battle.handleStopBatchBattleShorts, setToastMsg, viewportRef, showToast });
   const guessSound = useGuessSoundMode({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
   const guessSoundActive = Boolean(guessSound.plan && st.mode === 'play');
+  const colorMode = useColorMode({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
+  const colorModeActive = Boolean(colorMode.plan && st.mode === 'play');
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, colorTunnelActive: colorModeActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -134,6 +137,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         guessSoundPlan={guessSound.plan} guessSoundFormat={guessSound.format} guessSoundRunSeq={guessSound.runSeq}
         guessSoundHud={guessSound.hud} setGuessSoundHud={guessSound.setHud}
         handleGuessSoundLoopNext={guessSound.handleGuessSoundLoopNext} handleStopGuessSound={guessSound.handleStopGuessSound}
+        colorModePlan={colorMode.plan} colorModeRunSeq={colorMode.runSeq}
+        colorModeHud={colorMode.hud} setColorModeHud={colorMode.setHud}
+        handleColorModeLoopNext={colorMode.handleColorModeLoopNext} handleStopColorMode={colorMode.handleStopColorMode}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -186,6 +192,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onGuessSoundTheme={guessSound.setTheme} onGuessSoundLang={guessSound.setLang} onGuessSoundFormat={guessSound.setFormat}
         onToggleGuessSoundAutoLoop={() => guessSound.setAutoLoop((v) => !v)}
         onStartGuessSound={guessSound.handleStartGuessSound} onStopGuessSound={guessSound.handleStopGuessSound}
+        colorModeActive={colorModeActive} colorModeLang={colorMode.lang} colorModeFormat={colorMode.format}
+        colorModeVehicle={colorMode.vehicleChoice} colorModeAutoLoop={colorMode.autoLoop}
+        onColorModeLang={colorMode.setLang} onColorModeFormat={colorMode.setFormat}
+        onColorModeVehicle={colorMode.setVehicleChoice} onToggleColorModeAutoLoop={() => colorMode.setAutoLoop((v) => !v)}
+        onStartColorMode={colorMode.handleStartColorMode} onStopColorMode={colorMode.handleStopColorMode}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}

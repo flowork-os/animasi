@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
+import { ColorModePanel } from './ColorModePanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import {
   AUTO_SUB_TABS,
@@ -42,6 +43,10 @@ export function RunPanel(props: RunPanelProps) {
     guessSoundLang = 'id', guessSoundFormat = 'short_9_16', guessSoundAutoLoop = true,
     onGuessSoundTheme, onGuessSoundLang, onGuessSoundFormat, onToggleGuessSoundAutoLoop,
     onStartGuessSound, onStopGuessSound,
+    colorModeActive = false, colorModeLang = 'id', colorModeFormat = 'short_9_16',
+    colorModeVehicle = 'random', colorModeAutoLoop = true,
+    onColorModeLang, onColorModeFormat, onColorModeVehicle, onToggleColorModeAutoLoop,
+    onStartColorMode, onStopColorMode,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -128,7 +133,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -181,6 +186,21 @@ export function RunPanel(props: RunPanelProps) {
               onToggleAutoLoop={onToggleGuessSoundAutoLoop}
               onStart={onStartGuessSound}
               onStop={onStopGuessSound}
+            />
+          )}
+          {activeTab === 'colors' && onColorModeLang && onColorModeFormat && onColorModeVehicle && onToggleColorModeAutoLoop && onStartColorMode && onStopColorMode && (
+            <ColorModePanel
+              active={colorModeActive}
+              lang={colorModeLang}
+              format={colorModeFormat}
+              vehicleChoice={colorModeVehicle}
+              autoLoop={colorModeAutoLoop}
+              onChangeLang={onColorModeLang}
+              onChangeFormat={onColorModeFormat}
+              onChangeVehicle={onColorModeVehicle}
+              onToggleAutoLoop={onToggleColorModeAutoLoop}
+              onStart={onStartColorMode}
+              onStop={onStopColorMode}
             />
           )}
           {activeTab === 'track' && (

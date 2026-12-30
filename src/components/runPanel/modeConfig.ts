@@ -1,6 +1,7 @@
 import {
   Gamepad2,
   HelpCircle,
+  Palette,
   Route,
   Shapes,
   Swords,
@@ -10,7 +11,7 @@ import {
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -122,6 +123,14 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: Volume2,
     activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
     hint: 'Garasi misteri tertutup memutar suara asli, lalu hitung mundur 3-2-1 dan terungkap!',
+  },
+  {
+    id: 'colors',
+    label: 'Belajar Warna',
+    title: 'Belajar Warna — Terowongan Cat 3D',
+    icon: Palette,
+    activeClass: 'bg-fuchsia-500/25 text-fuchsia-100 border-fuchsia-400/80',
+    hint: 'Kendaraan melewati terowongan cat 3D modern, berubah warna mulus lalu menyebut warna & namanya!',
   },
 ];
 

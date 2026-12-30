@@ -1,5 +1,6 @@
 import { pickFallbackMainActor, pickPlayMainCharacter, resolveTourMainActor } from '../../sim/actorModes.ts';
 import { getEcoConfig } from '../../sim/edu.ts';
+import { sampleColorTourCenterline } from '../../sim/colorMode/index.ts';
 import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
 import { stepAmbientObjects } from './ambientObjectsStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
@@ -27,13 +28,14 @@ export function runTickModeAndSync(
   const boundsHalf = cur.terrain.size / 2;
 
   const guessSoundActive = Boolean(cur.guessSoundPlan && cur.mode === 'play');
+  const colorTunnelActive = Boolean(cur.colorModePlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
     guessSoundActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
-    colorTunnelActive: false,
+    colorTunnelActive,
     countingDropActive: Boolean(cur.countingDropActive),
     rescueActive: Boolean(cur.rescueModeActive),
     battleActive: Boolean(cur.battleSettings?.active),
@@ -64,6 +66,15 @@ export function runTickModeAndSync(
       cur.onGuessSoundHud?.(null);
       h.syncAdBillboards(true);
     }
+    if (!colorTunnelActive && st.colorModeBoundSeq !== -1) {
+      st.colorModeBoundSeq = -1;
+      st.colorModeLoopTriggeredSeq = -1;
+      st.colorModeMachine = null;
+      s.colorTunnelStage.root.visible = false;
+      s.colorTunnelStage.dispose();
+      cur.onColorModeHud?.(null);
+      h.syncAdBillboards(true);
+    }
     if (modeCleanup.teardownRescueState && st.lastRescueAct !== -1) {
       st.lastRescueAct = -1;
       st.rescueElapsed = 0;
@@ -73,8 +84,15 @@ export function runTickModeAndSync(
   cur.audioEngine.applyModeAudioPolicy(activeModeProfile.audio);
 
   if (shouldHideBackgroundMovers(activeModeProfile)) {
+    const colorPlan = colorTunnelActive ? cur.colorModePlan : null;
+    const colorPts = colorPlan ? sampleColorTourCenterline(colorPlan) : null;
     st.rigMap.forEach((entry, id) => {
-      if (!isBackgroundMoverInteraction(entry.meta.interaction)) return;
+      const p = entry.meta.position;
+      const blocksColorStation =
+        Boolean(colorPlan && colorPts) &&
+        (colorPlan!.stations.some((stPt) => Math.hypot(p.x - stPt.x, p.z - stPt.z) < 13.0) ||
+          colorPts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 8.5));
+      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {
           st.sandboxHiddenIds.delete(id);
@@ -139,7 +157,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !colorTunnelActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

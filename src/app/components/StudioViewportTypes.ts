@@ -9,6 +9,7 @@ import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { StudioMainMode, StudioSubMode } from '../../components/RunPanel.tsx';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
+import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -104,5 +105,11 @@ export interface StudioViewportSectionProps {
   setGuessSoundHud: Dispatch<SetStateAction<GuessSoundHudSnapshot | null>>;
   handleGuessSoundLoopNext: () => void;
   handleStopGuessSound: () => void;
+  colorModePlan: ColorEpisodePlan | null;
+  colorModeRunSeq: number;
+  colorModeHud: ColorModeHudSnapshot | null;
+  setColorModeHud: Dispatch<SetStateAction<ColorModeHudSnapshot | null>>;
+  handleColorModeLoopNext: () => void;
+  handleStopColorMode: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

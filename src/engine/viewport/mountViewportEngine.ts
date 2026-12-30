@@ -157,6 +157,7 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
     s.vfxPools.rainStreakTex.dispose();
     s.vfxPools.softSnowTex.dispose();
     s.weatherNeon.neonPlanks.dispose();
+    s.colorTunnelStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

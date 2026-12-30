@@ -65,12 +65,17 @@ export function runTickPostAndPresent(
   if (!eduRes.guessSoundActiveNow && s.guessSoundStage.root.visible) {
     s.guessSoundStage.root.visible = false;
   }
+  if (!eduRes.colorModeActiveNow && s.colorTunnelStage.root.visible) {
+    s.colorTunnelStage.root.visible = false;
+  }
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
     paused: Boolean(cur.runSettings.paused) || !activeModeProfile.audio.engine,
     guessSoundActive: eduRes.guessSoundActiveNow,
     guessSoundHost: eduRes.guessSoundHostCandidate,
+    colorTunnelActive: eduRes.colorModeActiveNow,
+    colorTunnelHost: eduRes.colorModeHostCandidate,
     spellingActive: spellingActiveNow,
     spellingRunner: spellingEngineCandidate,
     rescueActive: wantRescue,

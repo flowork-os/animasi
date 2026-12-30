@@ -36,7 +36,7 @@ export function runTickCameraAndWorld(
   clockElapsed: number,
 ) {
   const { objs, boundsHalf, activeModeProfile, destructibles, propCol, triggerSmashLaunch, playground } = modeRes;
-  const { guessSoundActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
+  const { guessSoundActiveNow, colorModeActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
   const { battleCfg, battleActiveNow, battleHeroEntry, battleHeroTargetEntry, battleHeroId } = battleRes;
   const { activeEntry, activeBasePitch, activeBaseRoll } = playerRes;
   const live = cur.liveSettings;
@@ -58,8 +58,8 @@ export function runTickCameraAndWorld(
     camDesired: st.camDesired, lookTarget: st.lookTarget, spellingCamLook: st.spellingCamLook,
     frameBaseLook: st.frameBaseLook, sampleWorldGround: h.sampleWorldGround, isShortRecording: h.isShortRecording,
   };
-  if (guessSoundActiveNow) {
-    // Camera is owned by stepGuessSoundStage for Tebak Suara!
+  if (guessSoundActiveNow || colorModeActiveNow) {
+    // Camera is owned by stage director for Tebak Suara! / Belajar Warna
   } else if (spellingActiveNow && spellingFocusEntry) {
     stepSpellingCamera(camSharedDeps, st, cur, objs, spellingFocusEntry, spellingZoomFactor, st.spellingWordIdx, dt, clockElapsed);
   } else if (battleActiveNow && battleHeroEntry && cur.cameraMode !== 'orbit') {
@@ -84,7 +84,7 @@ export function runTickCameraAndWorld(
     );
   }
 
-  if (!guessSoundActiveNow) {
+  if (!guessSoundActiveNow && !colorModeActiveNow) {
     stepAdZoomPass(
       {
         camera: s.camera, adBillboardEntries: st.adBillboardEntries, frameBaseLook: st.frameBaseLook,

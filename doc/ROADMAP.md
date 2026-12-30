@@ -14,7 +14,7 @@
 | ID | Nama Mode | Tipe | Status |
 |---|---|---|---|
 | **E1** | **Tebak Suara! (`edu_guess_sound`)** | Rebuild dari awal | `[x]` Selesai |
-| **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[ ]` Belum mulai |
+| **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[x]` Selesai |
 | **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[ ]` Belum mulai |
 | **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[ ]` Belum mulai |
 | **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[ ]` Belum mulai |
@@ -38,11 +38,11 @@
 ### E2 — Belajar Warna (`edu_colors`)
 - **Konsep:** Kendaraan melaju melewati terowongan cat/pos warna modern yang mengubah warna bodi 3D secara dramatis (efek semprot/busa + kilau) lalu menyebut warna + nama kendaraan (ID/EN).
 - **Ruang Lingkup:**
-  - [ ] Desain ulang alur `edu_colors` bersih dari awal dengan manifest JSON (`engine: true`, `siren: true`, `movementStep: true`, `carWashTriggers: true`).
-  - [ ] Pure sim katalog & urutan warna (`src/sim/colorMode/`) tanpa pengulangan warna berurutan.
-  - [ ] Terowongan cat 3D modular dengan partikel kabut warna, animasi cat mulus, dan kartu HUD warna besar.
-  - [ ] Suara warna + kendaraan sesuai jenis aktor (misal *"Ambulans Merah!"* + sirine saat melaju) dan dukungan ID/EN.
-  - [ ] Unit test `node:test` untuk pemilihan warna & transisi stasiun.
+  - [x] Desain ulang alur `edu_colors` bersih dari awal dengan manifest JSON (`backgroundMovers: 'hide'`, `autoTraffic: false`, `engine: true`, `siren: true`, `movementStep: true`, `carWashTriggers: true`).
+  - [x] Pure sim katalog & rute tur penuh peta (`src/sim/colorMode/`): terowongan menyebar di semua kuadran peta dengan lintasan lengkung Hermite halus, tanpa pengulangan warna berurutan, & timeline `APPROACH → SPRAY → SHOWCASE → EXIT`.
+  - [x] Terowongan cat 3D berwarna sesuai target (`src/engine/colorTunnel3d.ts`, `archBuilder.ts`, `roadAndAdBuilder.ts`): jalan pita lengkung mulus, seluruh bodi terowongan berwarna cerah (bukan hitam), **reklame billboard double-sided di atas setiap terowongan** (terhubung ke sistem reklame aktif dengan fallback `ADVERTISE HERE · ads@floworkos.com`), partikel semprot, & transformasi cat bodi kendaraan penuh mengikuti warna terowongan.
+  - [x] Suara warna + kendaraan sesuai jenis aktor (`playPaintSpraySound` + `playPaintColorVoice` + sirine kendaraan darurat) dengan dukungan ID/EN.
+  - [x] Unit test `node:test` (`colorMode.test.ts` + suite regresi 21/21 lulus), `compile_applet` sukses, dan verifikasi visual browser 16:9 & 9:16 tanpa console error.
 
 ---
 

@@ -85,4 +85,15 @@ export interface RunPanelProps {
   onToggleGuessSoundAutoLoop?: () => void;
   onStartGuessSound?: () => void;
   onStopGuessSound?: () => void;
+  colorModeActive?: boolean;
+  colorModeLang?: EpisodeLang;
+  colorModeFormat?: EpisodeFormatPreset;
+  colorModeVehicle?: 'random' | string;
+  colorModeAutoLoop?: boolean;
+  onColorModeLang?: (lang: EpisodeLang) => void;
+  onColorModeFormat?: (format: EpisodeFormatPreset) => void;
+  onColorModeVehicle?: (choice: 'random' | string) => void;
+  onToggleColorModeAutoLoop?: () => void;
+  onStartColorMode?: () => void;
+  onStopColorMode?: () => void;
 }

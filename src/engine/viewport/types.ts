@@ -10,6 +10,7 @@ import type { BattleHudState, BattleSettings } from '../../sim/battle.ts';
 import type { ColorTunnelSettings, PaintTunnelSpec } from '../../sim/colorTunnel.ts';
 import type { StudioAudioEngine } from '../audio.ts';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
+import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -128,6 +129,10 @@ export interface SimulatorViewportProps {
   guessSoundRunSeq?: number;
   onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
   onGuessSoundLoopNext?: () => void;
+  colorModePlan?: ColorEpisodePlan | null;
+  colorModeRunSeq?: number;
+  onColorModeHud?: (hud: ColorModeHudSnapshot | null) => void;
+  onColorModeLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

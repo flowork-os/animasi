@@ -6,6 +6,7 @@ import type { SceneObject } from '../../sim/types.ts';
 import type { EngineAudioCandidate } from '../audio.ts';
 import type { ModelRig } from '../models.ts';
 import { stepAmbientSkyAndRoles } from './ambientSkyAndRolesStep.ts';
+import { stepColorModeStage } from './colorModeStageStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
@@ -76,6 +77,36 @@ export function runTickEduAndTraffic(
   st.guessSoundLastHudPushAt = gsState.lastHudPushAt;
   st.guessSoundCountdownVal = gsState.countdownVal;
 
+  const colorModeActiveNow = activeModeProfile.id === 'edu_colors' && Boolean(cur.colorModePlan);
+  const cmState = {
+    machine: st.colorModeMachine,
+    boundSeq: st.colorModeBoundSeq,
+    loopTriggeredSeq: st.colorModeLoopTriggeredSeq,
+    lastHudPushAt: st.colorModeLastHudPushAt,
+    lastSprayAudioAt: st.colorModeLastSprayAudioAt,
+  };
+  const colorModeHostCandidate = stepColorModeStage(
+    {
+      stage: s.colorTunnelStage,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      camLookTarget: st.lookTarget,
+      syncAdBillboards: h.syncAdBillboards,
+      triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+    },
+    cmState,
+    cur,
+    colorModeActiveNow ? (cur.colorModePlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.colorModeMachine = cmState.machine;
+  st.colorModeBoundSeq = cmState.boundSeq;
+  st.colorModeLoopTriggeredSeq = cmState.loopTriggeredSeq;
+  st.colorModeLastHudPushAt = cmState.lastHudPushAt;
+  st.colorModeLastSprayAudioAt = cmState.lastSprayAudioAt;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -87,7 +118,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow) {
+  if (!guessSoundActiveNow && !colorModeActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -134,7 +165,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || colorModeActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -149,7 +180,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !colorModeActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     stepRunWaypoints(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, paintTunnelStateMap: st.paintTunnelStateMap,
@@ -264,7 +295,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow) {
+  if (!guessSoundActiveNow && !colorModeActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -278,7 +309,8 @@ export function runTickEduAndTraffic(
   }
 
   return {
-    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
+    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, colorModeActiveNow, colorModeHostCandidate,
+    spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,
   };

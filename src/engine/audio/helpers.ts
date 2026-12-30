@@ -144,6 +144,8 @@ export function resolveActiveEngineAudio(input: {
   paused: boolean;
   guessSoundActive?: boolean;
   guessSoundHost?: EngineAudioCandidate | null;
+  colorTunnelActive?: boolean;
+  colorTunnelHost?: EngineAudioCandidate | null;
   spellingActive: boolean;
   spellingRunner?: EngineAudioCandidate | null;
   rescueActive: boolean;
@@ -170,6 +172,20 @@ export function resolveActiveEngineAudio(input: {
       };
     }
     return { active: false, soundClass: 'truck', speedAbs: 0, maxSpeed: 20 };
+  }
+  if (input.colorTunnelActive) {
+    if (input.colorTunnelHost && !input.colorTunnelHost.isCharacter && Math.abs(input.colorTunnelHost.speedAbs) >= MIN_MOVE_SPEED) {
+      return {
+        active: true,
+        assetId: input.colorTunnelHost.assetId,
+        soundClass: input.colorTunnelHost.soundClass,
+        speedAbs: Math.abs(input.colorTunnelHost.speedAbs),
+        maxSpeed: Math.max(5, input.colorTunnelHost.maxSpeed),
+        distanceScale: input.colorTunnelHost.distanceScale,
+        worldPos: input.colorTunnelHost.worldPos,
+      };
+    }
+    return { active: false, soundClass: 'sedan', speedAbs: 0, maxSpeed: 20 };
   }
   if (input.spellingActive && input.spellingRunner) {
     const moving = !input.spellingRunner.isCharacter && Math.abs(input.spellingRunner.speedAbs) >= MIN_MOVE_SPEED;

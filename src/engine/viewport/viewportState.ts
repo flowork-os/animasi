@@ -6,6 +6,7 @@ import type { BattleAgentState, BattleCameraPreset, BattleDirectorAngle, BattleD
 import type { BattleKillFeedEntry, BattleStreakState } from '../../sim/battleHud.ts';
 import { createHeroEvolutionState, createKothZoneState, type BossTelegraphAttack, type DestructibleCoverState, type HeroEvolutionState, type KothZoneState } from '../../sim/battleV4.ts';
 import type { CarWashState } from '../../sim/carwash.ts';
+import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
 import type { LivingWanderState } from '../../sim/livingWorld.ts';
@@ -79,6 +80,11 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     guessSoundCountdownVal: 0 as 0 | 1 | 2 | 3,
     gsCamPosTarget: new THREE.Vector3(),
     gsCamLookTarget: new THREE.Vector3(),
+    colorModeMachine: null as ColorMachineState | null,
+    colorModeBoundSeq: -1,
+    colorModeLoopTriggeredSeq: -1,
+    colorModeLastHudPushAt: 0,
+    colorModeLastSprayAudioAt: -10,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',

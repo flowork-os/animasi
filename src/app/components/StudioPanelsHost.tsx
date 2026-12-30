@@ -151,6 +151,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleGuessSoundAutoLoop={p.onToggleGuessSoundAutoLoop}
           onStartGuessSound={p.onStartGuessSound}
           onStopGuessSound={p.onStopGuessSound}
+          colorModeActive={p.colorModeActive}
+          colorModeLang={p.colorModeLang}
+          colorModeFormat={p.colorModeFormat}
+          colorModeVehicle={p.colorModeVehicle}
+          colorModeAutoLoop={p.colorModeAutoLoop}
+          onColorModeLang={p.onColorModeLang}
+          onColorModeFormat={p.onColorModeFormat}
+          onColorModeVehicle={p.onColorModeVehicle}
+          onToggleColorModeAutoLoop={p.onToggleColorModeAutoLoop}
+          onStartColorMode={p.onStartColorMode}
+          onStopColorMode={p.onStopColorMode}
         />
       )}
 
@@ -167,7 +178,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}
