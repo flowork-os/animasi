@@ -56,7 +56,17 @@ export function useVideoClipsAndRecording(p: UseVideoClipsAndRecordingParams) {
         setThumbStudioTarget({
           aspect: clip.aspect,
           frameDataUrl: p.viewportRef.current?.captureThumbnail() || clip.thumbnailDataUrl,
-          meta: clip.youtubeMeta ? { ...clip.youtubeMeta, lang: p.globalLang } : null,
+          meta: clip.youtubeMeta
+            ? {
+                title: clip.youtubeMeta.title ?? '',
+                description: clip.youtubeMeta.description ?? '',
+                tags: clip.youtubeMeta.tags ?? [],
+                hashtags: clip.youtubeMeta.hashtags ?? [],
+                thumbnailHeadline: clip.youtubeMeta.thumbnailHeadline ?? '',
+                thumbnailBadge: clip.youtubeMeta.thumbnailBadge ?? '',
+                lang: p.globalLang,
+              }
+            : null,
         });
       } else {
         setThumbStudioTarget({

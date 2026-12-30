@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "perimeter_tree",
+  "name": "Pohon Perimeter",
+  "group": "nature",
+  "interaction": "destructible",
+  "defaultColor": "#2e6333",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.4,
+    "y": 3.6,
+    "z": 2.4
+  },
+  "mass": 600,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "pohon",
+    "perimeter",
+    "alam",
+    "hutan",
+    "batas"
+  ],
+  "description": "Pohon pinus batas perimeter arena yang dapat tumbang dan tumbuh kembali secara otomatis."
+}

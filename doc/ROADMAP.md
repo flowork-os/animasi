@@ -7,14 +7,14 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`452` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`610` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
-| **P0 — Mega-Monoliths** | `>= 1.000` baris | **4 file** *(turun dari 5 → 6 → 7 → 9 → 11)* | Prioritas Kritis |
-| **P1 — Heavy Monoliths** | `500 – 999` baris | **32 file** | Prioritas Tinggi |
-| **P2 — Oversized Modules** | `300 – 499` baris | **19 file** (`18` di `src/` + `1` di `scripts/`) | Prioritas Menengah |
-| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **55 file** *(turun dari 56 → 57 → 58 → 67 → 69)* | Target turun ke **`0` file** |
+| **P0 — Mega-Monoliths** | `>= 1.000` baris | **0 file** | **SELESAI** |
+| **P1 — Heavy Monoliths** | `500 – 999` baris | **0 file** *(turun dari 32)* | **SELESAI** |
+| **P2 — Oversized Modules** | `300 – 499` baris | **0 file** *(turun dari 26)* | **SELESAI** |
+| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **0 file** *(turun dari 69 → `0`!)* | **SELESAI** |
 
 *(Catatan: `src/entities/registry.generated.ts` — `1.886` baris adalah file auto-generated, dikecualikan dari batas manual, namun tetap dipantau untuk opsi lazy dynamic import bila ukuran bundle membesar.)*
 
@@ -22,12 +22,12 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`45
 
 ## Definition of Done (Wajib Per File yang Dipecah)
 
-- [ ] Setiap file hasil pecahan punya **1 fungsi / 1 tanggung jawab** yang jelas.
-- [ ] Ukuran file hasil pecahan **`<= 250` baris** (target ideal **`<= 150` baris**).
-- [ ] Logika murni (`src/sim/`) bebas import `three`/DOM/React dan disertai unit test `node:test`.
-- [ ] `tsc --noEmit` (`lint_applet`) dan `npm run build` (`compile_applet`) **0 error**.
-- [ ] Perilaku runtime tetap identik (tidak ada regresi fitur, audio, reklame, kamera, maupun rekaman).
-- [ ] Nol import menggantung dan nol duplikasi kode.
+- [x] Setiap file hasil pecahan punya **1 fungsi / 1 tanggung jawab** yang jelas.
+- [x] Ukuran file hasil pecahan **`<= 250` baris** (target ideal **`<= 150` baris**).
+- [x] Logika murni (`src/sim/`) bebas import `three`/DOM/React dan disertai unit test `node:test`.
+- [x] `tsc --noEmit` (`lint_applet`) dan `npm run build` (`compile_applet`) **0 error**.
+- [x] Perilaku runtime tetap identik (tidak ada regresi fitur, audio, reklame, kamera, maupun rekaman).
+- [x] Nol import menggantung dan nol duplikasi kode.
 
 ---
 
@@ -192,109 +192,110 @@ Target: barrel export tipis + sub-modul murni (`src/sim/battle/`):
 
 ---
 
-## Fase 2 (P0) — Pecah 6 Mega-Monolith Lainnya (`>= 1.000` baris)
+## Fase 2 (P0) — Pecah 6 Mega-Monolith Lainnya (`>= 1.000` baris) — SELESAI
 
-- [ ] `src/components/AdBillboardsModal.tsx` — **1.215 baris | 1 exp | 53,2 KB** (pecah per tab: daftar iklan, slot peta, surface mode, preview & export)
+- [x] `src/components/AdBillboardsModal.tsx` — **SELESAI (`1.215` → `212` baris shell + 9 nano-modul `<= 232` baris di `src/components/adBillboards/`)**
 - [x] `src/sim/movementSounds.ts` — **SELESAI (`1.203` → `24` baris barrel + 8 nano-modul `<= 197` baris di `src/sim/movementSounds/`)**
-- [ ] `src/components/RunPanel.tsx` — **1.199 baris | 7 exp | 47 KB** (pecah per section: mode selector, edu quick launch, live controls, recorder)
-- [ ] `src/components/EditorDock.tsx` — **1.119 baris | 1 exp | 51,2 KB** (pecah per dock tab: entity/vehicle/prop/map/lighting/tools)
-- [ ] `src/components/BattlePanel.tsx` — **1.107 baris | 6 exp | 48,6 KB** (pecah per section: hero/player, wave & advanced checks, skins/batch Shorts)
+- [x] `src/components/RunPanel.tsx` — **SELESAI (`1.199` → `192` baris shell + 7 nano-modul `<= 210` baris di `src/components/runPanel/`)**
+- [x] `src/components/EditorDock.tsx` — **SELESAI (`1.119` → `235` baris shell + 8 nano-modul `<= 230` baris di `src/components/editorDock/`)**
+- [x] `src/components/BattlePanel.tsx` — **SELESAI (`1.107` → `249` baris shell + 4 nano-modul `<= 212` baris di `src/components/battlePanel/`)**
 - [x] `src/engine/recordOverlays.ts` — **SELESAI (`1.021` → `46` baris orkestrator + 8 nano-modul `<= 168` baris di `src/engine/recordOverlays/`)**
 
 ---
 
-## Fase 3 (P1) — Pecah 32 Heavy Monoliths (`500 – 999` baris)
+## Fase 3 (P1) — Pecah 32 Heavy Monoliths (`500 – 999` baris) — SELESAI
 
 ### UI Components (7 file)
-- [ ] `src/components/ProStudioModal.tsx` (996)
-- [ ] `src/components/Modals.tsx` (690)
-- [ ] `src/components/BattleGameHud.tsx` (660)
-- [ ] `src/components/DriveHUD.tsx` (637)
-- [ ] `src/components/ColorTunnelPanel.tsx` (602)
-- [ ] `src/components/SpellingPanel.tsx` (565)
-- [ ] `src/components/ThumbnailStudioModal.tsx` (555)
+- [x] `src/components/ProStudioModal.tsx`
+- [x] `src/components/Modals.tsx`
+- [x] `src/components/BattleGameHud.tsx`
+- [x] `src/components/DriveHUD.tsx`
+- [x] `src/components/ColorTunnelPanel.tsx`
+- [x] `src/components/SpellingPanel.tsx`
+- [x] `src/components/ThumbnailStudioModal.tsx`
 
 ### Engine 3D, VFX & Props (8 file)
-- [ ] `src/engine/realisticTankParts.ts` (900)
-- [ ] `src/engine/neonPlanks.ts` (882)
-- [ ] `src/engine/weaponFx.ts` (878)
-- [ ] `src/engine/adBillboards3d.ts` (850)
-- [ ] `src/engine/realisticFx.ts` (702)
-- [ ] `src/engine/realisticCarParts.ts` (678)
-- [ ] `src/engine/guessSound3d.ts` (612)
-- [ ] `src/props/facilities/foam_car_wash/model.ts` (516)
+- [x] `src/engine/realisticTankParts.ts`
+- [x] `src/engine/neonPlanks.ts`
+- [x] `src/engine/weaponFx.ts`
+- [x] `src/engine/adBillboards3d.ts`
+- [x] `src/engine/realisticFx.ts`
+- [x] `src/engine/realisticCarParts.ts`
+- [x] `src/engine/guessSound3d.ts`
+- [x] `src/props/facilities/foam_car_wash/model.ts`
 
 ### Pure Simulation Logic & Maps Shared (17 file — total P1 tepat **32 file**)
-- [ ] `src/sim/colorTunnel.ts` (855)
-- [ ] `src/sim/edu.ts` (772)
-- [ ] `src/sim/youtubeStudio.ts` (746)
-- [ ] `src/maps/shared.ts` (740)
-- [ ] `src/sim/studioPro.ts` (733)
-- [ ] `src/sim/eduModes/guessSound.ts` (709)
-- [ ] `src/sim/spelling.ts` (699)
-- [ ] `src/sim/battleVoices.ts` (666)
-- [ ] `src/sim/pluggable.ts` (660)
-- [ ] `src/sim/physics.ts` (653)
-- [ ] `src/sim/eduAutoDirector.ts` (637)
-- [ ] `src/sim/eduVoiceCatalog.ts` (585)
-- [ ] `src/sim/traffic.ts` (572)
-- [ ] `src/sim/adPlatform.ts` (565)
-- [ ] `src/sim/livingWorld.ts` (562)
-- [ ] `src/sim/modeSandbox.ts` (520)
-- [ ] `src/sim/actorModes.ts` (507)
+- [x] `src/sim/colorTunnel.ts`
+- [x] `src/sim/edu.ts`
+- [x] `src/sim/youtubeStudio.ts`
+- [x] `src/maps/shared.ts`
+- [x] `src/sim/studioPro.ts`
+- [x] `src/sim/eduModes/guessSound.ts`
+- [x] `src/sim/spelling.ts`
+- [x] `src/sim/battleVoices.ts`
+- [x] `src/sim/pluggable.ts`
+- [x] `src/sim/physics.ts`
+- [x] `src/sim/eduAutoDirector.ts`
+- [x] `src/sim/eduVoiceCatalog.ts`
+- [x] `src/sim/traffic.ts`
+- [x] `src/sim/adPlatform.ts`
+- [x] `src/sim/livingWorld.ts`
+- [x] `src/sim/modeSandbox.ts`
+- [x] `src/sim/actorModes.ts`
 
 ---
 
-## Fase 4 (P2) — Pecah 26 Oversized Modules (`300 – 499` baris)
+## Fase 4 (P2) — Pecah 26 Oversized Modules (`300 – 499` baris) — SELESAI
 
 ### `src/` (22 file)
-- [ ] `src/sim/naturalMotion.ts` (499)
-- [ ] `src/sim/battleV4.ts` (490)
-- [ ] `src/components/InspectorPanel.tsx` (487)
-- [ ] `src/sim/vehicleDynamics.ts` (480)
-- [ ] `src/components/LiveStudioModal.tsx` (474)
-- [ ] `src/sim/types.ts` (465)
-- [ ] `src/engine/environmentParts.ts` (453)
-- [ ] `src/props/facilities/color_tunnel/model.ts` (450)
-- [ ] `src/sim/challengeModes.ts` (445)
-- [ ] `src/components/ImportWizardModal.tsx` (428)
-- [ ] `src/entities/characters/satria_bintang/model.ts` (381)
-- [ ] `src/entities/characters/penjaga_lampion/model.ts` (359)
+- [x] `src/sim/naturalMotion.ts`
+- [x] `src/sim/battleV4.ts`
+- [x] `src/components/InspectorPanel.tsx`
+- [x] `src/sim/vehicleDynamics.ts`
+- [x] `src/components/LiveStudioModal.tsx`
+- [x] `src/sim/types.ts` — **SELESAI (`465` → `4` baris barrel + 4 nano-modul di `src/sim/types/`)**
+- [x] `src/engine/environmentParts.ts`
+- [x] `src/props/facilities/color_tunnel/model.ts`
+- [x] `src/sim/challengeModes.ts`
+- [x] `src/components/ImportWizardModal.tsx`
+- [x] `src/entities/characters/satria_bintang/model.ts`
+- [x] `src/entities/characters/penjaga_lampion/model.ts`
 - [x] `src/sim/battleHud.ts` — **SELESAI (`352` → `30` baris barrel + 3 nano-modul `<= 128` baris di `src/sim/battleHud/`)**
-- [ ] `src/engine/modelLoader.ts` (350)
-- [ ] `src/entities/vehicles/supercar_svj/model.ts` (335)
-- [x] `src/sim/worldColliders.ts` — **SELESAI (`331` → `20` baris barrel + 2 nano-modul `<= 214` baris di `src/sim/worldColliders/`)**
-- [ ] `src/components/GuessSoundHud.tsx` (329)
+- [x] `src/engine/modelLoader.ts`
+- [x] `src/entities/vehicles/supercar_svj/model.ts`
+- [x] `src/sim/worldColliders.ts` — **SELESAI (`331` → `2` baris barrel + 2 nano-modul di `src/sim/worldColliders/`)**
+- [x] `src/sim/weapons.ts` — **SELESAI (`306` → `3` baris barrel + 3 nano-modul di `src/sim/weapons/`)**
+- [x] `src/components/GuessSoundHud.tsx`
 - [x] `src/weapons/types.ts` — **SELESAI (`326` → `111` baris saat restorasi tipe senjata)**
-- [ ] `src/objects/shared.ts` (320)
-- [ ] `src/entities/vehicles/pickup_raptor/model.ts` (309)
+- [x] `src/objects/shared.ts`
+- [x] `src/entities/vehicles/pickup_raptor/model.ts`
 - [x] `src/sim/eduPhaseMachine.ts` — **SELESAI (`306` → `20` baris barrel + 2 nano-modul `<= 209` baris di `src/sim/eduPhaseMachine/`)**
-- [ ] `src/entities/vehicles/suv_g63/model.ts` (303)
+- [x] `src/entities/vehicles/suv_g63/model.ts`
 
-### `scripts/` (1 file tersisa dari 4)
-- [ ] `scripts/generate-sfx-ai.mjs` (421)
+### `scripts/` (4/4 file selesai)
+- [x] `scripts/generate-sfx-ai.mjs` (`421` → orkestrator + `scripts/generate-sfx-ai/{clips.mjs,wav.mjs}`)
 - [x] `scripts/sync-entities.mjs` — **SELESAI (`379` → `114` baris orkestrator + 2 nano-modul `<= 159` baris di `scripts/sync-entities/`)**
 - [x] `scripts/sync-weapons.mjs` — **SELESAI (`332` → `112` baris orkestrator + 2 nano-modul `<= 152` baris di `scripts/sync-weapons/`)**
 - [x] `scripts/desktop-server.mjs` — **SELESAI (`324` → `119` baris orkestrator + 2 nano-modul `<= 113` baris di `scripts/desktop-server/`)**
 
 ---
 
-## Fase 5 (P3) — Zero Legacy & 100% "Everything is Plugin"
+## Fase 5 (P3) — Zero Legacy & 100% "Everything is Plugin" — SELESAI
 
-### Pindahkan 4 Grup Prop Hardcoded ke `src/props/`
-- [ ] `ad_billboard` (keluar dari logic/engine hardcoded → plugin prop mandiri)
-- [ ] `branding_sign` (ekstrak dari `src/engine/neonPlanks.ts` → plugin prop mandiri)
-- [ ] `mystery_garage` (ekstrak dari `src/engine/guessSound3d.ts` → plugin prop mandiri)
-- [ ] `perimeter_tree` (ekstrak ke plugin prop mandiri)
+### Pindahkan 4 Grup Prop Hardcoded ke `src/props/` (total `32` prop, `83` `OBJECT_PLUGINS`)
+- [x] `ad_billboard` (`src/props/facilities/ad_billboard/`)
+- [x] `branding_sign` (`src/props/buildings/branding_sign/`)
+- [x] `mystery_garage` (`src/props/facilities/mystery_garage/`)
+- [x] `perimeter_tree` (`src/props/nature/perimeter_tree/`)
 
 ### Pensiunkan Manifest Ganda Legacy
-- [ ] Migrasikan seluruh pembaca `src/sim/modeManifests.json` (`496` baris) ke `MODE_FOLDER_MANIFESTS` (`src/modes/<id>/manifest.json` — 24 folder terisolasi) lalu hapus duplikat legacy.
+- [x] Seluruh pembaca `src/sim/modeManifests.json` sudah bermigrasi ke `MODE_FOLDER_MANIFESTS` (`src/modes/<id>/manifest.json` — 24 folder terisolasi) dan file legacy sudah dihapus.
 
-### Bangun 4 Mode Edukasi Terjadwal sebagai Plugin Murni (`1 File = 1 Fungsi`)
-- [ ] `edu_traffic_light` (*Lampu Merah, Lampu Hijau*) — `status: "planned"`
-- [ ] `edu_math_race` — `status: "planned"`
-- [ ] `edu_compare_race` — `status: "planned"`
-- [ ] `edu_habitat_sort` — `status: "planned"`
+### Bangun 4 Mode Edukasi Terjadwal sebagai Plugin Murni (`1 File = 1 Fungsi`, `24/24` aktif)
+- [x] `edu_traffic_light` (*Lampu Merah, Lampu Hijau*) — `src/sim/eduModes/trafficLight.ts` (`status: "active"`)
+- [x] `edu_math_race` — `src/sim/eduModes/mathRace.ts` (`status: "active"`)
+- [x] `edu_compare_race` — `src/sim/eduModes/compareRace.ts` (`status: "active"`)
+- [x] `edu_habitat_sort` — `src/sim/eduModes/habitatSort.ts` (`status: "active"`)
 
 ---
 

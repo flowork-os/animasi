@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "mystery_garage",
+  "name": "Garasi Misteri Tebak Suara",
+  "group": "facilities",
+  "interaction": "decor",
+  "defaultColor": "#f59e0b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 4.8,
+    "y": 3.8,
+    "z": 4.4
+  },
+  "mass": 0,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "garasi",
+    "misteri",
+    "tebak_suara",
+    "edukasi",
+    "panggung"
+  ],
+  "description": "Garasi misteri berlampu neon dengan papan marquee tanda tanya dan bantalan STOP untuk kuis tebak suara."
+}

@@ -91,7 +91,7 @@ export function updateEngine(
     : realKey
       ? rt.sfxBuffers.get(realKey)
       : undefined;
-  const isEmergencySirenVehicle = Boolean(profile.sirenKind);
+  const isEmergencySirenVehicle = profile.sirenKind !== 'none';
   if (realPool && realPool.length > 0 && rt.engineBus && !isEmergencySirenVehicle) {
     rt.engineGain.gain.setTargetAtTime(0, now, 0.03);
     rt.engineWhineGain?.gain.setTargetAtTime(0, now, 0.03);

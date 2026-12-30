@@ -93,11 +93,13 @@ export function applyVehicleFireDamageTick(
   if (!entry || (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'aircraft')) return;
   const clockElapsed = deps.getClockElapsed();
   const cur = deps.getProps();
-  const { next, justCaughtFire, justExploded } = applyDamageTick(
-    deps.fireStateMap.get(vid),
-    deltaDmg,
-    clockElapsed,
-  );
+  const prevFire: VehicleFireState = deps.fireStateMap.get(vid) ?? {
+    stage: 'intact', damage: 0, burning: false, fireIntensity: 0,
+    extinguishedAt: null, burnStartedAt: null, respawnAt: null,
+  };
+  const next = applyDamageTick(prevFire, deltaDmg, clockElapsed);
+  const justCaughtFire = prevFire.stage !== 'burning' && next.stage === 'burning';
+  const justExploded = prevFire.stage !== 'exploded' && next.stage === 'exploded';
   deps.fireStateMap.set(vid, next);
   deps.damageMap.set(vid, next.damage);
 

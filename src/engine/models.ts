@@ -63,7 +63,7 @@ export function buildSceneObjectRig(obj: SceneObject): ModelRig {
   };
 
   // Custom uploaded model override (with sockets + AnimationMixer)
-  if (obj.customModelKey) {
+  if (typeof obj.customModelKey === 'string' && obj.customModelKey) {
     const customEntry = getCachedCustomModelEntry(obj.customModelKey);
     if (customEntry) {
       rig.isCustomModel = true;

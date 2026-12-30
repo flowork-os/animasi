@@ -79,8 +79,8 @@ export function getNaturalGaitStyle(assetId: string): NaturalGaitStyle {
   return 'civilian';
 }
 
-export function createNaturalMotionState(): NaturalMotionState {
-  return { phase: 0, idlePhase: 0, speedSmoothed: 0, blend: 0 };
+export function createNaturalMotionState(_seed = 0): NaturalMotionState {
+  return { phase: _seed * 0.1, idlePhase: _seed * 0.05, speedSmoothed: 0, blend: 0 };
 }
 
 export function stepNaturalCharacterPose(

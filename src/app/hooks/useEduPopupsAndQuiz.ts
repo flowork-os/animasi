@@ -108,7 +108,7 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
   const handleSavePlaylist = useCallback((name: string, rawInput: string) => {
     const safe = filterKidsSafeWords(rawInput);
     if (safe.words.length === 0) { p.showToast('Tidak ada kata aman yang valid untuk disimpan.'); return; }
-    const nextItem: WordPlaylist = { id: `pl_${Date.now().toString(36)}`, name: name.slice(0, 18), rawInput: safe.safeRaw, builtIn: false };
+    const nextItem: WordPlaylist = { id: `pl_${Date.now().toString(36)}`, name: name.slice(0, 18), words: safe.words, rawInput: safe.safeRaw, builtIn: false };
     setWordPlaylists((prev) => { const updated = [...prev, nextItem]; saveWordPlaylists(updated); return updated; });
     p.showToast(`Playlist "${nextItem.name}" tersimpan!`);
   }, [p.showToast]);

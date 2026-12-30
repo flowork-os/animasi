@@ -108,9 +108,11 @@ export function playGuessSoundClue(
   }
 
   const vProfile = resolveVehicleMovementSound(assetId, 'sedan');
-  if (vProfile.sirenKind) {
-    deps.playSiren(vProfile.sirenKind, 1.0, 'edu_quiz');
-    scheduleScopedTimer(rt, 'edu_quiz', () => deps.playSiren(vProfile.sirenKind!, 0.96, 'edu_quiz'), 720);
+  if (vProfile.sirenKind && vProfile.sirenKind !== 'none') {
+    const mappedSiren: 'police_car' | 'ambulance' | 'fire_truck' =
+      vProfile.sirenKind === 'police' ? 'police_car' : vProfile.sirenKind === 'fire' ? 'fire_truck' : 'ambulance';
+    deps.playSiren(mappedSiren, 1.0, 'edu_quiz');
+    scheduleScopedTimer(rt, 'edu_quiz', () => deps.playSiren(mappedSiren, 0.96, 'edu_quiz'), 720);
     return;
   }
 

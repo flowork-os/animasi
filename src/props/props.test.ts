@@ -62,10 +62,10 @@ describe('Prop Bundle validator', () => {
   });
 });
 
-describe('All 28 Isolated Prop Bundles & 56 Edu Variants', () => {
-  it('registers all 28 prop bundles across 6 groups with 56 edu variants', () => {
+describe('All 32 Isolated Prop Bundles & 56 Edu Variants', () => {
+  it('registers all 32 prop bundles across 6 groups with 56 edu variants', () => {
     const ids = listPropIds();
-    assert.equal(ids.length, 28, `expected 28 props, got ${ids.length}`);
+    assert.equal(ids.length, 32, `expected 32 props, got ${ids.length}`);
     assert.equal(getTotalPropVariantCount(), 56, 'expected 56 edu variants (10 shapes + 26 letters + 20 numbers)');
     assert.equal(getPropVariants('shape_block').length, 10);
     assert.equal(getPropVariants('letter_block').length, 26);
@@ -85,11 +85,11 @@ describe('All 28 Isolated Prop Bundles & 56 Edu Variants', () => {
     }
     assert.deepEqual(groupCounts, {
       edu: 3,
-      nature: 3,
-      buildings: 4,
+      nature: 4,
+      buildings: 5,
       surfaces: 4,
       interactive: 9,
-      facilities: 5,
+      facilities: 7,
     });
   });
 
@@ -110,13 +110,13 @@ describe('All 28 Isolated Prop Bundles & 56 Edu Variants', () => {
     }
   });
 
-  it('unifies 51 entities + 28 props = exactly 79 OBJECT_PLUGINS with zero overlap', () => {
+  it('unifies 51 entities + 32 props = exactly 83 OBJECT_PLUGINS with zero overlap', () => {
     const entityIds = new Set(listMigratedEntityIds());
     const propIds = new Set(listPropIds());
     for (const id of propIds) {
       assert.equal(entityIds.has(id), false, `Overlap between entity and prop id: ${id}`);
     }
-    assert.equal(entityIds.size + propIds.size, 79);
-    assert.equal(OBJECT_PLUGINS.length, 79);
+    assert.equal(entityIds.size + propIds.size, 83);
+    assert.equal(OBJECT_PLUGINS.length, 83);
   });
 });

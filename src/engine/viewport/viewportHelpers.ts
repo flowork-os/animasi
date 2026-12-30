@@ -199,8 +199,8 @@ export function createViewportHelpers(
     st.currentTerrainSize = ts.currentTerrainSize; st.currentTerrainRes = ts.currentTerrainRes;
     st.loadedCustomMapKey = ts.loadedCustomMapKey; st.customMapGroup = ts.customMapGroup as THREE.Group | null;
     st.activeBiomeWaveAmp = ts.activeBiomeWaveAmp; st.activeBiomeWaterBaseY = ts.activeBiomeWaterBaseY;
-    st.lastTerrainPresetKey = ts.lastTerrainPresetKey; st.terrainBaseHeights = ts.terrainBaseHeights;
-    st.terrainBasePaint = ts.terrainBasePaint;
+    st.lastTerrainPresetKey = ts.lastTerrainPresetKey; st.terrainBaseHeights = Array.from(ts.terrainBaseHeights);
+    st.terrainBasePaint = Array.from(ts.terrainBasePaint);
   };
 
   const syncVisual = (v: VisualSettings, presetId: TerrainState['presetId']) => {

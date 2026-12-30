@@ -2,38 +2,67 @@
 // Source of truth: src/props/<group>/<id>/{manifest.json,model.ts,variants/*.json}
 import type { ObjectPlugin } from '../objects/types.ts';
 import type { PropManifest, PropVariantManifest } from './types.ts';
-import propModel_0_barn from './buildings/barn/model.ts';
-import propModel_1_barrier from './buildings/barrier/model.ts';
-import propModel_2_birthday_cake from './facilities/birthday_cake/model.ts';
-import propModel_3_bridge from './surfaces/bridge/model.ts';
-import propModel_4_color_garage from './facilities/color_garage/model.ts';
-import propModel_5_color_tunnel from './facilities/color_tunnel/model.ts';
-import propModel_6_counting_tower from './facilities/counting_tower/model.ts';
-import propModel_7_crate from './interactive/crate/model.ts';
-import propModel_8_domino_block from './interactive/domino_block/model.ts';
-import propModel_9_foam_car_wash from './facilities/foam_car_wash/model.ts';
-import propModel_10_hot_air_balloon from './interactive/hot_air_balloon/model.ts';
-import propModel_11_house from './buildings/house/model.ts';
-import propModel_12_letter_block from './edu/letter_block/model.ts';
-import propModel_13_mud_puddle from './interactive/mud_puddle/model.ts';
-import propModel_14_number_block from './edu/number_block/model.ts';
-import propModel_15_oak_tree from './nature/oak_tree/model.ts';
-import propModel_16_physics_ball from './interactive/physics_ball/model.ts';
-import propModel_17_pine_tree from './nature/pine_tree/model.ts';
-import propModel_18_ramp from './surfaces/ramp/model.ts';
-import propModel_19_ring_gate from './interactive/ring_gate/model.ts';
-import propModel_20_road_strip from './surfaces/road_strip/model.ts';
-import propModel_21_rock_cluster from './nature/rock_cluster/model.ts';
-import propModel_22_shape_block from './edu/shape_block/model.ts';
-import propModel_23_street_lamp from './buildings/street_lamp/model.ts';
-import propModel_24_swing_gate from './interactive/swing_gate/model.ts';
-import propModel_25_traffic_cone from './interactive/traffic_cone/model.ts';
-import propModel_26_trampoline from './interactive/trampoline/model.ts';
-import propModel_27_wobble_bridge from './surfaces/wobble_bridge/model.ts';
+import propModel_0_ad_billboard from './facilities/ad_billboard/model.ts';
+import propModel_1_barn from './buildings/barn/model.ts';
+import propModel_2_barrier from './buildings/barrier/model.ts';
+import propModel_3_birthday_cake from './facilities/birthday_cake/model.ts';
+import propModel_4_branding_sign from './buildings/branding_sign/model.ts';
+import propModel_5_bridge from './surfaces/bridge/model.ts';
+import propModel_6_color_garage from './facilities/color_garage/model.ts';
+import propModel_7_color_tunnel from './facilities/color_tunnel/model.ts';
+import propModel_8_counting_tower from './facilities/counting_tower/model.ts';
+import propModel_9_crate from './interactive/crate/model.ts';
+import propModel_10_domino_block from './interactive/domino_block/model.ts';
+import propModel_11_foam_car_wash from './facilities/foam_car_wash/model.ts';
+import propModel_12_hot_air_balloon from './interactive/hot_air_balloon/model.ts';
+import propModel_13_house from './buildings/house/model.ts';
+import propModel_14_letter_block from './edu/letter_block/model.ts';
+import propModel_15_mud_puddle from './interactive/mud_puddle/model.ts';
+import propModel_16_mystery_garage from './facilities/mystery_garage/model.ts';
+import propModel_17_number_block from './edu/number_block/model.ts';
+import propModel_18_oak_tree from './nature/oak_tree/model.ts';
+import propModel_19_perimeter_tree from './nature/perimeter_tree/model.ts';
+import propModel_20_physics_ball from './interactive/physics_ball/model.ts';
+import propModel_21_pine_tree from './nature/pine_tree/model.ts';
+import propModel_22_ramp from './surfaces/ramp/model.ts';
+import propModel_23_ring_gate from './interactive/ring_gate/model.ts';
+import propModel_24_road_strip from './surfaces/road_strip/model.ts';
+import propModel_25_rock_cluster from './nature/rock_cluster/model.ts';
+import propModel_26_shape_block from './edu/shape_block/model.ts';
+import propModel_27_street_lamp from './buildings/street_lamp/model.ts';
+import propModel_28_swing_gate from './interactive/swing_gate/model.ts';
+import propModel_29_traffic_cone from './interactive/traffic_cone/model.ts';
+import propModel_30_trampoline from './interactive/trampoline/model.ts';
+import propModel_31_wobble_bridge from './surfaces/wobble_bridge/model.ts';
 
-export const PROP_IDS: readonly string[] = ["barn", "barrier", "birthday_cake", "bridge", "color_garage", "color_tunnel", "counting_tower", "crate", "domino_block", "foam_car_wash", "hot_air_balloon", "house", "letter_block", "mud_puddle", "number_block", "oak_tree", "physics_ball", "pine_tree", "ramp", "ring_gate", "road_strip", "rock_cluster", "shape_block", "street_lamp", "swing_gate", "traffic_cone", "trampoline", "wobble_bridge"];
+export const PROP_IDS: readonly string[] = ["ad_billboard", "barn", "barrier", "birthday_cake", "branding_sign", "bridge", "color_garage", "color_tunnel", "counting_tower", "crate", "domino_block", "foam_car_wash", "hot_air_balloon", "house", "letter_block", "mud_puddle", "mystery_garage", "number_block", "oak_tree", "perimeter_tree", "physics_ball", "pine_tree", "ramp", "ring_gate", "road_strip", "rock_cluster", "shape_block", "street_lamp", "swing_gate", "traffic_cone", "trampoline", "wobble_bridge"];
 
 export const PROP_MANIFESTS: Readonly<Record<string, PropManifest>> = {
+  "ad_billboard": {
+    "schemaVersion": 1,
+    "id": "ad_billboard",
+    "name": "Billboard Iklan",
+    "group": "facilities",
+    "interaction": "static",
+    "defaultColor": "#38bdf8",
+    "defaultScale": 1,
+    "halfExtents": {
+      "x": 5.2,
+      "y": 5.5,
+      "z": 1.1
+    },
+    "mass": 0,
+    "maxSpeed": 0,
+    "variantCount": 0,
+    "tags": [
+      "billboard",
+      "iklan",
+      "reklame",
+      "sponsor",
+      "neon"
+    ],
+    "description": "Papan reklame sponsor modular dua sisi dengan tiang baja, lampu sorot atas, dan layar emissive."
+  },
   "barn": {
     "schemaVersion": 1,
     "id": "barn",
@@ -104,6 +133,31 @@ export const PROP_MANIFESTS: Readonly<Record<string, PropManifest>> = {
       "cake"
     ],
     "description": "Kue ulang tahun raksasa 3 tingkat dengan lelehan krim frosting, buah ceri, pita emas, dan 5 lilin berkedip."
+  },
+  "branding_sign": {
+    "schemaVersion": 1,
+    "id": "branding_sign",
+    "name": "Plang Neon Branding",
+    "group": "buildings",
+    "interaction": "static",
+    "defaultColor": "#00f0ff",
+    "defaultScale": 1,
+    "halfExtents": {
+      "x": 8.4,
+      "y": 5.2,
+      "z": 0.9
+    },
+    "mass": 0,
+    "maxSpeed": 0,
+    "variantCount": 0,
+    "tags": [
+      "neon",
+      "plang",
+      "branding",
+      "papan",
+      "sign"
+    ],
+    "description": "Plang neon branding dua sisi bercahaya dengan rangka baja, lampu sudut, dan halo emissive."
   },
   "bridge": {
     "schemaVersion": 1,
@@ -379,6 +433,31 @@ export const PROP_MANIFESTS: Readonly<Record<string, PropManifest>> = {
     ],
     "description": "Jalan tanah becek berlumpur lengkap dengan rambu peringatan — mobil yang lewat akan memercikkan lumpur dan berubah kotor."
   },
+  "mystery_garage": {
+    "schemaVersion": 1,
+    "id": "mystery_garage",
+    "name": "Garasi Misteri Tebak Suara",
+    "group": "facilities",
+    "interaction": "decor",
+    "defaultColor": "#f59e0b",
+    "defaultScale": 1,
+    "halfExtents": {
+      "x": 4.8,
+      "y": 3.8,
+      "z": 4.4
+    },
+    "mass": 0,
+    "maxSpeed": 0,
+    "variantCount": 0,
+    "tags": [
+      "garasi",
+      "misteri",
+      "tebak_suara",
+      "edukasi",
+      "panggung"
+    ],
+    "description": "Garasi misteri berlampu neon dengan papan marquee tanda tanya dan bantalan STOP untuk kuis tebak suara."
+  },
   "number_block": {
     "schemaVersion": 1,
     "id": "number_block",
@@ -427,6 +506,31 @@ export const PROP_MANIFESTS: Readonly<Record<string, PropManifest>> = {
       "daun"
     ],
     "description": "Pohon rindang berakar kokoh dengan kanopi berlapis yang bergoyang tertiup angin."
+  },
+  "perimeter_tree": {
+    "schemaVersion": 1,
+    "id": "perimeter_tree",
+    "name": "Pohon Perimeter",
+    "group": "nature",
+    "interaction": "destructible",
+    "defaultColor": "#2e6333",
+    "defaultScale": 1,
+    "halfExtents": {
+      "x": 2.4,
+      "y": 3.6,
+      "z": 2.4
+    },
+    "mass": 600,
+    "maxSpeed": 0,
+    "variantCount": 0,
+    "tags": [
+      "pohon",
+      "perimeter",
+      "alam",
+      "hutan",
+      "batas"
+    ],
+    "description": "Pohon pinus batas perimeter arena yang dapat tumbang dan tumbuh kembali secara otomatis."
   },
   "physics_ball": {
     "schemaVersion": 1,
@@ -721,34 +825,38 @@ export const PROP_MANIFESTS: Readonly<Record<string, PropManifest>> = {
 };
 
 export const PROP_MODELS: Readonly<Record<string, ObjectPlugin>> = {
-  "barn": propModel_0_barn,
-  "barrier": propModel_1_barrier,
-  "birthday_cake": propModel_2_birthday_cake,
-  "bridge": propModel_3_bridge,
-  "color_garage": propModel_4_color_garage,
-  "color_tunnel": propModel_5_color_tunnel,
-  "counting_tower": propModel_6_counting_tower,
-  "crate": propModel_7_crate,
-  "domino_block": propModel_8_domino_block,
-  "foam_car_wash": propModel_9_foam_car_wash,
-  "hot_air_balloon": propModel_10_hot_air_balloon,
-  "house": propModel_11_house,
-  "letter_block": propModel_12_letter_block,
-  "mud_puddle": propModel_13_mud_puddle,
-  "number_block": propModel_14_number_block,
-  "oak_tree": propModel_15_oak_tree,
-  "physics_ball": propModel_16_physics_ball,
-  "pine_tree": propModel_17_pine_tree,
-  "ramp": propModel_18_ramp,
-  "ring_gate": propModel_19_ring_gate,
-  "road_strip": propModel_20_road_strip,
-  "rock_cluster": propModel_21_rock_cluster,
-  "shape_block": propModel_22_shape_block,
-  "street_lamp": propModel_23_street_lamp,
-  "swing_gate": propModel_24_swing_gate,
-  "traffic_cone": propModel_25_traffic_cone,
-  "trampoline": propModel_26_trampoline,
-  "wobble_bridge": propModel_27_wobble_bridge,
+  "ad_billboard": propModel_0_ad_billboard,
+  "barn": propModel_1_barn,
+  "barrier": propModel_2_barrier,
+  "birthday_cake": propModel_3_birthday_cake,
+  "branding_sign": propModel_4_branding_sign,
+  "bridge": propModel_5_bridge,
+  "color_garage": propModel_6_color_garage,
+  "color_tunnel": propModel_7_color_tunnel,
+  "counting_tower": propModel_8_counting_tower,
+  "crate": propModel_9_crate,
+  "domino_block": propModel_10_domino_block,
+  "foam_car_wash": propModel_11_foam_car_wash,
+  "hot_air_balloon": propModel_12_hot_air_balloon,
+  "house": propModel_13_house,
+  "letter_block": propModel_14_letter_block,
+  "mud_puddle": propModel_15_mud_puddle,
+  "mystery_garage": propModel_16_mystery_garage,
+  "number_block": propModel_17_number_block,
+  "oak_tree": propModel_18_oak_tree,
+  "perimeter_tree": propModel_19_perimeter_tree,
+  "physics_ball": propModel_20_physics_ball,
+  "pine_tree": propModel_21_pine_tree,
+  "ramp": propModel_22_ramp,
+  "ring_gate": propModel_23_ring_gate,
+  "road_strip": propModel_24_road_strip,
+  "rock_cluster": propModel_25_rock_cluster,
+  "shape_block": propModel_26_shape_block,
+  "street_lamp": propModel_27_street_lamp,
+  "swing_gate": propModel_28_swing_gate,
+  "traffic_cone": propModel_29_traffic_cone,
+  "trampoline": propModel_30_trampoline,
+  "wobble_bridge": propModel_31_wobble_bridge,
 };
 
 export const PROP_VARIANTS: Readonly<Record<string, readonly PropVariantManifest[]>> = {

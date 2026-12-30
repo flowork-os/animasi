@@ -3,8 +3,8 @@
   "id": "edu_traffic_light",
   "label": "Lampu Merah, Lampu Hijau (100% Auto)",
   "category": "edu",
-  "status": "planned",
-  "description": "Mode edukasi Lampu Merah, Lampu Hijau otomatis (rencana).",
+  "status": "active",
+  "description": "Mode edukasi Lampu Merah, Lampu Hijau otomatis.",
   "world": {
     "autoTraffic": false,
     "backgroundMovers": "hide",

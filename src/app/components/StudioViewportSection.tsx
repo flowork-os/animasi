@@ -118,7 +118,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
       )}
 
       {p.spelling.active && p.spellingHud && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
       {p.mode === 'play' && p.guessSoundPlan && p.guessSoundHud && <GuessSoundHUD hud={p.guessSoundHud} onNextRandom={p.handleStartGuessSound} />}
 
       {p.mode === 'play' && p.battleSettings.active && p.battleHud && (

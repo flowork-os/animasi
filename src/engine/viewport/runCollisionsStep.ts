@@ -154,7 +154,7 @@ export function stepRunCollisions(
               } else {
                 const aniInfo = getAnimalEduInfo(other.meta.assetId);
                 if (aniInfo) {
-                  cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang ?? 'en');
+                  cur.audioEngine.playAnimalVoice(other.meta.assetId, cur.spelling?.voiceLang === 'id' ? 'id' : 'en');
                   cur.onAnimalHit?.(other.meta.assetId);
                 } else {
                   cur.audioEngine.playCartoonScream('animal');

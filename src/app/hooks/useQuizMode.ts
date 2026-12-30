@@ -75,7 +75,7 @@ export function useQuizMode(p: UseQuizModeParams) {
         next.kind,
         next.kind === 'animal' ? (sourceObjs.find((o) => o.id === next.objectId)?.assetId ?? next.label) : next.label,
         p.spelling.voiceLang === 'id' ? next.promptId : next.promptEn,
-        p.spelling.voiceLang,
+        p.spelling.voiceLang === 'id' ? 'id' : 'en',
       );
     },
     [p],
@@ -104,7 +104,7 @@ export function useQuizMode(p: UseQuizModeParams) {
     const nextScore = quiz.score + 1;
     const nextStreak = quiz.streak + 1;
     p.showEduPopup('LETTER', '★', p.spelling.voiceLang === 'id' ? 'HEBAT! BENAR!' : 'GREAT JOB!', '#16a34a');
-    p.audioEngine.playQuizPraiseVoice(p.spelling.voiceLang);
+    p.audioEngine.playQuizPraiseVoice(p.spelling.voiceLang === 'id' ? 'id' : 'en');
     setQuiz((q) => ({ ...q, score: nextScore, streak: nextStreak, lastResult: 'correct' }));
     if (p.quizNextTimerRef.current !== null) window.clearTimeout(p.quizNextTimerRef.current);
     p.quizNextTimerRef.current = window.setTimeout(() => {

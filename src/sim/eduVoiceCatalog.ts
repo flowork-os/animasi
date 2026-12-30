@@ -1,7 +1,8 @@
-export type EduVoiceMode = 'en' | 'id' | 'bilingual';
+export type EduVoiceMode = 'en' | 'id' | 'bilingual' | 'clip' | 'hybrid' | 'tts-only';
 
 export interface EduSequenceStep {
-  folder: string;
+  folder?: string;
+  folders?: string[];
   key?: string;
   fallbackText?: string;
   pauseMs?: number;
@@ -11,18 +12,27 @@ export function toClipLang(lang: string | undefined): 'id' | 'en' {
   return lang === 'id' ? 'id' : 'en';
 }
 
-export function shouldAllowTtsFallback(safeRecordNoTts: boolean, allowPolicy = true): boolean {
-  return !safeRecordNoTts && allowPolicy;
+export function shouldAllowTtsFallback(
+  arg: boolean | { mode?: EduVoiceMode; ttsSuppressed?: boolean; safeRecordNoTts?: boolean },
+  allowPolicy = true,
+): boolean {
+  if (typeof arg === 'object' && arg !== null) {
+    if (arg.ttsSuppressed || arg.safeRecordNoTts) return false;
+    if (arg.mode === 'clip') return false;
+    return allowPolicy;
+  }
+  return !arg && allowPolicy;
 }
 
 export function buildColoredVehicleSequence(
-  lang: 'id' | 'en',
+  lang: string,
   colorKey: string,
   vehicleId: string,
 ): EduSequenceStep[] {
+  const c = toClipLang(lang);
   return [
-    { folder: `warna_${lang}/${colorKey}`, fallbackText: colorKey, pauseMs: 120 },
-    { folder: `kendaraan_${lang}/${vehicleId}`, fallbackText: vehicleId, pauseMs: 160 },
+    { folder: `warna_${c}/${colorKey}`, fallbackText: colorKey, pauseMs: 120 },
+    { folder: `kendaraan_${c}/${vehicleId}`, fallbackText: vehicleId, pauseMs: 160 },
   ];
 }
 

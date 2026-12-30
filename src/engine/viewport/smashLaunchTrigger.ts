@@ -87,7 +87,7 @@ export function triggerSmashLaunchImpl(
     cur.audioEngine.playPop();
   } else if (triggerEdu && entry.meta.assetId === 'letter_block') {
     const letter = normalizeAlphabetLetter(entry.meta.decalText ?? entry.meta.name);
-    const activeVoiceLang = cur.spelling?.voiceLang ?? 'en';
+    const activeVoiceLang: 'en' | 'id' = cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
     if (cur.phonicsMode) {
       cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? activeVoiceLang);
     } else {

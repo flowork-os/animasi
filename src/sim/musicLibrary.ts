@@ -7,34 +7,56 @@ export function clampVolumeUnit(v: number): number {
 
 export function computeIndependentBusGains(opts: {
   muted: boolean;
-  masterVolume: number;
-  engineVolume: number;
-  sfxVolume: number;
-  ambientVolume: number;
+  gameVolume?: number;
+  masterVolume?: number;
+  engineVolume?: number;
+  sfxVolume?: number;
+  ambientVolume?: number;
   musicVolume: number;
   duckingActive?: boolean;
+  speechDucking?: boolean;
 }): {
   master: number;
   engine: number;
   sfx: number;
   ambient: number;
   music: number;
+  gameGain: number;
+  musicGain: number;
 } {
   if (opts.muted) {
-    return { master: 0, engine: 0, sfx: 0, ambient: 0, music: 0 };
+    return { master: 0, engine: 0, sfx: 0, ambient: 0, music: 0, gameGain: 0, musicGain: 0 };
   }
-  const master = clampVolumeUnit(opts.masterVolume);
-  const duck = opts.duckingActive ? 0.35 : 1;
+  const master = clampVolumeUnit(opts.gameVolume ?? opts.masterVolume ?? 1);
+  const ducking = Boolean(opts.duckingActive ?? opts.speechDucking);
+  const duck = ducking ? 0.35 : 1;
+  const musicGain = clampVolumeUnit(opts.musicVolume) * (ducking ? 0.45 : 1);
   return {
     master,
-    engine: clampVolumeUnit(opts.engineVolume) * master * duck,
-    sfx: clampVolumeUnit(opts.sfxVolume) * master,
-    ambient: clampVolumeUnit(opts.ambientVolume) * master * duck,
-    music: clampVolumeUnit(opts.musicVolume) * master * (opts.duckingActive ? 0.45 : 1),
+    engine: clampVolumeUnit(opts.engineVolume ?? 1) * master * duck,
+    sfx: clampVolumeUnit(opts.sfxVolume ?? 1) * master,
+    ambient: clampVolumeUnit(opts.ambientVolume ?? 1) * master * duck,
+    music: musicGain * master,
+    gameGain: master,
+    musicGain,
   };
 }
 
-export function computeBufferResumeOffset(currentTime: number, duration: number): number {
+export function computeBufferResumeOffset(
+  currentOffsetOrTime: number,
+  startedAtOrDuration: number,
+  nowCtxTime?: number,
+  durationSec?: number,
+  loop = true,
+): number {
+  if (typeof nowCtxTime === 'number' && typeof durationSec === 'number') {
+    if (!Number.isFinite(durationSec) || durationSec <= 0) return 0;
+    const elapsed = Math.max(0, nowCtxTime - startedAtOrDuration);
+    const total = Math.max(0, currentOffsetOrTime) + elapsed;
+    return loop ? total % durationSec : Math.min(durationSec, total);
+  }
+  const duration = startedAtOrDuration;
+  const currentTime = currentOffsetOrTime;
   if (!Number.isFinite(duration) || duration <= 0) return 0;
   if (!Number.isFinite(currentTime) || currentTime < 0) return 0;
   return currentTime % duration;

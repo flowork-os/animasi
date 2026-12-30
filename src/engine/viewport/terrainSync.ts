@@ -16,8 +16,8 @@ export interface TerrainSyncState {
   activeBiomeWaveAmp: number;
   activeBiomeWaterBaseY: number;
   lastTerrainPresetKey: string;
-  terrainBaseHeights: number[];
-  terrainBasePaint: number[];
+  terrainBaseHeights: Float32Array | number[];
+  terrainBasePaint: Uint8Array | number[];
 }
 
 export interface TerrainSyncDeps {
@@ -181,8 +181,8 @@ export function applyTerrainSync(
     const presetChanged =
       state.lastTerrainPresetKey !== '' && nextPresetKey !== state.lastTerrainPresetKey;
     state.lastTerrainPresetKey = nextPresetKey;
-    state.terrainBaseHeights = t.heights.slice();
-    state.terrainBasePaint = t.paint.slice();
+    state.terrainBaseHeights = Array.from(t.heights);
+    state.terrainBasePaint = Array.from(t.paint);
     worldBillboardSmash.clear();
     studioPropSmash.clear();
     if (presetChanged) onPresetChanged();

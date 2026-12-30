@@ -146,7 +146,19 @@ export function fireManualSniperShot(
     }
   } else if (hitEntry.meta.interaction === 'vehicle' || hitEntry.meta.interaction === 'aircraft') {
     const prevStage = deps.fireStateMap.get(hitId)?.stage;
-    const { next, justExploded } = applyDamageTick(deps.fireStateMap.get(hitId), Math.max(0.25, spec.damage * dmgMult), clockElapsed);
+    const prevState = deps.fireStateMap.get(hitId) ?? {
+      damage: 0,
+      stage: 'intact' as const,
+      burning: false,
+      fireIntensity: 0,
+      lastHitAt: clockElapsed,
+      extinguishedAt: null,
+      burnStartedAt: null,
+      explodedAt: null,
+      respawnAt: null,
+    };
+    const next = applyDamageTick(prevState, Math.max(0.25, spec.damage * dmgMult), clockElapsed);
+    const justExploded = prevStage !== 'exploded' && next.stage === 'exploded';
     deps.fireStateMap.set(hitId, next);
     deps.damageMap.set(hitId, next.damage);
     if (justExploded) {
@@ -154,7 +166,7 @@ export function fireManualSniperShot(
       updateRigColor(hitEntry.rig, '#2b2d30');
       curP.audioEngine.playExplosion(0.85, { priority: true, distanceScale: 1 });
     }
-    if (prevStage !== 'exploded' && next.stage === 'exploded') deps.battleStats.carKos += 1;
+    if (justExploded) deps.battleStats.carKos += 1;
   }
   deps.realisticVfx.emitSmoke(endPt, '#3f3f46', 4, 1.1, 0.55);
 }

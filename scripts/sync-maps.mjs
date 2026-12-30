@@ -75,7 +75,7 @@ export function syncMaps(customRootDir = rootDir) {
   if (fs.existsSync(mapsDir)) {
     const entries = fs
       .readdirSync(mapsDir, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !e.name.startsWith('_'))
+      .filter((e) => e.isDirectory() && e.name !== 'shared' && !e.name.startsWith('.') && !e.name.startsWith('_'))
       .sort((a, b) => a.name.localeCompare(b.name));
 
     for (const ent of entries) {

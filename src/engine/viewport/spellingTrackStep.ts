@@ -135,7 +135,7 @@ export function stepSpellingTrack(
           hideAt: clockElapsed + 2.4,
         };
         deps.spawnBurst(blastPt, lrNext.color, 30);
-        cur.audioEngine.playLetterVoice(lrNext.letter, spellCfg.voiceLang);
+        cur.audioEngine.playLetterVoice(lrNext.letter, spellCfg.voiceLang === 'id' ? 'id' : 'en');
         state.cameraShake = Math.max(state.cameraShake, 0.14);
       }
     }
@@ -157,7 +157,7 @@ export function stepSpellingTrack(
           hideAt: clockElapsed + 2.4,
         };
         deps.spawnBurst(new THREE.Vector3(lr.x, lr.y + 2.0, lr.z), lr.color, 26);
-        cur.audioEngine.playLetterVoice(lr.letter, spellCfg.voiceLang);
+        cur.audioEngine.playLetterVoice(lr.letter, spellCfg.voiceLang === 'id' ? 'id' : 'en');
       }
     }
 
@@ -197,7 +197,7 @@ export function stepSpellingTrack(
           deps.getLatestProps().audioEngine.playCtaVoice(ctaLine, activeLang);
         }, 1600);
       } else {
-        cur.audioEngine.playWordVoice(spellingLayout.word, spellCfg.voiceLang);
+        cur.audioEngine.playWordVoice(spellingLayout.word, spellCfg.voiceLang === 'id' ? 'id' : 'en');
         const ctaLine = GLOBAL_LANGUAGES[activeLang].ctaNameRequest;
         window.setTimeout(() => {
           deps.getLatestProps().onDriverCta?.(ctaLine);

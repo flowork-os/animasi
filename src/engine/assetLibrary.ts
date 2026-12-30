@@ -153,7 +153,7 @@ export async function exportLibraryPackZip(item: LibraryItemMeta): Promise<Blob>
     eduLabelEn: item.eduLabelEn,
     waterLevel: item.waterLevel,
     skyHorizon: item.skyHorizon,
-    spawn: item.spawn,
+    spawn: item.spawn ? { x: item.spawn.x, y: 'y' in item.spawn ? item.spawn.y : 0, z: item.spawn.z } : undefined,
   };
   zip.file(manifestName, JSON.stringify(manifest, null, 2));
 

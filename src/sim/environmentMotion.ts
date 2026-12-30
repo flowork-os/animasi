@@ -1,15 +1,15 @@
-export function computeBalloonMotion(clockSec: number, idx = 0): { yOffset: number; swayX: number; swayZ: number; rotY: number; bobY: number; tiltX: number; tiltZ: number } {
+export function computeBalloonMotion(clockSec: number, idx = 0): {
+  yOffset: number; swayX: number; swayZ: number; rotY: number; yaw: number;
+  bobY: number; tiltX: number; tiltZ: number; burnerScaleY: number; burnerIntensity: number;
+} {
   const yOffset = Math.sin(clockSec * 0.75 + idx * 1.1) * 1.35;
   const swayX = Math.sin(clockSec * 0.42 + idx * 0.9) * 0.04;
   const swayZ = Math.cos(clockSec * 0.37 + idx * 1.3) * 0.04;
+  const rotY = clockSec * 0.12 + idx;
+  const flicker = 0.85 + Math.sin(clockSec * 12 + idx * 1.7) * 0.25;
   return {
-    yOffset,
-    swayX,
-    swayZ,
-    bobY: yOffset,
-    tiltX: swayX,
-    tiltZ: swayZ,
-    rotY: clockSec * 0.12 + idx,
+    yOffset, swayX, swayZ, bobY: yOffset, tiltX: swayX, tiltZ: swayZ,
+    rotY, yaw: rotY, burnerScaleY: Math.max(0.5, flicker), burnerIntensity: 1.2 + flicker * 1.1,
   };
 }
 
@@ -71,10 +71,17 @@ export function computeRingGateMotion(clockSec: number, idx = 0): {
   };
 }
 
-export function computeTreeSway(clockSec: number, idx = 0, windStrength = 1): { rotX: number; rotZ: number } {
-  const w = Math.max(0, windStrength);
-  return {
-    rotX: Math.sin(clockSec * 0.85 + idx * 0.67) * 0.022 * w,
-    rotZ: Math.cos(clockSec * 0.72 + idx * 0.91) * 0.028 * w,
-  };
+export function computeTreeSway(
+  clockOrOpts: number | { assetId?: string; clockSec: number; phaseSeed?: number; windStrength?: number },
+  idx = 0,
+  windStrength = 1,
+): { rotX: number; rotZ: number; canopyPitch: number; canopyYaw: number; canopyRoll: number; tierPitch: number; tierRoll: number } {
+  const isObj = typeof clockOrOpts === 'object' && clockOrOpts !== null;
+  const clockSec: number = isObj ? clockOrOpts.clockSec : Number(clockOrOpts) || 0;
+  const seed: number = isObj ? (clockOrOpts.phaseSeed ?? 0) : Number(idx) || 0;
+  const w = Math.max(0, isObj ? (clockOrOpts.windStrength ?? 1) : windStrength);
+  const rotX = Math.sin(clockSec * 0.85 + seed * 0.67) * 0.022 * w;
+  const rotZ = Math.cos(clockSec * 0.72 + seed * 0.91) * 0.028 * w;
+  const canopyYaw = Math.sin(clockSec * 0.45 + seed * 1.1) * 0.015 * w;
+  return { rotX, rotZ, canopyPitch: rotX, canopyYaw, canopyRoll: rotZ, tierPitch: rotX * 1.35, tierRoll: rotZ * 1.35 };
 }

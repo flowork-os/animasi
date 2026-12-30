@@ -60,7 +60,7 @@ export function useModeSandboxSync({
           studioSubMode === 'guess_sound'));
     audioEngine.setVocalReactionsSuppressed(isEduFocus || !profile.audio.vocalReaction);
     audioEngine.setEduCleanAudioMode(
-      modeProfileToAudioScope(profile) === 'play_edu_clean' || profile.id === 'edu_guess_sound',
+      profile.category === 'edu' || profile.id === 'edu_guess_sound',
     );
   }, [
     audioEngine,

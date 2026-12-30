@@ -85,15 +85,15 @@ export function applyVisualSettings(
     hemiInt = 0.9;
   }
 
-  scene.background = new THREE.Color(skyHex);
-  scene.fog = new THREE.Fog(skyHex, Math.max(25, v.fogDistance * 0.42), v.fogDistance);
+  scene.background = new THREE.Color(String(skyHex || '#87ceeb'));
+  scene.fog = new THREE.Fog(String(skyHex || '#87ceeb'), Math.max(25, v.fogDistance * 0.42), v.fogDistance);
   sun.color.set(sunHex);
   const effSunIntensity =
     v.timeOfDay === 'malam' && preset.defaultTimeOfDay === 'malam'
       ? Math.max(0.62, Math.min(0.88, v.sunIntensity + 0.18))
       : v.sunIntensity;
   sun.intensity = v.weather === 'mendung' ? effSunIntensity * 0.55 : effSunIntensity;
-  sun.shadow.radius = v.shadowSoftness;
+  sun.shadow.radius = typeof v.shadowSoftness === 'number' ? v.shadowSoftness : 2.5;
   hemi.color.set(hemiSky);
   hemi.groundColor.set(hemiGround);
   hemi.intensity = hemiInt;

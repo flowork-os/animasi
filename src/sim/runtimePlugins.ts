@@ -3,13 +3,15 @@ export interface RuntimePluginEntry {
   name: string;
   kind: 'object' | 'map' | 'theme' | string;
   url: string;
+  file?: string;
+  ext?: string;
   version?: string;
   description?: string;
 }
 
 export interface RuntimePluginIndex {
   schemaVersion?: number;
-  plugins: RuntimePluginEntry[];
+  plugins?: RuntimePluginEntry[];
   objects?: RuntimePluginEntry[];
   maps?: RuntimePluginEntry[];
 }
@@ -30,12 +32,11 @@ export async function fetchRuntimePluginIndex(): Promise<RuntimePluginIndex> {
   }
 }
 
-export async function downloadRuntimePluginFile(url: string): Promise<ArrayBuffer | null> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    return await res.arrayBuffer();
-  } catch {
-    return null;
-  }
+export async function downloadRuntimePluginFile(urlOrEntry: string | RuntimePluginEntry): Promise<File> {
+  const url = typeof urlOrEntry === 'string' ? urlOrEntry : urlOrEntry.url;
+  const name = typeof urlOrEntry === 'string' ? (url.split('/').pop() || 'plugin.glb') : (urlOrEntry.file || `${urlOrEntry.id}${urlOrEntry.ext || '.glb'}`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Gagal mengunduh plugin: ${res.status}`);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type || 'application/octet-stream' });
 }

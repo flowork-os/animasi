@@ -1,0 +1,162 @@
+import defaultsJson from '../../modes/defaults.json';
+import type {
+  ModeAdsPolicy,
+  ModeAntiDuplicatePolicy,
+  ModeAudioPolicy,
+  ModeCameraPolicy,
+  ModeCategory,
+  ModeHudPolicy,
+  ModeId,
+  ModeManifestDefaults,
+  ModePlayerPolicy,
+  ModeProfile,
+  ModeRecordingPolicy,
+  ModeWorldPolicy,
+} from './types.ts';
+
+const BASE = defaultsJson as unknown as ModeManifestDefaults;
+
+function makeProfile(id: ModeId, category: ModeCategory, patch: {
+  world?: Partial<ModeWorldPolicy>;
+  player?: Partial<ModePlayerPolicy>;
+  audio?: Partial<ModeAudioPolicy>;
+  camera?: Partial<ModeCameraPolicy>;
+  hud?: Partial<ModeHudPolicy>;
+  ads?: Partial<ModeAdsPolicy>;
+  recording?: Partial<ModeRecordingPolicy>;
+  antiDuplicate?: Partial<ModeAntiDuplicatePolicy>;
+} = {}): ModeProfile {
+  return {
+    id,
+    category,
+    world: { ...BASE.world, ...patch.world },
+    player: { ...BASE.player, ...patch.player },
+    audio: { ...BASE.audio, ...patch.audio },
+    camera: { ...BASE.camera, ...patch.camera },
+    hud: { ...BASE.hud, ...patch.hud },
+    ads: { ...BASE.ads, ...patch.ads },
+    recording: { ...BASE.recording, ...patch.recording },
+    antiDuplicate: { ...BASE.antiDuplicate, ...patch.antiDuplicate },
+  };
+}
+
+export function getModeProfile(modeId: ModeId): ModeProfile {
+  if (modeId === 'editor' || modeId === 'paused') {
+    return makeProfile(modeId, 'core', {
+      audio: { engine: false, siren: false, vocalReaction: false, worldSfx: false, movementStep: false, eduQuiz: false, ambientWind: false, music: true, ui: true, allowTtsFallback: false },
+    });
+  }
+  if (modeId.startsWith('battle_') || modeId.startsWith('challenge_')) {
+    return makeProfile(modeId, 'action', {
+      world: { autoTraffic: modeId === 'challenge_police_chase', backgroundMovers: 'active', destructibles: true, weatherParticles: true, treeTopple: true, carDent: true, fireAndDamage: true, playgroundTriggers: true },
+      player: { manualControl: modeId === 'battle_manual' || modeId.startsWith('challenge_'), weaponsEnabled: true, allowVehicleSwitch: true },
+      audio: { engine: true, siren: true, vocalReaction: true, worldSfx: true, movementStep: true, eduQuiz: false, ambientWind: true, music: true, ui: true, allowTtsFallback: false },
+      camera: { director: 'battle', allowUserOrbit: true },
+      hud: { showBattleHud: true, showDriveHud: modeId === 'battle_manual' },
+    });
+  }
+  if (modeId.startsWith('edu_')) {
+    return makeProfile(modeId, 'edu', {
+      world: { autoTraffic: false, backgroundMovers: modeId === 'edu_guess_sound' ? 'freeze_hide' : 'keep', carWashTriggers: modeId === 'edu_colors', rescueDispatch: modeId === 'edu_rescue', playgroundTriggers: true },
+      player: { manualControl: false, weaponsEnabled: false },
+      audio: { engine: modeId === 'edu_colors' || modeId === 'edu_spell' || modeId === 'edu_az', siren: modeId === 'edu_rescue', vocalReaction: false, worldSfx: true, movementStep: false, eduQuiz: true, ambientWind: false, music: true, ui: true, allowTtsFallback: true },
+      camera: { director: 'edu', allowUserOrbit: false },
+      hud: { showEduBanner: true },
+    });
+  }
+  return makeProfile(modeId, 'play', {
+    world: { autoTraffic: true, backgroundMovers: 'active', destructibles: true, weatherParticles: true, treeTopple: true, carDent: true, fireAndDamage: true, playgroundTriggers: true, carWashTriggers: true, rescueDispatch: true },
+    player: { manualControl: modeId === 'play_free', allowVehicleSwitch: true, allowTrailerHitch: true, weaponsEnabled: true },
+    audio: { engine: true, siren: true, vocalReaction: true, worldSfx: true, movementStep: true, eduQuiz: true, ambientWind: true, music: true, ui: true, allowTtsFallback: true },
+    camera: { director: modeId === 'play_auto_run' ? 'auto' : 'follow', allowUserOrbit: true },
+    hud: { showDriveHud: true },
+  });
+}
+
+export function resolveActiveModeProfile(flags: {
+  mode?: string;
+  paused?: boolean;
+  battleActive?: boolean;
+  battleManual?: boolean;
+  guessSoundActive?: boolean;
+  spellingActive?: boolean;
+  quizActive?: boolean;
+  colorTunnelActive?: boolean;
+  countingDropActive?: boolean;
+  rescueActive?: boolean;
+  runActive?: boolean;
+  studioMainMode?: string;
+  studioSubMode?: string;
+}): ModeProfile {
+  if (flags.paused) return getModeProfile('paused');
+  if (flags.guessSoundActive) return getModeProfile('edu_guess_sound');
+  if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
+  if (flags.quizActive) return getModeProfile('edu_quiz');
+  if (flags.colorTunnelActive) return getModeProfile('edu_colors');
+  if (flags.countingDropActive) return getModeProfile('edu_counting_drop');
+  if (flags.rescueActive) return getModeProfile('edu_rescue');
+  if (flags.spellingActive) return getModeProfile('edu_spell');
+  if (flags.runActive) return getModeProfile('play_auto_run');
+  if (flags.mode === 'play') return getModeProfile('play_free');
+  return getModeProfile('editor');
+}
+
+export function modeProfileToAudioScope(profile: ModeProfile): ModeAudioPolicy {
+  return { ...profile.audio };
+}
+
+export function isModeAudioChannelAllowed(
+  policy: ModeAudioPolicy | null | undefined,
+  channel: keyof ModeAudioPolicy | 'edu_quiz' | 'vocal_reaction' | 'world_sfx' | 'movement_step' | string,
+): boolean {
+  if (!policy) return true;
+  const map: Record<string, keyof ModeAudioPolicy> = {
+    edu_quiz: 'eduQuiz',
+    vocal_reaction: 'vocalReaction',
+    world_sfx: 'worldSfx',
+    movement_step: 'movementStep',
+  };
+  const key = (map[channel] ?? channel) as keyof ModeAudioPolicy;
+  return Boolean(policy[key]);
+}
+
+export function shouldHideBackgroundMovers(profile: ModeProfile | null | undefined): boolean {
+  return profile?.world.backgroundMovers === 'freeze_hide';
+}
+
+export function isBackgroundMoverInteraction(interaction: string): boolean {
+  return interaction === 'vehicle' || interaction === 'aircraft' || interaction === 'animal' || interaction === 'character' || interaction === 'trailer';
+}
+
+export function computeModeTransitionCleanup(fromMode: ModeId, toMode: ModeId): {
+  flushAudio: boolean;
+  clearProjectiles: boolean;
+  resetOverlays: boolean;
+  changed: boolean;
+  flushTransientAudio: boolean;
+  clearTrafficAgents: boolean;
+  clearRunDistances: boolean;
+  clearQuizLatch: boolean;
+  clearCrashMemory: boolean;
+  restoreSandboxHidden: boolean;
+  teardownSpellingScene: boolean;
+  teardownGuessSoundStage: boolean;
+  teardownRescueState: boolean;
+} {
+  const changed = fromMode !== toMode;
+  return {
+    changed,
+    flushAudio: changed,
+    clearProjectiles: changed,
+    resetOverlays: changed,
+    flushTransientAudio: changed,
+    clearTrafficAgents: changed,
+    clearRunDistances: changed,
+    clearQuizLatch: changed,
+    clearCrashMemory: changed,
+    restoreSandboxHidden: changed,
+    teardownSpellingScene: changed && fromMode === 'edu_spell',
+    teardownGuessSoundStage: changed && fromMode === 'edu_guess_sound',
+    teardownRescueState: changed && fromMode === 'edu_rescue',
+  };
+}

@@ -13,13 +13,13 @@ import type { ModePlugin } from './types.ts';
 import { getModeProfile } from '../sim/modeSandbox.ts';
 
 describe('All 24 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
-  it('registers 20 active + 4 planned = 24 isolated mode folders', () => {
+  it('registers 24 active + 0 planned = 24 isolated mode folders', () => {
     const all = listModeFolderIds();
     const active = listActiveModeIds();
     const planned = listPlannedModeIds();
     assert.equal(all.length, 24);
-    assert.equal(active.length, 20);
-    assert.equal(planned.length, 4);
+    assert.equal(active.length, 24);
+    assert.equal(planned.length, 0);
 
     for (const id of all) {
       const m = getModeFolderManifest(id);
@@ -49,7 +49,7 @@ describe('All 24 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
     assert.equal(getResolvedModeFolderProfile('edu_shapes')?.ads.policyKey, 'shapes');
   });
 
-  it('includes all 5 challenge mini-modes and 4 planned edu modes', () => {
+  it('includes all 5 challenge mini-modes and 4 newly activated edu modes', () => {
     for (const id of [
       'challenge_obstacle',
       'challenge_police_chase',
@@ -66,7 +66,8 @@ describe('All 24 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
       'edu_compare_race',
       'edu_habitat_sort',
     ]) {
-      assert.equal(getModeFolderManifest(id)?.status, 'planned');
+      assert.equal(getModeFolderManifest(id)?.category, 'edu');
+      assert.equal(getModeFolderManifest(id)?.status, 'active');
     }
   });
 });

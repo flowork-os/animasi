@@ -3,7 +3,7 @@ import { createSceneObjectFromCatalog } from '../../sim/catalog.ts';
 import { sampleTerrainHeight } from '../../sim/physics.ts';
 import { buildPlaygroundShowcase } from '../../sim/playground.ts';
 import { parseBackupPayload } from '../../sim/storage.ts';
-import { GARAGE_COLOR_PALETTE, type SceneThemeEffect, type ThemePackDef, type ThemePackId } from '../../sim/studioPro.ts';
+import { GARAGE_COLOR_PALETTE, THEME_PACK_DEFS, type SceneThemeEffect, type ThemePackDef, type ThemePackId } from '../../sim/studioPro.ts';
 import { exportThemePackZip, parseThemePackZip } from '../../sim/themePackZip.ts';
 import { downloadRuntimePluginFile, fetchRuntimePluginIndex, type RuntimePluginEntry, type RuntimePluginIndex } from '../../sim/runtimePlugins.ts';
 import type { SimulatorViewportHandle } from '../../engine/SimulatorViewport.tsx';
@@ -41,7 +41,7 @@ export function useThemeAndPlugins(p: UseThemeAndPluginsParams) {
   const handleSpawnPlaygroundSet = useCallback(() => {
     const main = p.objects.find((o) => o.isMainVehicle) ?? p.objects[0];
     const center = main ? { x: main.position.x + 26, z: main.position.z - 28 } : { x: 24, z: -26 };
-    const spawned = buildPlaygroundShowcase(center, (x, z) => sampleTerrainHeight(p.terrain, x, z), (id, pos) => createSceneObjectFromCatalog(id, pos), 'FLOWKIDS');
+    const spawned = buildPlaygroundShowcase(center.x, center.z);
     p.setObjects((prev) => [...prev, ...spawned]);
     p.setProOpen(false);
     if (spawned[1]) window.setTimeout(() => p.viewportRef.current?.focusObject(spawned[1].id), 120);
@@ -68,7 +68,8 @@ export function useThemeAndPlugins(p: UseThemeAndPluginsParams) {
   }, [p]);
 
   const handleExportThemePackZip = useCallback(async (packId: ThemePackId) => {
-    const blob = await exportThemePackZip(packId);
+    const pack = THEME_PACK_DEFS.find((d) => d.id === packId) ?? THEME_PACK_DEFS[0];
+    const blob = await exportThemePackZip(pack);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `flow-theme-${packId}.zip`; a.click(); URL.revokeObjectURL(a.href);
     p.showToastRef.current(`Theme Pack "${packId}" (.zip) diunduh!`);
   }, [p]);

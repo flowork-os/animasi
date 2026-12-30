@@ -3,8 +3,8 @@
   "id": "edu_compare_race",
   "label": "Besar vs Kecil / Cepat vs Lambat (100% Auto)",
   "category": "edu",
-  "status": "planned",
-  "description": "Mode perbandingan besar/kecil & cepat/lambat otomatis (rencana).",
+  "status": "active",
+  "description": "Mode perbandingan besar/kecil & cepat/lambat otomatis.",
   "world": {
     "autoTraffic": false,
     "backgroundMovers": "hide",

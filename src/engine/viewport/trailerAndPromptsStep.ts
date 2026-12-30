@@ -42,7 +42,7 @@ export function stepTrailersAndPrompts(
   let canHitch = false;
 
   deps.rigMap.forEach((tEntry, tid) => {
-    if (tEntry.meta.interaction !== 'trailer' || !tEntry.meta.hitchedToId) return;
+    if (tEntry.meta.interaction !== 'trailer' || typeof tEntry.meta.hitchedToId !== 'string' || !tEntry.meta.hitchedToId) return;
     const parent = deps.rigMap.get(tEntry.meta.hitchedToId);
     if (!parent) return;
     if (parent.meta.id === activeEntry.meta.id) isHitched = true;

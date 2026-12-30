@@ -99,7 +99,7 @@ export function createViewportApi(
         onResetRuntimeScalars: () => {
           st.shockwaveTimer = 0;
           st.manualWaterJetUntil = 0;
-          st.slowMoState = { remainingSec: 0, durationSec: 1.25, timeScale: 1, targetPos: null };
+          st.slowMoState = { active: false, scale: 1, remainingSec: 0, durationSec: 1.25, timeScale: 1, targetPos: null };
           st.lastCrashSpot = null;
         },
         getProps,

@@ -17,10 +17,16 @@ interface HighlightReelModalProps {
 
 const KIND_BADGE: Record<HighlightEvent['kind'], { label: string; color: string }> = {
   boss_summon: { label: 'BOSS SKILL', color: 'bg-rose-500/25 text-rose-300 border-rose-400/50' },
+  boss_ko: { label: 'BOSS KO', color: 'bg-rose-600/30 text-rose-200 border-rose-400/60' },
   parry: { label: 'PARRY CLASH', color: 'bg-amber-500/25 text-amber-300 border-amber-400/50' },
   explosion: { label: 'LEDAKAN', color: 'bg-orange-500/25 text-orange-300 border-orange-400/50' },
   ko: { label: 'KO', color: 'bg-sky-500/25 text-sky-300 border-sky-400/50' },
   ramming: { label: 'TABRAKAN', color: 'bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-400/50' },
+  streak: { label: 'STREAK', color: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50' },
+  jump: { label: 'LOMPATAN', color: 'bg-cyan-500/25 text-cyan-300 border-cyan-400/50' },
+  crash: { label: 'CRASH', color: 'bg-red-500/25 text-red-300 border-red-400/50' },
+  edu_correct: { label: 'BENAR!', color: 'bg-lime-500/25 text-lime-300 border-lime-400/50' },
+  finale: { label: 'FINALE', color: 'bg-violet-500/25 text-violet-300 border-violet-400/50' },
 };
 
 export function HighlightReelModal({

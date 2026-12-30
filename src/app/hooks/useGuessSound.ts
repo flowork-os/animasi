@@ -60,7 +60,12 @@ export function useGuessSound(p: UseGuessSoundParams) {
     setGuessSoundLastSeedCode(spec.seedCode);
     setGuessSoundLastTitle(spec.title);
     const loaded = p.applyLoadedPreset(spec.mapId, true);
-    const plan = buildGuessSoundEpisodePlan(spec, guessSoundTheme, loaded.nextTerrain.size);
+    const plan = buildGuessSoundEpisodePlan({
+      seed: spec.seed,
+      lang: guessSoundLang,
+      format: guessSoundFormat,
+      theme: guessSoundTheme,
+    });
     p.setVisual((v) => ({ ...v, timeOfDay: spec.timeOfDay, weather: spec.weather, ...TIME_OF_DAY_PRESETS[spec.timeOfDay] }));
     p.deactivateAllModesExcept('edu_guess_sound');
     p.audioEngine.setSandboxScope('play_guess_sound');

@@ -78,7 +78,7 @@ export function applyObjectsSync(
 
   for (const obj of objs) {
     let entry = rigMap.get(obj.id);
-    const customAvailable = obj.customModelKey
+    const customAvailable = typeof obj.customModelKey === 'string' && obj.customModelKey
       ? Boolean(getCachedCustomModel(obj.customModelKey))
       : false;
     const customKeyMarker =

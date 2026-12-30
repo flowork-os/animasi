@@ -20,7 +20,7 @@ export function playColoredVehicleVoice(
   lang: GlobalLangCode = 'en',
 ): void {
   if (rt.muted) return;
-  playEduSequence(rt, ensureReady, buildColoredVehicleSequence(assetId, colorHex, lang), {
+  playEduSequence(rt, ensureReady, buildColoredVehicleSequence(lang, colorHex, assetId), {
     gapMs: 85,
     fallbackText: fallbackPhrase,
     lang,
@@ -31,13 +31,13 @@ export function playColoredVehicleVoice(
 export function playGarageSortVoice(
   rt: AudioRuntime,
   ensureReady: () => boolean,
-  colorHexOrKey: string,
-  matched: boolean,
+  _colorHexOrKey: string,
+  _matched: boolean,
   fallbackPhrase: string,
   lang: GlobalLangCode = 'en',
 ): void {
   if (rt.muted) return;
-  playEduSequence(rt, ensureReady, buildGarageSortSequence(colorHexOrKey, matched, lang), {
+  playEduSequence(rt, ensureReady, buildGarageSortSequence(lang === 'id' ? 'id' : 'en'), {
     gapMs: 95,
     fallbackText: fallbackPhrase,
     lang,
@@ -55,7 +55,7 @@ export function playQuizPromptVoice(
 ): void {
   if (rt.muted) return;
   stopEduVoice(rt);
-  playEduSequence(rt, ensureReady, buildQuizPromptSequence(kind, targetLabelOrAssetId, lang), {
+  playEduSequence(rt, ensureReady, buildQuizPromptSequence(lang, kind, targetLabelOrAssetId), {
     gapMs: 100,
     fallbackText: fallbackPrompt,
     lang,
@@ -84,7 +84,8 @@ export function playRescueActVoice(
   lang: GlobalLangCode = 'en',
 ): void {
   if (rt.muted) return;
-  const folders = lang === 'en' || lang === 'id' ? buildRescueActFolders(actIndex, lang) : [];
+  const act = (Math.max(1, Math.min(3, actIndex + 1)) as 1 | 2 | 3);
+  const folders = lang === 'en' || lang === 'id' ? buildRescueActFolders(lang, act) : [];
   playEduCue(rt, ensureReady, folders, { fallbackText: fallbackLine, lang, mode: 'clip' });
 }
 

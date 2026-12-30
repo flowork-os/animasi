@@ -183,7 +183,7 @@ export function createRecordingController(
           height: localHeight,
           durationSec,
           sizeBytes: blob.size,
-          createdAt: new Date().toISOString(),
+          createdAt: Date.now(),
         });
       };
 

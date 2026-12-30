@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "branding_sign",
+  "name": "Plang Neon Branding",
+  "group": "buildings",
+  "interaction": "static",
+  "defaultColor": "#00f0ff",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 8.4,
+    "y": 5.2,
+    "z": 0.9
+  },
+  "mass": 0,
+  "maxSpeed": 0,
+  "variantCount": 0,
+  "tags": [
+    "neon",
+    "plang",
+    "branding",
+    "papan",
+    "sign"
+  ],
+  "description": "Plang neon branding dua sisi bercahaya dengan rangka baja, lampu sudut, dan halo emissive."
+}

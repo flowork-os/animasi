@@ -111,7 +111,11 @@ export function fireManualRadialWave(
       const nextD = Math.min(1, (deps.damageMap.get(oid) ?? 0) + Math.max(0.05, spec.damage));
       deps.damageMap.set(oid, nextD);
       if (spec.effectKind === 'fire' && nextD >= 0.55) {
-        deps.fireStateMap.set(oid, applyDamageTick(deps.fireStateMap.get(oid), spec.damage, clockElapsed).next);
+        const prevFire = deps.fireStateMap.get(oid) ?? {
+          stage: 'intact' as const, damage: 0, burning: false, fireIntensity: 0,
+          extinguishedAt: null, burnStartedAt: null, respawnAt: null,
+        };
+        deps.fireStateMap.set(oid, applyDamageTick(prevFire, spec.damage, clockElapsed));
       }
     } else if (o.meta.interaction === 'destructible' || o.meta.assetId === 'crate' || o.meta.assetId === 'barrier') {
       o.rig.root.position.x += (dx / len) * 2.2;
@@ -146,7 +150,9 @@ export function fireManualBeam(
   fireProf: WeaponFireProfile,
   clockElapsed: number,
 ): void {
-  const hit = findWeaponTargetInCone(spawnPos, spawnDir, otherVehCandidates, 48, 0.85);
+  const yaw = Math.atan2(-spawnDir.x, -spawnDir.z);
+  const flatCandidates = otherVehCandidates.map((c) => ({ id: c.id, x: c.pos.x, y: c.pos.y, z: c.pos.z, pos: c.pos }));
+  const hit = findWeaponTargetInCone(spawnPos, yaw, flatCandidates, 48, 0.85);
   const endPt = hit
     ? new THREE.Vector3(hit.pos.x, hit.pos.y + 1.1, hit.pos.z)
     : new THREE.Vector3(spawnPos.x + spawnDir.x * 42, Math.max(0.4, spawnPos.y + spawnDir.y * 42), spawnPos.z + spawnDir.z * 42);
@@ -177,7 +183,13 @@ export function fireManualBeam(
     if (od) od.speed *= -0.3;
     const nextD = Math.min(1, (deps.damageMap.get(hit.id) ?? 0) + spec.damage);
     deps.damageMap.set(hit.id, nextD);
-    if (nextD >= 0.55) deps.fireStateMap.set(hit.id, applyDamageTick(deps.fireStateMap.get(hit.id), spec.damage, clockElapsed).next);
+    if (nextD >= 0.55) {
+      const prevFire = deps.fireStateMap.get(hit.id) ?? {
+        stage: 'intact' as const, damage: 0, burning: false, fireIntensity: 0,
+        extinguishedAt: null, burnStartedAt: null, respawnAt: null,
+      };
+      deps.fireStateMap.set(hit.id, applyDamageTick(prevFire, spec.damage, clockElapsed));
+    }
   }
   deps.realisticVfx.emitSmoke(endPt, '#3f3f46', 4, 1.1, 0.6);
 }

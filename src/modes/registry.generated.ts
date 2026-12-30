@@ -434,8 +434,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "id": "edu_compare_race",
     "label": "Besar vs Kecil / Cepat vs Lambat (100% Auto)",
     "category": "edu",
-    "status": "planned",
-    "description": "Mode perbandingan besar/kecil & cepat/lambat otomatis (rencana).",
+    "status": "active",
+    "description": "Mode perbandingan besar/kecil & cepat/lambat otomatis.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",
@@ -525,8 +525,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "id": "edu_habitat_sort",
     "label": "Tebak Habitat (100% Auto)",
     "category": "edu",
-    "status": "planned",
-    "description": "Mode sortir habitat hewan otomatis (rencana).",
+    "status": "active",
+    "description": "Mode sortir habitat hewan otomatis.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",
@@ -556,8 +556,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "id": "edu_math_race",
     "label": "Balapan Matematika (100% Auto)",
     "category": "edu",
-    "status": "planned",
-    "description": "Mode balapan matematika otomatis (rencana).",
+    "status": "active",
+    "description": "Mode balapan matematika otomatis.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",
@@ -717,8 +717,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "id": "edu_traffic_light",
     "label": "Lampu Merah, Lampu Hijau (100% Auto)",
     "category": "edu",
-    "status": "planned",
-    "description": "Mode edukasi Lampu Merah, Lampu Hijau otomatis (rencana).",
+    "status": "active",
+    "description": "Mode edukasi Lampu Merah, Lampu Hijau otomatis.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",

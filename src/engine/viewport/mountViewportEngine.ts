@@ -101,14 +101,19 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
       st.frameCount = 0;
       st.fpsTimer = 0;
     }
-    const cur = getProps();
-    const modeRes = runTickModeAndSync(s, st, h, syncRefs, keyboardCtrl.clearInputs, cur, getProps, dt, st.clockElapsed);
-    const eduRes = runTickEduAndTraffic(s, st, h, cur, getProps, modeRes, modeRes.activeModeProfile, dt, st.clockElapsed);
-    const battleRes = runTickBattle(s, st, h, cur, modeRes, eduRes, dt, st.clockElapsed);
-    const playerRes = runTickPlayerControl(s, st, h, keyboardCtrl, cur, modeRes, eduRes, battleRes, dt, st.clockElapsed);
-    runTickCameraAndWorld(s, st, h, () => pointerCtrl.isDraggingObject() || pointerCtrl.isBrushingTerrain(), cur, modeRes, eduRes, battleRes, playerRes, dt, st.clockElapsed);
-    runTickPostAndPresent(s, st, h, recordingController, drawAllRecordOverlays, cur, modeRes, eduRes, playerRes, dt, st.clockElapsed, now);
-    afterDraw(tick);
+    try {
+      const cur = getProps();
+      const modeRes = runTickModeAndSync(s, st, h, syncRefs, keyboardCtrl.clearInputs, cur, getProps, dt, st.clockElapsed);
+      const eduRes = runTickEduAndTraffic(s, st, h, cur, getProps, modeRes, modeRes.activeModeProfile, dt, st.clockElapsed);
+      const battleRes = runTickBattle(s, st, h, cur, modeRes, eduRes, dt, st.clockElapsed);
+      const playerRes = runTickPlayerControl(s, st, h, keyboardCtrl, cur, modeRes, eduRes, battleRes, dt, st.clockElapsed);
+      runTickCameraAndWorld(s, st, h, () => pointerCtrl.isDraggingObject() || pointerCtrl.isBrushingTerrain(), cur, modeRes, eduRes, battleRes, playerRes, dt, st.clockElapsed);
+      runTickPostAndPresent(s, st, h, recordingController, drawAllRecordOverlays, cur, modeRes, eduRes, playerRes, dt, st.clockElapsed, now);
+    } catch (err) {
+      console.error('[Viewport tick error]', err);
+    } finally {
+      afterDraw(tick);
+    }
   };
 
   afterDraw(tick);
