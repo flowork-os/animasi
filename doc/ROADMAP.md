@@ -7,7 +7,7 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`390` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`406` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`39
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 4 selesai (`14.030` → `9.873` baris | −4.157 baris | 35 nano-modul `<= 239` baris di `src/engine/viewport/`)**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 6 selesai (`14.030` → `7.590` baris | −6.440 baris | 51 nano-modul `<= 247` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
 - [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
 - [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
@@ -78,6 +78,22 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [x] `viewport/smashedPropsStep.ts` (`239`) — animasi bola fisika, puing terbang, pohon tumbang/tumbuh, billboard & prop studio
 - [x] `viewport/adProofOfPlayStep.ts` (`101`) — sampler visibilitas *Proof of Play* IAB/MRC (4Hz)
 - [x] `viewport/frameOverlaysStep.ts` (`165`) — replay ghost layer, partikel konfeti, gelembung sabun, pelangi & beacon kuis
+- [x] `viewport/ambientSkyAndRolesStep.ts` (`92`) — ombak laut, drift awan, bintang, aurora, kunang-kunang & ring role editor
+- [x] `viewport/playgroundPhysicsStep.ts` (`240`) — lompat aktor, jembatan goyang, swing gate, trampolin, car wash, paint booth & domino chain
+- [x] `viewport/vehicleDamageAndPoolsStep.ts` (`189`) — knockback flip, api/asap/respawn kendaraan, shockwave, scorch/skid/debris pool, `realisticVfx` & `weaponFx`
+- [x] `viewport/cartoonEyesAndSquashStep.ts` (`70`) — kedipan/gaze mata kartun `#22` & spring squash-and-stretch
+- [x] `viewport/eduStagesStep.ts` (`150`) — menara hitung physics drop `#24` (1→20) & mini-story penyelamatan 3 babak `#26`
+- [x] `viewport/guessSoundStageStep.ts` (`172`) — runtime panggung Tebak Suara 3 gerbang, auto-director kamera & push HUD throttled
+- [x] `viewport/birthdayAndMascotStep.ts` (`129`) — kue ultah 3 tingkat `#33`, balon terbang, maskot rider melambai & kembang api
+- [x] `viewport/weatherAndNeonStep.ts` (`133`) — cuaca instan/auto-salju `#30`, plang neon, partikel jatuh & petir dinamis
+- [x] `viewport/ambientObjectsStep.ts` (`247`) — balon udara, baling-baling/kapal, hewan, pohon/lampu/barrier/ring gate/lilin & bone rig natural hero
+- [x] `viewport/playCameraStep.ts` (`191`) — kamera mode Play (booth zoom, follow, cinematic, top + fog boost, cockpit hide/restore) & orbit editor
+- [x] `viewport/adZoomStep.ts` (`119`) — director zoom billboard sponsor & blending FOV/posisi kamera
+- [x] `viewport/projectileBlastDamage.ts` (`235`) — damage ledakan area (tempur, chain barrel, cover, kendaraan, pohon, bola & knockback)
+- [x] `viewport/projectileStep.ts` (`212`) — simulasi proyektil balistik/homing, trail api/asap, kolisi objek/prop & kawah ledakan
+- [x] `viewport/paintTunnelStep.ts` (`189`) — siklus 4 fase bilik cat semprot (driving → washing → exiting → showcase) & rotasi warna otomatis
+- [x] `viewport/mudAndCarWashStep.ts` (`212`) — akumulasi lumpur & siklus 3 tahap car wash otomatis (sabun → bilas → bersih/padam)
+- [x] `viewport/emergencyVehiclesStep.ts` (`197`) — sirene darurat, lampu otomatis non-player, water cannon pemadam & healing ambulans
 - [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
 - [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
 - [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)

@@ -4,23 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type {
   AppMode,
-  AudioSettings,
-  BrushSettings,
-  CameraMode,
-  HudTelemetry,
-  LightMode,
-  LiveStudioSettings,
-  QualityLevel,
   RecordFormat,
   RecordResolution,
   RecordedFrame,
   RecordedLayer,
-  RunSettings,
   SceneObject,
   SpellingSettings,
   TerrainState,
-  TurnSignal,
-  VideoClip,
   VisualSettings,
 } from '../sim/types.ts';
 import {
@@ -31,7 +21,6 @@ import {
   type SpellingLayout,
   type SpellingRouteArchetype,
 } from '../sim/spelling.ts';
-import type { SpellingHudState } from '../components/SpellingPanel.tsx';
 import {
   computeBounceSpeed,
   computeCoverCrop,
@@ -41,7 +30,6 @@ import {
   isObjectStuckOrOutOfBounds,
   isSolidObstacle,
   isTreeAsset,
-  isWeaponHittable,
   pickAutoCameraShot,
 } from '../sim/pluggable.ts';
 import {
@@ -52,36 +40,17 @@ import {
 } from '../sim/edu.ts';
 import {
   GLOBAL_LANGUAGES,
-  computeRescueStoryFrame,
-  createCountingDropState,
-  getGlobalNumberWord,
-  getThemeEffectConfig,
-  stepCountingDrop,
-  type BirthdaySettings,
-  type BrandingSettings,
   type GlobalLangCode,
   type SceneThemeEffect,
 } from '../sim/studioPro.ts';
 import {
-  computeDominoFallAngle,
-  computeTrampolineBounce,
-  computeWobbleBridgeState,
-  findNextChainDomino,
-  stepSwingGateSpring,
-} from '../sim/playground.ts';
-import {
-  applyDirtToColorHex,
-  stepCarWashCycle,
-  stepVehicleDirt,
   type CarWashState,
 } from '../sim/carwash.ts';
 import {
   applyDamageTick,
   computeTrafficSeparation,
-  getBiomeVisualConfig,
   getVehicleRole,
   isAutonomousTrafficEligible,
-  isFireRespawnReady,
   pickTrafficTarget,
   shouldTriggerCameraShake,
   shouldTriggerEduTts,
@@ -92,13 +61,10 @@ import {
 } from '../sim/traffic.ts';
 import {
   computeAutoVehicleLights,
-  computeSirenState,
   computeTireSurfaceEffect,
   findNearestBurningTarget,
   findNearestDamagedTarget,
   getEmergencyRole,
-  stepFireExtinguish,
-  stepLightningState,
   stepSlowMoState,
   triggerSlowMo,
   type EmergencyCandidate,
@@ -115,7 +81,6 @@ import {
   getWeaponCooldownRatio,
   getWeaponForAsset,
   getWeaponForObject,
-  stepProjectileMotion,
   WEAPON_HOTKEY,
   type WeaponSpec,
 } from '../sim/weapons.ts';
@@ -172,9 +137,7 @@ import {
   type BattleCameraPreset,
   type BattleDirectorAngle,
   type BattleDirectorState,
-  type BattleHudState,
   type BattleMoveMode,
-  type BattleSettings,
   type BattleTargetCandidate,
 } from '../sim/battle.ts';
 import {
@@ -189,7 +152,6 @@ import {
   resolveActorSurfaceY,
   resolveTourMainActor,
   shouldAutoTrafficMoveActor,
-  stepActorAirHop,
 } from '../sim/actorModes.ts';
 import {
   createLivingWanderState,
@@ -267,37 +229,18 @@ import {
   computeAircraftMotion,
   computeBoatMotion,
 } from '../sim/craftMotion.ts';
-import { computeAnimalMotion } from '../sim/animalMotion.ts';
-import {
-  computeBalloonMotion,
-  computeBarrierBeacon,
-  computeBarrelWarnPulse,
-  computeCandleFlame,
-  computeLampHalo,
-  computeRingGateMotion,
-  computeTreeSway,
-} from '../sim/environmentMotion.ts';
 import {
   updateRigColor,
   type ModelRig,
 } from './models.ts';
 import {
-  buildColorExitPhrase,
-  computeTunnelSprayProgress,
-  formatPaintTunnelDecal,
   parsePaintTunnelSpec,
-  pickNextBoothColor,
-  resolveActiveColorList,
   type BoothCycleState,
-  type ColorTunnelSettings,
-  type PaintTunnelSpec,
 } from '../sim/colorTunnel.ts';
-import { updatePaintBoothColor } from '../props/facilities/color_tunnel/model.ts';
 import { createTerrainDetailTexture } from './proceduralTextures.ts';
 import {
   resolveActiveEngineAudio,
   type EngineAudioCandidate,
-  type StudioAudioEngine,
 } from './audio.ts';
 import {
   computeModeTransitionCleanup,
@@ -308,23 +251,9 @@ import {
 } from '../sim/modeSandbox.ts';
 import { createGuessSoundStage } from './guessSound3d.ts';
 import {
-  computeGuessSoundDrivePose,
-  getSoundQuizLabel,
-  type GuessSoundEpisodePlan,
-  type GuessSoundHudSnapshot,
-} from '../sim/eduModes/guessSound.ts';
-import {
-  createAutoEduMachine,
-  getEpisodeProgress,
-  getPhaseProgress,
-  startAutoEduMachine,
-  stepAutoEduMachine,
   type AutoEduMachineState,
 } from '../sim/eduPhaseMachine.ts';
-import type { EpisodeFormatPreset } from '../sim/eduAutoDirector.ts';
 import {
-  NEON_PLANK_COLLIDER,
-  testObbProjectileHit,
   type WorldPropSmashState,
 } from '../sim/worldColliders.ts';
 import {
@@ -336,11 +265,7 @@ import {
   loadProofOfPlayEntries,
 } from '../sim/adProofOfPlay.ts';
 import {
-  computeAdBillboardZoomCamera,
   createAdZoomState,
-  isAdZoomSurfaceModeEligible,
-  stepAdZoomDirector,
-  type AdZoomCandidate,
 } from '../sim/adZoomDirector.ts';
 
 import {
@@ -396,6 +321,21 @@ import {
 import { stepSmashedPropsAndTrees } from './viewport/smashedPropsStep.ts';
 import { stepAdProofOfPlaySampler, type AdProofOfPlayState } from './viewport/adProofOfPlayStep.ts';
 import { stepFrameOverlays } from './viewport/frameOverlaysStep.ts';
+import { stepAmbientSkyAndRoles } from './viewport/ambientSkyAndRolesStep.ts';
+import { stepPlaygroundPhysics } from './viewport/playgroundPhysicsStep.ts';
+import { stepVehicleDamageAndPools } from './viewport/vehicleDamageAndPoolsStep.ts';
+import { stepCartoonEyesAndSquash } from './viewport/cartoonEyesAndSquashStep.ts';
+import { stepEduStages } from './viewport/eduStagesStep.ts';
+import { stepGuessSoundStage } from './viewport/guessSoundStageStep.ts';
+import { stepBirthdayMascotAndFireworks } from './viewport/birthdayAndMascotStep.ts';
+import { stepWeatherAndNeon } from './viewport/weatherAndNeonStep.ts';
+import { stepAmbientObjects, type NaturalAnimEntry } from './viewport/ambientObjectsStep.ts';
+import { stepPlayOrEditorCamera, type ActiveBoothCameraInfo } from './viewport/playCameraStep.ts';
+import { stepAdZoomPass } from './viewport/adZoomStep.ts';
+import { stepProjectiles } from './viewport/projectileStep.ts';
+import { stepEmergencyVehicles } from './viewport/emergencyVehiclesStep.ts';
+import { stepPaintTunnels, type PaintTunnelEntry } from './viewport/paintTunnelStep.ts';
+import { stepMudAndCarWash, type FacilityEntry } from './viewport/mudAndCarWashStep.ts';
 
 export type { SimulatorViewportHandle, SimulatorViewportProps };
 
@@ -677,13 +617,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       let smoothedLookReady = false;
       const activePaintTunnelIds = new Set<string>();
       let lastPaintAmbientAt = -10;
-      let activeBoothCameraInfo: {
-        actorId: string;
-        phase: 'washing' | 'showcase';
-        boothPos: THREE.Vector3;
-        boothRotY: number;
-        boothScale: number;
-      } | null = null;
+      let activeBoothCameraInfo: ActiveBoothCameraInfo | null = null;
       const garageCooldownMap = new Map<string, number>();
       const trampolineCooldownMap = new Map<string, number>();
       const wobbleBridgeMap = new Map<string, { hitAt: number; intensity: number }>();
@@ -815,34 +749,6 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const robloxRecoilUntilMap = new Map<string, number>();
       const robloxWalkPhaseMap = new Map<string, number>();
       let naturalFrameTick = 0;
-      interface NaturalRigBones {
-        pelvis: THREE.Object3D | null;
-        spine: THREE.Object3D | null;
-        head: THREE.Object3D | null;
-        thighL: THREE.Object3D | null;
-        thighR: THREE.Object3D | null;
-        shinL: THREE.Object3D | null;
-        shinR: THREE.Object3D | null;
-        footL: THREE.Object3D | null;
-        footR: THREE.Object3D | null;
-        upperArmL: THREE.Object3D | null;
-        upperArmR: THREE.Object3D | null;
-        forearmL: THREE.Object3D | null;
-        forearmR: THREE.Object3D | null;
-        propSwing: THREE.Object3D | null;
-        tail1: THREE.Object3D | null;
-        tail2: THREE.Object3D | null;
-        foxTail1: THREE.Object3D | null;
-        foxTail2: THREE.Object3D | null;
-        earL: THREE.Object3D | null;
-        earR: THREE.Object3D | null;
-        pelvisBaseY: number;
-      }
-      interface NaturalAnimEntry {
-        bones: NaturalRigBones;
-        state: NaturalMotionState;
-        lastTick: number;
-      }
       const naturalAnimCache = new WeakMap<THREE.Object3D, NaturalAnimEntry>();
       const getNaturalAnimEntry = (rig: ModelRig, seedKey: string): NaturalAnimEntry | null => {
         const cached = naturalAnimCache.get(rig.bodyGroup);
@@ -2110,256 +2016,10 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Increment frame counter so articulated natural characters step cleanly once per frame
         naturalFrameTick += 1;
 
-        // Ambient animations (balloons, propellers, animals, custom AnimationMixer & stickman wobble)
-        rigMap.forEach((entry) => {
-          const { meta, rig } = entry;
-          if (rig.mixer) {
-            rig.mixer.update(dt);
-          } else if (rig.isCustomModel && (meta.interaction === 'character' || meta.interaction === 'animal')) {
-            const ds = dynMap.get(meta.id);
-            const moving = Math.abs(ds?.speed ?? 0) > 0.2 || cur.runSettings.active;
-            if (moving) {
-              rig.bodyGroup.position.y = Math.abs(Math.sin(clockElapsed * 8 + meta.position.x)) * 0.14;
-              rig.bodyGroup.rotation.z = Math.sin(clockElapsed * 8 + meta.position.x) * 0.06;
-            }
-          }
-          if (meta.assetId === 'hot_air_balloon') {
-            const bm = computeBalloonMotion(clockElapsed, hashPhaseSeed(meta.id));
-            rig.root.position.y = meta.position.y + bm.bobY;
-            rig.bodyGroup.rotation.set(bm.tiltX, bm.yaw, bm.tiltZ);
-            const flame = rig.bodyGroup.getObjectByName('balloon_flame') as THREE.Mesh | undefined;
-            if (flame) {
-              flame.scale.set(1, bm.burnerScaleY, 1);
-              (flame.material as THREE.MeshStandardMaterial).emissiveIntensity = bm.burnerIntensity;
-            }
-          }
-          if (meta.assetId === 'helicopter' || meta.assetId === 'prop_plane' || meta.assetId === 'kapal_laut' || (rig.isCustomModel && rig.propellers.length > 0)) {
-            const isFlown = cur.mode === 'play' && meta.id === activeControlId;
-            const ds = dynMap.get(meta.id);
-            const speedNow = ds?.speed ?? 0;
-            const seed = hashPhaseSeed(meta.id);
-            if (meta.assetId === 'helicopter' || meta.assetId === 'prop_plane') {
-              const gUnder = sampleWorldGround(cur.terrain, objs, rig.root.position.x, rig.root.position.z);
-              const alt = Math.max(0, rig.root.position.y - gUnder);
-              const am = computeAircraftMotion({
-                assetId: meta.assetId,
-                speed: speedNow,
-                basePitch: 0,
-                baseRoll: 0,
-                isFlown,
-                altitudeAboveGround: alt,
-                clockSec: clockElapsed,
-                phaseSeed: seed,
-              });
-              rig.propellers.forEach((p, idx) => {
-                if (meta.assetId === 'helicopter') {
-                  if (idx === 0) p.rotation.y += am.mainPropRate * dt;
-                  else p.rotation.x += am.tailPropRate * dt;
-                } else {
-                  p.rotation.z += am.mainPropRate * dt;
-                }
-              });
-              if (!isFlown && alt > 1.2) {
-                rig.bodyGroup.position.y = am.hoverOffsetY;
-                rig.bodyGroup.rotation.set(am.pitch, 0, am.roll);
-              }
-            } else if (meta.assetId === 'kapal_laut') {
-              const bm = computeBoatMotion({
-                speed: speedNow,
-                basePitch: 0,
-                baseRoll: 0,
-                clockSec: clockElapsed,
-                phaseSeed: seed,
-              });
-              rig.propellers.forEach((p, idx) => {
-                if (idx === 0) p.rotation.y += bm.radarRate * dt;
-                else p.rotation.z += bm.propRate * dt;
-              });
-              if (waterMesh.visible && meta.id !== activeControlId) {
-                const gUnder = sampleWorldGround(cur.terrain, objs, rig.root.position.x, rig.root.position.z);
-                if (gUnder < activeBiomeWaterBaseY) {
-                  rig.root.position.y = activeBiomeWaterBaseY - 0.12 + bm.heaveY;
-                  rig.bodyGroup.rotation.set(bm.pitch, 0, bm.roll);
-                }
-              }
-            } else {
-              const spinRate = isFlown ? 24 : 3.5;
-              rig.propellers.forEach((p) => {
-                p.rotation.z += spinRate * dt;
-              });
-            }
-          }
-          if (meta.interaction === 'animal' && rig.limbs.length > 0) {
-            const ds = dynMap.get(meta.id);
-            const speedNow = Math.abs(ds?.speed ?? 0);
-            if (cur.mode === 'play' && !cur.runSettings.paused && speedNow > 0.35) {
-              cur.audioEngine.tickMovementStep(meta.assetId, speedNow, Math.max(4, meta.maxSpeed || 10), clockElapsed);
-            }
-            const am = computeAnimalMotion({
-              assetId: meta.assetId,
-              speed: speedNow,
-              clockSec: clockElapsed,
-              phaseSeed: hashPhaseSeed(meta.id),
-            });
-            rig.limbs.forEach((limb, idx) => {
-              limb.rotation.x = am.legAngles[idx % 4];
-            });
-            const animalBody = rig.bodyGroup.getObjectByName('animal_body');
-            if (animalBody) {
-              animalBody.position.y = (animalBody.userData.baseY ??= animalBody.position.y) + am.bodyBobY;
-              animalBody.rotation.set(am.bodyPitch, 0, am.bodyRoll);
-              animalBody.scale.y = am.breathScaleY;
-            }
-            const animalHead = rig.bodyGroup.getObjectByName('animal_head');
-            if (animalHead) {
-              animalHead.rotation.set(am.headPitch, am.headYaw, 0);
-            }
-            const animalTail = rig.bodyGroup.getObjectByName('animal_tail');
-            if (animalTail) {
-              animalTail.rotation.set(am.tailPitch, am.tailYaw, 0);
-            }
-            const earL = rig.bodyGroup.getObjectByName('animal_ear_l');
-            if (earL) earL.rotation.x = am.earFlickL;
-            const earR = rig.bodyGroup.getObjectByName('animal_ear_r');
-            if (earR) earR.rotation.x = am.earFlickR;
-          }
-          if (meta.assetId === 'oak_tree') {
-            const canopy = rig.bodyGroup.getObjectByName('tree_canopy');
-            if (canopy) {
-              const sw = computeTreeSway({
-                assetId: 'oak_tree',
-                clockSec: clockElapsed,
-                phaseSeed: hashPhaseSeed(meta.id),
-              });
-              canopy.rotation.set(sw.canopyPitch, sw.canopyYaw, sw.canopyRoll);
-            }
-          } else if (meta.assetId === 'pine_tree') {
-            const sw = computeTreeSway({
-              assetId: 'pine_tree',
-              clockSec: clockElapsed,
-              phaseSeed: hashPhaseSeed(meta.id),
-            });
-            for (let i = 0; i < 4; i++) {
-              const tier = rig.bodyGroup.getObjectByName(`tree_tier_${i}`);
-              if (tier) {
-                tier.rotation.set(sw.tierPitch[i], sw.canopyYaw * (0.5 + i * 0.25), sw.tierRoll[i]);
-              }
-            }
-          } else if (meta.assetId === 'street_lamp') {
-            const halo = rig.bodyGroup.getObjectByName('lamp_halo') as THREE.Mesh | undefined;
-            if (halo && rig.lampBulbMeshes.length > 0) {
-              const bulbMat = rig.lampBulbMeshes[0].material as THREE.MeshStandardMaterial;
-              const ls = computeLampHalo(bulbMat.emissiveIntensity, clockElapsed, hashPhaseSeed(meta.id));
-              (halo.material as THREE.MeshBasicMaterial).opacity = ls.haloOpacity;
-              halo.visible = ls.haloOpacity > 0.005;
-              halo.scale.set(ls.haloScale, 1, ls.haloScale);
-            }
-          } else if (meta.assetId === 'barrier') {
-            const bState = computeBarrierBeacon(clockElapsed, hashPhaseSeed(meta.id));
-            const bL = rig.bodyGroup.getObjectByName('barrier_beacon_l') as THREE.Mesh | undefined;
-            const bR = rig.bodyGroup.getObjectByName('barrier_beacon_r') as THREE.Mesh | undefined;
-            if (bL) (bL.material as THREE.MeshStandardMaterial).emissiveIntensity = bState.leftIntensity;
-            if (bR) (bR.material as THREE.MeshStandardMaterial).emissiveIntensity = bState.rightIntensity;
-          } else if (meta.assetId === 'crate' && meta.isExplosiveBarrel) {
-            const cap = rig.bodyGroup.getObjectByName('barrel_warn_cap') as THREE.Mesh | undefined;
-            if (cap) {
-              (cap.material as THREE.MeshStandardMaterial).emissiveIntensity = computeBarrelWarnPulse(
-                clockElapsed,
-                hashPhaseSeed(meta.id),
-              );
-            }
-          } else if (meta.assetId === 'ring_gate') {
-            const rg = computeRingGateMotion(clockElapsed, hashPhaseSeed(meta.id));
-            const spinner = rig.bodyGroup.getObjectByName('ring_spinner');
-            if (spinner) spinner.rotation.z = rg.spinZ;
-            for (let i = 0; i < 12; i++) {
-              const inten = rg.ledIntensities[i];
-              const lf = rig.bodyGroup.getObjectByName(`ring_led_${i}`) as THREE.Mesh | undefined;
-              const lb = rig.bodyGroup.getObjectByName(`ring_led_back_${i}`) as THREE.Mesh | undefined;
-              if (lf) (lf.material as THREE.MeshStandardMaterial).emissiveIntensity = inten;
-              if (lb) (lb.material as THREE.MeshStandardMaterial).emissiveIntensity = inten;
-            }
-          } else if (meta.assetId === 'birthday_cake') {
-            const seed = hashPhaseSeed(meta.id);
-            for (let i = 0; i < 5; i++) {
-              const fPivot = rig.bodyGroup.getObjectByName(`cake_flame_${i}`);
-              if (fPivot) {
-                const cf = computeCandleFlame(clockElapsed, i, seed);
-                fPivot.scale.set(1, cf.scaleY, 1);
-                fPivot.rotation.z = cf.tiltZ;
-                const mesh = fPivot.children[0] as THREE.Mesh | undefined;
-                if (mesh) (mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = cf.intensity;
-              }
-            }
-          }
-          if (isNaturalNightHeroAsset(meta)) {
-            const nat = getNaturalAnimEntry(rig, meta.id);
-            if (nat && nat.lastTick !== naturalFrameTick) {
-              const ds = dynMap.get(meta.id);
-              const speedNow = Math.abs(ds?.speed ?? 0);
-              const headingNow = rig.root.rotation.y;
-              const style = getNaturalGaitStyle(meta.assetId);
-              const pose = stepNaturalCharacterPose(nat.state, style, speedNow, dt, headingNow, false);
-              nat.lastTick = naturalFrameTick;
-              const b = nat.bones;
-              if (b.pelvis) {
-                b.pelvis.position.y = b.pelvisBaseY + pose.pelvisY;
-                b.pelvis.position.x = pose.pelvisX;
-                b.pelvis.rotation.set(pose.pelvisPitch, pose.pelvisYaw, pose.pelvisRoll);
-              }
-              if (b.spine) {
-                b.spine.rotation.set(pose.spinePitch, pose.spineYaw, pose.spineRoll);
-                b.spine.scale.y = pose.spineScaleY;
-              }
-              if (b.head) b.head.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
-              if (b.thighL) b.thighL.rotation.x = pose.thighLX;
-              if (b.thighR) b.thighR.rotation.x = pose.thighRX;
-              if (b.shinL) b.shinL.rotation.x = pose.shinLX;
-              if (b.shinR) b.shinR.rotation.x = pose.shinRX;
-              if (b.footL) b.footL.rotation.x = pose.footLX;
-              if (b.footR) b.footR.rotation.x = pose.footRX;
-              if (b.upperArmL) {
-                b.upperArmL.rotation.x = pose.upperArmLX;
-                b.upperArmL.rotation.z = pose.upperArmLZ;
-              }
-              if (b.upperArmR) {
-                b.upperArmR.rotation.x = pose.upperArmRX;
-                b.upperArmR.rotation.z = pose.upperArmRZ;
-              }
-              if (b.forearmL) b.forearmL.rotation.x = pose.forearmLX;
-              if (b.forearmR) b.forearmR.rotation.x = pose.forearmRX;
-              if (b.propSwing) {
-                // Counter-rotate hanging lantern so gravity always pulls straight down + damped inertia swing
-                b.propSwing.rotation.x = -(pose.upperArmRX + pose.forearmRX) + pose.propSwingX;
-                b.propSwing.rotation.z = pose.propSwingZ;
-              }
-              if (b.tail1) {
-                b.tail1.rotation.x = pose.tail1X;
-                b.tail1.rotation.z = pose.tail1Z;
-              }
-              if (b.tail2) {
-                b.tail2.rotation.x = pose.tail2X;
-                b.tail2.rotation.z = pose.tail2Z;
-              }
-              if (b.foxTail1) {
-                b.foxTail1.rotation.x = pose.foxTail1X;
-                b.foxTail1.rotation.y = pose.foxTail1Y;
-              }
-              if (b.foxTail2) {
-                b.foxTail2.rotation.x = pose.foxTail2X;
-                b.foxTail2.rotation.y = pose.foxTail2Y;
-              }
-              if (b.earL) {
-                b.earL.rotation.x = pose.earLX;
-                b.earL.rotation.z = pose.earLZ;
-              }
-              if (b.earR) {
-                b.earR.rotation.x = pose.earRX;
-                b.earR.rotation.z = pose.earRZ;
-              }
-            }
-          }
-        });
+        stepAmbientObjects(
+          { rigMap, dynMap, waterMesh, hashPhaseSeed, sampleWorldGround, getNaturalAnimEntry },
+          cur, objs, activeControlId, activeBiomeWaterBaseY, naturalFrameTick, dt, clockElapsed,
+        );
 
         const {
           triggerTreeTopple,
@@ -3587,67 +3247,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           debrisIdx = dState.debrisIdx;
         };
 
-        // Animate ocean waves, drifting cloud deck, and Primary/Secondary role halo rings
-        if (waterMesh.visible) {
-          waterMesh.position.y = activeBiomeWaterBaseY + Math.sin(clockElapsed * 1.45) * activeBiomeWaveAmp;
-        }
-        if (cloudDeckGroup.visible) {
-          for (const cluster of cloudDeckGroup.children) {
-            const bx = Number(cluster.userData.baseX ?? 0);
-            const spd = Number(cluster.userData.speed ?? 1);
-            cluster.position.x = bx + Math.sin(clockElapsed * 0.08 * spd) * 14;
-          }
-        }
-        if (nightSkyGroup.visible) {
-          starPoints.rotation.y = clockElapsed * 0.008;
-        }
-        if (auroraGroup.visible) {
-          auroraGroup.children.forEach((band, idx) => {
-            const baseY = Number(band.userData.baseY ?? 0);
-            band.position.y = baseY + Math.sin(clockElapsed * 0.45 + idx * 1.4) * 3.8;
-            band.position.x = Math.sin(clockElapsed * 0.22 + idx * 0.9) * 10;
-            const m = auroraMats[idx];
-            if (m) m.opacity = 0.2 + Math.sin(clockElapsed * 0.7 + idx * 1.8) * 0.08;
-          });
-        }
-        if (fireflyPoints.visible) {
-          const posAttr = fireflyGeo.getAttribute('position') as THREE.BufferAttribute;
-          const arr = posAttr.array as Float32Array;
-          for (let i = 0; i < fireflyCount; i++) {
-            const bx = fireflyBase[i * 3];
-            const by = fireflyBase[i * 3 + 1];
-            const fz = fireflyBase[i * 3 + 2];
-            arr[i * 3] = bx + Math.sin(clockElapsed * 0.42 + i * 0.7) * 1.8;
-            arr[i * 3 + 1] = by + Math.sin(clockElapsed * 0.85 + i * 1.3) * 0.75;
-            arr[i * 3 + 2] = fz + Math.cos(clockElapsed * 0.38 + i * 0.9) * 1.8;
-          }
-          posAttr.needsUpdate = true;
-        }
-        if (cur.mode === 'editor') {
-          const primaryObj = cur.objects.find((o) => o.isMainVehicle);
-          const secondaryObj = cur.objects.find((o) => o.isSecondaryVehicle);
-          if (primaryObj && rigMap.has(primaryObj.id)) {
-            const pe = rigMap.get(primaryObj.id)!;
-            const pr = Math.max(pe.meta.halfExtents.x, pe.meta.halfExtents.z) * pe.meta.scale * 1.28;
-            primaryRoleRing.visible = pe.rig.root.visible;
-            primaryRoleRing.scale.set(pr, pr, 1);
-            primaryRoleRing.position.set(pe.rig.root.position.x, pe.rig.root.position.y + 0.18, pe.rig.root.position.z);
-          } else {
-            primaryRoleRing.visible = false;
-          }
-          if (secondaryObj && rigMap.has(secondaryObj.id)) {
-            const se = rigMap.get(secondaryObj.id)!;
-            const sr = Math.max(se.meta.halfExtents.x, se.meta.halfExtents.z) * se.meta.scale * 1.28;
-            secondaryRoleRing.visible = se.rig.root.visible;
-            secondaryRoleRing.scale.set(sr, sr, 1);
-            secondaryRoleRing.position.set(se.rig.root.position.x, se.rig.root.position.y + 0.18, se.rig.root.position.z);
-          } else {
-            secondaryRoleRing.visible = false;
-          }
-        } else {
-          primaryRoleRing.visible = false;
-          secondaryRoleRing.visible = false;
-        }
+        stepAmbientSkyAndRoles(
+          {
+            waterMesh, cloudDeckGroup, nightSkyGroup, starPoints,
+            auroraGroup, auroraMats, fireflyPoints, fireflyGeo,
+            fireflyCount, fireflyBase, primaryRoleRing, secondaryRoleRing, rigMap,
+          },
+          cur.mode, cur.objects, activeBiomeWaterBaseY, activeBiomeWaveAmp, clockElapsed,
+        );
 
         // Autonomous All-Vehicle Traffic Loop — STRICTLY gated by active JSON ModeProfile!
         const autoTrafficEnabled =
@@ -7553,238 +7160,47 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             _frameBaseLook.copy(_lookTarget);
             _frameBaseLookReady = true;
           }
-        } else if (cur.mode === 'play' && activeEntry) {
-          sniperSightLine.visible = false;
-          // Camera tracking in Play mode
-          const isShortPlay = cur.recordAspect === '9:16' || isShortRecording();
-          const p = activeEntry.rig.root.position;
-          const ry = activeEntry.rig.root.rotation.y;
-          _fwd.set(-Math.sin(ry), 0, -Math.cos(ry));
-          _right.set(Math.cos(ry), 0, -Math.sin(ry));
-          const damp = 1 - Math.exp((isShortPlay ? -10.5 : -6.5) * dt);
-
-          const boothShot =
-            activeBoothCameraInfo && activeBoothCameraInfo.actorId === activeEntry.meta.id
-              ? activeBoothCameraInfo
-              : null;
-          if (boothShot && (cur.cameraMode === 'follow' || cur.cameraMode === 'cinematic')) {
-            controls.enabled = false;
-            const zoomDamp = boothShot.phase === 'showcase'
-              ? 1 - Math.exp(-6.5 * dt)
-              : 1 - Math.exp(-4.8 * dt);
-            if (boothShot.phase === 'washing') {
-              // Close 3/4 view framing the booth, overhead color sign, spinning rollers & spraying car cleanly
-              const bRy = boothShot.boothRotY;
-              const bFwdX = -Math.sin(bRy);
-              const bFwdZ = -Math.cos(bRy);
-              const bRightX = Math.cos(bRy);
-              const bRightZ = -Math.sin(bRy);
-              const sc = boothShot.boothScale || 1;
-              const tx = boothShot.boothPos.x - bFwdX * 14.0 * sc + bRightX * 5.2 * sc;
-              const tz = boothShot.boothPos.z - bFwdZ * 14.0 * sc + bRightZ * 5.2 * sc;
-              const ty = Math.max(
-                sampleWorldGround(cur.terrain, objs, tx, tz) + 2.2,
-                boothShot.boothPos.y + 5.2 * sc,
-              );
-              _camDesired.set(tx, ty, tz);
-              camera.position.lerp(_camDesired, zoomDamp);
-              _lookTarget.set(boothShot.boothPos.x, boothShot.boothPos.y + 2.6 * sc, boothShot.boothPos.z);
-            } else {
-              // Hero front-3/4 close-up ZOOM in open sunlight clearly past the booth exit while TTS speaks!
-              const sc = activeEntry.meta.scale || 1;
-              const heroDist = activeEntry.meta.interaction === 'aircraft' ? 10.5 : Math.max(7.2, activeEntry.meta.halfExtents.z * sc * 3.05);
-              const heroSide = activeEntry.meta.interaction === 'aircraft' ? 5.2 : Math.max(4.4, activeEntry.meta.halfExtents.x * sc * 2.8);
-              const tx = p.x + _fwd.x * heroDist + _right.x * heroSide;
-              const tz = p.z + _fwd.z * heroDist + _right.z * heroSide;
-              const ty = Math.max(
-                sampleWorldGround(cur.terrain, objs, tx, tz) + 1.3,
-                p.y + Math.max(2.3, activeEntry.meta.halfExtents.y * sc * 1.55),
-              );
-              _camDesired.set(tx, ty, tz);
-              camera.position.lerp(_camDesired, zoomDamp);
-              _lookTarget.set(p.x, p.y + Math.max(1.1, activeEntry.meta.halfExtents.y * sc * 0.72), p.z);
-            }
-            if (!smoothedLookReady) {
-              _smoothedLookTarget.copy(_lookTarget);
-              smoothedLookReady = true;
-            } else {
-              _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-7.2 * dt));
-            }
-            camera.lookAt(_smoothedLookTarget);
-            _frameAdZoomBlocked = true;
-          } else if (cur.cameraMode === 'follow') {
-            controls.enabled = false;
-            const dist = activeEntry.meta.interaction === 'aircraft' ? 14 : activeEntry.meta.interaction === 'character' ? 7 : 10.5;
-            const camH = activeEntry.meta.interaction === 'aircraft' ? 4.8 : activeEntry.meta.interaction === 'character' ? 3.2 : 4.2;
-            _camDesired.set(p.x - _fwd.x * dist, Math.max(sampleWorldGround(cur.terrain, objs, p.x - _fwd.x * dist, p.z - _fwd.z * dist) + 1.5, p.y + camH), p.z - _fwd.z * dist);
-            camera.position.lerp(_camDesired, damp);
-            const lookAhead = isShortPlay ? 0 : 2.5;
-            _lookTarget.set(p.x + _fwd.x * lookAhead, p.y + 1.6, p.z + _fwd.z * lookAhead);
-            if (!smoothedLookReady) {
-              _smoothedLookTarget.copy(_lookTarget);
-              smoothedLookReady = true;
-            } else {
-              _smoothedLookTarget.lerp(_lookTarget, 1 - Math.exp(-8.0 * dt));
-            }
-            camera.lookAt(_smoothedLookTarget);
-            _frameBaseLook.copy(_smoothedLookTarget);
-            _frameBaseLookReady = true;
-          } else if (cur.cameraMode === 'cinematic') {
-            controls.enabled = false;
-            const ang = clockElapsed * 0.28;
-            _camDesired.set(p.x + Math.cos(ang) * 16, p.y + 6.5, p.z + Math.sin(ang) * 16);
-            camera.position.lerp(_camDesired, damp * (isShortPlay ? 0.95 : 0.6));
-            _lookTarget.set(p.x, p.y + 1.5, p.z);
-            camera.lookAt(_lookTarget);
-            _frameBaseLook.copy(_lookTarget);
-            _frameBaseLookReady = true;
-          } else if (cur.cameraMode === 'top') {
-            controls.enabled = false;
-            _frameAdZoomBlocked = true;
-            const mapSz = Math.max(180, cur.terrain.size);
-            const topH = isShortPlay ? Math.max(85, mapSz * 0.4) : Math.max(125, mapSz * 0.72);
-            const tx = isShortPlay ? p.x : p.x * 0.12;
-            const tz = isShortPlay ? p.z : p.z * 0.12;
-            _camDesired.set(tx, Math.max(topH, p.y + 42), tz + (isShortPlay ? 14 : mapSz * 0.08));
-            camera.position.lerp(_camDesired, damp);
-            camera.lookAt(tx, isShortPlay ? p.y : 0, tz);
-            if (scene.fog instanceof THREE.Fog) {
-              scene.fog.near = Math.max(cur.visual.fogDistance * 0.42, mapSz * 1.15);
-              scene.fog.far = Math.max(cur.visual.fogDistance, mapSz * 2.8);
-              topFogBoosted = true;
-            }
-          } else if (cur.cameraMode === 'cockpit') {
-            controls.enabled = false;
-            _frameAdZoomBlocked = true;
-            // Hide active player's solid body mesh so NO cab/roof/windshield wall can ever fill the screen!
-            if (cockpitHiddenId !== activeEntry.meta.id) {
-              restoreCockpitHidden();
-              cockpitHiddenId = activeEntry.meta.id;
-            }
-            activeEntry.rig.root.visible = false;
-            const sc = activeEntry.meta.scale || 1;
-            const isChar = activeEntry.meta.interaction === 'character';
-            const fwdOff = isChar ? 0.3 : activeEntry.meta.halfExtents.z * sc * 0.85;
-            const rawEyeY = isChar ? 1.65 * sc : Math.max(1.85, activeEntry.meta.halfExtents.y * sc * 1.48);
-            const camX = p.x + _fwd.x * fwdOff;
-            const camZ = p.z + _fwd.z * fwdOff;
-            const gUnder = sampleWorldGround(cur.terrain, objs, camX, camZ);
-            const camY = Math.max(gUnder + 1.35, p.y + rawEyeY);
-            const gAhead = sampleWorldGround(cur.terrain, objs, camX + _fwd.x * 16, camZ + _fwd.z * 16);
-            camera.position.set(camX, camY, camZ);
-            _lookTarget.set(camX + _fwd.x * 24, Math.max(gAhead + 1.1, camY - 0.35), camZ + _fwd.z * 24);
-            camera.lookAt(_lookTarget);
-          } else {
-            restoreCockpitHidden();
-            controls.enabled = true;
-            controls.target.lerp(_lookTarget.set(p.x, p.y + 1.4, p.z), damp * (isShortPlay ? 0.95 : 0.5));
-            controls.update();
-            _frameBaseLook.copy(controls.target);
-            _frameBaseLookReady = true;
-            if (adZoomOrbitDragging) _frameAdZoomBlocked = true;
-          }
-          if (cur.cameraMode !== 'cockpit') {
-            restoreCockpitHidden();
-          }
-          if (cur.cameraMode !== 'top' && topFogBoosted) {
-            if (scene.fog instanceof THREE.Fog) {
-              scene.fog.near = Math.max(25, cur.visual.fogDistance * 0.42);
-              scene.fog.far = cur.visual.fogDistance;
-            }
-            topFogBoosted = false;
-          }
         } else {
-          sniperSightLine.visible = false;
-          restoreCockpitHidden();
-          if (topFogBoosted) {
-            if (scene.fog instanceof THREE.Fog) {
-              scene.fog.near = Math.max(25, cur.visual.fogDistance * 0.42);
-              scene.fog.far = cur.visual.fogDistance;
-            }
-            topFogBoosted = false;
-          }
-          // Editor mode camera orbit
-          controls.enabled = !pointerCtrl.isDraggingObject() && !pointerCtrl.isBrushingTerrain();
-          if (controls.enabled) controls.update();
+          const pcState = {
+            smoothedLookReady,
+            topFogBoosted,
+            cockpitHiddenId,
+            frameAdZoomBlocked: _frameAdZoomBlocked,
+            frameBaseLookReady: _frameBaseLookReady,
+          };
+          stepPlayOrEditorCamera(
+            {
+              scene, camera, controls, sniperSightLine,
+              fwdVec: _fwd, rightVec: _right, camDesired: _camDesired,
+              lookTarget: _lookTarget, smoothedLookTarget: _smoothedLookTarget,
+              frameBaseLook: _frameBaseLook, restoreCockpitHidden,
+              sampleWorldGround, isShortRecording,
+            },
+            pcState, cur, objs, activeEntry, activeBoothCameraInfo,
+            adZoomOrbitDragging, pointerCtrl.isDraggingObject() || pointerCtrl.isBrushingTerrain(),
+            dt, clockElapsed,
+          );
+          smoothedLookReady = pcState.smoothedLookReady;
+          topFogBoosted = pcState.topFogBoosted;
+          cockpitHiddenId = pcState.cockpitHiddenId;
+          _frameAdZoomBlocked = pcState.frameAdZoomBlocked;
+          _frameBaseLookReady = pcState.frameBaseLookReady;
         }
 
-        // Occasional smooth sponsor billboard zoom for battle, track, and free modes (manual & auto)
-        {
-          const adZoomSurface =
-            cur.adSurfaceMode ??
-            (battleActiveNow
-              ? 'battle'
-              : cur.activeStudioSubMode === 'battle'
-                ? 'battle'
-                : cur.activeStudioSubMode === 'track'
-                  ? 'track'
-                  : cur.activeStudioSubMode === 'manual'
-                    ? 'free'
-                    : undefined);
-          const adZoomEligible =
-            cur.mode === 'play' &&
-            Boolean(cur.adBillboardsConfig?.enabled) &&
-            adBillboardEntries.size > 0 &&
-            isAdZoomSurfaceModeEligible(adZoomSurface);
-          const adZoomFocusEntry = battleActiveNow && battleHeroEntry ? battleHeroEntry : activeEntry;
-          const adZoomFocusPos = adZoomFocusEntry
-            ? {
-                x: adZoomFocusEntry.rig.root.position.x,
-                y: adZoomFocusEntry.rig.root.position.y,
-                z: adZoomFocusEntry.rig.root.position.z,
-              }
-            : null;
-          const adZoomCandidates: AdZoomCandidate[] = [];
-          if (adZoomEligible) {
-            adBillboardEntries.forEach((entry, instanceId) => {
-              adZoomCandidates.push({
-                instanceId,
-                x: entry.rig.group.position.x,
-                y: entry.rig.group.position.y,
-                z: entry.rig.group.position.z,
-                rotationY: entry.rig.group.rotation.y,
-                boardCenterY: entry.rig.collider.boardCenterY,
-                boardW: entry.rig.collider.boardW,
-                boardH: entry.rig.collider.boardH,
-                visible: entry.rig.group.visible,
-                smashed: entry.smash !== null,
-                doubleSided: Boolean(cur.adBillboardsConfig?.doubleSided),
-                placementKind: entry.placement.placementKind,
-              });
-            });
-          }
-          adZoomState = stepAdZoomDirector(adZoomState, {
-            nowSec: clockElapsed,
-            eligible: adZoomEligible,
-            blocked: _frameAdZoomBlocked || !_frameBaseLookReady,
-            candidates: adZoomCandidates,
-            focusPos: adZoomFocusPos,
-            seed: clockElapsed * 1.73 + adBillboardEntries.size * 3.1,
-          });
-          if (adZoomState.phase === 'zooming' && adZoomState.blend > 0.001 && adZoomFocusPos) {
-            const targetCand = adZoomCandidates.find((c) => c.instanceId === adZoomState.targetInstanceId);
-            if (targetCand) {
-              const isShortZoom = Boolean(cur.recordAspect === '9:16' || isShortRecording());
-              const zoomPose = computeAdBillboardZoomCamera(targetCand, adZoomFocusPos, camera.fov, isShortZoom);
-              const groundFloor =
-                sampleWorldGround(cur.terrain, objs, zoomPose.camPos.x, zoomPose.camPos.z) + 1.8;
-              _adZoomCamPos.set(zoomPose.camPos.x, Math.max(groundFloor, zoomPose.camPos.y), zoomPose.camPos.z);
-              _adZoomLookAt.set(zoomPose.lookAt.x, zoomPose.lookAt.y, zoomPose.lookAt.z);
-
-              adZoomSavedPos.copy(camera.position);
-              adZoomSavedLook.copy(_frameBaseLook);
-              adZoomSavedFov = camera.fov;
-              adZoomApplied = true;
-
-              const b = adZoomState.blend;
-              camera.position.lerp(_adZoomCamPos, b);
-              _adZoomBlendedLook.copy(_frameBaseLook).lerp(_adZoomLookAt, b);
-              camera.fov = THREE.MathUtils.lerp(adZoomSavedFov, zoomPose.targetFov, b);
-              camera.updateProjectionMatrix();
-              camera.lookAt(_adZoomBlendedLook);
-            }
-          }
-        }
+        const azState = { adZoomState, adZoomSavedFov, adZoomApplied };
+        stepAdZoomPass(
+          {
+            camera, adBillboardEntries, frameBaseLook: _frameBaseLook,
+            adZoomCamPos: _adZoomCamPos, adZoomLookAt: _adZoomLookAt,
+            adZoomSavedPos, adZoomSavedLook, adZoomBlendedLook: _adZoomBlendedLook,
+            sampleWorldGround, isShortRecording,
+          },
+          azState, cur, objs, battleActiveNow, battleHeroEntry, activeEntry,
+          _frameAdZoomBlocked, _frameBaseLookReady, clockElapsed,
+        );
+        adZoomState = azState.adZoomState;
+        adZoomSavedFov = azState.adZoomSavedFov;
+        adZoomApplied = azState.adZoomApplied;
 
         stepSmashedPropsAndTrees(
           {
@@ -7809,955 +7225,72 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           activeAdVideoFormat, proofStore, _proofCorner, adProofState, clockElapsed,
         );
 
-        // Update Physics Playground objects (Wobble Bridge, Swing Gate, Trampoline, Foam Car Wash, Domino Chain)
-        actorAirHopMap.forEach((hop, aid) => {
-          const entry = rigMap.get(aid);
-          if (!entry || entry.meta.interaction === 'aircraft') {
-            actorAirHopMap.delete(aid);
-            return;
-          }
-          const px = entry.rig.root.position.x;
-          const pz = entry.rig.root.position.z;
-          const rawGy = sampleWorldGround(cur.terrain, objs, px, pz);
-          const isBoatOnWater =
-            entry.meta.assetId === 'kapal_laut' &&
-            waterMesh.visible &&
-            rawGy < activeBiomeWaterBaseY;
-          const baseGy = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : rawGy;
-          const res = stepActorAirHop(hop, dt);
-          if (res.bounceSquash !== null) {
-            squashMap.set(aid, res.bounceSquash);
-          }
-          if (res.landed || !res.nextHop) {
-            actorAirHopMap.delete(aid);
-            entry.rig.root.position.y = baseGy;
-            entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
-            entry.shadowDisc.scale.setScalar(entry.meta.scale);
-            const ds = dynMap.get(aid);
-            if (ds) ds.position.y = baseGy;
-            return;
-          }
-          actorAirHopMap.set(aid, res.nextHop);
-          entry.rig.root.position.y = baseGy + res.yOff;
-          entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
-          entry.shadowDisc.scale.setScalar(
-            entry.meta.scale * (res.yOff > 0.2 ? Math.max(0.42, 1 - res.yOff * 0.06) : 1),
-          );
-          const ds = dynMap.get(aid);
-          if (ds) ds.position.y = baseGy + res.yOff;
-        });
+        const pgState = { lastWashAmbientAt, lastPaintAmbientAt };
+        stepPlaygroundPhysics(
+          {
+            rigMap, dynMap, actorAirHopMap, squashMap, wobbleBridgeMap, swingGateMap,
+            trampolineBounceMap, dominoFallMap, activeWashBayIds, activePaintTunnelIds,
+            waterMesh, camera, realisticVfx, sampleWorldGround, spawnBurst, triggerDominoHit,
+          },
+          pgState, cur.terrain, objs, activeBiomeWaterBaseY, dt, clockElapsed,
+        );
+        lastWashAmbientAt = pgState.lastWashAmbientAt;
+        lastPaintAmbientAt = pgState.lastPaintAmbientAt;
 
-        wobbleBridgeMap.forEach((info, wid) => {
-          const entry = rigMap.get(wid);
-          const deck = entry?.rig.bodyGroup.getObjectByName('wobble_deck');
-          if (!entry || !deck) {
-            wobbleBridgeMap.delete(wid);
-            return;
-          }
-          const st = computeWobbleBridgeState(clockElapsed - info.hitAt, info.intensity);
-          deck.rotation.set(st.pitchRad, 0, st.rollRad);
-          deck.position.y = st.dipY;
-          if (!st.active) wobbleBridgeMap.delete(wid);
-        });
+        const vdState = { fireFlameTickAt, fireCrackleAt, shockwaveTimer };
+        stepVehicleDamageAndPools(
+          {
+            rigMap, dynMap, knockbackMap, fireStateMap, damageMap, actorAirHopMap,
+            waterMesh, fireLights, shockwaveMesh, shockwaveMat,
+            scorchPool, skidPool, debrisPool, realisticVfx, weaponFx,
+            sampleWorldGround,
+            onPlayFireCrackle: () => cur.audioEngine.playFireCrackle(),
+          },
+          vdState, cur.terrain, objs, activeBiomeWaterBaseY, boundsHalf, dt, clockElapsed,
+        );
+        fireFlameTickAt = vdState.fireFlameTickAt;
+        fireCrackleAt = vdState.fireCrackleAt;
+        shockwaveTimer = vdState.shockwaveTimer;
 
-        swingGateMap.forEach((info, gid) => {
-          const entry = rigMap.get(gid);
-          const leftDoor = entry?.rig.bodyGroup.getObjectByName('swing_door_left');
-          const rightDoor = entry?.rig.bodyGroup.getObjectByName('swing_door_right');
-          if (!entry || !leftDoor || !rightDoor) {
-            swingGateMap.delete(gid);
-            return;
-          }
-          const next = stepSwingGateSpring(info.angle, info.vel, dt);
-          info.angle = next.angle;
-          info.vel = next.angularVel;
-          leftDoor.rotation.y = next.angle;
-          rightDoor.rotation.y = -next.angle;
-          if (next.settled && clockElapsed >= info.cooldownUntil) {
-            swingGateMap.delete(gid);
-          }
-        });
+        const projState = {
+          scorchIdx, battleLastKoAt, battleLastHitMarkerAt, slowMoState, cameraShake, heroEvo,
+        };
+        stepProjectiles(
+          {
+            rigMap, dynMap, battleAgentMap, battleStats, detonatedBarrelIds, brokenSet,
+            coverStateMap, fireStateMap, ballVelMap, knockbackMap, smashFlyMap,
+            borderTrunks, getBorderTrees: () => perimeterTrees.getBorderTrees(),
+            worldBillboardSmash, neonPlanks, adBillboardEntries, countingTowerGroup,
+            birthdayGroup, studioPropSmash, scorchPool, camera, realisticVfx, weaponFx,
+            sampleWorldGround, spawnBurst, applyVehicleFireDamage, triggerTreeTopple,
+            triggerBorderTreeTopple, triggerWorldBillboardSmash, triggerAdBillboardSmash,
+            triggerStudioPropSmash, triggerSmashLaunch, applyTerrainCraterAt, blastWorldProps,
+          },
+          projState, cur, objs, primaryVehicleId, battleHeroId, battleActiveNow, battleCfg, dt, clockElapsed,
+        );
+        scorchIdx = projState.scorchIdx;
+        battleLastKoAt = projState.battleLastKoAt;
+        battleLastHitMarkerAt = projState.battleLastHitMarkerAt;
+        slowMoState = projState.slowMoState;
+        cameraShake = projState.cameraShake;
+        heroEvo = projState.heroEvo;
 
-        trampolineBounceMap.forEach((hitAt, tid) => {
-          const entry = rigMap.get(tid);
-          const pad = entry?.rig.bodyGroup.getObjectByName('trampoline_pad');
-          if (!entry || !pad) {
-            trampolineBounceMap.delete(tid);
-            return;
-          }
-          const b = computeTrampolineBounce(clockElapsed - hitAt);
-          pad.scale.set(b.scaleX, b.scaleY, b.scaleZ);
-          if (!b.active) trampolineBounceMap.delete(tid);
-        });
+        const emRes = stepEmergencyVehicles(
+          {
+            rigMap, dynMap, damageMap, fireStateMap, realisticVfx,
+            manualWaterJetOrigin, manualWaterJetTarget,
+          },
+          cur, activeModeProfile, activeControlId, lastCrashSpot,
+          manualWaterJetUntil, waterSprayTickAt, dt, clockElapsed,
+        );
+        let anyWaterJetActive = emRes.anyWaterJetActive;
+        waterSprayTickAt = emRes.waterSprayTickAt;
 
-        // Continuous live animation on Foam Car Wash: spinning brushes + cascading soap curtain + high-pressure spray fans + soapy floor foam
-        const shouldEmitAmbientWashMist = clockElapsed - lastWashAmbientAt > 0.36;
-        let emittedAmbientWash = false;
-        rigMap.forEach((entry, wid) => {
-          if (entry.meta.assetId !== 'foam_car_wash') return;
-          const isWashing = activeWashBayIds.has(wid);
-          const spinSide = isWashing ? 11.5 : 2.6;
-          const spinTop = isWashing ? 9.5 : 2.2;
-          const bl = entry.rig.bodyGroup.getObjectByName('wash_brush_l');
-          const br = entry.rig.bodyGroup.getObjectByName('wash_brush_r');
-          const bt = entry.rig.bodyGroup.getObjectByName('wash_brush_top');
-          if (bl) bl.rotation.y += spinSide * dt;
-          if (br) br.rotation.y -= spinSide * dt;
-          if (bt) bt.rotation.x += spinTop * dt;
-
-          // Scroll cascading white-cyan soap foam curtain downward
-          const foamCurtain = entry.rig.bodyGroup.getObjectByName('wash_foam_curtain') as THREE.Mesh | undefined;
-          if (foamCurtain) {
-            const fm = foamCurtain.material as THREE.MeshBasicMaterial;
-            if (fm.map) {
-              fm.map.offset.y += (isWashing ? 1.85 : 0.72) * dt;
-              fm.opacity = isWashing ? 0.94 : 0.74;
-            }
-          }
-
-          // Scroll high-pressure water spray fans outward from all brass nozzles
-          const sprayGroup = entry.rig.bodyGroup.getObjectByName('wash_spray_group');
-          if (sprayGroup) {
-            sprayGroup.scale.setScalar(isWashing ? 1.08 + Math.sin(clockElapsed * 18) * 0.03 : 0.96 + Math.sin(clockElapsed * 8) * 0.02);
-            const firstMesh = sprayGroup.children[0]?.children[0] as THREE.Mesh | undefined;
-            if (firstMesh) {
-              const sm = firstMesh.material as THREE.MeshBasicMaterial;
-              if (sm.map) {
-                sm.map.offset.y += (isWashing ? 5.2 : 2.6) * dt;
-              }
-              sm.opacity = isWashing ? 0.92 : 0.64;
-            }
-          }
-
-          // Swirl white soap foam across wet drain grate floor
-          const floorFoam = entry.rig.bodyGroup.getObjectByName('wash_floor_foam') as THREE.Mesh | undefined;
-          if (floorFoam) {
-            const ffm = floorFoam.material as THREE.MeshBasicMaterial;
-            if (ffm.map) {
-              ffm.map.offset.x += 0.14 * dt;
-              ffm.map.offset.y += (isWashing ? 0.42 : 0.16) * dt;
-              ffm.opacity = isWashing ? 0.9 : 0.68;
-            }
-          }
-
-          // Ambient soft mist & drifting soap puffs visible inside the bay when camera is near
-          if (shouldEmitAmbientWashMist && camera.position.distanceTo(entry.rig.root.position) < 95) {
-            emittedAmbientWash = true;
-            const bp = entry.rig.root.position;
-            const sc = entry.meta.scale;
-            realisticVfx.emitMist(
-              new THREE.Vector3(bp.x + (Math.random() - 0.5) * 4.2 * sc, bp.y + 1.4 * sc, bp.z - 1.4 * sc),
-              '#e0f2fe',
-              2,
-              0.95 * sc,
-            );
-            realisticVfx.emitSmoke(
-              new THREE.Vector3(bp.x + (Math.random() - 0.5) * 3.8 * sc, bp.y + 2.4 * sc, bp.z + 1.8 * sc),
-              '#f8fafc',
-              1,
-              0.85 * sc,
-              0.42,
-            );
-          }
-        });
-        if (emittedAmbientWash) lastWashAmbientAt = clockElapsed;
-
-        // Continuous live animation on Paint Wash Booths (spinning rollers + scrolling paint curtain + pulsing nozzles)
-        const shouldEmitPaintAmbient = clockElapsed - lastPaintAmbientAt > 0.34;
-        let emittedPaintAmbient = false;
-        rigMap.forEach((entry, tid) => {
-          if (entry.meta.assetId !== 'color_tunnel') return;
-          const spec = parsePaintTunnelSpec(entry.meta.decalText);
-          if (!spec) return;
-          const isSpraying = activePaintTunnelIds.has(tid);
-          const spinSpeed = isSpraying ? 7.8 : 1.5;
-          const brushL = entry.rig.bodyGroup.getObjectByName('paint_brush_l');
-          if (brushL) brushL.rotation.y += spinSpeed * dt;
-          const brushR = entry.rig.bodyGroup.getObjectByName('paint_brush_r');
-          if (brushR) brushR.rotation.y -= spinSpeed * dt;
-          const brushTop = entry.rig.bodyGroup.getObjectByName('paint_brush_top');
-          if (brushTop) brushTop.rotation.x += spinSpeed * dt;
-          const curtain = entry.rig.bodyGroup.getObjectByName('paint_curtain') as THREE.Mesh | undefined;
-          if (curtain) {
-            const cm = curtain.material as THREE.MeshBasicMaterial;
-            if (cm.map) {
-              cm.map.offset.y += (isSpraying ? 2.5 : 0.65) * dt;
-              cm.opacity = isSpraying ? 0.72 : 0.50;
-            }
-          }
-          const sprayGroup = entry.rig.bodyGroup.getObjectByName('paint_spray_group');
-          if (sprayGroup) {
-            const pulse = isSpraying
-              ? 1.14 + Math.sin(clockElapsed * 20) * 0.07
-              : 0.94 + Math.sin(clockElapsed * 7) * 0.03;
-            sprayGroup.scale.setScalar(pulse);
-          }
-          if (shouldEmitPaintAmbient && camera.position.distanceTo(entry.rig.root.position) < 110) {
-            emittedPaintAmbient = true;
-            const bp = entry.rig.root.position;
-            const sc = entry.meta.scale;
-            realisticVfx.emitMist(
-              new THREE.Vector3(bp.x + (Math.random() - 0.5) * 4.5 * sc, bp.y + 1.8 * sc, bp.z + (Math.random() - 0.5) * 2.4 * sc),
-              spec.hex,
-              isSpraying ? 3 : 1,
-              (isSpraying ? 1.08 : 0.72) * sc,
-            );
-          }
-        });
-        if (emittedPaintAmbient) lastPaintAmbientAt = clockElapsed;
-
-        // Domino chain-reaction tipping + auto-reset upright after 8.5s for endless play
-        dominoFallMap.forEach((info, did) => {
-          const entry = rigMap.get(did);
-          if (!entry) {
-            dominoFallMap.delete(did);
-            return;
-          }
-          const elapsed = clockElapsed - info.hitAt;
-          if (elapsed > 8.5) {
-            entry.rig.bodyGroup.rotation.set(0, 0, 0);
-            dominoFallMap.delete(did);
-            spawnBurst(entry.rig.root.position, entry.meta.color, 4);
-            return;
-          }
-          const st = computeDominoFallAngle(elapsed, info.dir);
-          // Tip forward around local X (-dir tips -Z end down to floor)
-          entry.rig.bodyGroup.rotation.x = -st.tiltRad;
-          if (st.shouldTriggerNext && !info.nextTriggered) {
-            info.nextTriggered = true;
-            const candidates: { id: string; x: number; z: number; fallen: boolean }[] = [];
-            rigMap.forEach((cand, cid) => {
-              if (cand.meta.assetId === 'domino_block') {
-                candidates.push({
-                  id: cid,
-                  x: cand.rig.root.position.x,
-                  z: cand.rig.root.position.z,
-                  fallen: dominoFallMap.has(cid),
-                });
-              }
-            });
-            const nextId = findNextChainDomino(
-              {
-                id: did,
-                x: entry.rig.root.position.x,
-                z: entry.rig.root.position.z,
-                rotY: entry.meta.rotationY,
-              },
-              candidates,
-              info.dir,
-            );
-            if (nextId) {
-              const nextEntry = rigMap.get(nextId);
-              if (nextEntry) {
-                triggerDominoHit(nextEntry, info.dir, info.chainStep + 1);
-              }
-            }
-          }
-        });
-
-        // Update bumped people & animals cartoon flip + safe pop-back-up recovery
-        knockbackMap.forEach((kb, kid) => {
-          const entry = rigMap.get(kid);
-          if (!entry) return;
-          if (clockElapsed >= kb.recoverAt) {
-            entry.rig.bodyGroup.rotation.set(0, 0, 0);
-            const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-            entry.rig.root.position.y = gy;
-            if (clockElapsed >= kb.cooldownUntil) {
-              knockbackMap.delete(kid);
-            }
-            return;
-          }
-          entry.rig.root.position.x = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.x + kb.vx * dt));
-          entry.rig.root.position.z = Math.max(-boundsHalf + 2, Math.min(boundsHalf - 2, entry.rig.root.position.z + kb.vz * dt));
-          kb.vy -= 24 * dt;
-          kb.yOff += kb.vy * dt;
-          if (kb.yOff < 0) {
-            kb.yOff = 0;
-            kb.vy = Math.abs(kb.vy) > 2 ? -kb.vy * 0.42 : 0;
-            kb.vx *= 0.65;
-            kb.vz *= 0.65;
-            kb.spinX *= 0.55;
-            kb.spinZ *= 0.55;
-          }
-          const gy = sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-          entry.rig.root.position.y = gy + kb.yOff;
-          entry.rig.bodyGroup.rotation.x += kb.spinX * dt;
-          entry.rig.bodyGroup.rotation.z += kb.spinZ * dt;
-          entry.shadowDisc.position.set(entry.rig.root.position.x, gy + 0.04, entry.rig.root.position.z);
-        });
-
-        // Apply visible vehicle dent deformation, burning flames, smoke plumes, shockwave & auto-respawn
-        let activeFireLightCount = 0;
-        const shouldEmitFlames = clockElapsed - fireFlameTickAt > 0.055;
-        if (shouldEmitFlames) fireFlameTickAt = clockElapsed;
-
-        fireStateMap.forEach((fs, vid) => {
-          const entry = rigMap.get(vid);
-          if (!entry) return;
-          if (isFireRespawnReady(fs, clockElapsed)) {
-            fireStateMap.delete(vid);
-            damageMap.delete(vid);
-            actorAirHopMap.delete(vid);
-            const px = entry.rig.root.position.x;
-            const pz = entry.rig.root.position.z;
-            const rawGy = sampleWorldGround(cur.terrain, objs, px, pz);
-            const isBoatOnWater =
-              entry.meta.assetId === 'kapal_laut' &&
-              waterMesh.visible &&
-              rawGy < activeBiomeWaterBaseY;
-            if (entry.meta.interaction !== 'aircraft' || entry.meta.isParked) {
-              const targetY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : rawGy;
-              entry.rig.root.position.y = targetY;
-              entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
-              entry.shadowDisc.scale.setScalar(entry.meta.scale);
-              const ds = dynMap.get(vid);
-              if (ds) ds.position.y = targetY;
-            }
-            entry.rig.bodyGroup.scale.set(1, 1, 1);
-            entry.rig.bodyGroup.rotation.set(0, 0, 0);
-            updateRigColor(entry.rig, entry.meta.color);
-            realisticVfx.emitMist(entry.rig.root.position, '#bae6fd', 6, 1.15);
-            return;
-          }
-          if ((fs.stage === 'burning' || fs.stage === 'exploded') && activeFireLightCount < fireLights.length) {
-            const fl = fireLights[activeFireLightCount++];
-            fl.position.set(
-              entry.rig.root.position.x,
-              entry.rig.root.position.y + 2.0,
-              entry.rig.root.position.z,
-            );
-            fl.intensity = 3.2 + Math.sin(clockElapsed * 20 + vid.length) * 1.1;
-          }
-          if (shouldEmitFlames) {
-            const p = entry.rig.root.position;
-            if (fs.stage === 'burning' || fs.stage === 'exploded') {
-              realisticVfx.emitFlame(
-                new THREE.Vector3(p.x, p.y + 0.95, p.z),
-                fs.stage === 'exploded' ? 1.35 : 1.0,
-                fs.stage === 'exploded' ? 1.35 : 0.95,
-              );
-              if (Math.random() < 0.65) {
-                realisticVfx.emitSmoke(
-                  new THREE.Vector3(p.x, p.y + 1.85, p.z),
-                  fs.stage === 'exploded' ? '#1c2026' : '#2f343c',
-                  1,
-                  fs.stage === 'exploded' ? 1.45 : 1.15,
-                  fs.stage === 'exploded' ? 0.72 : 0.58,
-                );
-              }
-              if (Math.random() < 0.35) {
-                realisticVfx.emitSparks(new THREE.Vector3(p.x, p.y + 1.2, p.z), 2, 0.75);
-              }
-              if (clockElapsed - fireCrackleAt > 0.6) {
-                fireCrackleAt = clockElapsed;
-                cur.audioEngine.playFireCrackle();
-              }
-            }
-          }
-        });
-        for (let i = activeFireLightCount; i < fireLights.length; i++) {
-          fireLights[i].intensity = 0;
-        }
-        if (shockwaveTimer > 0) {
-          shockwaveTimer = Math.max(0, shockwaveTimer - dt);
-          const progress = 1 - shockwaveTimer / 0.72;
-          shockwaveMesh.scale.setScalar(1 + progress * 9.5);
-          shockwaveMat.opacity = Math.max(0, (1 - progress) * 0.62);
-          if (shockwaveTimer <= 0) shockwaveMesh.visible = false;
-        }
-
-        // Update pooled scorch decals, skidmarks, flying crash debris & volumetric VFX particles
-        for (const sc of scorchPool) {
-          if (sc.life <= 0) continue;
-          sc.life = Math.max(0, sc.life - dt);
-          sc.mat.opacity = Math.min(0.72, sc.life * 0.08);
-          if (sc.life <= 0) sc.mesh.visible = false;
-        }
-        for (const sk of skidPool) {
-          if (sk.life <= 0) continue;
-          sk.life = Math.max(0, sk.life - dt);
-          sk.mat.opacity = Math.min(0.55, sk.life * 0.07);
-          if (sk.life <= 0) sk.mesh.visible = false;
-        }
-        for (const d of debrisPool) {
-          if (d.life <= 0) continue;
-          d.life = Math.max(0, d.life - dt);
-          d.vel.y -= 24 * dt;
-          d.mesh.position.addScaledVector(d.vel, dt);
-          d.mesh.rotation.x += d.spin.x * dt;
-          d.mesh.rotation.y += d.spin.y * dt;
-          d.mesh.rotation.z += d.spin.z * dt;
-          const gy = sampleWorldGround(cur.terrain, objs, d.mesh.position.x, d.mesh.position.z);
-          if (d.mesh.position.y < gy + 0.14) {
-            d.mesh.position.y = gy + 0.14;
-            d.vel.y = Math.abs(d.vel.y) * 0.35;
-            d.vel.x *= 0.72;
-            d.vel.z *= 0.72;
-            d.spin.multiplyScalar(0.65);
-          }
-          if (d.life <= 0) d.mesh.visible = false;
-        }
-        realisticVfx.update(dt);
-        weaponFx.updateProjectiles(dt, clockElapsed);
-        weaponFx.updateLaserAndWaves(dt);
-
-        // Step active weapon projectiles (ballistic arc, homing lock, live fire/ember/smoke trails for ALL weapons!)
-        for (const p of weaponFx.projectiles) {
-          if (!p.active) continue;
-          p.age += dt;
-          if (p.age >= p.maxAge) {
-            p.active = false;
-            p.mesh.visible = false;
-            continue;
-          }
-          const homingTargetPos = p.homingId ? rigMap.get(p.homingId)?.rig.root.position ?? null : null;
-          const next = stepProjectileMotion(
-            p.mesh.position,
-            p.vel,
-            p.spec.gravity,
-            dt,
-            homingTargetPos ? { x: homingTargetPos.x, y: homingTargetPos.y, z: homingTargetPos.z } : null,
-            6.2,
-          );
-          p.mesh.position.set(next.pos.x, next.pos.y, next.pos.z);
-          p.vel.set(next.vel.x, next.vel.y, next.vel.z);
-          p.mesh.lookAt(next.pos.x + next.vel.x, next.pos.y + next.vel.y, next.pos.z + next.vel.z);
-
-          // Universal live flame + ember + smoke trail driven by every weapon's fire profile
-          const pProf = getWeaponFireProfile(p.spec.weaponId);
-          if (Math.random() < pProf.trailFlameChance) {
-            realisticVfx.emitFlame(p.mesh.position, pProf.trailFlameIntensity, pProf.isFireball ? 0.62 : 0.3, pProf.flameColor);
-          }
-          if (Math.random() < pProf.trailSmokeChance) {
-            realisticVfx.emitSmoke(
-              p.mesh.position,
-              pProf.smokeColor,
-              p.spec.weaponId === 'bazoka_blok' ? 2 : 1,
-              pProf.isFireball ? 0.72 : 0.52,
-              0.46,
-            );
-          }
-          if (Math.random() < pProf.trailEmberChance) {
-            realisticVfx.emitSparks(p.mesh.position, pProf.isFireball ? 3 : 2, 0.55, pProf.emberColor);
-          }
-
-          // Check ground hit or object hit
-          const gy = sampleWorldGround(cur.terrain, objs, next.pos.x, next.pos.z);
-          let hitObjId: string | null = null;
-          rigMap.forEach((o, oid) => {
-            if (hitObjId || oid === p.ownerId || brokenSet.has(oid) || smashFlyMap.has(oid)) return;
-            if (!isWeaponHittable(o.meta)) return;
-            const dx = o.rig.root.position.x - next.pos.x;
-            const dy = o.rig.root.position.y + Math.max(1.0, o.meta.halfExtents.y * o.meta.scale) - next.pos.y;
-            const dz = o.rig.root.position.z - next.pos.z;
-            const rad =
-              o.meta.assetId === 'street_lamp'
-                ? 1.5
-                : o.meta.interaction === 'destructible' || o.meta.interaction === 'dynamic'
-                  ? Math.max(2.2, Math.max(o.meta.halfExtents.x, o.meta.halfExtents.z) * o.meta.scale * 1.1)
-                  : o.meta.interaction === 'vehicle' || o.meta.interaction === 'aircraft' || o.meta.interaction === 'trailer'
-                    ? 3.2
-                    : Math.max(2.6, Math.max(o.meta.halfExtents.x, o.meta.halfExtents.z) * o.meta.scale * 1.05);
-            if (Math.hypot(dx, dy, dz) < rad) {
-              hitObjId = oid;
-            }
-          });
-
-          // Also check projectile hits against perimeter trees, neon billboards (floworkos.com / SUBSCRIBE) & studio props
-          let hitWorldProp = false;
-          if (!hitObjId && borderTrunks.visible) {
-            const borderTrees = perimeterTrees.getBorderTrees();
-            for (let i = 0; i < borderTrees.length; i++) {
-              const bt = borderTrees[i];
-              if (bt.hitAt !== null) continue;
-              if (
-                next.pos.y >= bt.y - 0.5 &&
-                next.pos.y <= bt.y + bt.height + 0.8 &&
-                Math.hypot(next.pos.x - bt.x, next.pos.z - bt.z) <= Math.max(2.1, bt.radius * 1.45)
-              ) {
-                hitWorldProp = true;
-                triggerBorderTreeTopple(bt, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
-                break;
-              }
-            }
-          }
-          if (!hitObjId && !hitWorldProp) {
-            for (const key of ['domain', 'cta'] as const) {
-              if (worldBillboardSmash.has(key)) continue;
-              const plank = key === 'domain' ? neonPlanks.domainPlank : neonPlanks.ctaPlank;
-              if (!plank.visible) continue;
-              if (
-                testObbProjectileHit(
-                  next.pos,
-                  plank.position,
-                  plank.rotation.y,
-                  NEON_PLANK_COLLIDER.halfW,
-                  NEON_PLANK_COLLIDER.halfD,
-                  NEON_PLANK_COLLIDER.boardMaxY,
-                )
-              ) {
-                hitWorldProp = true;
-                triggerWorldBillboardSmash(key, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(18, p.spec.knockback));
-                break;
-              }
-            }
-          }
-          if (!hitObjId && !hitWorldProp) {
-            for (const entry of adBillboardEntries.values()) {
-              if (entry.smash || !entry.rig.group.visible) continue;
-              if (entry.placement.placementKind === 'road_decal') continue;
-              if (
-                testObbProjectileHit(
-                  next.pos,
-                  entry.rig.group.position,
-                  entry.placement.rotationY,
-                  entry.rig.collider.halfW,
-                  entry.rig.collider.halfD,
-                  entry.rig.collider.maxY,
-                )
-              ) {
-                hitWorldProp = true;
-                triggerAdBillboardSmash(
-                  entry,
-                  next.pos.x - p.mesh.position.x,
-                  next.pos.z - p.mesh.position.z,
-                  Math.max(16, p.spec.knockback),
-                );
-                break;
-              }
-            }
-          }
-          if (!hitObjId && !hitWorldProp) {
-            if (
-              countingTowerGroup.visible &&
-              !studioPropSmash.has('counting_tower') &&
-              next.pos.y <= countingTowerGroup.position.y + 13 &&
-              Math.hypot(next.pos.x - countingTowerGroup.position.x, next.pos.z - countingTowerGroup.position.z) <= 2.9
-            ) {
-              hitWorldProp = true;
-              triggerStudioPropSmash('counting_tower', next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
-            } else if (
-              birthdayGroup.visible &&
-              !studioPropSmash.has('birthday_cake') &&
-              next.pos.y <= birthdayGroup.position.y + 8 &&
-              Math.hypot(next.pos.x - birthdayGroup.position.x, next.pos.z - birthdayGroup.position.z) <= 4.1
-            ) {
-              hitWorldProp = true;
-              triggerStudioPropSmash('birthday_cake', next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(16, p.spec.knockback));
-            }
-          }
-
-          if (hitObjId || hitWorldProp || next.pos.y <= gy + 0.35) {
-            const hitGroundDirectly = !hitObjId && !hitWorldProp && next.pos.y <= gy + 0.35;
-            const impactPos = p.mesh.position.clone();
-            p.active = false;
-            p.mesh.visible = false;
-
-            if (pProf.heavyExplosion || p.spec.effectKind === 'fire' || p.spec.blastRadius >= 5.0) {
-              realisticVfx.emitExplosionPlume(impactPos);
-              weaponFx.spawnWave(impactPos, Math.max(4.8, p.spec.blastRadius * 1.45), 0.56, pProf.waveColor);
-              const blastDist = camera.position.distanceTo(impactPos);
-              const isHeroProj =
-                p.ownerId === primaryVehicleId || (battleHeroId !== null && p.ownerId === battleHeroId);
-              if (isHeroProj) {
-                cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
-              } else if (blastDist < 72) {
-                cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: Math.max(0.1, 1 - blastDist / 76) });
-              }
-              const sc = scorchPool[scorchIdx++ % scorchPool.length];
-              sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
-              sc.mesh.scale.setScalar(hitGroundDirectly ? 1.25 : 1.0);
-              sc.mesh.visible = true;
-              sc.mat.opacity = 0.78;
-              sc.life = 16;
-              if (hitGroundDirectly || impactPos.y <= gy + 2.5) {
-                applyTerrainCraterAt(impactPos.x, impactPos.z, Math.max(4.5, p.spec.blastRadius * 0.85), 0.55);
-              }
-            } else {
-              realisticVfx.emitFireExplosion(impactPos, pProf.impactFlameScale, pProf.impactSparkCount, pProf.flameColor);
-              weaponFx.spawnWave(impactPos, Math.max(3.6, p.spec.blastRadius * 1.25), 0.4, pProf.waveColor);
-              const sc = scorchPool[scorchIdx++ % scorchPool.length];
-              sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
-              sc.mesh.scale.setScalar(0.85);
-              sc.mesh.visible = true;
-              sc.mat.opacity = 0.58;
-              sc.life = 14;
-              const crashDist = camera.position.distanceTo(impactPos);
-              if (crashDist < 55) cur.audioEngine.playCrash(0.42 * Math.max(0.15, 1 - crashDist / 60));
-            }
-            blastWorldProps(impactPos, p.spec.blastRadius, Math.max(14, p.spec.knockback));
-
-            // Apply blast radius damage & knockback
-            rigMap.forEach((o, oid) => {
-              if (oid === p.ownerId) return;
-              const d = o.rig.root.position.distanceTo(impactPos);
-              if (d <= p.spec.blastRadius) {
-                const isHeroBlast =
-                  p.ownerId === primaryVehicleId || (battleHeroId !== null && p.ownerId === battleHeroId);
-                const blastDmgMult = isHeroBlast ? BATTLE_HERO_DAMAGE_MULT : 1;
-                if (isBattleCombatant(o.meta) && battleActiveNow) {
-                  const bag = battleAgentMap.get(oid);
-                  if (bag && bag.respawnAt === null && p.spec.damage > 0) {
-                    const falloff = Math.max(0.45, 1 - d / Math.max(1, p.spec.blastRadius));
-                    const hpScale = o.meta.isBoss
-                      ? BATTLE_BOSS_MAX_HP_SCALE
-                      : isMonsterAsset(o.meta)
-                        ? BATTLE_MONSTER_MAX_HP_SCALE
-                        : isGankMotorAsset(o.meta)
-                          ? BATTLE_GANK_MAX_HP_SCALE
-                          : undefined;
-                    const dmgRes = applyBattleDamage(
-                      bag.hp,
-                      false,
-                      p.spec.damage * falloff * 0.65 * blastDmgMult,
-                      clockElapsed,
-                      o.meta.isMainVehicle ? BATTLE_HERO_RESPAWN_SEC : BATTLE_RIVAL_RESPAWN_SEC,
-                      Boolean(o.meta.isMainVehicle),
-                      hpScale,
-                    );
-                    bag.hp = dmgRes.nextHp;
-                    bag.respawnAt = dmgRes.respawnAt;
-                    if (dmgRes.justKo) {
-                      realisticVfx.emitExplosionPlume(o.rig.root.position);
-                      const koDist = camera.position.distanceTo(o.rig.root.position);
-                      if (isHeroBlast) {
-                        battleLastKoAt = clockElapsed;
-                        cur.onHeroHitMarker?.('kill');
-                        if (
-                          (o.meta.isBoss || isMonsterAsset(o.meta) || isGankMotorAsset(o.meta)) &&
-                          battleCfg?.killCamSlowMo !== false
-                        ) {
-                          slowMoState = triggerSlowMo(o.rig.root.position, o.meta.isBoss ? 0.72 : 0.5);
-                          cameraShake = Math.max(cameraShake, o.meta.isBoss ? 0.52 : 0.32);
-                        }
-                        cur.audioEngine.playExplosion(0.6, { priority: true, distanceScale: 1 });
-                      } else if (koDist < 72) {
-                        cur.audioEngine.playExplosion(0.5, { priority: false, distanceScale: Math.max(0.1, 1 - koDist / 76) });
-                      }
-                      if (o.meta.isMainVehicle) {
-                        battleStats.deaths += 1;
-                        battleStats.lastEvent = `KAMU KO!`;
-                      } else if (isMonsterAsset(o.meta)) {
-                        battleStats.monsterKos += 1;
-                        battleStats.lastEvent = `KO ${o.meta.name}!`;
-                      } else if (isGankMotorAsset(o.meta)) {
-                        battleStats.gankKos += 1;
-                        battleStats.lastEvent = `KO ${o.meta.name}!`;
-                      } else if (isHeroBlast) {
-                        battleStats.heroKos += 1;
-                        battleStats.lastEvent = `KO ${o.meta.name}!`;
-                      }
-                    } else if (isHeroBlast && !o.meta.isMainVehicle && clockElapsed - battleLastHitMarkerAt >= 0.09) {
-                      battleLastHitMarkerAt = clockElapsed;
-                      cur.onHeroHitMarker?.('hit');
-                    }
-                  }
-                } else if (o.meta.isExplosiveBarrel && !detonatedBarrelIds.has(oid)) {
-                  // Chain-detonate explosive red barrel when caught in projectile blast!
-                  const barrelOrigin = o.rig.root.position.clone();
-                  detonatedBarrelIds.add(oid);
-                  brokenSet.add(oid);
-                  o.rig.root.visible = false;
-                  o.shadowDisc.visible = false;
-                  realisticVfx.emitExplosionPlume(barrelOrigin);
-                  realisticVfx.emitFlame(barrelOrigin, 2.0, 1.25);
-                  realisticVfx.emitSparks(barrelOrigin, 24, 1.75);
-                  weaponFx.spawnWave(barrelOrigin, BATTLE_BARREL_BLAST_RADIUS * 1.15, 0.65, '#f97316');
-                  cameraShake = Math.max(cameraShake, 0.55);
-                  cur.audioEngine.playExplosion(0.85, { priority: isHeroBlast, distanceScale: 1 });
-                  const nearTargets: Array<{ id: string; x: number; y: number; z: number }> = [];
-                  rigMap.forEach((no, nid) => {
-                    if (nid === oid || !no.rig.root.visible) return;
-                    nearTargets.push({ id: nid, x: no.rig.root.position.x, y: no.rig.root.position.y, z: no.rig.root.position.z });
-                  });
-                  for (const h of findChainExplosionTargets(barrelOrigin, nearTargets, BATTLE_BARREL_BLAST_RADIUS, oid)) {
-                    const nt = rigMap.get(h.id);
-                    if (!nt) continue;
-                    if (nt.meta.isExplosiveBarrel && !detonatedBarrelIds.has(h.id)) {
-                      detonatedBarrelIds.add(h.id);
-                      brokenSet.add(h.id);
-                      nt.rig.root.visible = false;
-                      nt.shadowDisc.visible = false;
-                      realisticVfx.emitExplosionPlume(nt.rig.root.position);
-                      weaponFx.spawnWave(nt.rig.root.position, BATTLE_BARREL_BLAST_RADIUS, 0.55, '#fb923c');
-                    } else if (isBattleCombatant(nt.meta)) {
-                      const nbag = battleAgentMap.get(h.id);
-                      if (nbag && nbag.respawnAt === null) {
-                        const nRes = applyBattleDamage(
-                          nbag.hp,
-                          false,
-                          isHeroBlast ? 1.2 * BATTLE_HERO_DAMAGE_MULT : 0.9,
-                          clockElapsed,
-                          nt.meta.isMainVehicle ? BATTLE_HERO_RESPAWN_SEC : BATTLE_RIVAL_RESPAWN_SEC,
-                          Boolean(nt.meta.isMainVehicle),
-                          nt.meta.isBoss ? BATTLE_BOSS_MAX_HP_SCALE : isMonsterAsset(nt.meta) ? BATTLE_MONSTER_MAX_HP_SCALE : isGankMotorAsset(nt.meta) ? BATTLE_GANK_MAX_HP_SCALE : 1,
-                        );
-                        nbag.hp = nRes.nextHp;
-                        nbag.respawnAt = nRes.respawnAt;
-                        if (nRes.justKo) {
-                          realisticVfx.emitExplosionPlume(nt.rig.root.position);
-                          if (isHeroBlast && !nt.meta.isMainVehicle) {
-                            battleLastKoAt = clockElapsed;
-                            cur.onHeroHitMarker?.('kill');
-                          }
-                          if (isMonsterAsset(nt.meta)) battleStats.monsterKos += 1;
-                          else if (isGankMotorAsset(nt.meta)) battleStats.gankKos += 1;
-                          else if (!nt.meta.isMainVehicle) battleStats.heroKos += 1;
-                        }
-                      }
-                    } else if (nt.meta.interaction === 'vehicle' || nt.meta.interaction === 'aircraft') {
-                      applyVehicleFireDamage(h.id, 1.8);
-                    }
-                  }
-                } else if (o.meta.isArenaCover && battleActiveNow && battleCfg?.destructibleCover !== false) {
-                  const prevCover = coverStateMap.get(oid) ?? createCoverState(100);
-                  const cRes = applyCoverDamage(prevCover, Math.max(16, p.spec.damage * 48));
-                  coverStateMap.set(oid, cRes.next);
-                  if (cRes.stageChanged) {
-                    updateRigColor(o.rig, getCoverColorForStage(cRes.next.stage));
-                  }
-                  realisticVfx.emitSparks(o.rig.root.position, cRes.justDestroyed ? 22 : 7, cRes.justDestroyed ? 1.5 : 0.85);
-                  if (cRes.justDestroyed) {
-                    brokenSet.add(oid);
-                    o.rig.root.visible = false;
-                    o.shadowDisc.visible = false;
-                    realisticVfx.emitExplosionPlume(o.rig.root.position);
-                    weaponFx.spawnWave(o.rig.root.position, 7.5, 0.45, '#f59e0b');
-                    cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: 0.65 });
-                    if (isHeroBlast && battleCfg?.comboEvolution !== false) {
-                      heroEvo = registerHeroKillEvolution(heroEvo, 'cover').next;
-                    }
-                  }
-                } else if (o.meta.interaction === 'vehicle' || o.meta.interaction === 'aircraft') {
-                  const prevStage = fireStateMap.get(oid)?.stage;
-                  applyVehicleFireDamage(oid, Math.max(0.08, p.spec.damage * blastDmgMult));
-                  const nextStage = fireStateMap.get(oid)?.stage;
-                  if (battleActiveNow && prevStage !== 'exploded' && nextStage === 'exploded') {
-                    battleStats.carKos += 1;
-                    battleStats.lastEvent = `HANCURKAN ${o.meta.name}!`;
-                  }
-                  const od = dynMap.get(oid);
-                  if (od) {
-                    const dx = o.rig.root.position.x - impactPos.x;
-                    const dz = o.rig.root.position.z - impactPos.z;
-                    const len = Math.hypot(dx, dz) || 1;
-                    od.position.x += (dx / len) * Math.min(3.5, p.spec.knockback * 0.14);
-                    od.position.z += (dz / len) * Math.min(3.5, p.spec.knockback * 0.14);
-                    od.speed *= -0.35;
-                    o.rig.root.position.set(od.position.x, od.position.y, od.position.z);
-                  }
-                  if (o.meta.isMainVehicle) cameraShake = Math.max(cameraShake, 0.35);
-                } else if (isTreeAsset(o.meta.assetId)) {
-                  const dx = o.rig.root.position.x - impactPos.x;
-                  const dz = o.rig.root.position.z - impactPos.z;
-                  triggerTreeTopple(oid, dx, dz, Math.max(14, p.spec.knockback));
-                } else if (o.meta.interaction === 'dynamic') {
-                  const dx = o.rig.root.position.x - impactPos.x;
-                  const dz = o.rig.root.position.z - impactPos.z;
-                  const len = Math.hypot(dx, dz) || 1;
-                  const imp = Math.max(14, p.spec.knockback * 1.3);
-                  ballVelMap.set(oid, { vx: (dx / len) * imp, vy: 8.5, vz: (dz / len) * imp, yOff: ballVelMap.get(oid)?.yOff ?? 0 });
-                  spawnBurst(o.rig.root.position, o.meta.color, 8);
-                  cur.audioEngine.playBoing();
-                } else if (o.meta.interaction === 'character' || o.meta.interaction === 'animal') {
-                  const dx = o.rig.root.position.x - impactPos.x;
-                  const dz = o.rig.root.position.z - impactPos.z;
-                  const len = Math.hypot(dx, dz) || 1;
-                  const kick = Math.max(12, p.spec.knockback);
-                  knockbackMap.set(oid, {
-                    vx: (dx / len) * kick,
-                    vy: 10.2,
-                    vz: (dz / len) * kick,
-                    yOff: 0,
-                    spinX: (Math.random() > 0.5 ? 1 : -1) * 7.8,
-                    spinZ: (Math.random() - 0.5) * 6.2,
-                    recoverAt: clockElapsed + 2.2,
-                    cooldownUntil: clockElapsed + 2.9,
-                  });
-                  spawnBurst(o.rig.root.position, '#fef08a', 10);
-                } else if (
-                  o.meta.interaction === 'destructible' ||
-                  o.meta.interaction === 'trailer' ||
-                  o.meta.assetId === 'domino_block' ||
-                  o.meta.assetId === 'hot_air_balloon' ||
-                  isSolidObstacle(o.meta)
-                ) {
-                  const dx = o.rig.root.position.x - impactPos.x;
-                  const dz = o.rig.root.position.z - impactPos.z;
-                  triggerSmashLaunch(
-                    oid,
-                    dx,
-                    dz,
-                    Math.max(12, p.spec.knockback),
-                    isHeavyStructure(o.meta.assetId),
-                    shouldTriggerEduTts(p.ownerId, primaryVehicleId),
-                  );
-                }
-              }
-            });
-          }
-        }
-
-        // Animate emergency sirens, fire truck water cannon jet, ambulance healing & auto lights on ALL vehicles
-        let anyWaterJetActive = false;
-        const allVehCandidates: EmergencyCandidate[] = [];
-        rigMap.forEach((e, eid) => {
-          if (e.meta.interaction === 'vehicle') {
-            allVehCandidates.push({
-              id: eid,
-              position: e.rig.root.position,
-              damage: damageMap.get(eid) ?? 0,
-              stage: fireStateMap.get(eid)?.stage ?? 'intact',
-            });
-          }
-        });
-        const anyCrisis = allVehCandidates.some((c) => c.damage >= 0.28) || (lastCrashSpot !== null && clockElapsed - lastCrashSpot.at < 12);
-
-        rigMap.forEach((entry, vid) => {
-          if (entry.meta.interaction !== 'vehicle') return;
-          const erole = getEmergencyRole(entry.meta.assetId);
-          if (erole) {
-            const sir = computeSirenState(clockElapsed, anyCrisis || cur.mode === 'play');
-            entry.rig.sirenRedMeshes?.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = sir.redIntensity;
-            });
-            entry.rig.sirenBlueMeshes?.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = sir.blueIntensity;
-            });
-            const dsEmergency = dynMap.get(vid);
-            const isEmergencyMoving = Math.abs(dsEmergency?.speed ?? 0) > 1.2;
-            if (
-              activeModeProfile.audio.siren &&
-              cur.mode === 'play' &&
-              !cur.runSettings.paused &&
-              !cur.guessSoundPlan &&
-              (anyCrisis || isEmergencyMoving)
-            ) {
-              cur.audioEngine.tickMovingSiren(erole, clockElapsed, anyCrisis);
-            }
-          }
-
-          // Auto hazard blinkers & brake/reverse lamps for non-player vehicles
-          if (!(cur.mode === 'play' && vid === activeControlId)) {
-            const ds = dynMap.get(vid);
-            const autoL = computeAutoVehicleLights({
-              speed: ds?.speed ?? 0,
-              throttle: 0,
-              brake: (ds?.speed ?? 0) < 0.2 && (damageMap.get(vid) ?? 0) >= 0.28,
-              damage: damageMap.get(vid) ?? 0,
-              clockSec: clockElapsed,
-            });
-            entry.rig.taillightMeshes.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = autoL.brakeIntensity;
-            });
-            entry.rig.reverseLightMeshes?.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = autoL.reverseIntensity;
-            });
-            entry.rig.leftSignalMeshes.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = autoL.hazardLeftOn ? 2.4 : 0;
-            });
-            entry.rig.rightSignalMeshes.forEach((m) => {
-              (m.material as THREE.MeshStandardMaterial).emissiveIntensity = autoL.hazardRightOn ? 2.4 : 0;
-            });
-          }
-
-          // Fire Truck pressurized water cannon spray extinguishes nearby burning vehicles!
-          if (erole === 'fire_truck' && !anyWaterJetActive) {
-            const target = findNearestBurningTarget(entry.rig.root.position, allVehCandidates, vid);
-            if (target) {
-              const dist = Math.hypot(
-                target.position.x - entry.rig.root.position.x,
-                target.position.z - entry.rig.root.position.z,
-              );
-              if (dist < 24) {
-                anyWaterJetActive = true;
-                const yaw = entry.rig.root.rotation.y;
-                const sc = entry.meta.scale;
-                const nozX = entry.rig.root.position.x - Math.sin(yaw) * (0.4 * sc);
-                const nozY = entry.rig.root.position.y + 3.05 * sc;
-                const nozZ = entry.rig.root.position.z - Math.cos(yaw) * (0.4 * sc);
-                const tx = target.position.x;
-                const ty = target.position.y + 1.15;
-                const tz = target.position.z;
-                realisticVfx.updateWaterJet(
-                  new THREE.Vector3(nozX, nozY, nozZ),
-                  new THREE.Vector3(tx, ty, tz),
-                  clockElapsed,
-                );
-                if (clockElapsed - waterSprayTickAt > 0.12) {
-                  waterSprayTickAt = clockElapsed;
-                  realisticVfx.emitMist(new THREE.Vector3(tx, ty + 0.45, tz), '#e0f2fe', 4, 1.3);
-                  realisticVfx.emitSmoke(new THREE.Vector3(tx, ty + 0.95, tz), '#e2e8f0', 2, 1.15, 0.48);
-                  if (Math.random() < 0.45) cur.audioEngine.playWaterSpray();
-                }
-                const prevDmg = damageMap.get(target.id) ?? 0;
-                const { nextDamage, extinguished } = stepFireExtinguish(prevDmg, dt, 0.36);
-                damageMap.set(target.id, nextDamage);
-                const tfs = fireStateMap.get(target.id);
-                if (tfs) {
-                  tfs.damage = nextDamage;
-                  if (nextDamage < 0.28) tfs.stage = 'intact';
-                  else if (nextDamage < 0.56) tfs.stage = 'smoking';
-                }
-                if (extinguished) {
-                  fireStateMap.delete(target.id);
-                  damageMap.delete(target.id);
-                  const te = rigMap.get(target.id);
-                  if (te) {
-                    te.rig.bodyGroup.scale.set(1, 1, 1);
-                    te.rig.bodyGroup.rotation.set(0, 0, 0);
-                    updateRigColor(te.rig, te.meta.color);
-                    realisticVfx.emitSmoke(te.rig.root.position, '#f1f5f9', 8, 1.5, 0.62);
-                    cur.onPlaygroundEvent?.('water', `API DIPADAMKAN!`, '#38bdf8');
-                  }
-                }
-              }
-            }
-          }
-
-          // Ambulance rescues & heals nearby damaged vehicles!
-          if (erole === 'ambulance') {
-            const injured = findNearestDamagedTarget(entry.rig.root.position, allVehCandidates, vid);
-            if (injured) {
-              const dist = Math.hypot(
-                injured.position.x - entry.rig.root.position.x,
-                injured.position.z - entry.rig.root.position.z,
-              );
-              if (dist < 10.5 && injured.stage !== 'burning' && injured.stage !== 'exploded') {
-                const { nextDamage, extinguished } = stepFireExtinguish(damageMap.get(injured.id) ?? 0, dt, 0.55);
-                damageMap.set(injured.id, nextDamage);
-                if (extinguished) {
-                  fireStateMap.delete(injured.id);
-                  damageMap.delete(injured.id);
-                  const te = rigMap.get(injured.id);
-                  if (te) {
-                    te.rig.bodyGroup.scale.set(1, 1, 1);
-                    te.rig.bodyGroup.rotation.set(0, 0, 0);
-                    updateRigColor(te.rig, te.meta.color);
-                    realisticVfx.emitMist(te.rig.root.position, '#6ee7b7', 8, 1.2);
-                    cur.onPlaygroundEvent?.('heal', `${te.meta.name} PULIH!`, '#34d399');
-                  }
-                }
-              }
-            }
-          }
-        });
-        if (clockElapsed < manualWaterJetUntil) {
-          anyWaterJetActive = true;
-          realisticVfx.updateWaterJet(manualWaterJetOrigin, manualWaterJetTarget, clockElapsed);
-          if (Math.random() < 0.65) {
-            realisticVfx.emitFlame(manualWaterJetOrigin, 0.52, 0.32, '#ff6a00');
-            realisticVfx.emitSparks(manualWaterJetOrigin, 2, 0.72, '#fb923c');
-          }
-        }
-
-        // Realistic Mud Puddle dirt accumulation + Automatic 3-stage Car Wash (soap -> rinse -> clean & extinguish)
         activeWashBayIds.clear();
         activePaintTunnelIds.clear();
-        const mudPuddles: { id: string; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
-        const washBays: { id: string; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
-        const paintTunnels: { id: string; spec: PaintTunnelSpec; entry: { rig: ModelRig; meta: SceneObject } }[] = [];
+        const mudPuddles: FacilityEntry[] = [];
+        const washBays: FacilityEntry[] = [];
+        const paintTunnels: PaintTunnelEntry[] = [];
         rigMap.forEach((e, oid) => {
           if (!e.rig.root.visible || brokenSet.has(oid)) return;
           if (e.meta.assetId === 'mud_puddle') mudPuddles.push({ id: oid, entry: e });
@@ -8768,379 +7301,26 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           }
         });
 
-        // 4-phase Paint Wash Booth cycle: driving -> washing (pause & spin rollers & repaint) -> exiting -> showcase (hero zoom & TTS) -> cruise wide map
-        activeBoothCameraInfo = null;
-        if (paintTunnels.length > 0) {
-          const ctCfg = cur.colorTunnelSettings;
-          const sprayIntensity = Math.max(0.5, Math.min(2.0, ctCfg?.sprayIntensity ?? 1.35));
-          const washDurationSec = Math.max(1.2, Math.min(4.5, ctCfg?.washDurationSec ?? 2.3));
-          const zoomDurationSec = Math.max(1.5, Math.min(4.5, ctCfg?.zoomDurationSec ?? 2.6));
-          const activeLang = ctCfg?.voiceLang ?? (cur.globalLang === 'id' ? 'id' : 'en');
-          const phraseStyle = ctCfg?.phraseStyle ?? 'color';
-          const preferTts = Boolean(ctCfg?.preferTts);
-          const isSingleBooth = paintTunnels.length === 1;
+        activeBoothCameraInfo = stepPaintTunnels(
+          {
+            rigMap, brokenSet, paintTunnelStateMap, boothCooldownMap,
+            activePaintTunnelIds, squashMap, realisticVfx, spawnBurst,
+          },
+          cur, paintTunnels, dt, clockElapsed,
+        );
 
-          rigMap.forEach((actor, aid) => {
-            if (
-              !actor.rig.root.visible ||
-              brokenSet.has(aid) ||
-              (actor.meta.interaction !== 'vehicle' && actor.meta.interaction !== 'aircraft' && actor.meta.interaction !== 'character')
-            ) {
-              return;
-            }
-            const ap = actor.rig.root.position;
-            const isPrimaryOrEdu = Boolean(
-              actor.meta.isMainVehicle || (cur.spelling?.tourActorId && aid === cur.spelling.tourActorId),
-            );
-
-            for (const pt of paintTunnels) {
-              const tp = pt.entry.rig.root.position;
-              const sc = pt.entry.meta.scale || 1;
-              const stateKey = `${aid}:${pt.id}`;
-              const pass = computeTunnelSprayProgress(
-                ap.x,
-                ap.z,
-                tp.x,
-                tp.z,
-                pt.entry.meta.rotationY ?? 0,
-                4.3 * sc,
-                5.3 * sc,
-              );
-              let st = paintTunnelStateMap.get(stateKey);
-              const lastExitAt = boothCooldownMap.get(stateKey) ?? -100;
-
-              if (!st || st.phase === 'driving') {
-                // Trigger wash pause once the vehicle reaches the heart of the booth
-                const centeredInBooth = Math.abs(pass.localZ) < 1.95 * sc && Math.abs(pass.localX) < 3.6 * sc;
-                if (centeredInBooth && clockElapsed - lastExitAt > 2.2) {
-                  const palette = ctCfg ? resolveActiveColorList(ctCfg) : [];
-                  const curIdx = Math.max(0, palette.findIndex((c) => c.hex.toLowerCase() === pt.spec.hex.toLowerCase()));
-                  st = {
-                    phase: 'washing',
-                    phaseStartedAt: clockElapsed,
-                    painted: false,
-                    colorIndex: curIdx,
-                    activeSpec: pt.spec,
-                    lastSprayAt: -10,
-                    lastExitAt,
-                    travelDir: pass.localZ >= 0 ? -1 : 1,
-                  };
-                  paintTunnelStateMap.set(stateKey, st);
-                  if (isPrimaryOrEdu) {
-                    cur.audioEngine.playPaintSpraySound(sprayIntensity);
-                  }
-                }
-                if (!st || st.phase === 'driving') continue;
-              }
-
-              if (st.phase === 'washing') {
-                activePaintTunnelIds.add(pt.id);
-                if (isPrimaryOrEdu) {
-                  activeBoothCameraInfo = {
-                    actorId: aid,
-                    phase: 'washing',
-                    boothPos: tp.clone(),
-                    boothRotY: pt.entry.meta.rotationY ?? 0,
-                    boothScale: sc,
-                  };
-                }
-                const elapsed = clockElapsed - st.phaseStartedAt;
-                if (clockElapsed - st.lastSprayAt > Math.max(0.055, 0.11 / sprayIntensity)) {
-                  st.lastSprayAt = clockElapsed;
-                  const sprayOrigin = new THREE.Vector3(ap.x, ap.y + 1.55 * actor.meta.scale, ap.z);
-                  spawnBurst(sprayOrigin, st.activeSpec.hex, Math.max(4, Math.round(7 * sprayIntensity)));
-                  realisticVfx.emitMist(sprayOrigin, st.activeSpec.hex, Math.max(2, Math.round(4 * sprayIntensity)), 1.2 * sc);
-                  if (isPrimaryOrEdu && elapsed > 0.7 && Math.floor(elapsed / 0.85) !== Math.floor((elapsed - dt) / 0.85)) {
-                    cur.audioEngine.playPaintSpraySound(sprayIntensity * 0.85);
-                  }
-                }
-                if (!st.painted && elapsed >= washDurationSec * 0.45) {
-                  st.painted = true;
-                  actor.meta.color = st.activeSpec.hex;
-                  updateRigColor(actor.rig, st.activeSpec.hex);
-                  squashMap.set(aid, 0.56);
-                  spawnBurst(
-                    new THREE.Vector3(ap.x, ap.y + 1.3 * actor.meta.scale, ap.z),
-                    st.activeSpec.hex,
-                    Math.max(12, Math.round(16 * sprayIntensity)),
-                  );
-                }
-                if (elapsed >= washDurationSec) {
-                  if (!st.painted) {
-                    st.painted = true;
-                    actor.meta.color = st.activeSpec.hex;
-                    updateRigColor(actor.rig, st.activeSpec.hex);
-                  }
-                  st.phase = 'exiting';
-                  st.phaseStartedAt = clockElapsed;
-                }
-              } else if (st.phase === 'exiting') {
-                activePaintTunnelIds.add(pt.id);
-                const clearPastExit = !pass.inside && Math.abs(pass.localZ) >= 6.8 * sc;
-                if (clearPastExit) {
-                  // Freshly painted vehicle is completely in open air past the exit arch! Celebrate, zoom in & speak TTS!
-                  spawnBurst(
-                    new THREE.Vector3(ap.x, ap.y + 1.6 * actor.meta.scale, ap.z),
-                    st.activeSpec.hex,
-                    Math.max(16, Math.round(20 * sprayIntensity)),
-                  );
-                  if (isPrimaryOrEdu) {
-                    const phrase = buildColorExitPhrase(
-                      st.activeSpec,
-                      activeLang,
-                      phraseStyle,
-                      actor.meta.name,
-                      actor.meta.name,
-                    );
-                    cur.audioEngine.playPaintColorVoice(st.activeSpec, {
-                      lang: activeLang,
-                      phraseStyle,
-                      assetId: actor.meta.assetId,
-                      fallbackPhrase: phrase,
-                      preferTts,
-                    });
-                    cur.onPaintTunnelExit?.(aid, st.activeSpec, phrase);
-                  }
-                  st.phase = 'showcase';
-                  st.phaseStartedAt = clockElapsed;
-                }
-              } else if (st.phase === 'showcase') {
-                if (isPrimaryOrEdu) {
-                  activeBoothCameraInfo = {
-                    actorId: aid,
-                    phase: 'showcase',
-                    boothPos: tp.clone(),
-                    boothRotY: pt.entry.meta.rotationY ?? 0,
-                    boothScale: sc,
-                  };
-                }
-                if (clockElapsed - st.phaseStartedAt >= zoomDurationSec) {
-                  // Single-booth mode instantly swaps the booth color for the next lap!
-                  if (isSingleBooth && ctCfg) {
-                    const palette = resolveActiveColorList(ctCfg);
-                    const { color: nextOpt, nextIndex } = pickNextBoothColor(
-                      palette,
-                      st.colorIndex,
-                      st.activeSpec.hex,
-                      ctCfg.order,
-                    );
-                    const nextSpec: PaintTunnelSpec = {
-                      id: nextOpt.id,
-                      hex: nextOpt.hex,
-                      nameEn: nextOpt.nameEn,
-                      nameId: nextOpt.nameId,
-                    };
-                    const signLabel = activeLang === 'id' ? nextSpec.nameId : nextSpec.nameEn;
-                    updatePaintBoothColor(pt.entry.rig, nextSpec, signLabel);
-                    pt.entry.meta.color = nextSpec.hex;
-                    pt.entry.meta.decalText = formatPaintTunnelDecal(nextSpec);
-                    st.colorIndex = nextIndex;
-                  }
-                  boothCooldownMap.set(stateKey, clockElapsed);
-                  paintTunnelStateMap.delete(stateKey);
-                }
-              }
-            }
-          });
-        }
-
-        if (mudPuddles.length > 0 || washBays.length > 0 || carWashStateMap.size > 0) {
-          let emittedMudThisFrame = false;
-          const shouldEmitWashFx = clockElapsed - lastWashFxAt > 0.085;
-          let emittedWashFx = false;
-
-          rigMap.forEach((entry, vid) => {
-            if (entry.meta.interaction !== 'vehicle' || !entry.rig.root.visible || brokenSet.has(vid)) return;
-            const vPos = entry.rig.root.position;
-            const vYaw = entry.rig.root.rotation.y;
-            const vScale = entry.meta.scale;
-            const speedAbs = Math.abs(dynMap.get(vid)?.speed ?? 0);
-
-            // 1) Mud Puddle check (oriented local rectangle matching puddle graphic)
-            let onMud = false;
-            for (const mp of mudPuddles) {
-              const ms = mp.entry.meta.scale;
-              const dx = vPos.x - mp.entry.rig.root.position.x;
-              const dz = vPos.z - mp.entry.rig.root.position.z;
-              const yaw = mp.entry.rig.root.rotation.y;
-              const c = Math.cos(-yaw);
-              const sn = Math.sin(-yaw);
-              const lx = dx * c - dz * sn;
-              const lz = dx * sn + dz * c;
-              if (Math.abs(lx) < 5.1 * ms && Math.abs(lz) < 7.8 * ms && Math.abs(vPos.y - mp.entry.rig.root.position.y) < 3.2) {
-                onMud = true;
-                break;
-              }
-            }
-
-            let curDirt = vehicleDirtMap.get(vid) ?? 0;
-            if (onMud) {
-              const nextDirt = stepVehicleDirt(curDirt, true, speedAbs, dt);
-              curDirt = nextDirt;
-              vehicleDirtMap.set(vid, nextDirt);
-              const prevPainted = lastPaintedDirtMap.get(vid) ?? 0;
-              if (Math.abs(nextDirt - prevPainted) > 0.03 || (nextDirt >= 0.98 && prevPainted < 0.98)) {
-                lastPaintedDirtMap.set(vid, nextDirt);
-                updateRigColor(entry.rig, applyDirtToColorHex(entry.meta.color, nextDirt));
-              }
-              if (speedAbs > 1.0 && !emittedMudThisFrame && clockElapsed - lastMudSplashAt > 0.085) {
-                emittedMudThisFrame = true;
-                lastMudSplashAt = clockElapsed;
-                const rearOff = entry.meta.halfExtents.z * 0.65 * vScale;
-                const sideOff = entry.meta.halfExtents.x * 0.72 * vScale;
-                const backX = vPos.x + Math.sin(vYaw) * rearOff;
-                const backZ = vPos.z + Math.cos(vYaw) * rearOff;
-                const perpX = Math.cos(vYaw) * sideOff;
-                const perpZ = -Math.sin(vYaw) * sideOff;
-                realisticVfx.emitMist(new THREE.Vector3(backX - perpX, vPos.y + 0.35, backZ - perpZ), '#5c4028', 2, 0.85);
-                realisticVfx.emitMist(new THREE.Vector3(backX + perpX, vPos.y + 0.35, backZ + perpZ), '#3b2816', 2, 0.75);
-                if (speedAbs > 4.0 && clockElapsed - lastWashSoundAt > 0.42) {
-                  lastWashSoundAt = clockElapsed;
-                  cur.audioEngine.playWaterSpray();
-                }
-              }
-            }
-
-            // 2) Automatic Car Wash 3-stage cycle: soap -> pressurized water rinse -> clean + extinguish fire/smoke
-            let hitWash: { id: string; entry: { rig: ModelRig; meta: SceneObject } } | null = null;
-            for (const wb of washBays) {
-              const ws = wb.entry.meta.scale;
-              const d = Math.hypot(vPos.x - wb.entry.rig.root.position.x, vPos.z - wb.entry.rig.root.position.z);
-              if (d < 5.3 * ws && Math.abs(vPos.y - wb.entry.rig.root.position.y) < 4.5) {
-                hitWash = wb;
-                break;
-              }
-            }
-
-            const prevWash = carWashStateMap.get(vid);
-            const activeWashId = hitWash?.id ?? prevWash?.washId ?? null;
-            const prevDamage = damageMap.get(vid) ?? 0;
-            const fireInfo = fireStateMap.get(vid);
-            const isBurningOrSmoking = Boolean(fireInfo && fireInfo.stage !== 'intact') || prevDamage >= 0.28;
-
-            if (!hitWash && (!prevWash || prevWash.phase === 'idle')) {
-              return;
-            }
-
-            const res = stepCarWashCycle({
-              prev: prevWash,
-              insideWash: Boolean(hitWash),
-              washId: activeWashId,
-              currentDirt: curDirt,
-              currentDamage: prevDamage,
-              isBurningOrSmoking,
-              clockSec: clockElapsed,
-              dt,
-            });
-            carWashStateMap.set(vid, res.next);
-            vehicleDirtMap.set(vid, res.nextDirt);
-
-            if (activeWashId && res.next.phase !== 'idle') {
-              activeWashBayIds.add(activeWashId);
-            }
-
-            // Extinguish flames / cool smoke immediately when entering soap mist or water rinse
-            if (res.extinguishFire) {
-              if (fireInfo) {
-                if (res.nextDamage < 0.28) {
-                  fireStateMap.delete(vid);
-                } else {
-                  fireInfo.damage = res.nextDamage;
-                  fireInfo.stage = 'smoking';
-                }
-              }
-              if (res.nextDamage <= 0.01) {
-                damageMap.delete(vid);
-              } else {
-                damageMap.set(vid, res.nextDamage);
-              }
-            }
-
-            // Repaint vehicle smoothly toward original glossy color as mud drains away
-            const prevPainted = lastPaintedDirtMap.get(vid) ?? 0;
-            if (res.justFinishedClean || Math.abs(res.nextDirt - prevPainted) > 0.025) {
-              lastPaintedDirtMap.set(vid, res.nextDirt);
-              updateRigColor(entry.rig, applyDirtToColorHex(entry.meta.color, res.nextDirt));
-            }
-
-            const bayEntry = hitWash?.entry ?? (activeWashId ? rigMap.get(activeWashId) : undefined);
-            if (res.justStartedSoap) {
-              squashMap.set(vid, 0.35);
-              cur.audioEngine.playFoamWashBubbles();
-            }
-
-            if (shouldEmitWashFx && (res.emitFoam || res.emitWaterSpray)) {
-              emittedWashFx = true;
-              const carTop = new THREE.Vector3(vPos.x, vPos.y + 1.8 * vScale, vPos.z);
-
-              if (res.emitFoam) {
-                // Dense billowing white-cyan lather foam clouds coating roof & sides
-                realisticVfx.emitSmoke(carTop, '#f8fafc', 3, 1.15, 0.72);
-                realisticVfx.emitMist(new THREE.Vector3(vPos.x, vPos.y + 1.1 * vScale, vPos.z), '#e0f2fe', 3, 1.15);
-              }
-
-              if (res.emitWaterSpray && bayEntry) {
-                const bw = bayEntry.rig.root.position;
-                const byaw = bayEntry.rig.root.rotation.y;
-                const bs = bayEntry.meta.scale;
-                const rx = Math.cos(byaw) * 3.65 * bs;
-                const rz = -Math.sin(byaw) * 3.65 * bs;
-                const leftNoz = new THREE.Vector3(bw.x - rx, bw.y + 2.4 * bs, bw.z - rz);
-                const rightNoz = new THREE.Vector3(bw.x + rx, bw.y + 2.4 * bs, bw.z + rz);
-
-                // Inward pressurized spray mist from BOTH side nozzle arches + overhead bar
-                realisticVfx.emitMist(
-                  leftNoz.clone().lerp(carTop, 0.52),
-                  '#e0f2fe',
-                  3,
-                  1.25,
-                );
-                realisticVfx.emitMist(
-                  rightNoz.clone().lerp(carTop, 0.52),
-                  '#e0f2fe',
-                  3,
-                  1.25,
-                );
-                realisticVfx.emitMist(carTop, '#bae6fd', 2, 1.2);
-
-                // Thick rising white steam when rinsing a smoking or burning car!
-                if (res.next.hadFireOrSmoke || isBurningOrSmoking) {
-                  realisticVfx.emitSmoke(carTop, '#e2e8f0', 3, 1.35, 0.58);
-                }
-
-                // Drive the crisp continuous pressurized water jet mesh from the left arch onto the car
-                if (!anyWaterJetActive) {
-                  anyWaterJetActive = true;
-                  realisticVfx.updateWaterJet(leftNoz, carTop, clockElapsed);
-                }
-
-                if (clockElapsed - lastWashSoundAt > 0.22) {
-                  lastWashSoundAt = clockElapsed;
-                  cur.audioEngine.playWaterSpray();
-                }
-              }
-            }
-
-            if (res.justFinishedClean) {
-              fireStateMap.delete(vid);
-              damageMap.delete(vid);
-              vehicleDirtMap.delete(vid);
-              lastPaintedDirtMap.set(vid, 0);
-              entry.rig.bodyGroup.scale.set(1, 1, 1);
-              entry.rig.bodyGroup.rotation.set(0, 0, 0);
-              updateRigColor(entry.rig, entry.meta.color);
-              realisticVfx.emitMist(new THREE.Vector3(vPos.x, vPos.y + 1.6, vPos.z), '#bae6fd', 8, 1.3);
-              if (res.justExtinguished) {
-                realisticVfx.emitSmoke(new THREE.Vector3(vPos.x, vPos.y + 1.8, vPos.z), '#f8fafc', 8, 1.45, 0.6);
-                cur.onPlaygroundEvent?.('BERSIH', 'API PADAM & BERSIH!', '#38bdf8');
-              } else {
-                cur.onPlaygroundEvent?.('BERSIH', 'MOBIL BERSIH!', '#38bdf8');
-              }
-            }
-          });
-
-          if (emittedWashFx) lastWashFxAt = clockElapsed;
-        }
+        const mcwState = { lastWashFxAt, lastMudSplashAt, lastWashSoundAt, anyWaterJetActive };
+        stepMudAndCarWash(
+          {
+            rigMap, dynMap, brokenSet, damageMap, fireStateMap, carWashStateMap,
+            vehicleDirtMap, lastPaintedDirtMap, activeWashBayIds, squashMap, realisticVfx,
+          },
+          mcwState, cur, mudPuddles, washBays, dt, clockElapsed,
+        );
+        lastWashFxAt = mcwState.lastWashFxAt;
+        lastMudSplashAt = mcwState.lastMudSplashAt;
+        lastWashSoundAt = mcwState.lastWashSoundAt;
+        anyWaterJetActive = mcwState.anyWaterJetActive;
 
         if (!anyWaterJetActive) realisticVfx.hideWaterJet();
 
@@ -9190,339 +7370,46 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           cur.recordedLayers, cur.mode, cur.quizTargetId, layerReplayElapsed, dt, clockElapsed,
         );
 
-        // #22 Expressive Cartoon Eyes (blinking + subtle gaze) & spring Squash & Stretch
-        rigMap.forEach((entry, vid) => {
-          if (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'aircraft') return;
-          if (cur.cartoonEyes) {
-            const er = attachCartoonEyes(entry);
-            er.group.visible = true;
-            er.blinkTimer += dt;
-            let eyeScaleY = 1.18;
-            if (er.blinkTimer >= er.nextBlink) {
-              const p = er.blinkTimer - er.nextBlink;
-              if (p < 0.14) {
-                eyeScaleY = 0.12;
-              } else {
-                er.blinkTimer = 0;
-                er.nextBlink = 2.0 + Math.random() * 2.6;
-              }
-            }
-            er.group.children.forEach((ch) => {
-              ch.scale.y = eyeScaleY;
-            });
-            const gazeX = Math.sin(clockElapsed * 1.4 + vid.length) * 0.08;
-            er.leftPupil.position.x = gazeX;
-            er.rightPupil.position.x = gazeX;
-          } else {
-            const er = eyeRigMap.get(vid);
-            if (er) er.group.visible = false;
-          }
+        stepCartoonEyesAndSquash(
+          rigMap, eyeRigMap, attachCartoonEyes, squashMap, damageMap,
+          Boolean(cur.cartoonEyes), Boolean(cur.hornPressed), activeControlId, dt, clockElapsed,
+        );
 
-          // Squash & Stretch impulse decay (compatible with dent scale!)
-          const sq = squashMap.get(vid) ?? 0;
-          if (sq > 0) {
-            const nextSq = Math.max(0, sq - dt);
-            if (nextSq <= 0) {
-              squashMap.delete(vid);
-            } else {
-              squashMap.set(vid, nextSq);
-            }
-            const bounce = nextSq > 0 ? Math.sin((1 - nextSq / 0.6) * Math.PI * 3) * (nextSq / 0.6) * 0.14 : 0;
-            const dmg = damageMap.get(vid) ?? 0;
-            const dent = computeVehicleDent(dmg);
-            entry.rig.bodyGroup.scale.set(
-              dent.scaleX * (1 + bounce),
-              dent.scaleY * (1 - bounce * 0.9),
-              dent.scaleZ * (1 + bounce * 0.5),
-            );
-          } else if (cur.hornPressed && vid === activeControlId && Math.random() < 0.25) {
-            squashMap.set(vid, 0.42);
-          }
-        });
-
-        // #24 Counting Physics Drop (1 → 20 transparent acrylic tower)
         const wantCount = activeModeProfile.id === 'edu_counting_drop';
-        if (wantCount !== countingState.active) {
-          countingState = createCountingDropState(wantCount);
-          countingBalls.forEach((b) => {
-            b.active = false;
-            b.mesh.visible = false;
-          });
-        }
-        countingTowerGroup.visible = wantCount && !(studioPropSmash.get('counting_tower')?.hidden);
-        if (wantCount && !studioPropSmash.has('counting_tower')) {
-          const gyT = sampleWorldGround(cur.terrain, objs, 10, 6);
-          countingTowerGroup.position.set(10, gyT, 6);
-          countingTowerGroup.rotation.set(0, 0, 0);
-          const stepRes = stepCountingDrop(countingState, dt);
-          countingState = stepRes.next;
-          if (stepRes.spawnedNumber) {
-            const b = countingBalls[stepRes.spawnedNumber - 1];
-            if (b) {
-              b.active = true;
-              b.y = 13.8;
-              b.vy = -1.5;
-              b.mesh.position.set(b.tx, b.y, b.tz);
-              b.mesh.visible = true;
-            }
-            const activeLang: GlobalLangCode = cur.globalLang ?? 'en';
-            const word = getGlobalNumberWord(stepRes.spawnedNumber, activeLang);
-            cur.audioEngine.playCountPopChime(stepRes.spawnedNumber);
-            cur.audioEngine.playNumberVoice(stepRes.spawnedNumber, activeLang, { skipChime: true });
-            cur.onCountingTick?.(stepRes.spawnedNumber, word);
-          }
-          if (stepRes.burstNow) {
-            triggerPartyEffects(new THREE.Vector3(10, gyT + 4, 6), true);
-            cur.audioEngine.playQuizSuccessFanfare();
-          }
-          if (stepRes.resetNow) {
-            countingBalls.forEach((b) => {
-              b.active = false;
-              b.mesh.visible = false;
-            });
-          }
-          for (const b of countingBalls) {
-            if (!b.active) continue;
-            if (b.y > b.targetY || Math.abs(b.vy) > 0.2) {
-              b.vy -= 22 * dt;
-              b.y += b.vy * dt;
-              if (b.y < b.targetY) {
-                b.y = b.targetY;
-                b.vy = -b.vy * 0.42;
-                if (Math.abs(b.vy) < 0.8) b.vy = 0;
-              }
-              b.mesh.position.set(b.tx, b.y, b.tz);
-            }
-            b.mesh.rotation.y += 0.9 * dt;
-          }
-        }
-
-        // #26 Mini-Story 3 Babak Otomatis (Rescue Mode)
         const wantRescue = activeModeProfile.id === 'edu_rescue';
-        rescueGroup.visible = wantRescue;
-        if (wantRescue) {
-          rescueElapsed += dt;
-          const rf = computeRescueStoryFrame(rescueElapsed, { x: 0, z: -2 });
-          const sGy = sampleWorldGround(cur.terrain, objs, rf.strandedPos.x, rf.strandedPos.z);
-          const rGy = sampleWorldGround(cur.terrain, objs, rf.rescuerPos.x, rf.rescuerPos.z);
-          strandedRig.root.position.set(rf.strandedPos.x, sGy, rf.strandedPos.z);
-          strandedRig.root.rotation.y = Math.PI / 2;
-          rescuerRig.root.position.set(rf.rescuerPos.x, rGy, rf.rescuerPos.z);
-          rescuerRig.root.rotation.y = rf.rescuerYaw;
-          rescuerRig.wheels.forEach((w) => {
-            w.rotation.x += (rf.actIndex > 0 ? 4.2 : 0) * dt;
-          });
-          (rescueBeacon.material as THREE.MeshBasicMaterial).color.set(
-            Math.floor(clockElapsed * 6) % 2 === 0 ? '#ef4444' : '#38bdf8',
-          );
-          if (rf.cableActive) {
-            winchLine.visible = true;
-            const posAttr = winchLine.geometry.getAttribute('position') as THREE.BufferAttribute;
-            posAttr.setXYZ(0, rf.strandedPos.x, sGy + 1.1, rf.strandedPos.z);
-            posAttr.setXYZ(1, rf.rescuerPos.x, rGy + 1.1, rf.rescuerPos.z);
-            posAttr.needsUpdate = true;
-          } else {
-            winchLine.visible = false;
-          }
-          if (rf.actIndex !== lastRescueAct) {
-            lastRescueAct = rf.actIndex;
-            const activeLang: GlobalLangCode = cur.globalLang ?? 'en';
-            const line = GLOBAL_LANGUAGES[activeLang].rescueActs[rf.actIndex];
-            cur.audioEngine.playRescueActVoice(rf.actIndex, line, activeLang);
-            cur.onRescueActChange?.(rf.actIndex, line);
-            if (rf.actIndex === 2) {
-              triggerPartyEffects(new THREE.Vector3(rf.strandedPos.x, sGy + 2, rf.strandedPos.z), true);
-            }
-          }
-        } else if (lastRescueAct !== -1) {
-          lastRescueAct = -1;
-          rescueElapsed = 0;
-        }
+        const eduSt = { countingState, rescueElapsed, lastRescueAct };
+        stepEduStages(
+          {
+            countingTowerGroup, countingBalls, studioPropSmash,
+            rescueGroup, strandedRig, rescuerRig, rescueBeacon, winchLine,
+            sampleWorldGround, triggerPartyEffects,
+          },
+          eduSt, cur, objs, wantCount, wantRescue, dt, clockElapsed,
+        );
+        countingState = eduSt.countingState;
+        rescueElapsed = eduSt.rescueElapsed;
+        lastRescueAct = eduSt.lastRescueAct;
 
-        // Tebak Suara! (Drive -> Pass Sponsor Reklame -> Stop in Garage -> Guess Name -> Roll Out)
         const gsPlan = activeModeProfile.id === 'edu_guess_sound' ? (cur.guessSoundPlan ?? null) : null;
-        const gsSeq = cur.guessSoundRunSeq ?? 0;
-        if (gsPlan && cur.mode === 'play') {
-          const sampleGroundGs = (x: number, z: number) => sampleTerrainHeight(cur.terrain, x, z);
-          if (gsSeq !== guessSoundBoundSeq) {
-            guessSoundBoundSeq = gsSeq;
-            guessSoundCountdownVal = 0;
-            guessSoundStage.root.visible = true;
-            guessSoundStage.root.position.set(0, 0, 0);
-            const initM = createAutoEduMachine({
-              format: cur.guessSoundFormat ?? 'short_9_16',
-              roundCount: gsPlan.rounds.length,
-              activeModes: ['guess_sound'],
-            });
-            guessSoundMachine = startAutoEduMachine(initM).state;
-            guessSoundStage.populateEpisode(gsPlan, sampleGroundGs);
-            // Force reklame/billboard rebuild right onto this episode's randomized approach lanes!
-            syncAdBillboards(true);
-            cur.onGuessSoundHud?.(null);
-          }
-
-          if (guessSoundMachine) {
-            const stepped = stepAutoEduMachine(
-              { ...guessSoundMachine, paused: Boolean(cur.runSettings.paused) },
-              dt,
-            );
-            guessSoundMachine = stepped.state;
-            const activeRound =
-              gsPlan.rounds[Math.min(guessSoundMachine.roundIndex, gsPlan.rounds.length - 1)];
-
-            for (const ev of stepped.events) {
-              if (ev.type === 'round_start' && gsPlan.rounds[ev.roundIndex]) {
-                guessSoundCountdownVal = 0;
-                guessSoundStage.setActiveRound(
-                  gsPlan.rounds[ev.roundIndex],
-                  sampleGroundGs,
-                  gsPlan.lang,
-                );
-              } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
-                guessSoundCountdownVal = 0;
-                // Actor is now 100% STOPPED inside the garage — play clean real MP3 clue!
-                cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
-              } else if (ev.type === 'countdown_tick' && ev.countdownValue) {
-                guessSoundCountdownVal = ev.countdownValue;
-                cur.audioEngine.playCountdownTick(ev.countdownValue);
-              } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
-                guessSoundCountdownVal = 0;
-                cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang);
-                const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
-                triggerPartyEffects(
-                  new THREE.Vector3(activeRound.stopPos.x, stopGy + 3.4, activeRound.stopPos.z),
-                  true,
-                );
-              } else if (ev.type === 'phase_enter' && ev.phase === 'CTA') {
-                guessSoundCountdownVal = 0;
-                cur.audioEngine.playEduCta(gsPlan.lang);
-              }
-            }
-
-            // Drive actor along lane -> STOP at garage -> reveal marquee -> roll out on CELEBRATE
-            if (activeRound) {
-              const pProg = getPhaseProgress(guessSoundMachine);
-              const dPose = computeGuessSoundDrivePose(guessSoundMachine.phase, pProg);
-              guessSoundStage.updatePose(
-                activeRound,
-                dPose,
-                clockElapsed,
-                dt,
-                sampleGroundGs,
-                gsPlan.lang,
-              );
-
-              // Dynamic auto-director camera keeping actor + Mystery Garage + Sponsor Reklame visible!
-              const isPortrait = cur.recordAspect === '9:16' || cur.guessSoundFormat === 'short_9_16';
-              const fx = -Math.sin(activeRound.headingRotY);
-              const fz = -Math.cos(activeRound.headingRotY);
-              // Right perpendicular in XZ
-              const rx = -fz;
-              const rz = fx;
-              const side = activeRound.cameraSide;
-              const actorPos = guessSoundStage.getActorWorldPos();
-              const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
-
-              if (guessSoundMachine.phase === 'HOOK' || guessSoundMachine.phase === 'SETUP') {
-                // Behind & slightly beside the actor looking THROUGH the sponsor reklame toward the garage!
-                const backDist = isPortrait ? 21 : 18.5;
-                const latOff = (isPortrait ? 3.5 : 8.5) * side;
-                const lookX = activeRound.stopPos.x * 0.6 + activeRound.adAnchorPos.x * 0.4;
-                const lookZ = activeRound.stopPos.z * 0.6 + activeRound.adAnchorPos.z * 0.4;
-                gsCamLookTarget.set(lookX, stopGy + 3.4, lookZ);
-                gsCamPosTarget.set(
-                  actorPos.x - fx * backDist + rx * latOff,
-                  actorPos.y + (isPortrait ? 8.2 : 7.0),
-                  actorPos.z - fz * backDist + rz * latOff,
-                );
-              } else if (
-                guessSoundMachine.phase === 'ACTION' ||
-                guessSoundMachine.phase === 'COUNTDOWN'
-              ) {
-                // Incoming three-quarter hero shot: frames stopped actor, glowing garage marquee, AND sponsor billboard face!
-                const backDist = isPortrait ? 27 : 24;
-                const latOff = (isPortrait ? 4.2 : 11.5) * side + Math.sin(clockElapsed * 0.55) * 1.4;
-                gsCamLookTarget.set(
-                  activeRound.stopPos.x - fx * 3.0,
-                  stopGy + 3.8,
-                  activeRound.stopPos.z - fz * 3.0,
-                );
-                gsCamPosTarget.set(
-                  activeRound.stopPos.x - fx * backDist + rx * latOff,
-                  stopGy + (isPortrait ? 9.2 : 7.6),
-                  activeRound.stopPos.z - fz * backDist + rz * latOff,
-                );
-              } else if (guessSoundMachine.phase === 'REVEAL') {
-                // Crisp celebratory close-mid framing of the revealed marquee + stopped actor
-                const backDist = isPortrait ? 21 : 17.5;
-                const latOff = (isPortrait ? 3.2 : 8.2) * side;
-                gsCamLookTarget.set(activeRound.stopPos.x, stopGy + 3.8, activeRound.stopPos.z);
-                gsCamPosTarget.set(
-                  activeRound.stopPos.x - fx * backDist + rx * latOff,
-                  stopGy + (isPortrait ? 7.6 : 6.2),
-                  activeRound.stopPos.z - fz * backDist + rz * latOff,
-                );
-              } else {
-                // CELEBRATE / CTA / DONE: follow the joyful roll-out past the garage!
-                const backDist = isPortrait ? 20 : 16.5;
-                const latOff = (isPortrait ? 3.8 : 7.8) * side;
-                gsCamLookTarget.set(actorPos.x, actorPos.y + 2.6, actorPos.z);
-                gsCamPosTarget.set(
-                  actorPos.x - fx * backDist + rx * latOff,
-                  actorPos.y + (isPortrait ? 7.5 : 6.2),
-                  actorPos.z - fz * backDist + rz * latOff,
-                );
-              }
-
-              camera.position.lerp(gsCamPosTarget, 1 - Math.exp(-3.2 * dt));
-              controls.target.lerp(gsCamLookTarget, 1 - Math.exp(-3.8 * dt));
-              camera.lookAt(controls.target);
-
-              // Throttled HUD snapshot push (~10Hz)
-              if (clockElapsed - guessSoundLastHudPushAt >= 0.1 || stepped.events.length > 0) {
-                guessSoundLastHudPushAt = clockElapsed;
-                cur.onGuessSoundHud?.({
-                  active: true,
-                  phase: guessSoundMachine.phase,
-                  lang: gsPlan.lang,
-                  seedCode: gsPlan.seedCode,
-                  title: gsPlan.title,
-                  badge: gsPlan.badge,
-                  mapId: gsPlan.mapId,
-                  lanePreset: gsPlan.lanePreset,
-                  roundIndex: guessSoundMachine.roundIndex,
-                  roundCount: gsPlan.rounds.length,
-                  countdownValue: guessSoundCountdownVal,
-                  winnerSlot: activeRound.winnerSlot,
-                  winnerLabel: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
-                  winnerEmoji: activeRound.winner.emoji,
-                  winnerSoundHint:
-                    gsPlan.lang === 'en'
-                      ? activeRound.winner.soundHintEn
-                      : activeRound.winner.soundHintId,
-                  stoppedAtGarage: dPose.stoppedAtGarage,
-                  gates: activeRound.gates.map((gt) => ({
-                    slotIndex: gt.slotIndex,
-                    hex: gt.color.hex,
-                    label: getSoundQuizLabel(gt.actor, gsPlan.lang),
-                    emoji: gt.actor.emoji,
-                    isWinner: gt.isWinner,
-                  })),
-                  progress: getEpisodeProgress(guessSoundMachine),
-                });
-              }
-            }
-          }
-        } else if (guessSoundBoundSeq !== -1) {
-          guessSoundBoundSeq = -1;
-          guessSoundMachine = null;
-          guessSoundCountdownVal = 0;
-          guessSoundStage.root.visible = false;
-          guessSoundStage.disposeActors();
-          cur.audioEngine.stopGuessSoundAudio();
-          cur.onGuessSoundHud?.(null);
-          syncAdBillboards(true);
-        }
+        const gsSt = {
+          machine: guessSoundMachine,
+          boundSeq: guessSoundBoundSeq,
+          lastHudPushAt: guessSoundLastHudPushAt,
+          countdownVal: guessSoundCountdownVal,
+        };
+        stepGuessSoundStage(
+          {
+            stage: guessSoundStage, camera, controls,
+            camPosTarget: gsCamPosTarget, camLookTarget: gsCamLookTarget,
+            syncAdBillboards: (f) => syncAdBillboards(f),
+            triggerPartyEffects,
+          },
+          gsSt, cur, gsPlan, dt, clockElapsed,
+        );
+        guessSoundMachine = gsSt.machine;
+        guessSoundBoundSeq = gsSt.boundSeq;
+        guessSoundLastHudPushAt = gsSt.lastHudPushAt;
+        guessSoundCountdownVal = gsSt.countdownVal;
 
         // Unified Engine Sound Arbiter: strictly gated by JSON ModeProfile audio.engine
         const engDecision = resolveActiveEngineAudio({
@@ -9540,202 +7427,32 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);
         cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed);
 
-        // #33 Birthday Mode (Giant 3-tier cake + live 3D name plaque + bobbing balloons)
-        const showBday = Boolean(cur.birthdaySettings?.active);
-        birthdayGroup.visible = showBday && !(studioPropSmash.get('birthday_cake')?.hidden);
-        if (showBday && cur.birthdaySettings && !studioPropSmash.has('birthday_cake')) {
-          const bName = cur.birthdaySettings.childName || 'ARKA';
-          const bMsg = cur.birthdaySettings.cakeMessage || 'HAPPY BIRTHDAY';
-          const bCol = cur.birthdaySettings.vehicleColor || '#f472b6';
-          const textKey = `${bName}|${bMsg}|${bCol}`;
-          if (textKey !== lastCakeTextKey) {
-            lastCakeTextKey = textKey;
-            redrawBirthdayCakeText(bName, bMsg, bCol);
-          }
-          if (bCol !== lastCakeColor) {
-            lastCakeColor = bCol;
-            updateRigColor(cakeRig, bCol);
-            // Tier 1 mesh inside cakeRig uses direct material color — tint it to match chosen cake theme color
-            cakeRig.bodyGroup.children.forEach((child) => {
-              if (child instanceof THREE.Mesh && child.position.y > 0.9 && child.position.y < 1.2) {
-                const m = child.material;
-                if (m instanceof THREE.MeshStandardMaterial) {
-                  m.color.set(bCol);
-                }
-              }
-            });
-          }
-          let bx = -10;
-          let bz = 6;
-          const isShortCake = cur.recordAspect === '9:16';
-          if (cur.spelling?.active && spellingLayout && spellingLayout.letters.length > 0) {
-            const firstL = spellingLayout.letters[0];
-            const nextL = spellingLayout.letters[1] ?? firstL;
-            const dx = nextL.x - firstL.x;
-            const dz = nextL.z - firstL.z;
-            const len = Math.hypot(dx, dz) || 1;
-            const rightX = -dz / len;
-            const rightZ = dx / len;
-            const lateral = isShortCake ? 5.6 : 9.8;
-            bx = firstL.x + rightX * lateral;
-            bz = firstL.z + rightZ * lateral;
-          }
-          const bGy = sampleWorldGround(cur.terrain, objs, bx, bz);
-          birthdayGroup.position.set(bx, bGy, bz);
-          birthdayGroup.rotation.set(0, 0, 0);
-          cakeRig.root.rotation.y += 0.25 * dt;
-          // Keep topper plaque facing directly toward camera horizontally so custom birthday text is ALWAYS crisp & front-on!
-          const toCamX = camera.position.x - birthdayGroup.position.x;
-          const toCamZ = camera.position.z - birthdayGroup.position.z;
-          topperGroup.rotation.y = Math.atan2(toCamX, toCamZ) - cakeRig.root.rotation.y;
-          for (const bal of partyBalloons) {
-            bal.mesh.position.y = 5.6 + Math.sin(clockElapsed * 1.9 + bal.phase) * 0.65;
-          }
-        }
-
-        // Update waving 3D rider mascot ("orang-orangan") ONLY on vehicles/aircraft — never stuck on character heads!
-        const showRider = Boolean(cur.birthdaySettings?.active || cur.spelling?.active);
-        const riderHost = spellingFocusEntry ?? activeEntry;
-        const riderHostIsChar = riderHost?.meta.interaction === 'character';
-        riderGroup.visible = showRider && Boolean(riderHost) && !riderHostIsChar;
-        if (riderGroup.visible && riderHost) {
-          riderCelebrateTimer = Math.max(0, riderCelebrateTimer - dt);
-          const excited = riderCelebrateTimer > 0;
-          const hostPos = riderHost.rig.root.position;
-          const hostRotY = riderHost.rig.root.rotation.y;
-          const bounceY = Math.abs(Math.sin(clockElapsed * (excited ? 10 : 4.2))) * (excited ? 0.45 : 0.14);
-          const backOff = -riderHost.meta.halfExtents.z * 0.22 * riderHost.meta.scale;
-          const ox = Math.sin(hostRotY) * backOff;
-          const oz = Math.cos(hostRotY) * backOff;
-          const baseSeatY = hostPos.y + Math.max(1.35, riderHost.meta.halfExtents.y * 0.92) * riderHost.meta.scale;
-          riderGroup.position.set(hostPos.x + ox, baseSeatY + bounceY, hostPos.z + oz);
-          riderGroup.rotation.y = hostRotY;
-          partyHatGroup.visible = Boolean(cur.birthdaySettings?.active);
-          const waveSpeed = excited ? 13.5 : 5.5;
-          leftArmPivot.rotation.z = 0.55 + Math.sin(clockElapsed * waveSpeed) * (excited ? 0.72 : 0.42);
-          rightArmPivot.rotation.z = -0.55 - Math.cos(clockElapsed * waveSpeed) * (excited ? 0.72 : 0.42);
-          riderHead.rotation.z = Math.sin(clockElapsed * (excited ? 8 : 3)) * 0.12;
-        }
-
-        // Process queued multi-wave 3D sky fireworks
-        for (let i = queuedFireworks.length - 1; i >= 0; i--) {
-          queuedFireworks[i].delay -= dt;
-          if (queuedFireworks[i].delay <= 0) {
-            const q = queuedFireworks.splice(i, 1)[0];
-            launchFireworkBurst(q.origin, q.color);
-          }
-        }
-        for (const p of fireworks) {
-          if (!p.active) continue;
-          p.life += dt;
-          if (p.life >= p.maxLife) {
-            p.active = false;
-            p.mesh.visible = false;
-            continue;
-          }
-          p.vel.y -= 9.8 * dt;
-          p.mesh.position.addScaledVector(p.vel, dt);
-          const s = Math.max(0.08, (1 - p.life / p.maxLife) * 1.35);
-          p.mesh.scale.setScalar(s);
-        }
-
-        // #30 Instant Weather & Theme Trigger + Automatic Snow for Salju biome
-        const autoSnowBiome = getBiomeVisualConfig(cur.terrain.presetId).autoSnow;
-        const wEffect: SceneThemeEffect =
-          cur.themeEffect && cur.themeEffect !== 'none'
-            ? cur.themeEffect
-            : autoSnowBiome
-              ? 'snow'
-              : 'none';
-        const wCfg = getThemeEffectConfig(wEffect);
-        if (wEffect !== appliedWeatherMode) {
-          appliedWeatherMode = wEffect;
-          if (wCfg.skyTint) {
-            scene.background = new THREE.Color(wCfg.skyTint);
-            scene.fog = new THREE.Fog(wCfg.fogTint ?? wCfg.skyTint, 30, Math.max(120, cur.visual.fogDistance * 0.85));
-          } else {
-            syncVisual(cur.visual, cur.terrain.presetId);
-          }
-          const colAttr = weatherGeo.getAttribute('color') as THREE.BufferAttribute;
-          const rbCols = ['#ef4444', '#f59e0b', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
-          const tmpC = new THREE.Color();
-          for (let i = 0; i < WEATHER_COUNT; i++) {
-            if (wEffect === 'snow') {
-              tmpC.set('#ffffff');
-            } else if (wEffect === 'storm') {
-              tmpC.set('#bae6fd');
-            } else if (wEffect === 'rainbow_rain' || wEffect === 'neon_party') {
-              tmpC.set(rbCols[i % rbCols.length]);
-            } else {
-              tmpC.set('#ffffff');
-            }
-            colAttr.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
-          }
-          colAttr.needsUpdate = true;
-          weatherMat.map =
-            wEffect === 'storm' || wEffect === 'rainbow_rain'
-              ? rainStreakTex
-              : wEffect === 'snow'
-                ? softSnowTex
-                : null;
-          weatherMat.alphaTest = 0;
-          weatherMat.size = wEffect === 'snow' ? 0.62 : wEffect === 'storm' ? 1.85 : wEffect === 'rainbow_rain' ? 1.35 : 0.85;
-          weatherMat.opacity = wEffect === 'storm' ? 0.72 : 0.88;
-          weatherMat.needsUpdate = true;
-          weatherPoints.visible = wEffect !== 'none';
-          neonStageLight.intensity = wEffect === 'neon_party' ? 3.5 : 0;
-          if (wEffect === 'neon_party') {
-            sun.intensity = Math.min(sun.intensity, 0.55);
-            hemi.intensity = 0.35;
-          } else if (wEffect === 'storm') {
-            sun.intensity = 0.55;
-            hemi.intensity = 0.48;
-          }
-        }
-        neonPlanks.updateChannelName(cur.brandingSettings?.channelName);
-        neonPlanks.updateDomainPlank(
-          cur.brandingSettings?.domainText,
-          cur.brandingSettings?.domainGlowColor,
-          cur.brandingSettings?.neonGlowEnabled !== false,
+        const bmState = { lastCakeTextKey, lastCakeColor, riderCelebrateTimer };
+        stepBirthdayMascotAndFireworks(
+          {
+            birthdayGroup, cakeRig, topperGroup, redrawBirthdayCakeText, partyBalloons,
+            studioPropSmash, camera, riderGroup, riderHead, partyHatGroup,
+            leftArmPivot, rightArmPivot, fireworks, queuedFireworks, launchFireworkBurst,
+            sampleWorldGround,
+          },
+          bmState, cur, objs, spellingLayout, spellingFocusEntry ?? activeEntry, dt, clockElapsed,
         );
-        neonPlanks.updatePulse(clockElapsed);
-        syncAdBillboards(false, spellingLayout);
-        const adNightFactor = cur.visual.timeOfDay === 'malam' ? 1 : cur.visual.timeOfDay === 'senja' ? 0.55 : 0.08;
-        adBillboardEntries.forEach((entry) => {
-          entry.rig.setLitBoost(adNightFactor);
-        });
-        if (wEffect !== 'none') {
-          const pAttr = weatherGeo.getAttribute('position') as THREE.BufferAttribute;
-          const fallMul = wEffect === 'storm' ? 3.8 : wEffect === 'rainbow_rain' ? 2.8 : wEffect === 'snow' ? 0.65 : -0.35;
-          for (let i = 0; i < WEATHER_COUNT; i++) {
-            let py = pAttr.getY(i) - weatherSpeeds[i] * fallMul * dt;
-            let px = pAttr.getX(i) + (wEffect === 'snow' ? Math.sin(clockElapsed + i) * 0.7 * dt : wEffect === 'storm' ? -2.2 * dt : 0);
-            if (py < 0) {
-              py = 36;
-              px = (Math.random() - 0.5) * 95;
-            } else if (py > 38) {
-              py = 1;
-            }
-            pAttr.setXY(i, px, py);
-          }
-          pAttr.needsUpdate = true;
-          if (wEffect === 'neon_party') {
-            const hue = (clockElapsed * 0.25) % 1;
-            neonStageLight.color.setHSL(hue, 0.9, 0.6);
-            neonStageLight.position.set(Math.sin(clockElapsed * 0.8) * 18, 16, Math.cos(clockElapsed * 0.8) * 18);
-          }
-        }
-        // Dynamic storm lightning flash + thunder rumble
-        lightningState = stepLightningState(lightningState, clockElapsed, dt, wEffect === 'storm');
-        if (wEffect === 'storm') {
-          if (lightningState.justStruck) {
-            cur.audioEngine.playThunder();
-          }
-          const baseBg = new THREE.Color('#334155');
-          const flashCol = new THREE.Color('#e2e8f0');
-          scene.background = baseBg.lerp(flashCol, lightningState.flashIntensity * 0.75);
-          hemi.intensity = 0.48 + lightningState.flashIntensity * 1.9;
-        }
+        lastCakeTextKey = bmState.lastCakeTextKey;
+        lastCakeColor = bmState.lastCakeColor;
+        riderCelebrateTimer = bmState.riderCelebrateTimer;
+
+        const wnState = { appliedWeatherMode, lightningState };
+        stepWeatherAndNeon(
+          {
+            scene, sun, hemi,
+            weatherCount: WEATHER_COUNT, weatherSpeeds, weatherGeo, weatherMat, weatherPoints,
+            rainStreakTex, softSnowTex, neonStageLight, neonPlanks, adBillboardEntries,
+            syncVisual, syncAdBillboards,
+          },
+          wnState, cur, spellingLayout, dt, clockElapsed,
+        );
+        appliedWeatherMode = wnState.appliedWeatherMode;
+        lightningState = wnState.lightningState;
 
         // Keep shadow frustum anchored near active object / camera target
         const focus = cur.mode === 'play' && activeEntry ? activeEntry.rig.root.position : controls.target;
