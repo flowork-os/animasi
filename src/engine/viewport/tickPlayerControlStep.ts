@@ -47,7 +47,10 @@ export function runTickPlayerControl(
   let manualEngineCandidate: EngineAudioCandidate | null = null;
 
   const manualBattleActive = Boolean(battleActiveNow && battleCfg?.manualControl);
-  const heroBattleRespawning = manualBattleActive && activeEntry ? st.battleAgentMap.get(activeEntry.meta.id)?.respawnAt !== null : false;
+  const heroBattleRespawning =
+    manualBattleActive && activeEntry
+      ? (st.battleAgentMap.get(activeEntry.meta.id)?.respawnAt ?? null) !== null
+      : false;
 
   if (!spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
     const isAircraft = activeEntry.meta.interaction === 'aircraft';

@@ -62,7 +62,7 @@ export function runTickCameraAndWorld(
     stepSpellingCamera(camSharedDeps, st, cur, objs, spellingFocusEntry, spellingZoomFactor, st.spellingWordIdx, dt, clockElapsed);
   } else if (battleActiveNow && battleHeroEntry && cur.cameraMode !== 'orbit') {
     stepBattleCamera(
-      { ...camSharedDeps, scene: s.scene, sniperSightLine: s.sniperSightLine, sniperSightGeo: s.sniperSightGeo, battleCamLook: st.battleCamLook, restoreSniperHiddenHero: h.restoreSniperHiddenHero },
+      { ...camSharedDeps, scene: s.scene, brokenSet: st.brokenSet, adBillboardEntries: st.adBillboardEntries, sniperSightLine: s.sniperSightLine, sniperSightGeo: s.sniperSightGeo, battleCamLook: st.battleCamLook, restoreSniperHiddenHero: h.restoreSniperHiddenHero },
       st, cur, objs, battleCfg, battleHeroEntry, battleHeroTargetEntry,
       st.battleEffectiveCamPreset, st.battleActiveDirectorAngle, st.battleZoneCamAngle, dt,
     );
@@ -206,7 +206,9 @@ export function runTickCameraAndWorld(
     const dent = computeVehicleDent(dmg);
     entry.rig.bodyGroup.scale.set(dent.scaleX, dent.scaleY, dent.scaleZ);
     const isPlayerVeh = cur.mode === 'play' && entry.meta.id === st.activeControlId;
-    entry.rig.bodyGroup.rotation.set((isPlayerVeh ? activeBasePitch : 0) + dent.pitchOffset, 0, (isPlayerVeh ? activeBaseRoll : 0) + dent.rollOffset);
+    if (!st.knockbackMap.has(vid) && !st.battleRagdollMap.has(vid)) {
+      entry.rig.bodyGroup.rotation.set((isPlayerVeh ? activeBasePitch : 0) + dent.pitchOffset, 0, (isPlayerVeh ? activeBaseRoll : 0) + dent.rollOffset);
+    }
     if (dmg >= 0.28 && clockElapsed - st.lastSmokeAt > 0.18) {
       st.lastSmokeAt = clockElapsed;
       s.realisticVfx.emitSmoke(

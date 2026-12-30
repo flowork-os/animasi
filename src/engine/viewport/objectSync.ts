@@ -190,6 +190,17 @@ export function applyObjectsSync(
         roll: 0,
         verticalVel: 0,
       });
+    } else {
+      const ds = dynMap.get(obj.id);
+      if (ds && obj.assetId !== 'hot_air_balloon' && obj.assetId !== 'ring_gate') {
+        const ty = sampleTerrainHeight(terrain, ds.position.x, ds.position.z);
+        const minAllowY = obj.assetId === 'kapal_laut' && waterMesh.visible && ty < waterY ? waterY - 0.12 : ty;
+        if (ds.position.y < minAllowY) {
+          ds.position.y = minAllowY;
+          entry.rig.root.position.y = minAllowY;
+          entry.shadowDisc.position.y = minAllowY + 0.04;
+        }
+      }
     }
   }
 

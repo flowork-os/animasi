@@ -205,7 +205,7 @@ export function stepProjectiles(
         if (crashDist < 55) cur.audioEngine.playCrash(0.42 * Math.max(0.15, 1 - crashDist / 60));
       }
       deps.blastWorldProps(impactPos, p.spec.blastRadius, Math.max(14, p.spec.knockback));
-      applyProjectileBlastDamage(deps, state, cur, p.ownerId, p.spec, impactPos, primaryVehicleId, battleHeroId, battleActiveNow, battleCfg, clockElapsed);
+      applyProjectileBlastDamage(deps, state, cur, p.ownerId, p.spec, impactPos, primaryVehicleId, battleHeroId, battleActiveNow, battleCfg, clockElapsed, objs);
     }
   }
 }

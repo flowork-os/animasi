@@ -157,15 +157,40 @@ export function isWeaponHittable(obj: Pick<SceneObject, 'interaction' | 'assetId
 
 export function isObjectStuckOrOutOfBounds(
   xOrPos: number | { x: number; y: number; z: number },
-  yOrArena?: number,
-  z?: number,
-  arenaHalf = 110,
+  yOrArenaOrSpeed?: number,
+  zOrStuckSec?: number,
+  arenaHalf?: number,
 ): boolean {
-  const x = typeof xOrPos === 'object' ? xOrPos.x : xOrPos;
-  const y = typeof xOrPos === 'object' ? xOrPos.y : (yOrArena ?? 0);
-  const zz = typeof xOrPos === 'object' ? xOrPos.z : (z ?? 0);
-  const half = typeof xOrPos === 'object' ? (yOrArena ?? 110) : arenaHalf;
-  return Math.abs(x) > half || Math.abs(zz) > half || y < -20 || !Number.isFinite(x) || !Number.isFinite(zz);
+  if (typeof xOrPos === 'object') {
+    const x = xOrPos.x;
+    const y = xOrPos.y;
+    const zz = xOrPos.z;
+    const isPosWithStuckArgs = zOrStuckSec !== undefined && arenaHalf !== undefined;
+    const half = isPosWithStuckArgs ? arenaHalf : (yOrArenaOrSpeed ?? 110);
+    if (
+      Math.abs(x) > half ||
+      Math.abs(zz) > half ||
+      y < -20 ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !Number.isFinite(zz)
+    ) {
+      return true;
+    }
+    return isPosWithStuckArgs ? Math.abs(yOrArenaOrSpeed ?? 0) < 0.15 && zOrStuckSec >= 6 : false;
+  }
+  const x = xOrPos;
+  const y = yOrArenaOrSpeed ?? 0;
+  const zz = zOrStuckSec ?? 0;
+  const half = arenaHalf ?? 110;
+  return (
+    Math.abs(x) > half ||
+    Math.abs(zz) > half ||
+    y < -20 ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(zz)
+  );
 }
 
 const AUTO_SHOTS = ['follow', 'orbit', 'wide', 'top', 'cinematic', 'hood'] as const;

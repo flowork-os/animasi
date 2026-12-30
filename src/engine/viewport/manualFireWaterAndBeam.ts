@@ -39,8 +39,9 @@ export function fireManualWaterJet(
       const fs = deps.fireStateMap.get(oid);
       if (fs) {
         fs.damage = nextDmg;
-        if (nextDmg < 0.28) fs.stage = 'intact';
-        else if (nextDmg < 0.56) fs.stage = 'smoking';
+        if (nextDmg < 1) fs.respawnAt = null;
+        if (nextDmg < 0.28) { fs.stage = 'intact'; fs.burning = false; fs.fireIntensity = 0; }
+        else if (nextDmg < 0.56) { fs.stage = 'smoking'; fs.burning = false; fs.fireIntensity = 0.2; }
       }
       if (nextDmg === 0) {
         deps.fireStateMap.delete(oid);
@@ -108,14 +109,18 @@ export function fireManualRadialWave(
         o.rig.root.position.set(od.position.x, od.position.y, od.position.z);
       }
       deps.trafficAgentMap.delete(oid);
-      const nextD = Math.min(1, (deps.damageMap.get(oid) ?? 0) + Math.max(0.05, spec.damage));
+      const prevDmg = deps.damageMap.get(oid) ?? 0;
+      const dmgDelta = Math.max(0.05, spec.damage);
+      const nextD = Math.min(1, prevDmg + dmgDelta);
       deps.damageMap.set(oid, nextD);
-      if (spec.effectKind === 'fire' && nextD >= 0.55) {
+      if (nextD >= 0.55 || spec.effectKind === 'fire') {
         const prevFire = deps.fireStateMap.get(oid) ?? {
-          stage: 'intact' as const, damage: 0, burning: false, fireIntensity: 0,
+          stage: 'intact' as const, damage: prevDmg, burning: false, fireIntensity: 0,
           extinguishedAt: null, burnStartedAt: null, respawnAt: null,
         };
-        deps.fireStateMap.set(oid, applyDamageTick(prevFire, spec.damage, clockElapsed));
+        const nextFire = applyDamageTick(prevFire, dmgDelta, clockElapsed);
+        deps.fireStateMap.set(oid, nextFire);
+        deps.damageMap.set(oid, nextFire.damage);
       }
     } else if (o.meta.interaction === 'destructible' || o.meta.assetId === 'crate' || o.meta.assetId === 'barrier') {
       o.rig.root.position.x += (dx / len) * 2.2;
@@ -181,14 +186,17 @@ export function fireManualBeam(
   } else {
     const od = deps.dynMap.get(hit.id);
     if (od) od.speed *= -0.3;
-    const nextD = Math.min(1, (deps.damageMap.get(hit.id) ?? 0) + spec.damage);
+    const prevDmg = deps.damageMap.get(hit.id) ?? 0;
+    const nextD = Math.min(1, prevDmg + spec.damage);
     deps.damageMap.set(hit.id, nextD);
     if (nextD >= 0.55) {
       const prevFire = deps.fireStateMap.get(hit.id) ?? {
-        stage: 'intact' as const, damage: 0, burning: false, fireIntensity: 0,
+        stage: 'intact' as const, damage: prevDmg, burning: false, fireIntensity: 0,
         extinguishedAt: null, burnStartedAt: null, respawnAt: null,
       };
-      deps.fireStateMap.set(hit.id, applyDamageTick(prevFire, spec.damage, clockElapsed));
+      const nextFire = applyDamageTick(prevFire, spec.damage, clockElapsed);
+      deps.fireStateMap.set(hit.id, nextFire);
+      deps.damageMap.set(hit.id, nextFire.damage);
     }
   }
   deps.realisticVfx.emitSmoke(endPt, '#3f3f46', 4, 1.1, 0.6);

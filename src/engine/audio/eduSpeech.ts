@@ -211,11 +211,9 @@ export function playEduSequence(
     const resolved: AudioBuffer[] = [];
     let allFound = true;
     for (const step of steps) {
-      const buf = resolveSfxBuffer(rt, step.folders);
-      if (!buf) {
-        allFound = false;
-        break;
-      }
+      const candidates = step.folders?.length ? step.folders : step.folder ? [step.folder] : [];
+      const buf = candidates.length > 0 ? resolveSfxBuffer(rt, candidates) : null;
+      if (!buf) { allFound = false; break; }
       resolved.push(buf);
     }
     if (allFound && resolved.length === steps.length) {

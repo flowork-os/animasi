@@ -112,17 +112,20 @@ export function stepBattleHeroAndZone(
   const manualTopOverride = cur.cameraMode === 'top' || battleCfg.cameraPreset === 'top';
   if (battleCfg.autoDirector && !manualTopOverride) {
     const hasPrevTarget = Boolean(battleLockedTargetId || deps.battleAgentMap.get(heroId ?? '')?.targetId);
+    const dirSeed =
+      battleDirectorStartAt * 3.17 +
+      (state.battleDirectorState ? state.battleDirectorState.lastCutAt * 7.13 + state.battleDirectorState.durationSec * 1.9 : 1.0);
     state.battleDirectorState = stepAutoDirectorState(
       state.battleDirectorState,
       clockElapsed - battleDirectorStartAt,
       clockElapsed - battleLastKoAt,
       hasPrevTarget,
-      clockElapsed * 1.37 + Math.random() * 100,
+      dirSeed,
     );
     state.battleActiveDirectorAngle = state.battleDirectorState.angle;
     state.battleEffectiveCamPreset = state.battleActiveDirectorAngle === 'closeup' ? 'follow' : state.battleActiveDirectorAngle;
     if (state.battleDirectorState.phase === 'discover') {
-      state.battleZoneCamAngle += dt * 0.62 * state.battleDirectorState.orbitDir;
+      state.battleZoneCamAngle += dt * 0.42 * state.battleDirectorState.orbitDir;
     }
   } else {
     state.battleDirectorState = null;

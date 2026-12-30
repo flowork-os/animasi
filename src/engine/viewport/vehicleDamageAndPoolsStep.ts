@@ -59,8 +59,14 @@ export function stepVehicleDamageAndPools(
     const entry = deps.rigMap.get(kid);
     if (!entry) return;
     if (clockElapsed >= kb.recoverAt) {
+      entry.rig.root.rotation.x = 0;
+      entry.rig.root.rotation.z = 0;
       entry.rig.bodyGroup.rotation.set(0, 0, 0);
-      entry.rig.root.position.y = deps.sampleWorldGround(terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
+      entry.rig.bodyGroup.position.y = 0;
+      const gy = deps.sampleWorldGround(terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
+      entry.rig.root.position.y = gy;
+      const ds = deps.dynMap.get(kid);
+      if (ds) ds.position.y = gy;
       if (clockElapsed >= kb.cooldownUntil) deps.knockbackMap.delete(kid);
       return;
     }
@@ -83,6 +89,22 @@ export function stepVehicleDamageAndPools(
     entry.shadowDisc.position.set(entry.rig.root.position.x, gy + 0.04, entry.rig.root.position.z);
   });
 
+  // Self-heal any vehicle/aircraft stuck at max damage without a fire/respawn entry.
+  deps.damageMap.forEach((dmg, vid) => {
+    if (dmg < 1 || deps.fireStateMap.has(vid)) return;
+    const entry = deps.rigMap.get(vid);
+    if (!entry || (entry.meta.interaction !== 'vehicle' && entry.meta.interaction !== 'aircraft')) return;
+    deps.fireStateMap.set(vid, {
+      stage: 'exploded',
+      damage: 1,
+      burning: true,
+      fireIntensity: 1,
+      extinguishedAt: null,
+      burnStartedAt: clockElapsed,
+      respawnAt: clockElapsed + 5.5,
+    });
+  });
+
   let activeFireLightCount = 0;
   const shouldEmitFlames = clockElapsed - state.fireFlameTickAt > 0.055;
   if (shouldEmitFlames) state.fireFlameTickAt = clockElapsed;
@@ -94,20 +116,29 @@ export function stepVehicleDamageAndPools(
       deps.fireStateMap.delete(vid);
       deps.damageMap.delete(vid);
       deps.actorAirHopMap.delete(vid);
+      deps.knockbackMap.delete(vid);
       const px = entry.rig.root.position.x;
       const pz = entry.rig.root.position.z;
       const rawGy = deps.sampleWorldGround(terrain, objs, px, pz);
       const isBoatOnWater = entry.meta.assetId === 'kapal_laut' && deps.waterMesh.visible && rawGy < activeBiomeWaterBaseY;
+      const ds = deps.dynMap.get(vid);
       if (entry.meta.interaction !== 'aircraft' || entry.meta.isParked) {
         const targetY = isBoatOnWater ? activeBiomeWaterBaseY - 0.12 : rawGy;
         entry.rig.root.position.y = targetY;
         entry.shadowDisc.position.set(px, (isBoatOnWater ? activeBiomeWaterBaseY - 0.08 : rawGy) + 0.04, pz);
         entry.shadowDisc.scale.setScalar(entry.meta.scale);
-        const ds = deps.dynMap.get(vid);
-        if (ds) ds.position.y = targetY;
+        if (ds) { ds.position.y = targetY; ds.speed = 0; ds.verticalVel = 0; }
+      } else if (entry.rig.root.position.y < rawGy) {
+        entry.rig.root.position.y = rawGy;
+        if (ds) { ds.position.y = rawGy; ds.speed = 0; ds.verticalVel = 0; }
       }
+      entry.rig.root.rotation.x = 0;
+      entry.rig.root.rotation.z = 0;
+      entry.rig.root.visible = entry.meta.visible;
+      entry.shadowDisc.visible = entry.meta.visible && entry.meta.assetId !== 'road_strip';
       entry.rig.bodyGroup.scale.set(1, 1, 1);
       entry.rig.bodyGroup.rotation.set(0, 0, 0);
+      entry.rig.bodyGroup.position.y = 0;
       updateRigColor(entry.rig, entry.meta.color);
       deps.realisticVfx.emitMist(entry.rig.root.position, '#bae6fd', 6, 1.15);
       return;

@@ -52,7 +52,7 @@ export function MinimapAndLayers({
         <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[9px] font-mono-num text-slate-300">
           <span className="flex items-center gap-0.5">
             <Compass className="w-2.5 h-2.5 text-amber-400" />
-            {telemetry.headingDeg}°
+            {Math.round(telemetry.headingDeg)}°
           </span>
           <span>{telemetry.fps} FPS</span>
         </div>

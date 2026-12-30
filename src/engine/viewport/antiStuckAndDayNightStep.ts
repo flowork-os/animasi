@@ -34,11 +34,14 @@ export function stepAntiStuckAndDayNight(
       const stuckNext = isMovingRun && Math.abs(speed) < 0.15 ? (deps.stuckTimerMap.get(id) ?? 0) + dt : 0;
       deps.stuckTimerMap.set(id, stuckNext);
       if (isObjectStuckOrOutOfBounds(entry.rig.root.position, speed, stuckNext, boundsHalf)) {
-        const target = entry.meta.waypoints[0] ?? { x: 0, y: 0, z: 0 };
-        const gy = deps.sampleWorldGround(cur.terrain, objs, target.x, target.z);
-        entry.rig.root.position.set(target.x, gy, target.z);
+        const target = entry.meta.waypoints[0] ?? entry.meta.position;
+        const safeX = Number.isFinite(target.x) ? Math.max(-boundsHalf + 4, Math.min(boundsHalf - 4, target.x)) : 0;
+        const safeZ = Number.isFinite(target.z) ? Math.max(-boundsHalf + 4, Math.min(boundsHalf - 4, target.z)) : 0;
+        const gy = deps.sampleWorldGround(cur.terrain, objs, safeX, safeZ);
+        entry.rig.root.position.set(safeX, gy, safeZ);
+        entry.shadowDisc.position.set(safeX, gy + 0.04, safeZ);
         if (ds) {
-          ds.position = { x: target.x, y: gy, z: target.z };
+          ds.position = { x: safeX, y: gy, z: safeZ };
           ds.speed = 0;
         }
         deps.runDistMap.set(id, 0);

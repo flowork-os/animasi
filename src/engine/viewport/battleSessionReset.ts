@@ -10,6 +10,10 @@ import {
 } from '../../sim/battle.ts';
 import type { BattleKillFeedEntry, BattleStreakState } from '../../sim/battleHud.ts';
 import { createHeroEvolutionState, type BossTelegraphAttack, type DestructibleCoverState, type HeroEvolutionState } from '../../sim/battleV4.ts';
+import type { VehicleDynState } from '../../sim/physics.ts';
+import type { VehicleFireState } from '../../sim/traffic.ts';
+import type { SceneObject, TerrainState } from '../../sim/types.ts';
+import { updateRigColor } from '../models.ts';
 import type { AirstrikeSlot } from './battleArenaProps.ts';
 import type { ActiveAirDropState } from './battleHookAndAuraStep.ts';
 import type { BattleRagdollEntry } from './battleKoAndCover.ts';
@@ -19,6 +23,11 @@ import type { SimulatorViewportProps } from './types.ts';
 export interface BattleSessionResetDeps {
   camera: THREE.PerspectiveCamera;
   rigMap: Map<string, SceneRigEntry>;
+  dynMap?: Map<string, VehicleDynState>;
+  damageMap?: Map<string, number>;
+  fireStateMap?: Map<string, VehicleFireState>;
+  knockbackMap?: Map<string, unknown>;
+  actorAirHopMap?: Map<string, unknown>;
   battleAgentMap: Map<string, BattleAgentState>;
   battleRepelVelMap: Map<string, { x: number; z: number }>;
   battleSmoothYMap: Map<string, number>;
@@ -38,6 +47,7 @@ export interface BattleSessionResetDeps {
   derbyWallMesh: THREE.Mesh;
   kothGroup: THREE.Group;
   restoreSniperHiddenHero: () => void;
+  sampleWorldGround?: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
 }
 
 export interface BattleSessionResetState {
@@ -153,6 +163,7 @@ export function resetBattleSessionStop(
   deps: BattleSessionResetDeps,
   state: BattleSessionResetState,
   cur: SimulatorViewportProps,
+  objs: SceneObject[] = [],
 ): void {
   state.battleCamInit = false;
   state.battleLastCamPreset = '';
@@ -162,16 +173,35 @@ export function resetBattleSessionStop(
     deps.camera.fov = 52;
     deps.camera.updateProjectionMatrix();
   }
-  deps.battleAgentMap.forEach((_st, bid) => {
+  const restoreIds = new Set<string>([
+    ...deps.battleAgentMap.keys(),
+    ...(deps.fireStateMap ? deps.fireStateMap.keys() : []),
+    ...(deps.damageMap ? deps.damageMap.keys() : []),
+    ...(deps.knockbackMap ? deps.knockbackMap.keys() : []),
+  ]);
+  restoreIds.forEach((bid) => {
     const be = deps.rigMap.get(bid);
     if (!be) return;
     be.rig.root.visible = be.meta.visible;
-    be.shadowDisc.visible = be.meta.visible;
+    be.shadowDisc.visible = be.meta.visible && be.meta.assetId !== 'road_strip';
     be.rig.root.rotation.x = 0;
     be.rig.root.rotation.z = 0;
     be.rig.bodyGroup.rotation.set(0, 0, 0);
     be.rig.bodyGroup.position.y = 0;
+    be.rig.bodyGroup.scale.set(1, 1, 1);
+    updateRigColor(be.rig, be.meta.color);
+    if (deps.sampleWorldGround && (be.meta.interaction !== 'aircraft' || be.meta.isParked)) {
+      const gy = deps.sampleWorldGround(cur.terrain, objs, be.rig.root.position.x, be.rig.root.position.z);
+      be.rig.root.position.y = gy;
+      be.shadowDisc.position.set(be.rig.root.position.x, gy + 0.04, be.rig.root.position.z);
+      const ds = deps.dynMap?.get(bid);
+      if (ds) { ds.position.y = gy; ds.speed = 0; ds.verticalVel = 0; }
+    }
   });
+  deps.fireStateMap?.clear();
+  deps.damageMap?.clear();
+  deps.knockbackMap?.clear();
+  deps.actorAirHopMap?.clear();
   deps.battleAgentMap.clear();
   deps.battleRepelVelMap.clear();
   deps.battleSmoothYMap.clear();

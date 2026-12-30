@@ -71,7 +71,7 @@ export function stepSpellingTrack(
   state.spellingFocusEntry = null;
   state.spellingEngineCandidate = null;
 
-  if (spellCfg?.active && activeModeProfileId === 'edu_spelling') {
+  if (spellCfg?.active && activeModeProfileId === 'edu_spell') {
     const wantKey = `${spellCfg.rawInput}|${spellCfg.secondsPerLetter}|${spellCfg.celebrateSec}|${spellCfg.wordIndex}|${spellCfg.rerollSeed ?? 0}|${cur.terrain.size}`;
     if (wantKey !== deps.getSpellingBuildKey()) {
       deps.rebuildSpellingLane(spellCfg, cur.terrain, objs);

@@ -27,6 +27,7 @@ import type { VehicleDynState } from '../../sim/physics.ts';
 import { isHeavyStructure, isSolidObstacle, isTreeAsset } from '../../sim/pluggable.ts';
 import { triggerSlowMo, type SlowMoState } from '../../sim/realism.ts';
 import { shouldTriggerEduTts, type VehicleFireState } from '../../sim/traffic.ts';
+import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { WeaponSpec } from '../../sim/weapons.ts';
 import { updateRigColor } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -56,6 +57,7 @@ export interface ProjectileBlastDeps {
   camera: THREE.PerspectiveCamera;
   realisticVfx: RealisticVfxSystem;
   weaponFx: WeaponVisualSystem;
+  sampleWorldGround?: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
   spawnBurst: (origin: THREE.Vector3, colorHex: string, count: number) => void;
   applyVehicleFireDamage: (id: string, amt: number) => void;
   triggerTreeTopple: (id: string, dx: number, dz: number, force: number) => void;
@@ -74,6 +76,7 @@ export function applyProjectileBlastDamage(
   battleActiveNow: boolean,
   battleCfg: BattleSettings | undefined,
   clockElapsed: number,
+  objs: SceneObject[] = [],
 ): void {
   deps.rigMap.forEach((o, oid) => {
     if (oid === ownerId) return;
@@ -207,7 +210,11 @@ export function applyProjectileBlastDamage(
         od.position.x += (dx / len) * Math.min(3.5, spec.knockback * 0.14);
         od.position.z += (dz / len) * Math.min(3.5, spec.knockback * 0.14);
         od.speed *= -0.35;
+        const rawGy = deps.sampleWorldGround ? deps.sampleWorldGround(cur.terrain, objs, od.position.x, od.position.z) : od.position.y;
+        const isFlying = o.meta.interaction === 'aircraft' && !o.meta.isParked;
+        od.position.y = isFlying ? Math.max(od.position.y, rawGy) : Math.max(o.rig.root.position.y, rawGy);
         o.rig.root.position.set(od.position.x, od.position.y, od.position.z);
+        o.shadowDisc.position.set(od.position.x, rawGy + 0.04, od.position.z);
       }
       if (o.meta.isMainVehicle) state.cameraShake = Math.max(state.cameraShake, 0.35);
     } else if (isTreeAsset(o.meta.assetId)) {

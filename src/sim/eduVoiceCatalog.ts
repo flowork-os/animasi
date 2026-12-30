@@ -30,14 +30,17 @@ export function buildColoredVehicleSequence(
   vehicleId: string,
 ): EduSequenceStep[] {
   const c = toClipLang(lang);
+  const colorFolder = `edu/warna_${c}/${colorKey}`;
+  const vehFolder = `edu/kendaraan_${c}/${vehicleId}`;
   return [
-    { folder: `warna_${c}/${colorKey}`, fallbackText: colorKey, pauseMs: 120 },
-    { folder: `kendaraan_${c}/${vehicleId}`, fallbackText: vehicleId, pauseMs: 160 },
+    { folder: colorFolder, folders: [colorFolder], fallbackText: colorKey, pauseMs: 120 },
+    { folder: vehFolder, folders: [vehFolder], fallbackText: vehicleId, pauseMs: 160 },
   ];
 }
 
 export function buildGarageSortSequence(lang: 'id' | 'en'): EduSequenceStep[] {
-  return [{ folder: `frasa_${lang}/garage_join`, fallbackText: lang === 'id' ? 'Ayo masuk garasi warna!' : 'Join the color garage!' }];
+  const folder = `edu/frasa_${lang}/garage_join`;
+  return [{ folder, folders: [folder], fallbackText: lang === 'id' ? 'Ayo masuk garasi warna!' : 'Join the color garage!' }];
 }
 
 export function buildQuizPromptSequence(
@@ -45,18 +48,20 @@ export function buildQuizPromptSequence(
   kind: 'letter' | 'number' | 'shape' | 'animal',
   targetKey?: string,
 ): EduSequenceStep[] {
-  const steps: EduSequenceStep[] = [{ folder: `frasa_${lang}/quiz_${kind}`, pauseMs: 150 }];
+  const promptFolder = `edu/frasa_${lang}/quiz_${kind}`;
+  const steps: EduSequenceStep[] = [{ folder: promptFolder, folders: [promptFolder], pauseMs: 150 }];
   if (targetKey) {
-    const map = { letter: `huruf_${lang}`, number: `angka_${lang}`, shape: `bentuk_${lang}`, animal: `hewan` };
-    steps.push({ folder: `${map[kind]}/${targetKey}`, fallbackText: targetKey });
+    const map = { letter: `edu/huruf_${lang}`, number: `edu/angka_${lang}`, shape: `edu/bentuk_${lang}`, animal: `edu/hewan` };
+    const targetFolder = `${map[kind]}/${targetKey}`;
+    steps.push({ folder: targetFolder, folders: [targetFolder], fallbackText: targetKey });
   }
   return steps;
 }
 
 export function buildRescueActFolders(lang: 'id' | 'en', act: 1 | 2 | 3): string[] {
-  return [`frasa_${lang}/rescue_${act}`];
+  return [`edu/frasa_${lang}/rescue_${act}`];
 }
 
 export function buildBirthdayGenericFolders(lang: 'id' | 'en'): string[] {
-  return [`ultah_generik_${lang}`, `pujian_${lang}`];
+  return [`edu/ultah_generik_${lang}`, `edu/pujian_${lang}`];
 }

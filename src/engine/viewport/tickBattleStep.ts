@@ -49,7 +49,9 @@ export function runTickBattle(
   const battleActiveNow = Boolean(battleCfg?.active) && !eduFocusActiveNow && !cur.runSettings.paused;
   const ba = s.battleArena;
   const battleResetDeps = {
-    camera: s.camera, rigMap: st.rigMap, battleAgentMap: st.battleAgentMap,
+    camera: s.camera, rigMap: st.rigMap, dynMap: st.dynMap, damageMap: st.damageMap,
+    fireStateMap: st.fireStateMap, knockbackMap: st.knockbackMap, actorAirHopMap: st.actorAirHopMap,
+    battleAgentMap: st.battleAgentMap,
     battleRepelVelMap: st.battleRepelVelMap, battleSmoothYMap: st.battleSmoothYMap,
     battleRagdollMap: st.battleRagdollMap, monsterSlamUntilMap: st.monsterSlamUntilMap,
     bossSummonedIds: st.bossSummonedIds, detonatedBarrelIds: st.detonatedBarrelIds,
@@ -57,12 +59,13 @@ export function runTickBattle(
     airstrikes: ba.airstrikes, sniperSightLine: s.sniperSightLine, teleRingMesh: ba.teleRingMesh,
     teleFillMesh: ba.teleFillMesh, teleLaneMesh: ba.teleLaneMesh, derbyRingMesh: ba.derbyRingMesh,
     derbyWallMesh: ba.derbyWallMesh, kothGroup: ba.kothGroup, restoreSniperHiddenHero: h.restoreSniperHiddenHero,
+    sampleWorldGround: h.sampleWorldGround,
   };
   if (battleActiveNow && !st.battleWasActive) {
     resetBattleSessionStart(battleResetDeps, st, cur, battleCfg, clockElapsed);
   }
   if (!battleActiveNow && st.battleWasActive) {
-    resetBattleSessionStop(battleResetDeps, st, cur);
+    resetBattleSessionStop(battleResetDeps, st, cur, objs);
   }
   st.battleWasActive = battleActiveNow;
 
@@ -127,7 +130,8 @@ export function runTickBattle(
     };
 
     const bSetupDeps = {
-      rigMap: st.rigMap, battleAgentMap: st.battleAgentMap, fireStateMap: st.fireStateMap,
+      rigMap: st.rigMap, dynMap: st.dynMap, damageMap: st.damageMap,
+      battleAgentMap: st.battleAgentMap, fireStateMap: st.fireStateMap,
       battleRagdollMap: st.battleRagdollMap, battleRepelVelMap: st.battleRepelVelMap,
       battleSmoothYMap: st.battleSmoothYMap, realisticVfx: s.realisticVfx,
       waterVisible: s.waterMesh.visible, activeBiomeWaterBaseY: st.activeBiomeWaterBaseY,

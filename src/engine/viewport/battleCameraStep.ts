@@ -1,16 +1,21 @@
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
+  computeSegmentGroundFloor,
   computeShortsFocusCamera,
   computeSniperAimPoint,
   isMonsterAsset,
+  resolveObstructedBattleCamera,
+  shouldSnapBattleCamera,
   type BattleCameraPreset,
   type BattleDirectorAngle,
   type BattleSettings,
+  type CameraObstacleCylinder,
 } from '../../sim/battle.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { getWeaponForObject } from '../../sim/weapons.ts';
 import type { ModelRig } from '../models.ts';
+import type { AdBillboardEntry } from './adBillboardsSync.ts';
 import type { SceneRigEntry } from './objectSync.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -19,6 +24,8 @@ export interface BattleCameraDeps {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   rigMap: Map<string, SceneRigEntry>;
+  brokenSet?: Set<string>;
+  adBillboardEntries?: Map<string, AdBillboardEntry>;
   sniperSightLine: THREE.Line;
   sniperSightGeo: THREE.BufferGeometry;
   fwdVec: THREE.Vector3;
@@ -40,6 +47,41 @@ export interface BattleCameraState {
   battleLastCamPreset: string;
   frameBaseLookReady: boolean;
   frameAdZoomBlocked: boolean;
+}
+
+const SKIP_OBSTACLE_IDS = new Set([
+  'road_strip', 'mud_puddle', 'crosswalk', 'speed_bump', 'lane_mark', 'finish_line', 'tire_track',
+]);
+
+function collectBattleCamObstacles(
+  deps: Pick<BattleCameraDeps, 'rigMap' | 'brokenSet' | 'adBillboardEntries'>,
+  heroId: string,
+  heroPos: THREE.Vector3,
+  desiredPos: THREE.Vector3,
+): CameraObstacleCylinder[] {
+  const out: CameraObstacleCylinder[] = [];
+  const segLen = Math.hypot(desiredPos.x - heroPos.x, desiredPos.z - heroPos.z);
+  const maxCheck = segLen + 14;
+  deps.rigMap.forEach((e, oid) => {
+    if (oid === heroId || !e.rig.root.visible || deps.brokenSet?.has(oid)) return;
+    if (SKIP_OBSTACLE_IDS.has(e.meta.assetId)) return;
+    const sc = Math.max(0.5, e.meta.scale);
+    const height = Math.max(1.0, (e.meta.halfExtents.y || 1) * 2 * sc);
+    const radius = Math.max(0.8, Math.max(e.meta.halfExtents.x, e.meta.halfExtents.z) * sc);
+    if (height < 1.5 || radius < 0.85) return;
+    const pos = e.rig.root.position;
+    if (Math.hypot(pos.x - heroPos.x, pos.z - heroPos.z) > maxCheck + radius) return;
+    out.push({ x: pos.x, y: pos.y, z: pos.z, radius, height });
+  });
+  deps.adBillboardEntries?.forEach((entry) => {
+    if (!entry.rig.group.visible || entry.smash !== null) return;
+    const p = entry.rig.group.position;
+    const r = Math.max(1.6, entry.rig.collider.boardW * 0.52);
+    const h = Math.max(4.0, entry.rig.collider.boardCenterY + entry.rig.collider.boardH * 0.5);
+    if (Math.hypot(p.x - heroPos.x, p.z - heroPos.z) > maxCheck + r) return;
+    out.push({ x: p.x, y: p.y, z: p.z, radius: r, height: h });
+  });
+  return out;
 }
 
 export function stepBattleCamera(
@@ -64,9 +106,11 @@ export function stepBattleCamera(
   const isCloseupDirector = battleActiveDirectorAngle === 'closeup';
   const mapSz = Math.max(180, cur.terrain.size);
   let targetFov = 52;
-  const posSmooth = 1 - Math.exp((isShortFrame ? -8.5 : camPreset === 'sniper' ? -12.0 : -4.2) * dt);
-  const lookSmooth = 1 - Math.exp((isShortFrame ? -12.0 : camPreset === 'sniper' ? -14.0 : -6.2) * dt);
-  let sniperTargetSwitched = false;
+  const presetChanged = state.battleLastCamPreset !== camPreset;
+  const posRate = camPreset === 'sniper' ? -10.5 : isShortFrame ? -7.2 : isCloseupDirector ? -5.0 : -4.4;
+  const lookRate = camPreset === 'sniper' ? -12.0 : isShortFrame ? -10.0 : -6.2;
+  const posSmooth = 1 - Math.exp(posRate * dt);
+  const lookSmooth = 1 - Math.exp(lookRate * dt);
   const heroSniperSightOn = Boolean(
     battleCfg?.sniperMode || camPreset === 'sniper' || getWeaponForObject(battleHeroEntry.meta).weaponId === 'sniper_rail',
   );
@@ -81,10 +125,7 @@ export function stepBattleCamera(
     if (heroShadowDisc) heroShadowDisc.visible = false;
 
     const curLockedId = battleHeroTargetEntry?.meta.id ?? null;
-    if (curLockedId !== state.battlePrevSniperTargetId) {
-      sniperTargetSwitched = true;
-      state.battlePrevSniperTargetId = curLockedId;
-    }
+    state.battlePrevSniperTargetId = curLockedId;
     state.battleLockedTargetId = curLockedId;
 
     let aimDirX = deps.fwdVec.x, aimDirZ = deps.fwdVec.z;
@@ -95,12 +136,6 @@ export function stepBattleCamera(
       const d = Math.hypot(dx, dz) || 1;
       aimDirX = dx / d; aimDirZ = dz / d;
       lookPtX = aimPt.x; lookPtY = aimPt.y; lookPtZ = aimPt.z;
-      if (!battleCfg?.manualControl) {
-        let dyaw = Math.atan2(-dx, -dz) - battleHeroEntry.rig.root.rotation.y;
-        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-        battleHeroEntry.rig.root.rotation.y += dyaw * (1 - Math.exp(-16 * dt));
-      }
     }
     deps.camDesired.set(fp.x - aimDirX * 0.45, fp.y + 2.95, fp.z - aimDirZ * 0.45);
     deps.lookTarget.set(lookPtX, lookPtY, lookPtZ);
@@ -110,9 +145,9 @@ export function stepBattleCamera(
     state.battleLockedTargetId = null;
     state.battlePrevSniperTargetId = null;
     if (isCloseupDirector) {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 10.5 + deps.rightVec.x * 2.4, fp.y + 4.4, fp.z - deps.fwdVec.z * 10.5 + deps.rightVec.z * 2.4);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 11.5 + deps.rightVec.x * 2.6, fp.y + 5.2, fp.z - deps.fwdVec.z * 11.5 + deps.rightVec.z * 2.6);
       deps.lookTarget.set(fp.x, fp.y + 2.0, fp.z);
-      targetFov = isShortFrame ? 42 : 44;
+      targetFov = isShortFrame ? 42 : 45;
     } else if (isShortFrame) {
       const solved = computeShortsFocusCamera({ x: fp.x, y: fp.y, z: fp.z }, fry, camPreset, mapSz, battleZoneCamAngle);
       deps.camDesired.set(solved.camPos.x, solved.camPos.y, solved.camPos.z);
@@ -123,23 +158,44 @@ export function stepBattleCamera(
       deps.lookTarget.set(0, 0, 0);
       targetFov = 56;
     } else if (camPreset === 'follow') {
-      deps.camDesired.set(fp.x - deps.fwdVec.x * 16.5 + deps.rightVec.x * 3.8, fp.y + 6.8, fp.z - deps.fwdVec.z * 16.5 + deps.rightVec.z * 3.8);
+      deps.camDesired.set(fp.x - deps.fwdVec.x * 17.5 + deps.rightVec.x * 3.8, fp.y + 7.6, fp.z - deps.fwdVec.z * 17.5 + deps.rightVec.z * 3.8);
       deps.lookTarget.set(fp.x + deps.fwdVec.x * 5.0, fp.y + 2.2, fp.z + deps.fwdVec.z * 5.0);
       targetFov = 52;
     } else {
-      const wideH = Math.max(24, mapSz * 0.12);
-      const wideDist = Math.max(36, mapSz * 0.17);
-      deps.camDesired.set(fp.x + Math.sin(battleZoneCamAngle) * wideDist, Math.max(wideH, fp.y + wideH * 0.8), fp.z + Math.cos(battleZoneCamAngle) * wideDist);
+      const wideH = Math.max(26, mapSz * 0.13);
+      const wideDist = Math.max(38, mapSz * 0.18);
+      deps.camDesired.set(fp.x + Math.sin(battleZoneCamAngle) * wideDist, Math.max(wideH, fp.y + wideH * 0.82), fp.z + Math.cos(battleZoneCamAngle) * wideDist);
       deps.lookTarget.set(fp.x, fp.y + 1.8, fp.z);
       targetFov = 56;
     }
   }
 
   if (camPreset !== 'top') {
-    const gFloor = deps.sampleWorldGround(cur.terrain, objs, deps.camDesired.x, deps.camDesired.z) + 2.2;
-    if (deps.camDesired.y < gFloor) deps.camDesired.y = gFloor;
+    const sampleCount = 6;
+    const terrainSamples: number[] = [];
+    for (let i = 0; i < sampleCount; i++) {
+      const t = i / (sampleCount - 1);
+      terrainSamples.push(deps.sampleWorldGround(cur.terrain, objs, fp.x + (deps.camDesired.x - fp.x) * t, fp.z + (deps.camDesired.z - fp.z) * t));
+    }
+    if (camPreset === 'sniper') {
+      const gFloor = computeSegmentGroundFloor(terrainSamples, fp.y, 2.2, 2.0);
+      if (deps.camDesired.y < gFloor) deps.camDesired.y = gFloor;
+    } else {
+      const obstacles = collectBattleCamObstacles(deps, battleHeroEntry.meta.id, fp, deps.camDesired);
+      const solved = resolveObstructedBattleCamera({
+        heroPos: { x: fp.x, y: fp.y, z: fp.z },
+        desiredPos: { x: deps.camDesired.x, y: deps.camDesired.y, z: deps.camDesired.z },
+        terrainSamples,
+        obstacles,
+        minGroundClearance: 2.6,
+        minDist: 5.5,
+        maxLift: camPreset === 'wide' ? 18 : 11.5,
+      });
+      deps.camDesired.set(solved.x, solved.y, solved.z);
+    }
   }
-  if (!state.battleCamInit || state.battleLastCamPreset !== camPreset) {
+
+  if (shouldSnapBattleCamera(state.battleCamInit, false)) {
     deps.camera.position.copy(deps.camDesired);
     deps.battleCamLook.copy(deps.lookTarget);
     deps.camera.fov = targetFov;
@@ -147,18 +203,13 @@ export function stepBattleCamera(
     state.battleCamInit = true;
     state.battleLastCamPreset = camPreset;
   } else {
+    if (presetChanged) state.battleLastCamPreset = camPreset;
     if (Math.abs(deps.camera.fov - targetFov) > 0.08) {
-      deps.camera.fov += (targetFov - deps.camera.fov) * Math.min(1, dt * 6.5);
+      deps.camera.fov += (targetFov - deps.camera.fov) * Math.min(1, dt * 6.0);
       deps.camera.updateProjectionMatrix();
     }
-    if (camPreset === 'sniper' && battleHeroTargetEntry) {
-      deps.camera.position.copy(deps.camDesired);
-      if (sniperTargetSwitched) deps.battleCamLook.lerp(deps.lookTarget, Math.min(1, dt * 16));
-      else deps.battleCamLook.copy(deps.lookTarget);
-    } else {
-      deps.camera.position.lerp(deps.camDesired, posSmooth);
-      deps.battleCamLook.lerp(deps.lookTarget, lookSmooth);
-    }
+    deps.camera.position.lerp(deps.camDesired, posSmooth);
+    deps.battleCamLook.lerp(deps.lookTarget, lookSmooth);
   }
   if (deps.scene.fog instanceof THREE.Fog && (camPreset === 'top' || camPreset === 'wide')) {
     deps.scene.fog.near = Math.max(deps.scene.fog.near, mapSz * 0.9);
@@ -167,7 +218,7 @@ export function stepBattleCamera(
   deps.camera.lookAt(deps.battleCamLook);
   deps.frameBaseLook.copy(deps.battleCamLook);
   state.frameBaseLookReady = true;
-  state.frameAdZoomBlocked = camPreset === 'sniper' || camPreset === 'top' || isCloseupDirector;
+  state.frameAdZoomBlocked = camPreset === 'sniper';
 
   if (heroSniperSightOn && battleHeroTargetEntry) {
     const aimPt = computeSniperAimPoint(battleHeroTargetEntry.rig.root.position, isMonsterAsset(battleHeroTargetEntry.meta));

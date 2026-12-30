@@ -74,16 +74,18 @@ export function playAiBuffer(
 export function playSfxFromFolders(
   rt: AudioRuntime,
   ensureReady: () => boolean,
-  folders: readonly string[],
+  folders: readonly string[] | undefined,
   opts?: SfxPlayOptions,
 ): boolean {
+  if (!Array.isArray(folders) || folders.length === 0) return false;
   for (const folder of folders) {
     if (playAiBuffer(rt, ensureReady, folder, opts)) return true;
   }
   return false;
 }
 
-export function resolveSfxBuffer(rt: AudioRuntime, folders: readonly string[]): AudioBuffer | null {
+export function resolveSfxBuffer(rt: AudioRuntime, folders: readonly string[] | undefined): AudioBuffer | null {
+  if (!Array.isArray(folders) || folders.length === 0) return null;
   for (const folder of folders) {
     const key = normalizeSfxFolderKey(folder);
     const pool = rt.sfxBuffers.get(key);

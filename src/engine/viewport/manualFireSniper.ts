@@ -145,16 +145,15 @@ export function fireManualSniperShot(
       }
     }
   } else if (hitEntry.meta.interaction === 'vehicle' || hitEntry.meta.interaction === 'aircraft') {
+    const prevDmg = deps.damageMap.get(hitId) ?? 0;
     const prevStage = deps.fireStateMap.get(hitId)?.stage;
     const prevState = deps.fireStateMap.get(hitId) ?? {
-      damage: 0,
+      damage: prevDmg,
       stage: 'intact' as const,
       burning: false,
       fireIntensity: 0,
-      lastHitAt: clockElapsed,
       extinguishedAt: null,
       burnStartedAt: null,
-      explodedAt: null,
       respawnAt: null,
     };
     const next = applyDamageTick(prevState, Math.max(0.25, spec.damage * dmgMult), clockElapsed);

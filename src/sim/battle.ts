@@ -140,3 +140,13 @@ export {
   getBattleDurationPresets,
   sanitizeHeroUsername,
 } from './battle/helpers.ts';
+
+export {
+  computeSegmentGroundFloor,
+  resolveObstructedBattleCamera,
+  shouldSnapBattleCamera,
+  type CameraObstacleCylinder,
+  type CameraVec3,
+  type ResolveBattleCameraParams,
+  type ResolvedBattleCamera,
+} from './battle/cameraClearance.ts';

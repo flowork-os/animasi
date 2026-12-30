@@ -5,9 +5,11 @@ import {
   stepRagdollBody, type BattleAgentState, type BattleCameraPreset, type BattleMoveMode,
   type BattleSettings, type BattleTargetCandidate,
 } from '../../sim/battle.ts';
+import type { VehicleDynState } from '../../sim/physics.ts';
 import type { VehicleFireState } from '../../sim/traffic.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { SNIPER_WEAPON, getWeaponForAsset, getWeaponForObject } from '../../sim/weapons.ts';
+import { updateRigColor } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { BattleRagdollEntry } from './battleKoAndCover.ts';
 import type { SceneRigEntry } from './objectSync.ts';
@@ -15,6 +17,8 @@ import type { SimulatorViewportProps } from './types.ts';
 
 export interface BattleCombatantSetupDeps {
   rigMap: Map<string, SceneRigEntry>;
+  dynMap?: Map<string, VehicleDynState>;
+  damageMap?: Map<string, number>;
   battleAgentMap: Map<string, BattleAgentState>;
   fireStateMap: Map<string, VehicleFireState>;
   battleRagdollMap: Map<string, BattleRagdollEntry>;
@@ -97,7 +101,8 @@ export function stepBattleAgentPrep(
     const rag = deps.battleRagdollMap.get(id);
     if (rag && clockElapsed < rag.until) {
       const gy = deps.sampleWorldGround(cur.terrain, objs, entry.rig.root.position.x, entry.rig.root.position.z);
-      const stepped = stepRagdollBody(entry.rig.root.position, rag.vel, rag.rot, rag.angVel, gy + 0.5, dt);
+      const ragClearance = Math.max(0.55, (entry.meta.halfExtents.y || 1) * Math.max(0.5, entry.meta.scale) * 0.85);
+      const stepped = stepRagdollBody(entry.rig.root.position, rag.vel, rag.rot, rag.angVel, gy + ragClearance, dt);
       rag.vel = stepped.vel; rag.rot = stepped.rot;
       entry.rig.root.position.set(stepped.pos.x, stepped.pos.y, stepped.pos.z);
       entry.rig.root.rotation.set(stepped.rot.x, stepped.rot.y, stepped.rot.z);
@@ -111,13 +116,18 @@ export function stepBattleAgentPrep(
     }
     deps.battleRagdollMap.delete(id);
     entry.rig.root.rotation.x = 0; entry.rig.root.rotation.z = 0;
+    entry.rig.bodyGroup.rotation.set(0, 0, 0); entry.rig.bodyGroup.position.y = 0; entry.rig.bodyGroup.scale.set(1, 1, 1);
     entry.rig.root.visible = false; entry.shadowDisc.visible = false;
     const isWaveEnemy = battleCfg.waveMode && !isHero && entry.meta.battleTeam !== 'hero';
     if (!isWaveEnemy && clockElapsed >= agent.respawnAt) {
       const sp = pickRandomPatrolPoint(clockElapsed * 7.7 + id.length, arenaLimit * 0.9);
       const gy = deps.sampleWorldGround(cur.terrain, objs, sp.x, sp.z);
-      entry.rig.root.position.set(sp.x, gy, sp.z);
+      entry.rig.root.position.set(sp.x, gy, sp.z); entry.shadowDisc.position.set(sp.x, gy + 0.04, sp.z); entry.shadowDisc.scale.setScalar(entry.meta.scale);
       entry.rig.root.visible = true; entry.shadowDisc.visible = true;
+      deps.battleSmoothYMap.delete(id); deps.battleRepelVelMap.delete(id); deps.damageMap?.delete(id); deps.fireStateMap.delete(id);
+      const ds = deps.dynMap?.get(id);
+      if (ds) { ds.position = { x: sp.x, y: gy, z: sp.z }; ds.speed = 0; ds.verticalVel = 0; }
+      updateRigColor(entry.rig, entry.meta.color);
       agent.hp = 1.0; agent.respawnAt = null; agent.retargetAt = clockElapsed;
       deps.realisticVfx.emitMist(entry.rig.root.position, isHero ? '#34d399' : isMonster ? '#f97316' : '#f43f5e', 8, 1.3);
     } else return skipRes;
@@ -222,7 +232,9 @@ export function applyBattleAgentRepelAndGround(
   const finalZ = Math.max(-arenaLimit, Math.min(arenaLimit, move.z + leapDashZ + repelVel.z * dt));
   const rawGy = deps.sampleWorldGround(cur.terrain, objs, finalX, finalZ);
   const prevGy = deps.battleSmoothYMap.get(id);
-  const gy = prevGy === undefined || Math.abs(rawGy - prevGy) > 3.5 ? rawGy : prevGy + (rawGy - prevGy) * (1 - Math.exp(-18 * dt));
+  const smoothRate = rawGy > (prevGy ?? rawGy) ? 32 : 18;
+  const smoothedGy = prevGy === undefined || Math.abs(rawGy - prevGy) > 3.0 ? rawGy : prevGy + (rawGy - prevGy) * (1 - Math.exp(-smoothRate * dt));
+  const gy = Math.max(rawGy, smoothedGy);
   deps.battleSmoothYMap.set(id, gy);
   const battleElev = resolveActorSurfaceY({ assetId: entry.meta.assetId, interaction: entry.meta.interaction, baseGroundY: gy, basePosY: entry.meta.position.y, waterVisible: deps.waterVisible, waterBaseY: deps.activeBiomeWaterBaseY, clockSec: clockElapsed, phaseSeed: deps.hashPhaseSeed(id), mode: 'battle', extraOffsetY: ninjaLeapOffsetY });
   entry.rig.root.position.set(finalX, battleElev.y, finalZ);
