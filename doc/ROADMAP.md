@@ -7,14 +7,14 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`269` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`355` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
-| **P0 — Mega-Monoliths** | `>= 1.000` baris | **9 file** *(turun dari 11)* | Prioritas Kritis |
+| **P0 — Mega-Monoliths** | `>= 1.000` baris | **5 file** *(turun dari 6 → 7 → 9 → 11)* | Prioritas Kritis |
 | **P1 — Heavy Monoliths** | `500 – 999` baris | **32 file** | Prioritas Tinggi |
-| **P2 — Oversized Modules** | `300 – 499` baris | **26 file** (`22` di `src/` + `4` di `scripts/`) | Prioritas Menengah |
-| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **67 file** *(turun dari 69)* | Target turun ke **`0` file** |
+| **P2 — Oversized Modules** | `300 – 499` baris | **19 file** (`18` di `src/` + `1` di `scripts/`) | Prioritas Menengah |
+| **Total Pelanggaran (`>= 300`)** | `>= 300` baris | **56 file** *(turun dari 57 → 58 → 67 → 69)* | Target turun ke **`0` file** |
 
 *(Catatan: `src/entities/registry.generated.ts` — `1.886` baris adalah file auto-generated, dikecualikan dari batas manual, namun tetap dipantau untuk opsi lazy dynamic import bila ukuran bundle membesar.)*
 
@@ -61,28 +61,25 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [ ] `dynamicPhysicsRuntime.ts` — bola fisika, flip kartun, penyok, proyektil (ref L11577, L12097, L12129, L12244)
 - [ ] `guessSoundRuntime.ts` — panggung & kamera Tebak Suara (ref L13513, L13569)
 
-### 1.2 `src/App.tsx` — **5.730 baris | 0 exp | 217,2 KB**
-Target: root tipis (`<= 250` baris) dengan state/handler dipecah ke hook & plugin konteks:
-- [ ] `usePersistedStudioState.ts` — load/save `localStorage` & migrasi default
-- [ ] `useModeLockController.ts` — transisi tunggal `deactivateAllModesExcept()` & profil sandbox aktif
-- [ ] `useBattleLauncher.ts` — start/stop battle, default `awenkaudico`, batch Shorts
-- [ ] `useEduModeHandlers.ts` — handler Eja Kata, Kuis, Tebak Suara, Color Tunnel
-- [ ] `useAdConfigController.ts` — config reklame, `adSurfaceMode`, slot override
-- [ ] `useRecordingController.ts` — start/stop rekam, aspek rasio, export overlay
-- [ ] `useKeyboardShortcuts.ts` — shortcut global editor/play/battle
-- [ ] `StudioModalsHost.tsx` — registry render semua modal secara lazy/plug-and-play
+### 1.2 `src/App.tsx` — **SELESAI (`5.730` → `220` baris shell + 33 modul `<= 238` baris di `src/app/`)**
+Target: root tipis (`<= 250` baris) dengan state/handler dipecah ke hook, helper & host komponen:
+- [x] `defaults.ts` (`226`), `storageLoaders.ts` (`120`), `defaults.test.ts` (`55`), `battleLaunchHelper.ts` (`238`), `battleCoverHelper.ts` (`33`) — default, loader `localStorage`, helper launch & cover battle murni + unit test
+- [x] `hooks/useStudioState.ts` (`117`), `hooks/useStudioDeactivate.ts` (`56`), `hooks/useModeSandboxSync.ts` (`80`) — state inti studio, kunci tunggal `deactivateAllModesExcept()`, sinkron sandbox audio
+- [x] `hooks/useSceneLibrary.ts` (`134`), `hooks/useSceneObjects.ts` (`107`), `hooks/useTerrainAndMaps.ts` (`147`) — library/import, transform objek & manajemen terrain/peta
+- [x] `hooks/useEduPopupsAndQuiz.ts` (`126`), `hooks/useQuizMode.ts` (`117`), `hooks/useColorTunnel.ts` (`122`), `hooks/useGuessSound.ts` (`81`) — handler Eja Kata, Kuis, Color Tunnel & Tebak Suara
+- [x] `hooks/useBattleSpawners.ts` (`221`), `hooks/useBattleSession.ts` (`205`), `hooks/useChallengeModes.ts` (`185`) — spawn, start/stop battle, batch Shorts & mode tantangan
+- [x] `hooks/useDirectorAndBatch.ts` (`233`), `hooks/useStudioExtras.ts` (`104`), `hooks/useThemeAndPlugins.ts` (`107`), `hooks/useMusicController.ts` (`220`), `hooks/useMusicRescan.ts` (`86`), `hooks/useLiveOperator.ts` (`198`), `hooks/useVideoClipsAndRecording.ts` (`206`) — director, tema/plugin, musik/SFX, live operator & perekaman video
+- [x] `components/StudioMusicAudio.tsx` (`70`), `components/StudioViewportSection.tsx` (`141`), `components/StudioViewportTypes.ts` (`110`), `components/BattleViewportOverlays.tsx` (`69`), `components/StudioOverlays.tsx` (`202`), `components/StudioPanelsHost.tsx` (`131`), `components/StudioPanelsTypes.ts` (`91`), `components/StudioModalsHost.tsx` (`95`), `components/StudioModalsTypes.ts` (`82`) — host audio, viewport, overlay, panel & modal terisolasi
 
-### 1.3 `src/engine/audio.ts` — **4.365 baris | 12 exp | 158,6 KB**
-Target: facade tipis `StudioAudioEngine` (`<= 200` baris) yang merakit sub-plugin audio:
-- [ ] `audioBuses.ts` — WebAudio context, limiter, `recordDest`, ducking & sandbox sub-bus (ref L1074–1467)
-- [ ] `audioMusicPlayer.ts` — buffer musik latar & crossfade (ref L228–351)
-- [ ] `audioSfxLibrary.ts` — pemutar folder SFX & cache buffer (ref L814–946)
-- [ ] `audioEngineLoops.ts` — loop mesin kendaraan & derik trailer (ref L1590–1893)
-- [ ] `audioWorldSfx.ts` — klakson, benturan, playground, tabrakan (ref L2047–2257)
-- [ ] `audioVocalReactions.ts` — reaksi vokal & teriakan (ref L2295–2457)
-- [ ] `audioEduVoice.ts` — cue edukasi & stitching audio kata/kalimat (ref L2461–3185)
-- [ ] `audioGuessSound.ts` — slot audio entitas & panggung Tebak Suara (ref L3209–3548)
-- [ ] `audioSpeechPhonics.ts` — fallback phonics & speech global (ref L3555–3596)
+### 1.3 `src/engine/audio.ts` — **SELESAI (`4.365` → `246` baris facade + 24 nano-modul `<= 247` baris di `src/engine/audio/`)**
+Target: facade tipis `StudioAudioEngine` (`<= 250` baris) yang merakit sub-plugin audio:
+- [x] `runtime.ts` (`223`), `helpers.ts` (`208`), `buildAudioGraph.ts` (`172`), `contextLifecycle.ts` (`190`), `recordingTap.ts` (`132`) — state runtime, graph mastering, lifecycle & MediaRecorder tap
+- [x] `sandboxAndGains.ts` (`214`), `sandboxPolicy.ts` (`137`), `dspPrimitives.ts` (`179`) — sub-bus isolasi sandbox, ducking, limiter, drive curve, echo & chime
+- [x] `musicPlayer.ts` (`198`) — buffer musik latar WebAudio & binding `<audio>`
+- [x] `sfxLoader.ts` (`143`), `sfxPlayback.ts` (`232`) — preload manifest SFX, entity/weapon bundle & pemutar anti-repeat
+- [x] `vehiclePulse.ts` (`116`), `engineLoops.ts` (`221`), `steps.ts` (`97`), `sirensAndHorn.ts` (`181`) — loop mesin real MP3/synth, trailer rattle, langkah kaki, sirene & klakson
+- [x] `worldFoley.ts` (`198`), `weatherAndCrash.ts` (`127`), `vocalReactions.ts` (`171`), `combatSfx.ts` (`235`) — foley dunia, tabrakan/cuaca, reaksi vokal, ledakan & senjata
+- [x] `eduSpeech.ts` (`247`), `eduVoices.ts` (`171`), `eduAnnouncements.ts` (`105`), `eduChimes.ts` (`245`), `guessSound.ts` (`227`) — voice cue, stitching audio, TTS fallback, chimes, & Tebak Suara
 
 ### 1.4 `src/sim/adBillboards.ts` — **SELESAI (`1.967` → `98` baris barrel + 12 nano-modul `<= 243` baris)**
 Target: barrel export tipis + sub-modul murni (`src/sim/adBillboards/`):
@@ -118,11 +115,11 @@ Target: barrel export tipis + sub-modul murni (`src/sim/battle/`):
 ## Fase 2 (P0) — Pecah 6 Mega-Monolith Lainnya (`>= 1.000` baris)
 
 - [ ] `src/components/AdBillboardsModal.tsx` — **1.215 baris | 1 exp | 53,2 KB** (pecah per tab: daftar iklan, slot peta, surface mode, preview & export)
-- [ ] `src/sim/movementSounds.ts` — **1.203 baris | 14 exp | 27,4 KB** (pecah per tipe entitas/permukaan & matcher)
+- [x] `src/sim/movementSounds.ts` — **SELESAI (`1.203` → `24` baris barrel + 8 nano-modul `<= 197` baris di `src/sim/movementSounds/`)**
 - [ ] `src/components/RunPanel.tsx` — **1.199 baris | 7 exp | 47 KB** (pecah per section: mode selector, edu quick launch, live controls, recorder)
 - [ ] `src/components/EditorDock.tsx` — **1.119 baris | 1 exp | 51,2 KB** (pecah per dock tab: entity/vehicle/prop/map/lighting/tools)
 - [ ] `src/components/BattlePanel.tsx` — **1.107 baris | 6 exp | 48,6 KB** (pecah per section: hero/player, wave & advanced checks, skins/batch Shorts)
-- [ ] `src/engine/recordOverlays.ts` — **1.021 baris | 6 exp | 35,7 KB** (pecah per layer overlay: safe-frame, HUD caption, branding watermark, battle/edu banners)
+- [x] `src/engine/recordOverlays.ts` — **SELESAI (`1.021` → `46` baris orkestrator + 8 nano-modul `<= 168` baris di `src/engine/recordOverlays/`)**
 
 ---
 
@@ -183,22 +180,22 @@ Target: barrel export tipis + sub-modul murni (`src/sim/battle/`):
 - [ ] `src/components/ImportWizardModal.tsx` (428)
 - [ ] `src/entities/characters/satria_bintang/model.ts` (381)
 - [ ] `src/entities/characters/penjaga_lampion/model.ts` (359)
-- [ ] `src/sim/battleHud.ts` (352)
+- [x] `src/sim/battleHud.ts` — **SELESAI (`352` → `30` baris barrel + 3 nano-modul `<= 128` baris di `src/sim/battleHud/`)**
 - [ ] `src/engine/modelLoader.ts` (350)
 - [ ] `src/entities/vehicles/supercar_svj/model.ts` (335)
-- [ ] `src/sim/worldColliders.ts` (331)
+- [x] `src/sim/worldColliders.ts` — **SELESAI (`331` → `20` baris barrel + 2 nano-modul `<= 214` baris di `src/sim/worldColliders/`)**
 - [ ] `src/components/GuessSoundHud.tsx` (329)
-- [ ] `src/weapons/types.ts` (326)
+- [x] `src/weapons/types.ts` — **SELESAI (`326` → `111` baris saat restorasi tipe senjata)**
 - [ ] `src/objects/shared.ts` (320)
 - [ ] `src/entities/vehicles/pickup_raptor/model.ts` (309)
-- [ ] `src/sim/eduPhaseMachine.ts` (306)
+- [x] `src/sim/eduPhaseMachine.ts` — **SELESAI (`306` → `20` baris barrel + 2 nano-modul `<= 209` baris di `src/sim/eduPhaseMachine/`)**
 - [ ] `src/entities/vehicles/suv_g63/model.ts` (303)
 
-### `scripts/` (4 file)
+### `scripts/` (1 file tersisa dari 4)
 - [ ] `scripts/generate-sfx-ai.mjs` (421)
-- [ ] `scripts/sync-entities.mjs` (379)
-- [ ] `scripts/sync-weapons.mjs` (332)
-- [ ] `scripts/desktop-server.mjs` (324)
+- [x] `scripts/sync-entities.mjs` — **SELESAI (`379` → `114` baris orkestrator + 2 nano-modul `<= 159` baris di `scripts/sync-entities/`)**
+- [x] `scripts/sync-weapons.mjs` — **SELESAI (`332` → `112` baris orkestrator + 2 nano-modul `<= 152` baris di `scripts/sync-weapons/`)**
+- [x] `scripts/desktop-server.mjs` — **SELESAI (`324` → `119` baris orkestrator + 2 nano-modul `<= 113` baris di `scripts/desktop-server/`)**
 
 ---
 

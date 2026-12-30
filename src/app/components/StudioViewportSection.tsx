@@ -1,0 +1,141 @@
+import { SimulatorViewport } from '../../engine/SimulatorViewport.tsx';
+import { QuizHUD, WordBuilderHUD } from '../../components/SpellingPanel.tsx';
+import { GuessSoundHUD } from '../../components/GuessSoundHud.tsx';
+import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
+import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
+import type { StudioViewportSectionProps } from './StudioViewportTypes.ts';
+
+export function StudioViewportSection(p: StudioViewportSectionProps) {
+  const adSurfaceMode =
+    p.battleSettings.active || p.studioSubMode === 'battle'
+      ? 'battle'
+      : p.studioSubMode === 'track'
+        ? 'track'
+        : p.studioMainMode === 'manual' ||
+            p.studioSubMode === 'play' ||
+            (p.liveSettings.active &&
+              p.studioSubMode !== 'spell' &&
+              p.studioSubMode !== 'az' &&
+              p.studioSubMode !== 'shapes' &&
+              p.studioSubMode !== 'colors' &&
+              p.studioSubMode !== 'quiz' &&
+              p.studioSubMode !== 'guess_sound')
+          ? 'free'
+          : undefined;
+
+  return (
+    <>
+      <SimulatorViewport
+        ref={p.viewportRef}
+        mode={p.mode}
+        quality={p.quality}
+        terrain={p.terrain}
+        objects={p.displayObjects}
+        selectedId={p.selectedId}
+        visual={p.visual}
+        audioSettings={p.audioSettings}
+        brush={p.brush}
+        runSettings={p.runSettings}
+        cameraMode={p.cameraMode}
+        lightMode={p.lightMode}
+        turnSignal={p.turnSignal}
+        hoverActive={p.hoverActive}
+        hornPressed={p.hornPressed}
+        touchInput={p.touchInput}
+        recordedLayers={p.recordedLayers}
+        audioEngine={p.audioEngine}
+        liveSettings={p.liveSettings}
+        libraryVersion={p.libraryVersion}
+        onSelectObject={p.setSelectedId}
+        onObjectTransform={p.handleObjectTransform}
+        onAddWaypoint={p.handleAddWaypoint}
+        onTerrainChange={p.handleTerrainChange}
+        onTelemetry={p.setTelemetry}
+        onFocusedObjectChange={p.setLiveFocusedObj}
+        onVideoSaved={p.handleVideoSaved}
+        onToast={p.showToast}
+        onLightCycle={p.handleCycleLight}
+        onHoverToggle={() => p.setHoverActive((h) => !h)}
+        onLetterHit={p.handleLetterHit}
+        onShapeHit={p.handleShapeHit}
+        onNumberHit={p.handleNumberHit}
+        onAnimalHit={p.handleAnimalHit}
+        onColorWash={p.handleColorWash}
+        colorTunnelSettings={p.colorTunnelSettings}
+        onPaintTunnelExit={p.handlePaintTunnelExit}
+        quizTargetId={p.quiz.active ? p.quiz.targetObjectId : null}
+        onQuizHit={p.handleQuizHit}
+        ecoMode={p.ecoMode}
+        spelling={p.spelling}
+        onSpellingHud={p.setSpellingHud}
+        onSpellingWordIndex={(nextIdx) => p.setSpelling((s) => ({ ...s, wordIndex: nextIdx }))}
+        globalLang={p.globalLang}
+        phonicsMode={p.phonicsMode}
+        cartoonEyes={p.cartoonEyes}
+        countingDropActive={p.countingDropActive}
+        rescueModeActive={p.rescueModeActive}
+        themeEffect={p.themeEffect}
+        birthdaySettings={p.birthdaySettings}
+        brandingSettings={p.brandingSettings}
+        adBillboardsConfig={p.adBillboardsConfig}
+        adBillboardsResetNonce={p.adBillboardsResetNonce}
+        activeStudioSubMode={p.studioMainMode === 'auto' ? p.studioSubMode : 'manual'}
+        adSurfaceMode={adSurfaceMode}
+        onAdValidationReport={p.setAdValidationReport}
+        onGarageSort={(colorKey, matched, phrase) =>
+          p.showEduPopup(matched ? 'GARAGE MATCH!' : 'GARAGE', matched ? '★' : '●', phrase.toUpperCase(), GARAGE_COLOR_PALETTE.find((c) => c.key === colorKey)?.hex ?? '#22c55e')
+        }
+        onCountingTick={(count, word) => p.showEduPopup('COUNT', String(count), word.toUpperCase(), count % 2 === 0 ? '#3b82f6' : '#f59e0b')}
+        onPlaygroundEvent={(kind, label, color) => p.showEduPopup(kind, kind === 'BOING' ? '★' : kind === 'FOAM WASH' ? '●' : '!', label, color)}
+        onRescueActChange={(_actIdx, subtitle) => p.setRescueSubtitle(subtitle)}
+        onBirthdayFinale={p.handleBirthdayFinale}
+        onDriverCta={p.handleDriverCta}
+        recordAspect={p.recordAspect}
+        spellingHud={p.spellingHud}
+        birthdayFinale={p.birthdayFinale}
+        driverCtaMsg={p.driverCtaMsg}
+        rescueSubtitle={p.rescueSubtitle}
+        eduPopup={p.eduPopup && !p.spelling.active ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        battleSettings={p.battleSettings}
+        onBattleHud={p.setBattleHud}
+        onHeroHitMarker={p.triggerHeroHitMarker}
+        onWaveCleared={p.handleWaveCleared}
+        onAirDropPickup={p.handleAirDropPickup}
+        onBossSummonMinions={p.handleBossSummonMinions}
+        onHighlightEvent={p.handleHighlightEvent}
+        guessSoundPlan={p.guessSoundPlan}
+        guessSoundFormat={p.guessSoundFormat}
+        guessSoundRunSeq={p.guessSoundRunSeq}
+        onGuessSoundHud={p.setGuessSoundHud}
+      />
+
+      {p.visual.tiltShift && (
+        <div
+          className="fixed inset-0 z-10 pointer-events-none"
+          style={{ background: 'linear-gradient(to bottom, rgba(11,16,23,0.34) 0%, transparent 18%, transparent 82%, rgba(11,16,23,0.34) 100%)' }}
+        />
+      )}
+
+      {p.spelling.active && p.spellingHud && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang} shortMode={p.recordAspect === '9:16'} />}
+      {p.mode === 'play' && p.guessSoundPlan && p.guessSoundHud && <GuessSoundHUD hud={p.guessSoundHud} onNextRandom={p.handleStartGuessSound} />}
+
+      {p.mode === 'play' && p.battleSettings.active && p.battleHud && (
+        <BattleViewportOverlays
+          battleSettings={p.battleSettings}
+          battleHud={p.battleHud}
+          heroHitMarker={p.heroHitMarker}
+          recordAspect={p.recordAspect}
+          isRecordingVideo={p.isRecordingVideo}
+          hideAllUiForLive={p.hideAllUiForLive}
+          telemetry={p.telemetry}
+          viewportRef={p.viewportRef}
+          setBattleSettings={p.setBattleSettings}
+          handleStopBattle={p.handleStopBattle}
+          handleShuffleBattleZone={p.handleShuffleBattleZone}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,79 @@
+import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
+import type {
+  BattleEventBadge,
+  BattleKillFeedEntry,
+  BattleMinimapBlip,
+  BattleWeaponHudInfo,
+} from '../../sim/battleHud.ts';
+
+export interface BattleCanvasHudData {
+  username: string;
+  hpPct: number;
+  ghostHpPct?: number;
+  kills: number;
+  wave: number;
+  mode: string;
+  enemiesLeft: number;
+  compassDeg?: number;
+  compassLabel?: string;
+  zoneCode?: string;
+  radarSweepDeg?: number;
+  weaponHud?: BattleWeaponHudInfo | null;
+  minimapBlips?: BattleMinimapBlip[];
+  killFeed?: BattleKillFeedEntry[];
+  streakLabel?: string | null;
+  activeEventBadge?: BattleEventBadge | null;
+  comboCount?: number;
+  score?: number;
+  scoreMult?: number;
+  weaponLevel?: number;
+  weaponTierLabel?: string;
+  kothProgressPct?: number;
+  kothStatus?: string;
+  telegraphWarning?: boolean;
+}
+
+export interface RecordOverlayState {
+  isPortrait: boolean;
+  spellingActive: boolean;
+  spellingHud: SpellingHudState | null;
+  birthdayActive: boolean;
+  birthdayBannerText: string;
+  birthdayFinale: {
+    name: string;
+    message: string;
+    wishLine: string;
+  } | null;
+  driverCtaMsg: string | null;
+  rescueSubtitle: string | null;
+  eduPopup: {
+    tag: string;
+    big: string;
+    label: string;
+    color: string;
+  } | null;
+  quizBanner: {
+    prompt: string;
+    targetLabel: string;
+    targetColor: string;
+    score: number;
+  } | null;
+  battleHud?: BattleCanvasHudData | null;
+}
+
+export interface OverlayLayoutMetrics {
+  scale: number;
+  safePadX: number;
+  contentMaxW: number;
+  centerX: number;
+  wordHudTopY: number;
+  wordTileW: number;
+  wordTileH: number;
+  wordTileGap: number;
+  birthdayBannerY: number;
+  birthdayBannerMaxW: number;
+  finaleCenterY: number;
+  finaleCardW: number;
+  ctaBottomY: number;
+  ctaMaxW: number;
+}

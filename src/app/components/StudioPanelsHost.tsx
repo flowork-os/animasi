@@ -1,0 +1,131 @@
+import { HeaderBar } from '../../components/HeaderBar.tsx';
+import { TopRightControls } from '../../components/TopRightControls.tsx';
+import { RunPanel } from '../../components/RunPanel.tsx';
+import { InspectorPanel } from '../../components/InspectorPanel.tsx';
+import { DriveHUD } from '../../components/DriveHUD.tsx';
+import { sampleTerrainHeight } from '../../sim/physics.ts';
+import { filterKidsSafeWords } from '../../sim/edu.ts';
+import { countTotalAdInstances } from '../../sim/adBillboards.ts';
+import { formatActorDisplayName } from '../../sim/actorModes.ts';
+import { clampRecordDurationSec } from '../../sim/battle.ts';
+import { pickRandomEligibleActor } from '../defaults.ts';
+import type { StudioPanelsHostProps } from './StudioPanelsTypes.ts';
+
+export function StudioPanelsHost(p: StudioPanelsHostProps) {
+  const sec = p.objects.find((o) => o.isSecondaryVehicle);
+  return (
+    <>
+      {!p.hideAllUiForLive && !p.isRecordingVideo && p.visibility.header && (
+        <HeaderBar
+          mode={p.mode} mapName={p.mapName} visualOpen={p.visualOpen} onToggleVisual={() => p.setVisualOpen((v) => !v)}
+          onOpenLive={() => p.setLiveModalOpen(true)} onOpenPro={() => p.setProOpen(true)} onOpenReklame={() => p.setAdBillboardsOpen(true)}
+          reklameCount={p.adBillboardsConfig.enabled ? countTotalAdInstances(p.adBillboardsConfig) : 0} onOpenInfo={() => p.setInfoOpen(true)}
+          onQuickSave={p.handleQuickSave} onOpenSaveMap={() => p.setSaveMapOpen(true)} onResetMap={p.handleResetMap} onResetLayout={p.handleResetLayout}
+          onToggleMode={() => { p.audioEngine.unlock(); if (p.mode === 'play') { if (p.battleSettings.active) p.handleStopBattle(); p.deactivateAllModesExcept('editor'); p.setMode('editor'); } else { p.deactivateAllModesExcept('play_free'); p.setMode('play'); } }}
+        />
+      )}
+
+      {!p.liveSettings.active && !p.isRecordingVideo && (
+        <TopRightControls
+          quality={p.quality} muted={p.audioSettings.muted} uiHidden={p.uiHidden} isRecordingVideo={p.isRecordingVideo}
+          recordAspect={p.recordAspect} recordResolution={p.recordResolution} clipCount={p.videoClipCount} visibility={p.visibility}
+          audioOpen={p.audioOpen} ecoMode={p.ecoMode}
+          onToggleEco={() => p.setEcoMode((prev) => { const next = !prev; p.showToast(next ? 'Mode Hemat GPU aktif (bayangan & partikel diringankan).' : 'Mode Grafis Normal aktif.'); return next; })}
+          onCycleQuality={() => p.setQuality((q) => (q === 'low' ? 'medium' : q === 'medium' ? 'high' : 'low'))}
+          onToggleMute={() => p.setAudioSettings((a) => ({ ...a, muted: !a.muted }))} onToggleAudioPanel={() => p.setAudioOpen((v) => !v)}
+          onToggleHideUi={() => p.setUiHidden((v) => !v)} onToggleVisibility={(key) => p.setVisibility((v) => ({ ...v, [key]: !v[key] }))}
+          onToggleRecordVideo={p.handleToggleRecordVideo}
+          onChangeAspect={(next) => {
+            p.setRecordAspect(next);
+            p.setBattleSettings((b) => {
+              const rawCur = Number(b.recordDurationSec);
+              const nextDur = next === '16:9' ? (Number.isFinite(rawCur) && rawCur >= 60 ? clampRecordDurationSec(rawCur, '16:9') : 300) : (Number.isFinite(rawCur) && rawCur <= 180 ? clampRecordDurationSec(rawCur, '9:16') : 59);
+              return { ...b, recordAspect: next, recordDurationSec: nextDur };
+            });
+          }}
+          onChangeResolution={p.setRecordResolution} onOpenClips={() => p.setClipsOpen(true)} onOpenThumbnailStudio={p.handleOpenThumbnailStudio} onLogout={p.onLogout}
+        />
+      )}
+
+      {!p.hideAllUiForLive && p.visibility.runPanel && p.mode === 'editor' && (
+        <RunPanel
+          run={p.runSettings} waypointCount={p.trackTargetObj?.waypoints.length ?? 0} targetName={p.trackTargetObj ? formatActorDisplayName(p.trackTargetObj) : null}
+          targetAssetId={p.trackTargetObj?.assetId ?? null} targetWeaponOverride={p.trackTargetObj?.weaponOverride ?? null}
+          secondaryTargetName={sec ? formatActorDisplayName(sec) : null} pos={p.runPanelPos} onMovePos={p.setRunPanelPos}
+          onUpdate={(patch) => p.setRunSettings((r) => ({ ...r, ...patch, ...(patch.drawingTrack === true ? { loop: true } : {}) }))}
+          autoView={p.autoView} onChangeAutoView={p.handleChangeAutoView}
+          onStartTrackRun={() => { p.audioEngine.unlock(); p.prepareRandomMapAndActor('track'); p.deactivateAllModesExcept('play_auto_run'); p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, autoTraffic: true })); p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic'); p.setMode('play'); }}
+          onStartFreePlay={() => { p.audioEngine.unlock(); p.prepareRandomMapAndActor('free'); p.deactivateAllModesExcept('play_free'); p.setCameraMode('follow'); p.setMode('play'); }}
+          onChangeTargetWeapon={p.trackTargetObj ? (weaponId) => p.handleChangeWeaponForObject(p.trackTargetObj!.id, weaponId) : undefined}
+          onUndoPoint={p.handleUndoTrackPoint} onClearTrack={p.handleClearTrack} onResetRunVehicles={() => p.viewportRef.current?.resetRunVehicles()}
+          spelling={p.tourActorSelection === 'random' ? { ...p.spelling, tourActorId: null } : p.spelling} playlists={p.wordPlaylists} quiz={p.quiz} tourActors={p.objects}
+          onSpellingUpdate={(patch) => {
+            if (!('tourActorId' in patch)) { p.setSpelling((s) => ({ ...s, ...patch })); return; }
+            const chosen = patch.tourActorId ? (p.objects.find((o) => o.id === patch.tourActorId) ?? null) : pickRandomEligibleActor(p.objects, 'any');
+            p.setTourActorSelection(patch.tourActorId || 'random');
+            p.setSpelling((s) => ({ ...s, ...patch, tourActorId: chosen?.id ?? null }));
+            if (chosen) { p.setSelectedId(chosen.id); window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(chosen.id); p.viewportRef.current?.focusObject(chosen.id); }, 60); p.showToast(`${patch.tourActorId ? 'Utama' : 'Utama Acak'}: ${formatActorDisplayName(chosen)}`); }
+            else p.showToast('Utama: Acak (Random)');
+          }}
+          onStartSpelling={() => {
+            p.audioEngine.unlock();
+            const safe = filterKidsSafeWords(p.spelling.rawInput);
+            if (safe.blocked.length > 0) p.showToast(`Filter Anak melewati kata tidak aman: ${safe.blocked.join(', ')}`);
+            if (safe.words.length === 0) { p.showToast('Masukkan minimal 1 kata aman untuk dieja.'); return; }
+            const { pickedActor } = p.prepareRandomMapAndActor('spell'); p.deactivateAllModesExcept('edu_spelling');
+            p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');
+            p.setSpelling((s) => ({ ...s, rawInput: safe.safeRaw, active: true, wordIndex: 0, ...(pickedActor ? { tourActorId: pickedActor.id } : {}) })); p.setMode('play');
+          }}
+          onStopSpelling={() => { p.setSpelling((s) => ({ ...s, active: false })); p.setSpellingHud(null); }}
+          onSavePlaylist={p.handleSavePlaylist} onDeletePlaylist={p.handleDeletePlaylist} onStartAutoTour={p.handleStartAutoTour} onToggleQuiz={p.handleToggleQuiz}
+          battle={p.battleSettings} isMainRoblox={p.isMainRoblox} canBattleHero={p.canBattleHero} rivalCountInScene={p.rivalRobloxCount} monsterCountInScene={p.monsterCountInScene} gankCountInScene={p.gankCountInScene}
+          onBattleUpdate={(patch) => p.setBattleSettings((b) => ({ ...b, ...patch }))} onStartBattle={p.handleStartBattle} onStopBattle={p.handleStopBattle}
+          onUseRobloxHero={p.handleUseRobloxHero} onUseNinjaHero={p.handleUseNinjaHero} onSpawnRival={p.handleSpawnRivalRoblox} onSpawnMonster={p.handleSpawnMonster} onSpawnGank={p.handleSpawnGankMotor}
+          onShuffleZone={p.handleShuffleBattleZone} onOneClickShort={p.handleOneClickShort} onStartBatchBattleShorts={p.handleStartBatchBattleShorts} onStopBatchBattleShorts={p.handleStopBatchBattleShorts}
+          battleBatchStatus={p.battleBatchStatus} recordResolution={p.recordResolution} onChangeRecordResolution={p.setRecordResolution}
+          recordAspect={p.battleSettings.recordAspect === '16:9' ? '16:9' : '9:16'} onChangeRecordAspect={p.setRecordAspect} onOpenAudioPanel={() => p.setAudioOpen((v) => !v)}
+          onStartObstacleChallenge={p.handleStartObstacleChallenge} onStartPoliceChase={p.handleStartPoliceChase} onStartEliminationRace={p.handleStartEliminationRace}
+          onStartConvoyEscape={p.handleStartConvoyEscape} onStartMeleeDuel={p.handleStartMeleeDuel} onOpenHighlightReel={() => p.setHighlightReelOpen(true)}
+          onModeChange={(main, sub) => p.setStudioModeState({ main, sub })} currentMapPresetId={p.terrain.presetId} mapSelection={p.mapSelection} onSelectMap={p.handleSelectMap} onLoadPreset={p.handleLoadPreset}
+          battleHeroId={p.mainRobloxObj?.id ?? null} battleHeroSelection={p.battleHeroSelection} onSelectBattleHero={p.handleSelectBattleHero} onSpawnBattleHero={p.handleSpawnBattleHero} onResetBattleHeroRandom={p.handleResetBattleHeroRandom}
+          colorTunnel={p.colorTunnelSettings} onColorTunnelUpdate={p.handleColorTunnelUpdate} onStartColorTunnel={p.handleStartColorTunnel} onStopColorTunnel={p.handleStopColorTunnel}
+          guessSoundActive={Boolean(p.guessSoundPlan)} guessSoundLang={p.guessSoundLang} guessSoundFormat={p.guessSoundFormat} guessSoundTheme={p.guessSoundTheme}
+          guessSoundHistoryCount={p.guessSoundHistoryCount} guessSoundLastSeedCode={p.guessSoundLastSeedCode} guessSoundLastTitle={p.guessSoundLastTitle}
+          onGuessSoundLangChange={p.setGuessSoundLang} onGuessSoundFormatChange={p.setGuessSoundFormat} onGuessSoundThemeChange={p.setGuessSoundTheme}
+          onStartGuessSound={p.handleStartGuessSound} onStopGuessSound={p.handleStopGuessSound} onResetGuessSoundHistory={p.handleResetGuessSoundHistory}
+        />
+      )}
+
+      {!p.hideAllUiForLive && p.visibility.inspector && p.mode === 'editor' && p.selectedObj && (
+        <InspectorPanel
+          obj={p.selectedObj} libraryObjects={p.libraryObjects} onClose={() => p.setSelectedId(null)} onChange={(patch) => p.handleUpdateObject(p.selectedObj!.id, patch)}
+          onHotSwapBuiltin={(item) => p.handleHotSwapBuiltin(p.selectedObj!.id, item)} onHotSwapCustom={(item) => p.handleHotSwapCustom(p.selectedObj!.id, item)}
+          onSnapToGround={() => p.handleUpdateObject(p.selectedObj!.id, { position: { ...p.selectedObj!.position, y: sampleTerrainHeight(p.terrain, p.selectedObj!.position.x, p.selectedObj!.position.z) } })}
+          onFlip180={() => p.handleUpdateObject(p.selectedObj!.id, { rotationY: p.selectedObj!.rotationY + Math.PI })}
+          onDuplicate={() => p.handleDuplicateObj(p.selectedObj!.id)} onArrayDuplicate={() => p.handleArrayDuplicate(p.selectedObj!.id)}
+          onFocus={() => p.viewportRef.current?.focusObject(p.selectedObj!.id)} onSetMainVehicle={() => p.handleSetVehicleRole(p.selectedObj!.id, 'primary')}
+          onSetSecondaryVehicle={() => p.handleSetVehicleRole(p.selectedObj!.id, 'secondary')} onStartDrawTrack={() => p.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }))}
+          onClearTrack={p.handleClearTrack} onDelete={() => p.handleDeleteObj(p.selectedObj!.id)}
+        />
+      )}
+
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && p.visibility.hud && p.mode === 'play' && (
+        <DriveHUD
+          telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
+          isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}
+          onCameraMode={p.setCameraMode} onCycleLight={p.handleCycleLight} onTurnSignal={p.setTurnSignal}
+          onHornDown={() => { p.setHornPressed(true); p.audioEngine.setHorn(true); }} onHornUp={() => { p.setHornPressed(false); p.audioEngine.setHorn(false); }}
+          onEnterExit={() => p.viewportRef.current?.enterOrExitVehicle()} onToggleHitch={() => p.viewportRef.current?.toggleTrailerHitch()} onToggleHover={() => p.setHoverActive((h) => !h)}
+          onResetDestructibles={() => p.viewportRef.current?.resetDestructibles()} onRepairVehicle={() => p.viewportRef.current?.repairActiveVehicle()} onFireWeapon={() => p.viewportRef.current?.fireActiveWeapon()}
+          onChangeWeapon={(weaponId) => { const target = p.objects.find((o) => o.name === p.telemetry.activeObjectName) ?? p.objects.find((o) => o.isMainVehicle); if (target) p.handleChangeWeaponForObject(target.id, weaponId); }}
+          battleActive={p.battleSettings.active} onToggleBattle={() => { if (p.battleSettings.active) p.handleStopBattle(); else p.handleStartBattle(); }}
+          onToggleRecordLayer={p.handleToggleRecordLayer} onDeleteLayer={(id) => p.setRecordedLayers((prev) => prev.filter((l) => l.id !== id))}
+          onSwitchVehicle={(id) => p.viewportRef.current?.switchActiveVehicle(id)} autoTraffic={p.runSettings.autoTraffic ?? true}
+          onToggleAutoTraffic={(enabled) => p.setRunSettings((r) => ({ ...r, autoTraffic: enabled }))} crashSlowMo={p.runSettings.crashSlowMo ?? true}
+          onToggleSlowMo={(enabled) => p.setRunSettings((r) => ({ ...r, crashSlowMo: enabled }))} stormActive={p.themeEffect === 'storm'}
+          onToggleStorm={() => p.setThemeEffect((prev) => (prev === 'storm' ? 'none' : 'storm'))} onTouchInput={(patch) => p.setTouchInput((t) => ({ ...t, ...patch }))}
+        />
+      )}
+    </>
+  );
+}

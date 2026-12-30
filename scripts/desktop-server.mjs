@@ -1,123 +1,25 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { syncPlugins } from './sync-plugins.mjs';
 import { syncMusic } from './sync-music.mjs';
 import { syncSfx } from './sync-sfx.mjs';
+import { getMimeType, parseByteRange, resolveSafeSubpath, sendFile } from './desktop-server/httpHelpers.mjs';
+import { openDesktopWindow } from './desktop-server/browserLauncher.mjs';
+
+export { getMimeType, parseByteRange, resolveSafeSubpath };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.mp3': 'audio/mpeg',
-  '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg',
-  '.m4a': 'audio/mp4',
-  '.aac': 'audio/aac',
-  '.flac': 'audio/flac',
-  '.webm': 'video/webm',
-  '.mp4': 'video/mp4',
-  '.glb': 'model/gltf-binary',
-  '.gltf': 'model/gltf+json',
-  '.obj': 'text/plain; charset=utf-8',
-  '.fbx': 'application/octet-stream',
-  '.zip': 'application/zip',
-};
-
-export function getMimeType(filePath) {
-  return MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
-}
-
-export function resolveSafeSubpath(baseDir, urlPath) {
-  let decoded = '';
-  try {
-    decoded = decodeURIComponent(urlPath.split('?')[0]);
-  } catch {
-    return null;
+function serveLiveDir(req, res, pathname, prefix, baseDir) {
+  if (!pathname.startsWith(prefix)) return false;
+  const livePath = resolveSafeSubpath(baseDir, pathname.slice(prefix.length));
+  if (!livePath || !sendFile(req, res, livePath, 'no-cache')) {
+    res.statusCode = 404;
+    res.end('Not found');
   }
-  const cleanRel = decoded.replace(/^\/+/, '');
-  const resolvedBase = path.resolve(baseDir);
-  const candidate = path.resolve(resolvedBase, cleanRel);
-  if (candidate !== resolvedBase && !candidate.startsWith(resolvedBase + path.sep)) {
-    return null;
-  }
-  return candidate;
-}
-
-export function parseByteRange(rangeHeader, totalSize) {
-  if (!rangeHeader || !rangeHeader.startsWith('bytes=') || totalSize <= 0) return null;
-  const spec = rangeHeader.slice(6).split(',')[0].trim();
-  const [rawStart, rawEnd] = spec.split('-');
-  if (rawStart === '' && rawEnd === '') return null;
-  let start;
-  let end;
-  if (rawStart === '') {
-    const suffixLen = Number(rawEnd);
-    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return null;
-    start = Math.max(0, totalSize - Math.floor(suffixLen));
-    end = totalSize - 1;
-  } else {
-    start = Number(rawStart);
-    end = rawEnd === '' ? totalSize - 1 : Number(rawEnd);
-  }
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
-  start = Math.max(0, Math.floor(start));
-  end = Math.min(totalSize - 1, Math.floor(end));
-  if (start > end || start >= totalSize) return null;
-  return { start, end };
-}
-
-function sendFile(req, res, filePath, cacheControl = 'no-cache') {
-  let stat;
-  try {
-    stat = fs.statSync(filePath);
-    if (!stat.isFile()) return false;
-  } catch {
-    return false;
-  }
-  const mime = getMimeType(filePath);
-  const range = parseByteRange(req.headers.range, stat.size);
-  res.setHeader('Content-Type', mime);
-  res.setHeader('Accept-Ranges', 'bytes');
-  res.setHeader('Cache-Control', cacheControl);
-
-  if (range) {
-    res.statusCode = 206;
-    res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${stat.size}`);
-    res.setHeader('Content-Length', String(range.end - range.start + 1));
-    if (req.method === 'HEAD') {
-      res.end();
-      return true;
-    }
-    fs.createReadStream(filePath, { start: range.start, end: range.end }).pipe(res);
-    return true;
-  }
-
-  res.statusCode = 200;
-  res.setHeader('Content-Length', String(stat.size));
-  if (req.method === 'HEAD') {
-    res.end();
-    return true;
-  }
-  fs.createReadStream(filePath).pipe(res);
   return true;
 }
 
@@ -129,10 +31,8 @@ export function createDesktopServer(options = {}) {
   const publicPluginsDir = path.join(targetRoot, 'public/plugins');
 
   return http.createServer((req, res) => {
-    const rawUrl = req.url || '/';
-    const pathname = rawUrl.split('?')[0];
+    const pathname = (req.url || '/').split('?')[0];
 
-    // Live auto-index endpoints so dropping files into public/music/ or public/plugins/ works without rebuild
     if (pathname === '/music/index.json') {
       const manifest = syncMusic(targetRoot);
       res.statusCode = 200;
@@ -147,13 +47,7 @@ export function createDesktopServer(options = {}) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
-      res.end(
-        JSON.stringify({
-          version: 2,
-          totalFiles: manifest.totalFiles,
-          folders: manifest.folders,
-        }),
-      );
+      res.end(JSON.stringify({ version: 2, totalFiles: manifest.totalFiles, folders: manifest.folders }));
       return;
     }
 
@@ -167,59 +61,16 @@ export function createDesktopServer(options = {}) {
       return;
     }
 
-    // Serve newly added public/music/* and public/plugins/* directly from disk first (never fall through to SPA HTML on traversal/404)
-    if (pathname.startsWith('/music/')) {
-      const rel = pathname.slice('/music/'.length);
-      const livePath = resolveSafeSubpath(publicMusicDir, rel);
-      if (!livePath) {
-        res.statusCode = 404;
-        res.end('Not found');
-        return;
-      }
-      if (sendFile(req, res, livePath, 'no-cache')) return;
-      res.statusCode = 404;
-      res.end('Not found');
-      return;
-    }
+    if (serveLiveDir(req, res, pathname, '/music/', publicMusicDir)) return;
+    if (serveLiveDir(req, res, pathname, '/sfx/', publicSfxDir)) return;
+    if (serveLiveDir(req, res, pathname, '/plugins/', publicPluginsDir)) return;
 
-    if (pathname.startsWith('/sfx/')) {
-      const rel = pathname.slice('/sfx/'.length);
-      const livePath = resolveSafeSubpath(publicSfxDir, rel);
-      if (!livePath) {
-        res.statusCode = 404;
-        res.end('Not found');
-        return;
-      }
-      if (sendFile(req, res, livePath, 'no-cache')) return;
-      res.statusCode = 404;
-      res.end('Not found');
-      return;
-    }
-
-    if (pathname.startsWith('/plugins/')) {
-      const rel = pathname.slice('/plugins/'.length);
-      const livePath = resolveSafeSubpath(publicPluginsDir, rel);
-      if (!livePath) {
-        res.statusCode = 404;
-        res.end('Not found');
-        return;
-      }
-      if (sendFile(req, res, livePath, 'no-cache')) return;
-      res.statusCode = 404;
-      res.end('Not found');
-      return;
-    }
-
-    // Static dist/ assets
     const fileCandidate = resolveSafeSubpath(distDir, pathname === '/' ? 'index.html' : pathname);
-    if (fileCandidate && sendFile(req, res, fileCandidate, pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache')) {
-      return;
-    }
+    const cache = pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';
+    if (fileCandidate && sendFile(req, res, fileCandidate, cache)) return;
 
-    // SPA fallback to dist/index.html
     if (!path.extname(pathname)) {
-      const indexFile = path.join(distDir, 'index.html');
-      if (sendFile(req, res, indexFile, 'no-cache')) return;
+      if (sendFile(req, res, path.join(distDir, 'index.html'), 'no-cache')) return;
     }
 
     res.statusCode = 404;
@@ -228,61 +79,12 @@ export function createDesktopServer(options = {}) {
   });
 }
 
-function findChromiumBin() {
-  const candidates =
-    process.platform === 'win32'
-      ? [
-          path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          path.join(process.env.LocalAppData || '', 'Google\\Chrome\\Application\\chrome.exe'),
-          path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
-          path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
-          path.join(process.env.ProgramFiles || 'C:\\Program Files', 'BraveSoftware\\Brave-Browser\\Application\\brave.exe'),
-        ]
-      : ['google-chrome', 'chromium', 'chromium-browser', 'brave-browser', 'microsoft-edge'];
-
-  if (process.platform === 'win32') {
-    return candidates.find((p) => p && fs.existsSync(p)) || null;
-  }
-
-  const pathDirs = (process.env.PATH || '').split(path.delimiter);
-  for (const bin of candidates) {
-    for (const dir of pathDirs) {
-      const full = path.join(dir, bin);
-      if (fs.existsSync(full)) return full;
-    }
-  }
-  return null;
-}
-
-function openDesktopWindow(url) {
-  const browser = findChromiumBin();
-  if (browser) {
-    const args = [`--app=${url}`, '--window-size=1440,900', '--no-first-run'];
-    const child = spawn(browser, args, { detached: true, stdio: 'ignore' });
-    child.unref();
-    return `app-window (${path.basename(browser)})`;
-  }
-  if (process.platform === 'win32') {
-    spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
-    return 'default-browser';
-  }
-  if (process.platform === 'darwin') {
-    spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-    return 'default-browser';
-  }
-  spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
-  return 'default-browser';
-}
-
 const isDirect = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirect) {
   const portArg = process.argv.find((a) => a.startsWith('--port='));
   const port = portArg ? Number(portArg.slice('--port='.length)) || 3000 : Number(process.env.PORT || 3000);
   const shouldOpen = process.argv.includes('--open');
-  const distIndex = path.join(rootDir, 'dist/index.html');
-
-  if (!fs.existsSync(distIndex)) {
+  if (!fs.existsSync(path.join(rootDir, 'dist/index.html'))) {
     console.error('[FLOW-ANIMATION] Folder dist/ belum ada. Jalankan "npm run build" dulu.');
     process.exit(1);
   }
@@ -296,10 +98,7 @@ if (isDirect) {
   server.on('error', (err) => {
     if (err && err.code === 'EADDRINUSE') {
       console.log(`[FLOW-ANIMATION] Server sudah aktif di ${url}`);
-      if (shouldOpen) {
-        const mode = openDesktopWindow(url);
-        console.log(`[FLOW-ANIMATION] Membuka jendela desktop (${mode}) -> ${url}`);
-      }
+      if (shouldOpen) console.log(`[FLOW-ANIMATION] Membuka jendela desktop (${openDesktopWindow(url)}) -> ${url}`);
       process.exit(0);
     }
     console.error('[FLOW-ANIMATION] Gagal menjalankan server lokal:', err);
@@ -315,9 +114,6 @@ if (isDirect) {
     console.log(`  Plugin : ${pluginInfo.runtimeObjectCount} objek, ${pluginInfo.runtimeMapCount} peta runtime`);
     console.log('  Tekan Ctrl+C untuk menutup server lokal.');
     console.log('===============================================');
-    if (shouldOpen) {
-      const mode = openDesktopWindow(url);
-      console.log(`[FLOW-ANIMATION] Membuka jendela desktop (${mode})...`);
-    }
+    if (shouldOpen) console.log(`[FLOW-ANIMATION] Membuka jendela desktop (${openDesktopWindow(url)})...`);
   });
 }
