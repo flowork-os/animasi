@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "farm_tractor",
+  "name": "Traktor Pertanian",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#15803d",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.15,
+    "y": 1.35,
+    "z": 2.15
+  },
+  "mass": 3600,
+  "maxSpeed": 15,
+  "soundClass": "tractor",
+  "defaultWeapon": "hay_launcher",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "traktor",
+    "tani",
+    "ladang",
+    "pertanian"
+  ],
+  "description": "Traktor pertanian detail tinggi dengan kap aerodinamis berbevel, kabin kaca panoramik, lampu kerja atap, knalpot vertikal, pemberat depan, dan ban agrikultur lug besar."
+}

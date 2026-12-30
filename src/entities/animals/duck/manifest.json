@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "duck",
+  "name": "Bebek",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#facc15",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.22,
+    "y": 0.34,
+    "z": 0.38
+  },
+  "mass": 4,
+  "maxSpeed": 4,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "bebek",
+    "air"
+  ],
+  "description": "Bebek kuning imut berparuh pipih oranye, sayap kecil mengembang, ekor mungil mencuat, dan kaki berselaput."
+}

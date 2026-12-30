@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "supercar_svj",
+  "name": "Aventador SVJ",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#facc15",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.06,
+    "y": 0.62,
+    "z": 2.48
+  },
+  "mass": 1525,
+  "maxSpeed": 48,
+  "soundClass": "sedan",
+  "defaultWeapon": "svj_plasma",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "supercar",
+    "hypercar",
+    "lamborghini",
+    "aventador",
+    "svj",
+    "balap",
+    "utama",
+    "realistis"
+  ],
+  "description": "Hypercar V12 bersiluet baji tajam dengan intake samping bumerang, sayap GT carbon, Y-DRL LED, dan knalpot titanium ganda."
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "suv_g63",
+  "name": "G-Class 63 AMG",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#1e293b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.09,
+    "y": 0.99,
+    "z": 2.45
+  },
+  "mass": 2560,
+  "maxSpeed": 34,
+  "soundClass": "sedan",
+  "defaultWeapon": "amg_mortar",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "suv",
+    "mercedes",
+    "gwagon",
+    "g63",
+    "amg",
+    "4x4",
+    "utama",
+    "realistis"
+  ],
+  "description": "SUV ikonik kotak mewah dengan lampu depan bulat halo, grille Panamericana krom, sein sudut kap mesin, knalpot samping, dan ban serep pintu belakang."
+}

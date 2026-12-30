@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "city_bus",
+  "name": "Bus Kota",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#dc2626",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.35,
+    "y": 1.65,
+    "z": 4.9
+  },
+  "mass": 8800,
+  "maxSpeed": 23,
+  "soundClass": "truck",
+  "defaultWeapon": "sonic_pulse",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "bus",
+    "penumpang",
+    "kota"
+  ],
+  "description": "Bus kota low-floor modern berjendela panoramik, papan LED tujuan, pintu lipat, dan unit AC atap."
+}

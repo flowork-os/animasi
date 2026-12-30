@@ -378,3 +378,51 @@ Tujuan: mengganti suara edukasi statis yang sebelumnya memakai TTS browser (`win
   - **Leopard 2A7+** (`tank_leopard`) — senjata `leopard_l55` (`Meriam L/55 Precision`).
   - **T-90M Proryv** (`tank_t90`) — senjata `t90_atgm` (`Meriam 125mm & ATGM`).
   - **Merkava Mk.4M** (`tank_merkava`) — senjata `merkava_he` (`Meriam 120mm HEAT-MP`).
+
+
+---
+
+## 9. Arsip Roadmap Sebelumnya — Sistem Reklame Komersil (Single Source of Truth)
+
+> Dipindahkan dari `ROADMAP.md` lama agar histori arsitektur reklame tetap tersimpan rapi di dokumentasi fitur.
+
+### Visi & Prinsip Utama
+
+1. **Inventory ≠ Campaign ≠ Policy** — pisahkan total antara titik pasang fisik di peta, materi iklan advertiser, dan tabel aturan penempatan.
+2. **Satu Otak Tunggal (Single Resolver)** — tidak boleh ada logika penempatan reklame yang tercecer di masing-masing mode; semua mode memanggil resolver murni yang sama.
+3. **Standar *Side-Anchor* Ala Mode Warna** — setiap billboard berdiri rapi di samping objek/jalur, menghadap sedikit ke arah datang kamera/kendaraan, sehingga objek belajar dan iklan sama-sama jelas terbaca.
+4. **Aman untuk Advertiser & Nyaman untuk Penonton** — bebas spam, rasio media terkunci, tidak menutupi objek, dan tidak masuk zona branding khusus (`floworkos.com` & `FLOW KIDS TV`).
+
+### Arsitektur 3 Lapisan (Standar Industri *In-Game Ads*)
+
+- **1. Lapisan *Ad Inventory* (`AdAnchor` di Setiap Map):** `anchorId`, `kind` (`wash_station`, `edu_target`, `checkpoint`, `roadside`, `perimeter`), `position` & `headingRotY`, `objectHalfW` & `localZOffset`, `allowedFormats` (`landscape_2_1`, `landscape_16_9`, `portrait_2_3`), `priority`, `brandingExclusionZones`. Otomatis membaca tag objek map baru (`color_tunnel`, `foam_car_wash`, `letter_block`, `shape_block`, `number_block`, hewan, atau titik rute).
+- **2. Lapisan *Ad Campaign* (Data Advertiser):** `campaignId`, `advertiserName`, `media`, `aspectContract`, `shareOfVoice` / `copies`, `schedule` (`startAt`/`endAt`, status `draft`/`active`/`paused`/`expired`), `targetModes`, `fallbackHouseAd` (`ADVERTISE HERE — contact ads@floworkos.com`).
+- **3. Lapisan *Ad Policy* (1 Tabel Aturan Global):**
+
+| Mode | Pola Slot | Ritme / Kelipatan | Jarak Minimum & Batas | Sisi & Orientasi |
+|---|---|---|---|---|
+| **Warna (`colors`)** | `wash_station` | 1 billboard tiap terowongan | Ikuti tiap booth | Side-anchor, serong ke arah datang (`±0.28 rad`) |
+| **Eja Kata (`spell`)** | `edu_target` | 1 billboard tiap huruf | Sesuai jarak antar huruf | Selang-seling kanan → kiri looping |
+| **A→Z (`az`)** | `edu_target` | Tiap objek ke-5 (`(i + 1) % 5 === 0`) | Sesuai urutan A→Z | Side-anchor, serong ke arah datang |
+| **Shape (`shapes`)** | `edu_target` | Tiap objek ke-5 (`(i + 1) % 5 === 0`) | Sesuai urutan bentuk | Side-anchor, serong ke arah datang |
+| **Find It! (`quiz`)** | `edu_target` | 1 ya, 2–3 tidak (loop) | Target ≥ `36m`, billboard ≥ `78m` (floor `62m`), maks `12` | Side-anchor, serong ke arah datang |
+| **Manual / Free** | `wash_station` → `roadside` → `perimeter` | Sesuai prioritas slot | Rumus anti-spam psikologis (`90m+`) | Side-anchor menghadap jalur/tengah |
+
+- **Aturan *Opposite-Side Flip* Global:** jika sisi utama masuk zona branding atau keluar batas aman peta, resolver otomatis memindahkannya ke sisi seberang; slot hanya dilewati jika kedua sisi terblokir.
+
+### Standar *Viewability* & Proteksi Komersil
+
+- **Viewable Impression (IAB/MRC):** ≥ 50% bidang billboard terlihat selama ≥ 1 detik tanpa terhalang objek lain.
+- **Anti-*Banner Blindness* & 1 Plang = 1 Iklan Tetap.**
+- **Kontrak Ukuran Media Baku:** `Billboard 2.2:1`, `Videotron LED 2:1 / 16:9`, `Totem 2:3 / 9:16`.
+- **Protected Mode:** opsi agar plang tidak roboh saat ditabrak di mode edukasi / sponsor.
+- **Audio Fokus Edukasi:** bebas suara perang, tembakan, ledakan, sirene, dan teriakan.
+
+### Status Eksekusi Sistem Reklame
+
+- [x] **Tahap 1 — Fondasi SSOT Placement:** `src/sim/adPlatform.ts`, `AD_MODE_POLICY_TABLE`, `resolveSideAnchorPlacement`, unit test `adPlatform.test.ts` & `adBillboards.test.ts`.
+- [x] **Tahap 2 — Auto-Inventory & Validator:** `extractMapAdAnchors` & `validateAdPlacements`.
+- [ ] **Tahap 2 (Sisa) — Preview Slot Kosong:** wireframe/penanda slot di editor manual.
+- [x] **Tahap 3 — Manajemen Kampanye & Proteksi:** jadwal tayang, status, target mode, Share of Voice, Protected Sponsor Slot, peringatan rasio/ukuran, impor/ekspor `.json`.
+- [x] **Tahap 4 — Proof of Play & Analitik:** pelacak viewable impression berbasis kamera, metrik per sesi/video, ekspor CSV.
+- [ ] **Tahap 5 — Siap Skala Cloud:** sinkronisasi kampanye/media dari server/cloud, manajemen multi-klien & batas kuota slot global otomatis.

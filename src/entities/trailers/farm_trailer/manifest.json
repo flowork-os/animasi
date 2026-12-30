@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "farm_trailer",
+  "name": "Trailer Bak",
+  "category": "trailer",
+  "interaction": "trailer",
+  "defaultColor": "#9a3412",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.15,
+    "y": 0.95,
+    "z": 2.4
+  },
+  "mass": 1800,
+  "maxSpeed": 16,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "trailer",
+    "bak",
+    "gandeng",
+    "ladang"
+  ],
+  "description": "Gerobak bak terbuka baja berusuk dengan drawbar A-frame, jack parkir, spatbor lengkung, lampu belakang lengkap, dan muatan bal jerami bulat bertumpuk."
+}

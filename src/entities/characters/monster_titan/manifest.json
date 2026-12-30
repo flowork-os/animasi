@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "monster_titan",
+  "name": "Monster Raksasa",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#7f1d1d",
+  "defaultScale": 1.15,
+  "halfExtents": {
+    "x": 1.35,
+    "y": 2.35,
+    "z": 1.35
+  },
+  "mass": 480,
+  "maxSpeed": 13,
+  "defaultWeapon": "lava_breath",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": ["monster", "raksasa", "boss", "tanduk", "api", "lava", "palu", "magma", "tempur"],
+  "description": "Boss monster raksasa sculpted vulkanik dengan urat magma menyala, rahang mengaum bertaring lengkung, ekor berduri bersegmen, dan Palu Magma Titan (E)."
+}

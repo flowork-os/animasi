@@ -45,6 +45,11 @@ import {
   type PaintTunnelSpec,
 } from './sim/colorTunnel.ts';
 import {
+  modeProfileToAudioScope,
+  resolveActiveModeProfile,
+  type ModeId,
+} from './sim/modeSandbox.ts';
+import {
   buildBackupPayload,
   deleteSavedMap,
   duplicateSavedMap,
@@ -190,6 +195,20 @@ import {
   WordBuilderHUD,
   type SpellingHudState,
 } from './components/SpellingPanel.tsx';
+import { GuessSoundHUD } from './components/GuessSoundHud.tsx';
+import {
+  EpisodeHistoryLedger,
+  generateUniqueEpisodeSpec,
+  type EpisodeFormatPreset,
+  type EpisodeLang,
+} from './sim/eduAutoDirector.ts';
+import {
+  buildGuessSoundEpisodePlan,
+  getGuessSoundLaneLabel,
+  type GuessSoundEpisodePlan,
+  type GuessSoundHudSnapshot,
+  type SoundQuizTheme,
+} from './sim/eduModes/guessSound.ts';
 import {
   BattleMiniControls,
   HitMarkerOverlay,
@@ -673,6 +692,21 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [tourActorSelection, setTourActorSelection] = useState<'random' | string>('random');
   const [battleHeroSelection, setBattleHeroSelection] = useState<'random' | string>('random');
   const [spellingHud, setSpellingHud] = useState<SpellingHudState | null>(null);
+  const guessSoundLedgerRef = useRef<EpisodeHistoryLedger | null>(null);
+  if (!guessSoundLedgerRef.current) {
+    guessSoundLedgerRef.current = new EpisodeHistoryLedger().load();
+  }
+  const [guessSoundLang, setGuessSoundLang] = useState<EpisodeLang>('id');
+  const [guessSoundFormat, setGuessSoundFormat] = useState<EpisodeFormatPreset>('short_9_16');
+  const [guessSoundTheme, setGuessSoundTheme] = useState<SoundQuizTheme>('mixed');
+  const [guessSoundPlan, setGuessSoundPlan] = useState<GuessSoundEpisodePlan | null>(null);
+  const [guessSoundRunSeq, setGuessSoundRunSeq] = useState<number>(0);
+  const [guessSoundHud, setGuessSoundHud] = useState<GuessSoundHudSnapshot | null>(null);
+  const [guessSoundHistoryCount, setGuessSoundHistoryCount] = useState<number>(
+    () => guessSoundLedgerRef.current?.count() ?? 0,
+  );
+  const [guessSoundLastSeedCode, setGuessSoundLastSeedCode] = useState<string | null>(null);
+  const [guessSoundLastTitle, setGuessSoundLastTitle] = useState<string | null>(null);
   const [battleSettings, setBattleSettings] = useState<BattleSettings>(() => {
     try {
       const savedName = window.localStorage.getItem('flow_battle_username_v1') ?? '';
@@ -886,35 +920,6 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [cartoonEyes, setCartoonEyes] = useState(false);
   const [countingDropActive, setCountingDropActive] = useState(false);
 
-  useEffect(() => {
-    const isEduAutoTab =
-      studioMainMode === 'auto' &&
-      (studioSubMode === 'spell' ||
-        studioSubMode === 'az' ||
-        studioSubMode === 'shapes' ||
-        studioSubMode === 'colors' ||
-        studioSubMode === 'quiz');
-    const isEduFocusMode =
-      isEduAutoTab ||
-      spelling.active ||
-      quiz.active ||
-      colorTunnelSettings.active ||
-      countingDropActive;
-    audioEngine.setVocalReactionsSuppressed(isEduFocusMode);
-    audioEngine.setEduCleanAudioMode(isEduFocusMode);
-    return () => {
-      audioEngine.setVocalReactionsSuppressed(false);
-      audioEngine.setEduCleanAudioMode(false);
-    };
-  }, [
-    audioEngine,
-    studioMainMode,
-    studioSubMode,
-    spelling.active,
-    quiz.active,
-    colorTunnelSettings.active,
-    countingDropActive,
-  ]);
   const [rescueModeActive, setRescueModeActive] = useState(false);
   const [rescueSubtitle, setRescueSubtitle] = useState<string | null>(null);
   const [themeEffect, setThemeEffect] = useState<SceneThemeEffect>('none');
@@ -930,6 +935,104 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     message: string;
     seq: number;
   } | null>(null);
+
+  /**
+   * GOLDEN RULE #1B — Exclusive Single-Active-Mode Lock.
+   * Forcefully shuts down EVERY competing mode, clears pending timers/HUDs/audio buffers,
+   * and resets transient state so at most ONE mode can ever run at a time.
+   */
+  const deactivateAllModesExcept = useCallback(
+    (keep: ModeId | 'none', opts?: { keepBirthday?: boolean; keepAutoTraffic?: boolean }) => {
+      audioEngine.flushAllTransientAudio();
+      if (quizNextTimerRef.current !== null) {
+        window.clearTimeout(quizNextTimerRef.current);
+        quizNextTimerRef.current = null;
+      }
+      if (keep !== 'edu_spelling') {
+        setSpelling((s) => (s.active ? { ...s, active: false } : s));
+        setSpellingHud(null);
+      }
+      if (keep !== 'edu_quiz') {
+        setQuiz((q) => (q.active || q.targetObjectId ? { ...q, active: false, targetObjectId: null } : q));
+      }
+      if (keep !== 'edu_color_tunnel') {
+        setColorTunnelSettings((c) => (c.active ? { ...c, active: false } : c));
+      }
+      if (keep !== 'edu_guess_sound') {
+        setGuessSoundPlan(null);
+        setGuessSoundHud(null);
+      }
+      if (keep !== 'battle') {
+        setBattleSettings((b) => (b.active ? { ...b, active: false } : b));
+        setBattleHud(null);
+        setHeroHitMarker(null);
+      }
+      if (keep !== 'edu_counting_drop') {
+        setCountingDropActive(false);
+      }
+      if (keep !== 'edu_rescue') {
+        setRescueModeActive(false);
+        setRescueSubtitle(null);
+      }
+      if (!opts?.keepBirthday && keep !== 'edu_spelling') {
+        setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
+      }
+      setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
+      setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));
+      if (keep !== 'play_auto_run' && keep !== 'edu_color_tunnel') {
+        setRunSettings((r) => ({
+          ...r,
+          active: false,
+          paused: false,
+          drawingTrack: false,
+          ...(opts?.keepAutoTraffic ? {} : { autoTraffic: keep === 'play_free' }),
+        }));
+      }
+    },
+    [audioEngine],
+  );
+
+  // Sync JSON Mode Sandbox audio policy immediately whenever active mode flags change
+  useEffect(() => {
+    const profile = resolveActiveModeProfile({
+      mode,
+      paused: Boolean(runSettings.paused),
+      guessSoundActive: Boolean(guessSoundPlan),
+      spellingActive: Boolean(spelling.active),
+      quizActive: Boolean(quiz.active),
+      colorTunnelActive: Boolean(colorTunnelSettings.active),
+      countingDropActive,
+      rescueActive: rescueModeActive,
+      battleActive: Boolean(battleSettings.active),
+      runActive: Boolean(runSettings.active),
+    });
+    audioEngine.applyModeAudioPolicy(profile.audio);
+    const isEduFocus =
+      profile.category === 'edu' ||
+      (studioMainMode === 'auto' &&
+        (studioSubMode === 'spell' ||
+          studioSubMode === 'az' ||
+          studioSubMode === 'shapes' ||
+          studioSubMode === 'colors' ||
+          studioSubMode === 'quiz' ||
+          studioSubMode === 'guess_sound'));
+    audioEngine.setVocalReactionsSuppressed(isEduFocus || !profile.audio.vocalReaction);
+    audioEngine.setEduCleanAudioMode(modeProfileToAudioScope(profile) === 'play_edu_clean' || profile.id === 'edu_guess_sound');
+  }, [
+    audioEngine,
+    mode,
+    runSettings.paused,
+    runSettings.active,
+    guessSoundPlan,
+    spelling.active,
+    quiz.active,
+    colorTunnelSettings.active,
+    countingDropActive,
+    rescueModeActive,
+    battleSettings.active,
+    studioMainMode,
+    studioSubMode,
+  ]);
   const [driverCtaMsg, setDriverCtaMsg] = useState<string | null>(null);
   const finaleTimerRef = useRef<number | null>(null);
   const ctaTimerRef = useRef<number | null>(null);
@@ -992,6 +1095,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         return;
       }
       const item = items[idx];
+      deactivateAllModesExcept('edu_spelling');
       setBatchStatus({ running: true, currentWord: item.word, index: idx + 1, total: items.length });
       setSpelling((prev) => ({
         ...prev,
@@ -1001,7 +1105,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         voiceLang: globalLangRef.current === 'id' ? 'id' : 'en',
       }));
       setMode('play');
-      setRunSettings((r) => ({ ...r, active: true, paused: false }));
+      setRunSettings((r) => ({ ...r, active: false, paused: false, autoTraffic: false }));
       ensureMusicPlayingForRecordingRef.current();
       viewportRef.current?.startVideoRecording('9:16', '1080p', item.filename, battleRecordFormatRef.current);
       batchTimerRef.current = window.setTimeout(() => {
@@ -1240,10 +1344,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     setChatQueue((prev) => {
       if (prev.length === 0) return prev;
       const [first, ...rest] = prev;
+      deactivateAllModesExcept('edu_spelling');
       setActiveViewerBadge({ viewer: first.viewer, word: first.word });
       setSpelling((s) => ({ ...s, active: true, rawInput: first.word, wordIndex: 0 }));
       setMode('play');
-      setRunSettings((r) => ({ ...r, active: true, paused: false }));
+      setRunSettings((r) => ({ ...r, active: false, paused: false, autoTraffic: false }));
       recordKeyframeRef.current?.('word', first.word);
       setProOpen(false);
       showToastRef.current(`Mengeja "${first.word}" (request @${first.viewer})!`);
@@ -2404,12 +2509,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       setObjects(
         nextObjects.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)),
       );
-      setBattleSettings((b) => ({ ...b, active: false }));
-      setBattleHud(null);
-      setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-      setBrush((b) => ({ ...b, tool: 'none' }));
-      setSpelling((s) => ({ ...s, active: false, tourActorId: tourRunner.id }));
-      setSpellingHud(null);
+      deactivateAllModesExcept('play_auto_run');
+      setSpelling((s) => ({ ...s, tourActorId: tourRunner.id }));
       setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, loop: true }));
       setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
       setMode('play');
@@ -2513,11 +2614,10 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       return;
     }
     const { nextObjects, pickedActor } = prepareRandomMapAndActor('quiz');
-    setBattleSettings((b) => ({ ...b, active: false }));
-    setBattleHud(null);
-    setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
-    setSpelling((s) => ({ ...s, active: false, ...(pickedActor ? { tourActorId: pickedActor.id } : {}) }));
-    setSpellingHud(null);
+    deactivateAllModesExcept('edu_quiz');
+    if (pickedActor) {
+      setSpelling((s) => ({ ...s, active: false, tourActorId: pickedActor.id }));
+    }
     const anchor = pickedActor
       ? { x: pickedActor.position.x, z: pickedActor.position.z }
       : { x: 0, z: 0 };
@@ -2525,7 +2625,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
     setMode('play');
     showToast('Kuis "Find It!" dimulai! Objek utama berjalan otomatis mencari target.');
-  }, [quiz.active, autoView, audioEngine, prepareRandomMapAndActor, startNextQuizRound, showToast]);
+  }, [quiz.active, autoView, audioEngine, prepareRandomMapAndActor, deactivateAllModesExcept, startNextQuizRound, showToast]);
 
   const handleQuizHit = useCallback(
     (objectId: string) => {
@@ -2581,6 +2681,60 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     setRunSettings((r) => ({ ...r, active: false, paused: false }));
     showToast('Belajar Warna dihentikan.');
   }, [audioEngine, showToast]);
+
+  const handleStopGuessSound = useCallback(() => {
+    audioEngine.stopGuessSoundAudio();
+    setGuessSoundPlan(null);
+    setGuessSoundHud(null);
+    setRunSettings((r) => ({ ...r, paused: false }));
+    showToast('Tebak Suara! dihentikan.');
+  }, [audioEngine, showToast]);
+
+  const handleResetGuessSoundHistory = useCallback(() => {
+    guessSoundLedgerRef.current?.clear(true);
+    setGuessSoundHistoryCount(0);
+    setGuessSoundLastSeedCode(null);
+    setGuessSoundLastTitle(null);
+    showToast('Riwayat episode anti-duplikat direset.');
+  }, [showToast]);
+
+  const handleStartGuessSound = useCallback(() => {
+    audioEngine.unlock();
+    const ledger = guessSoundLedgerRef.current ?? new EpisodeHistoryLedger().load();
+    guessSoundLedgerRef.current = ledger;
+
+    const spec = generateUniqueEpisodeSpec({
+      mode: 'guess_sound',
+      format: guessSoundFormat,
+      lang: guessSoundLang,
+      history: ledger.getAll(),
+      availableMusicTrackIds: musicTracks.map((t) => t.id),
+    });
+    ledger.record(spec.fingerprint, true);
+    setGuessSoundHistoryCount(ledger.count());
+    setGuessSoundLastSeedCode(spec.seedCode);
+    setGuessSoundLastTitle(spec.title);
+
+    const loaded = applyLoadedPreset(spec.mapId, true);
+    const plan = buildGuessSoundEpisodePlan(spec, guessSoundTheme, loaded.nextTerrain.size);
+    setVisual((v) => ({
+      ...v,
+      timeOfDay: spec.timeOfDay,
+      weather: spec.weather,
+      ...TIME_OF_DAY_PRESETS[spec.timeOfDay],
+    }));
+
+    // Exclusive Mode Lock: kill EVERY other mode, flush audio/timers/caches & isolate Tebak Suara!
+    deactivateAllModesExcept('edu_guess_sound');
+    audioEngine.setSandboxScope('play_guess_sound');
+    setRecordAspect(guessSoundFormat === 'short_9_16' ? '9:16' : '16:9');
+    setGuessSoundPlan(plan);
+    setGuessSoundRunSeq((n) => n + 1);
+    setMode('play');
+    showToast(
+      `Tebak Suara! (${spec.seedCode}) di ${spec.mapId} • ${getGuessSoundLaneLabel(plan.lanePreset, guessSoundLang)}`,
+    );
+  }, [applyLoadedPreset, audioEngine, deactivateAllModesExcept, guessSoundFormat, guessSoundLang, guessSoundTheme, musicTracks, showToast]);
 
   const handleStartColorTunnel = useCallback(() => {
     audioEngine.unlock();
@@ -2696,12 +2850,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
     const nextObjects = applyVehicleRole([...cleaned, ...tunnelObjs], runner.id, 'primary');
     setObjects(nextObjects);
     setSelectedId(runner.id);
-    setBattleSettings((b) => ({ ...b, active: false }));
-    setBattleHud(null);
-    setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-    setBrush((b) => ({ ...b, tool: 'none' }));
+    deactivateAllModesExcept('edu_color_tunnel');
     setSpelling((s) => ({ ...s, active: false, tourActorId: runner!.id }));
-    setSpellingHud(null);
     setColorTunnelSettings((prev) => ({ ...prev, active: true }));
     setRunSettings((r) => ({
       ...r,
@@ -3256,11 +3406,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         ...keptObjects.map((o) => (updatesById.has(o.id) ? { ...o, ...updatesById.get(o.id)! } : o)),
         ...spawned,
       ]);
-      setSpelling((s) => ({ ...s, active: false }));
-      setSpellingHud(null);
-      setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-      setBrush((b) => ({ ...b, tool: 'none' }));
-      setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false, autoTraffic: true }));
+      deactivateAllModesExcept('battle');
+      setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false, autoTraffic: false }));
       setBattleSettings((b) => ({
         ...b,
         active: true,
@@ -3729,6 +3876,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       ...spawnedProps,
       ...spawnedRacers,
     ]);
+    deactivateAllModesExcept('play_auto_run');
     setRunSettings((r) => ({ ...r, active: true, loop: true, autoTraffic: true, paused: false }));
     setElimRace({
       active: spawnedRacers.length > 1,
@@ -3851,6 +3999,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       ...spawnedEscorts,
       ...spawnedPursuers,
     ]);
+    deactivateAllModesExcept('battle');
     setBattleSettings((b) => ({
       ...b,
       active: true,
@@ -3923,6 +4072,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       ninjaObj,
       robloxObj,
     ]);
+    deactivateAllModesExcept('battle');
     setBattleSettings((b) => ({
       ...b,
       active: true,
@@ -4558,6 +4708,10 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onAirDropPickup={handleAirDropPickup}
         onBossSummonMinions={handleBossSummonMinions}
         onHighlightEvent={handleHighlightEvent}
+        guessSoundPlan={guessSoundPlan}
+        guessSoundFormat={guessSoundFormat}
+        guessSoundRunSeq={guessSoundRunSeq}
+        onGuessSoundHud={setGuessSoundHud}
       />
 
       {/* Optional Tilt-Shift Miniature Vignette Overlay */}
@@ -4579,6 +4733,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
       {/* OBS-clean "Find It!" Quiz Banner while Quiz Mode is active */}
       {quiz.active && !spelling.active && (
         <QuizHUD quiz={quiz} lang={spelling.voiceLang} shortMode={recordAspect === '9:16'} />
+      )}
+
+      {/* 100% Auto "Tebak Suara!" HUD */}
+      {mode === 'play' && guessSoundPlan && guessSoundHud && (
+        <GuessSoundHUD hud={guessSoundHud} onNextRandom={handleStartGuessSound} />
       )}
 
       {/* Battle Top Status HUD */}
@@ -4829,12 +4988,16 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onResetLayout={handleResetLayout}
           onToggleMode={() => {
             audioEngine.unlock();
-            if (mode === 'play' && battleSettings.active) {
-              handleStopBattle();
+            if (mode === 'play') {
+              if (battleSettings.active) {
+                handleStopBattle();
+              }
+              deactivateAllModesExcept('editor');
+              setMode('editor');
+            } else {
+              deactivateAllModesExcept('play_free');
+              setMode('play');
             }
-            setMode((m) => (m === 'editor' ? 'play' : 'editor'));
-            setBrush((b) => ({ ...b, tool: 'none' }));
-            setRunSettings((r) => ({ ...r, drawingTrack: false }));
           }}
         />
       )}
@@ -4971,26 +5134,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onStartTrackRun={() => {
             audioEngine.unlock();
             prepareRandomMapAndActor('track');
-            setBattleSettings((b) => ({ ...b, active: false }));
-            setBattleHud(null);
-            setSpelling((s) => ({ ...s, active: false }));
-            setSpellingHud(null);
-            setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-            setBrush((b) => ({ ...b, tool: 'none' }));
-            setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false }));
+            deactivateAllModesExcept('play_auto_run');
+            setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, autoTraffic: true }));
             setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
             setMode('play');
           }}
           onStartFreePlay={() => {
             audioEngine.unlock();
             prepareRandomMapAndActor('free');
-            setBattleSettings((b) => ({ ...b, active: false }));
-            setBattleHud(null);
-            setSpelling((s) => ({ ...s, active: false }));
-            setSpellingHud(null);
-            setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-            setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
-            setBrush((b) => ({ ...b, tool: 'none' }));
+            deactivateAllModesExcept('play_free');
             setCameraMode('follow');
             setMode('play');
           }}
@@ -5054,11 +5206,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
               return;
             }
             const { pickedActor } = prepareRandomMapAndActor('spell');
-            setBattleSettings((b) => ({ ...b, active: false }));
-            setBattleHud(null);
-            setQuiz((q) => ({ ...q, active: false, targetObjectId: null }));
-            setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false }));
-            setBrush((b) => ({ ...b, tool: 'none' }));
+            deactivateAllModesExcept('edu_spelling');
             setCameraMode(autoView === 'top' ? 'top' : autoView === 'follow' ? 'follow' : 'cinematic');
             setSpelling((s) => ({
               ...s,
@@ -5121,6 +5269,19 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           onColorTunnelUpdate={handleColorTunnelUpdate}
           onStartColorTunnel={handleStartColorTunnel}
           onStopColorTunnel={handleStopColorTunnel}
+          guessSoundActive={Boolean(guessSoundPlan)}
+          guessSoundLang={guessSoundLang}
+          guessSoundFormat={guessSoundFormat}
+          guessSoundTheme={guessSoundTheme}
+          guessSoundHistoryCount={guessSoundHistoryCount}
+          guessSoundLastSeedCode={guessSoundLastSeedCode}
+          guessSoundLastTitle={guessSoundLastTitle}
+          onGuessSoundLangChange={setGuessSoundLang}
+          onGuessSoundFormatChange={setGuessSoundFormat}
+          onGuessSoundThemeChange={setGuessSoundTheme}
+          onStartGuessSound={handleStartGuessSound}
+          onStopGuessSound={handleStopGuessSound}
+          onResetGuessSoundHistory={handleResetGuessSoundHistory}
         />
       )}
 
@@ -5330,7 +5491,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         cartoonEyes={cartoonEyes}
         onToggleCartoonEyes={() => setCartoonEyes((v) => !v)}
         countingDropActive={countingDropActive}
-        onToggleCountingDrop={() => setCountingDropActive((v) => !v)}
+        onToggleCountingDrop={() => {
+          const next = !countingDropActive;
+          if (next) {
+            deactivateAllModesExcept('edu_counting_drop');
+            setMode('play');
+          }
+          setCountingDropActive(next);
+        }}
         onSpawnGarageSet={handleSpawnGarageSet}
         onSpawnPlaygroundSet={handleSpawnPlaygroundSet}
         onOpenThumbnailStudio={() => {
@@ -5339,12 +5507,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         }}
         rescueModeActive={rescueModeActive}
         onToggleRescueMode={() => {
-          setRescueModeActive((v) => {
-            const next = !v;
-            recordKeyframeRef.current?.('rescue', next ? 'on' : 'off');
-            if (!next) setRescueSubtitle(null);
-            return next;
-          });
+          const next = !rescueModeActive;
+          if (next) {
+            deactivateAllModesExcept('edu_rescue');
+            setMode('play');
+          } else {
+            setRescueSubtitle(null);
+          }
+          recordKeyframeRef.current?.('rescue', next ? 'on' : 'off');
+          setRescueModeActive(next);
         }}
         themeEffect={themeEffect}
         onChangeThemeEffect={(effect) => {
@@ -5358,9 +5529,8 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
           if (turningOn) {
             recordKeyframeRef.current?.('birthday', 'on');
             audioEngine.unlock();
-            audioEngine.playBirthdaySongChime();
-            audioEngine.playBirthdayVoice(buildBirthdayBanner(next, globalLang), globalLang);
             if (next.autoSpell ?? true) {
+              deactivateAllModesExcept('edu_spelling', { keepBirthday: true });
               const safeWord = (next.childName || 'ARKA').trim().toUpperCase();
               setSpelling((s) => ({
                 ...s,
@@ -5370,9 +5540,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
                 voiceLang: globalLang === 'id' ? 'id' : 'en',
               }));
               setMode('play');
-              setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false }));
+              setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false, autoTraffic: false }));
               recordKeyframeRef.current?.('word', safeWord);
             }
+            audioEngine.playBirthdaySongChime();
+            audioEngine.playBirthdayVoice(buildBirthdayBanner(next, globalLang), globalLang);
           }
         }}
         onPlayBirthdaySong={() => {

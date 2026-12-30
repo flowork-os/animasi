@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -8,6 +10,7 @@ import {
   STEP_SOUND_PROFILES,
   VEHICLE_MOVEMENT_SOUNDS,
 } from './movementSounds.ts';
+import { getEntityAudioUrl } from '../entities/loader.ts';
 
 const EXPECTED_VEHICLES = [
   'ambulance',
@@ -50,14 +53,23 @@ const EXPECTED_CHARACTERS = [
   'siluman_rubah',
 ];
 
-const EXPECTED_ANIMALS = ['cow', 'dog', 'horse', 'sheep'];
+const EXPECTED_ANIMALS = [
+  'cow', 'dog', 'horse', 'sheep',
+  'cat', 'rooster', 'duck', 'owl', 'crow', 'chick', 'songbird', 'frog',
+  'lion', 'elephant', 'wolf', 'monkey',
+];
 
-test('all 26 vehicle/aircraft/tractor/trailer objects have tailored sound profiles', () => {
+test('all 26 vehicle/aircraft/tractor/trailer objects have tailored sound profiles and real MP3s on disk', () => {
   assert.equal(EXPECTED_VEHICLES.length, 26);
   for (const id of EXPECTED_VEHICLES) {
     const p = VEHICLE_MOVEMENT_SOUNDS[id];
     assert.ok(p, `Missing vehicle sound profile for ${id}`);
     assert.equal(p.assetId, id);
+    const url = getEntityAudioUrl(id, 'siren') ?? getEntityAudioUrl(id, 'engine');
+    assert.ok(url, `Missing Entity Bundle audio URL for ${id}`);
+    const mp3Path = path.resolve(process.cwd(), 'public', url.replace(/^\//, ''));
+    assert.ok(fs.existsSync(mp3Path), `Missing real vehicle MP3: ${mp3Path}`);
+    assert.ok(fs.statSync(mp3Path).size > 4000, `Vehicle MP3 too small: ${mp3Path}`);
     const idle = computeVehicleAudioParams(p, 0, 20);
     const fast = computeVehicleAudioParams(p, 18, 20);
     assert.ok(Number.isFinite(idle.freq) && idle.freq > 0);
@@ -97,9 +109,9 @@ test('distinct vehicle families use signature pulses and turbines', () => {
   assert.ok((VEHICLE_MOVEMENT_SOUNDS.light_jet.noiseMix ?? 0) >= 0.4);
 });
 
-test('all 9 characters and 4 animals have unique footstep/hoof profiles with speed-responsive cadence', () => {
+test('all 9 characters and 16 animals/birds have unique footstep/hoof/wing profiles with speed-responsive cadence', () => {
   const allSteps = [...EXPECTED_CHARACTERS, ...EXPECTED_ANIMALS];
-  assert.equal(allSteps.length, 13);
+  assert.equal(allSteps.length, 25);
   const styles = new Set<string>();
   for (const id of allSteps) {
     const p = STEP_SOUND_PROFILES[id];
@@ -112,6 +124,13 @@ test('all 9 characters and 4 animals have unique footstep/hoof profiles with spe
     const fast = resolveStepIntervalSec(p, 9.5, 10);
     assert.ok(fast < slow, `Expected faster cadence at high speed for ${id}`);
     assert.ok(fast >= p.minIntervalSec);
+  }
+  for (const id of EXPECTED_ANIMALS) {
+    const url = getEntityAudioUrl(id, 'voice');
+    assert.ok(url, `Missing Entity Bundle voice URL for ${id}`);
+    const mp3Path = path.resolve(process.cwd(), 'public', url.replace(/^\//, ''));
+    assert.ok(fs.existsSync(mp3Path), `Missing real animal/bird MP3: ${mp3Path}`);
+    assert.ok(fs.statSync(mp3Path).size > 4000, `Animal/bird MP3 too small: ${mp3Path}`);
   }
   assert.ok(STEP_SOUND_PROFILES.monster_titan.bodyFreq < STEP_SOUND_PROFILES.roblox_avatar.bodyFreq);
   assert.ok(STEP_SOUND_PROFILES.monster_titan.bodyGain > STEP_SOUND_PROFILES.ninja_unit.bodyGain);

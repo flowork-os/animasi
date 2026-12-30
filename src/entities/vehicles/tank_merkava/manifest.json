@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_merkava",
+  "name": "Merkava Mk.4M",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#8a826f",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.74,
+    "y": 1.42,
+    "z": 2.78
+  },
+  "mass": 17000,
+  "maxSpeed": 21,
+  "soundClass": "truck",
+  "defaultWeapon": "merkava_he",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "tank",
+    "merkava",
+    "mk4",
+    "trophy",
+    "militer",
+    "tempur",
+    "meriam"
+  ],
+  "description": "Tank tempur utama Merkava Mk.4M dengan mesin depan berlouver, turret wedge tipis seperti piringan terbang, sistem APS Trophy, tirai rantai bola belakang, 2 senapan mesin atap, dan meriam 120mm MG253."
+}

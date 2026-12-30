@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sport_car",
+  "name": "Mobil Sport",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#ef4444",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.02,
+    "y": 0.68,
+    "z": 2.25
+  },
+  "mass": 1400,
+  "maxSpeed": 40,
+  "soundClass": "sedan",
+  "defaultWeapon": "twin_plasma",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "sport",
+    "balap",
+    "cepat",
+    "mobil"
+  ],
+  "description": "Coupe sport aerodinamis dengan bodi melengkung, splitter karbon, sayap belakang, dan velg Y-spoke."
+}

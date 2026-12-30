@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_mini",
+  "name": "Tank Mini",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#4d7c0f",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.42,
+    "y": 1.18,
+    "z": 2.38
+  },
+  "mass": 8400,
+  "maxSpeed": 24,
+  "soundClass": "truck",
+  "defaultWeapon": "tank_cannon",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "tank",
+    "tempur",
+    "meriam",
+    "militer",
+    "perang"
+  ],
+  "description": "Tank tempur modern lapis baja miring dengan blok ERA, peluncur asap, cupola komandan, dan meriam ber-fume extractor (E)."
+}

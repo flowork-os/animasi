@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "penjaga_lampion",
+  "name": "Penjaga Lampion",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#1e3a5f",
+  "defaultScale": 1.04,
+  "halfExtents": {
+    "x": 0.62,
+    "y": 1.48,
+    "z": 0.62
+  },
+  "mass": 76,
+  "maxSpeed": 13.5,
+  "defaultWeapon": "lantern_ember",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "penjaga",
+    "lampion",
+    "malam",
+    "karakter",
+    "festival",
+    "kimono",
+    "bamboo",
+    "lantern",
+    "hero"
+  ],
+  "description": "Penjelajah malam berjubah indigo & topi bambu anyam dengan lentera kertas bercahaya yang berayun alami dan gerak sendi penuh."
+}

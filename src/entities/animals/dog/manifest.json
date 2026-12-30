@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "dog",
+  "name": "Anjing",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#b45309",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.28,
+    "y": 0.42,
+    "z": 0.55
+  },
+  "mass": 30,
+  "maxSpeed": 6,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "anjing"
+  ],
+  "description": "Anjing lincah sculpted berkalung lonceng, moncong & telinga terkulai bergerak, cakar halus, serta animasi trot diagonal dan kibas ekor cepat."
+}

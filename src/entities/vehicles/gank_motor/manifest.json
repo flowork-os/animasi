@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "gank_motor",
+  "name": "Motor Gank",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#f97316",
+  "defaultScale": 1.08,
+  "halfExtents": {
+    "x": 0.65,
+    "y": 0.92,
+    "z": 1.55
+  },
+  "mass": 360,
+  "maxSpeed": 34,
+  "soundClass": "sedan",
+  "defaultWeapon": "biker_smg",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "motor",
+    "gank",
+    "geng",
+    "biker",
+    "chopper",
+    "balap",
+    "tempur"
+  ],
+  "description": "Motor streetfighter agresif berangka trellis, suspensi USD, knalpot ganda, dan pengendara artikulasi dengan SMG Gank (E)."
+}

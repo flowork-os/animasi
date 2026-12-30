@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_abrams",
+  "name": "M1A2 Abrams",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#c2a36b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.72,
+    "y": 1.38,
+    "z": 2.86
+  },
+  "mass": 16500,
+  "maxSpeed": 23,
+  "soundClass": "truck",
+  "defaultWeapon": "abrams_apfsds",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "tank",
+    "abrams",
+    "m1a2",
+    "militer",
+    "tempur",
+    "meriam",
+    "amerika"
+  ],
+  "description": "Tank tempur utama M1A2 Abrams SEP v3 dengan 7 road wheel ganda, skirt baja Chobham, rak bustle belakang, RWS CROWS II, penglihatan termal CITV, dan meriam 120mm M256."
+}

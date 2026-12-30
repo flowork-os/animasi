@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "robot_unit",
+  "name": "RoboCop Cyber",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#38bdf8",
+  "defaultScale": 1.04,
+  "halfExtents": {
+    "x": 0.48,
+    "y": 1.02,
+    "z": 0.48
+  },
+  "mass": 165,
+  "maxSpeed": 12,
+  "defaultWeapon": "laser_beam",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "robocop",
+    "robot",
+    "polisi",
+    "cyber",
+    "karakter",
+    "laser",
+    "senjata"
+  ],
+  "description": "RoboCop Cyber lapis baja sculpted dengan helm visor bundar, sirine punggung, sendi hidraulik lutut-siku, sepatu armor, dan Meriam Laser Plasma penghancur (E)."
+}

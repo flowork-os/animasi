@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "wolf",
+  "name": "Serigala",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#94a3b8",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.34,
+    "y": 0.64,
+    "z": 0.85
+  },
+  "mass": 48,
+  "maxSpeed": 8,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "serigala",
+    "liar",
+    "hutan"
+  ],
+  "description": "Serigala abu-abu gagah bermoncong lancip, telinga tegak tajam, mata kuning tajam, bulu leher tebal, dan ekor lebat."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "elephant",
+  "name": "Gajah",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#64748b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.78,
+    "y": 1.28,
+    "z": 1.5
+  },
+  "mass": 1600,
+  "maxSpeed": 5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "gajah",
+    "liar",
+    "besar"
+  ],
+  "description": "Gajah megah bertelinga lebar melambai, belalai panjang melengkung, sepasang gading gading putih, dan kaki pilar kokoh."
+}

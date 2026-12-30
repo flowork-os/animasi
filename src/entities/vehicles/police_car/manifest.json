@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "police_car",
+  "name": "Mobil Polisi",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#1e3a8a",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.02,
+    "y": 0.9,
+    "z": 2.32
+  },
+  "mass": 1850,
+  "maxSpeed": 38,
+  "soundClass": "sedan",
+  "defaultWeapon": "emp_burst",
+  "audio": {
+    "engine": null,
+    "siren": "sfx/siren.mp3",
+    "voice": null,
+    "clue": "sfx/siren.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "polisi",
+    "patroli",
+    "sirine",
+    "mobil"
+  ],
+  "description": "Mobil patroli interceptor dengan push bar taktis, lampu sorot A-pillar, sirine LED tipis, dan knalpot ganda."
+}

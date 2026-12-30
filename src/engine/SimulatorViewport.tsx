@@ -333,6 +333,29 @@ import {
   type EngineAudioCandidate,
   type StudioAudioEngine,
 } from './audio.ts';
+import {
+  computeModeTransitionCleanup,
+  isBackgroundMoverInteraction,
+  resolveActiveModeProfile,
+  shouldHideBackgroundMovers,
+  type ModeId,
+} from '../sim/modeSandbox.ts';
+import { createGuessSoundStage } from './guessSound3d.ts';
+import {
+  computeGuessSoundDrivePose,
+  getSoundQuizLabel,
+  type GuessSoundEpisodePlan,
+  type GuessSoundHudSnapshot,
+} from '../sim/eduModes/guessSound.ts';
+import {
+  createAutoEduMachine,
+  getEpisodeProgress,
+  getPhaseProgress,
+  startAutoEduMachine,
+  stepAutoEduMachine,
+  type AutoEduMachineState,
+} from '../sim/eduPhaseMachine.ts';
+import type { EpisodeFormatPreset } from '../sim/eduAutoDirector.ts';
 import { computeNeonPlanksLayout, createNeonPlanksRig } from './neonPlanks.ts';
 import {
   carveTerrainCrater,
@@ -489,6 +512,10 @@ export interface SimulatorViewportProps {
     detail: string,
     timeSec: number,
   ) => void;
+  guessSoundPlan?: GuessSoundEpisodePlan | null;
+  guessSoundFormat?: EpisodeFormatPreset;
+  guessSoundRunSeq?: number;
+  onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
 }
 
 const PAINT_COLORS = [
@@ -1633,6 +1660,16 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       birthdayGroup.visible = false;
       scene.add(birthdayGroup);
 
+      // Tebak Suara! 3-Gate Mystery Stage (100% Auto Edu Mode #1)
+      const guessSoundStage = createGuessSoundStage();
+      scene.add(guessSoundStage.root);
+      let guessSoundMachine: AutoEduMachineState | null = null;
+      let guessSoundBoundSeq = -1;
+      let guessSoundLastHudPushAt = 0;
+      let guessSoundCountdownVal: 0 | 1 | 2 | 3 = 0;
+      const gsCamPosTarget = new THREE.Vector3();
+      const gsCamLookTarget = new THREE.Vector3();
+
       // #30 Weather & Theme Particle Pool (Snow / Rainbow Rain / Neon Night Party)
       const WEATHER_COUNT = 220;
       const weatherPositions = new Float32Array(WEATHER_COUNT * 3);
@@ -1767,6 +1804,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           else if (o.assetId === 'shape_block') shapeCount += 1;
         }
 
+        const isGuessSoundMode = Boolean(cur.guessSoundPlan && cur.guessSoundPlan.rounds.length > 0);
         const isSpellMode =
           cur.activeStudioSubMode === 'spell' ||
           Boolean(cur.spellingHud) ||
@@ -1779,7 +1817,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         const sub = cur.activeStudioSubMode;
 
         let modeTag = 'none';
-        if (isSpellMode) modeTag = 'spell';
+        if (isGuessSoundMode || isSpellMode) modeTag = 'spell';
         else if (isQuizMode) modeTag = 'quiz';
         else if (isColorMode) modeTag = 'colors';
         else if (sub === 'shapes') modeTag = 'shapes';
@@ -1792,22 +1830,39 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         else if (eduBlockCount >= 2) modeTag = 'edu_blocks';
 
         const hasEduTargets =
-          modeTag === 'colors'
-            ? washStations.length > 0 || isColorMode
-            : modeTag === 'quiz'
-              ? cur.objects.some(
-                  (o) =>
-                    o.visible !== false &&
-                    (o.assetId === 'letter_block' ||
-                      o.assetId === 'number_block' ||
-                      o.assetId === 'shape_block' ||
-                      o.interaction === 'animal'),
-                )
-              : eduBlockCount >= 2 || isSpellMode || isCountingMode;
+          isGuessSoundMode
+            ? true
+            : modeTag === 'colors'
+              ? washStations.length > 0 || isColorMode
+              : modeTag === 'quiz'
+                ? cur.objects.some(
+                    (o) =>
+                      o.visible !== false &&
+                      (o.assetId === 'letter_block' ||
+                        o.assetId === 'number_block' ||
+                        o.assetId === 'shape_block' ||
+                        o.interaction === 'animal'),
+                  )
+                : eduBlockCount >= 2 || isSpellMode || isCountingMode;
 
         let orderedTargets: EduOrderedTarget[] = [];
         if (modeTag === 'spell') {
-          if (activeSpellingLayout && activeSpellingLayout.letters.length > 0) {
+          if (isGuessSoundMode && cur.guessSoundPlan) {
+            routeWaypoints = cur.guessSoundPlan.rounds.flatMap((r) => [
+              r.approachPos,
+              r.stopPos,
+              r.exitPos,
+            ]);
+            focalTargets.length = 0;
+            focalTargets.push(...cur.guessSoundPlan.rounds.map((r) => r.stopPos));
+            orderedTargets = cur.guessSoundPlan.rounds.map((r) => ({
+              id: `gs_stop_${r.roundIndex}`,
+              x: r.adAnchorPos.x,
+              z: r.adAnchorPos.z,
+              label: r.winner.labelId,
+              headingRotY: r.headingRotY,
+            }));
+          } else if (activeSpellingLayout && activeSpellingLayout.letters.length > 0) {
             orderedTargets = activeSpellingLayout.letters.map((l) => ({
               id: `spell_${l.index}_${l.letter}`,
               x: l.x,
@@ -1921,10 +1976,14 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           modeTag === 'spell' && activeSpellingLayout
             ? `${activeSpellingLayout.word}:${activeSpellingLayout.routeSeed}:${activeSpellingLayout.letters.length}`
             : '';
+        const gsSig =
+          isGuessSoundMode && cur.guessSoundPlan
+            ? `${cur.guessSoundPlan.seedCode}:${cur.guessSoundPlan.lanePreset}:${cur.guessSoundRunSeq ?? 0}`
+            : '';
         const ordSig = orderedTargets
           .map((t) => `${t.id ?? ''}:${Math.round(t.x)},${Math.round(t.z)}`)
           .join(';');
-        const sig = `${active ? modeTag : 'none'}|sp:${spellSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
+        const sig = `${active ? modeTag : 'none'}|sp:${spellSig}|gs:${gsSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
 
         return {
           ctx: {
@@ -2368,6 +2427,18 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const spellingCamLook = new THREE.Vector3();
       let spellingCamInit = false;
       const spellingHiddenIds = new Set<string>();
+      const sandboxHiddenIds = new Set<string>();
+      let prevModeProfileId: ModeId | null = null;
+      const restoreSandboxHiddenObjects = () => {
+        sandboxHiddenIds.forEach((id) => {
+          const e = rigMap.get(id);
+          if (e && !brokenSet.has(id) && !spellingHiddenIds.has(id) && id !== cockpitHiddenId) {
+            e.rig.root.visible = e.meta.visible;
+            e.shadowDisc.visible = e.meta.visible && e.meta.assetId !== 'road_strip';
+          }
+        });
+        sandboxHiddenIds.clear();
+      };
       const spellingRocketFiredSet = new Set<number>();
       const spellingBlastedSet = new Set<number>();
       const robloxRunTargetCooldownMap = new Map<string, number>();
@@ -2978,7 +3049,12 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
       const restoreCockpitHidden = () => {
         if (!cockpitHiddenId) return;
         const prev = rigMap.get(cockpitHiddenId);
-        if (prev && !brokenSet.has(cockpitHiddenId) && !spellingHiddenIds.has(cockpitHiddenId)) {
+        if (
+          prev &&
+          !brokenSet.has(cockpitHiddenId) &&
+          !spellingHiddenIds.has(cockpitHiddenId) &&
+          !sandboxHiddenIds.has(cockpitHiddenId)
+        ) {
           prev.rig.root.visible = prev.meta.visible;
         }
         cockpitHiddenId = null;
@@ -3532,7 +3608,8 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             updateRigColor(entry.rig, obj.color);
             applyDecalToRig(entry.rig, obj.decalText ?? '');
           }
-          entry.rig.root.visible = obj.visible && !brokenSet.has(obj.id);
+          entry.rig.root.visible =
+            obj.visible && !brokenSet.has(obj.id) && !sandboxHiddenIds.has(obj.id);
           entry.rig.root.scale.setScalar(obj.scale);
           entry.shadowDisc.scale.setScalar(obj.scale);
           entry.shadowDisc.visible = entry.rig.root.visible && obj.assetId !== 'road_strip';
@@ -5009,6 +5086,64 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
 
         const cur = propsRef.current;
 
+        // GOLDEN RULE #1B & #2: Single-Active-Mode JSON Sandbox Resolver + Exclusive Transition Wipe
+        const activeModeProfile = resolveActiveModeProfile({
+          mode: cur.mode,
+          paused: Boolean(cur.runSettings.paused),
+          guessSoundActive: Boolean(cur.guessSoundPlan),
+          spellingActive: Boolean(cur.spelling?.active),
+          quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
+          colorTunnelActive: Boolean(cur.colorTunnelSettings?.active),
+          countingDropActive: Boolean(cur.countingDropActive),
+          rescueActive: Boolean(cur.rescueModeActive),
+          battleActive: Boolean(cur.battleSettings?.active),
+          runActive: Boolean(cur.runSettings.active),
+        });
+        const modeCleanup = computeModeTransitionCleanup(prevModeProfileId, activeModeProfile.id);
+        if (modeCleanup.changed) {
+          prevModeProfileId = activeModeProfile.id;
+          if (modeCleanup.flushTransientAudio) {
+            cur.audioEngine.flushAllTransientAudio();
+          }
+          if (modeCleanup.clearTrafficAgents) trafficAgentMap.clear();
+          if (modeCleanup.clearRunDistances) runDistMap.clear();
+          if (modeCleanup.clearQuizLatch) quizHitSentForId = null;
+          if (modeCleanup.clearCrashMemory) lastCrashSpot = null;
+          if (modeCleanup.restoreSandboxHidden) restoreSandboxHiddenObjects();
+          if (modeCleanup.teardownSpellingScene) {
+            clearSpellingScene();
+          }
+          if (modeCleanup.teardownGuessSoundStage && guessSoundBoundSeq !== -1) {
+            guessSoundBoundSeq = -1;
+            guessSoundMachine = null;
+            guessSoundCountdownVal = 0;
+            guessSoundStage.root.visible = false;
+            guessSoundStage.disposeActors();
+            cur.onGuessSoundHud?.(null);
+            syncAdBillboards(true);
+          }
+          if (modeCleanup.teardownRescueState && lastRescueAct !== -1) {
+            lastRescueAct = -1;
+            rescueElapsed = 0;
+            rescueGroup.visible = false;
+          }
+        }
+        cur.audioEngine.applyModeAudioPolicy(activeModeProfile.audio);
+
+        // Enforce background mover visibility isolation (hide/freeze_hide/stage_only)
+        if (shouldHideBackgroundMovers(activeModeProfile)) {
+          rigMap.forEach((entry, id) => {
+            if (!isBackgroundMoverInteraction(entry.meta.interaction)) return;
+            sandboxHiddenIds.add(id);
+            entry.rig.root.visible = false;
+            entry.shadowDisc.visible = false;
+            const ds = dynMap.get(id);
+            if (ds && Math.abs(ds.speed) > 0.001) ds.speed = 0;
+          });
+        } else if (sandboxHiddenIds.size > 0) {
+          restoreSandboxHiddenObjects();
+        }
+
         // Quality & Eco GPU sync
         if (qualitySyncRef.current.dirty) {
           qualitySyncRef.current.dirty = false;
@@ -6210,7 +6345,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         let spellingEngineCandidate: EngineAudioCandidate | null = null;
         const autoRunEngineMovers: EngineAudioCandidate[] = [];
         let manualEngineCandidate: EngineAudioCandidate | null = null;
-        if (spellCfg?.active) {
+        if (spellCfg?.active && activeModeProfile.id === 'edu_spelling') {
           const wantKey = `${spellCfg.rawInput}|${spellCfg.secondsPerLetter}|${spellCfg.celebrateSec}|${spellCfg.wordIndex}|${spellCfg.rerollSeed ?? 0}|${cur.terrain.size}`;
           if (wantKey !== spellingBuildKey) {
             rebuildSpellingLane(spellCfg, cur.terrain, objs);
@@ -6522,6 +6657,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         // Automatic "Find It!" quiz seeker: drives/walks/flies the active runner straight to the highlighted target
         const quizTargetObjId = cur.quizTargetId ?? null;
         const quizAutoActiveNow = Boolean(
+          activeModeProfile.id === 'edu_quiz' &&
           cur.mode === 'play' &&
           quizTargetObjId &&
           !spellingActiveNow &&
@@ -7239,18 +7375,19 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           secondaryRoleRing.visible = false;
         }
 
-        // Autonomous All-Vehicle Traffic Loop (stays lively across Play, RUN & Spelling Mode outside the spelling corridor)
+        // Autonomous All-Vehicle Traffic Loop — STRICTLY gated by active JSON ModeProfile!
         const autoTrafficEnabled =
+          activeModeProfile.world.autoTraffic &&
           (cur.runSettings.autoTraffic ?? true) &&
           !cur.runSettings.paused &&
           (cur.mode === 'play' || cur.runSettings.active || spellingActiveNow);
 
-        if (!otherVehiclesMovePref) {
+        if (!otherVehiclesMovePref || !activeModeProfile.world.autoTraffic) {
           if (trafficAgentMap.size > 0) trafficAgentMap.clear();
           rigMap.forEach((entry, id) => {
             if (!isAutonomousTrafficEligible(entry.meta)) return;
-            if (cur.mode === 'play' && id === activeControlId) return;
-            if (entry.meta.isMainVehicle) return;
+            if (activeModeProfile.world.autoTraffic && cur.mode === 'play' && id === activeControlId) return;
+            if (activeModeProfile.world.autoTraffic && entry.meta.isMainVehicle) return;
             const ds = dynMap.get(id);
             if (ds && Math.abs(ds.speed) > 0.01) ds.speed = 0;
           });
@@ -11544,7 +11681,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           } else if (status === 'respawned') {
             grp.position.set(ws.homeX, ws.homeY, ws.homeZ);
             grp.rotation.set(0, ws.homeRotY, 0);
-            grp.visible = key === 'counting_tower' ? Boolean(cur.countingDropActive) : Boolean(cur.birthdaySettings?.active);
+            grp.visible = key === 'counting_tower' ? activeModeProfile.id === 'edu_counting_drop' : Boolean(cur.birthdaySettings?.active);
             studioPropSmash.delete(key);
           }
         }
@@ -12366,7 +12503,13 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
             });
             const dsEmergency = dynMap.get(vid);
             const isEmergencyMoving = Math.abs(dsEmergency?.speed ?? 0) > 1.2;
-            if (cur.mode === 'play' && !cur.runSettings.paused && (anyCrisis || isEmergencyMoving)) {
+            if (
+              activeModeProfile.audio.siren &&
+              cur.mode === 'play' &&
+              !cur.runSettings.paused &&
+              !cur.guessSoundPlan &&
+              (anyCrisis || isEmergencyMoving)
+            ) {
               cur.audioEngine.tickMovingSiren(erole, clockElapsed, anyCrisis);
             }
           }
@@ -13090,7 +13233,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         });
 
         // #24 Counting Physics Drop (1 → 20 transparent acrylic tower)
-        const wantCount = Boolean(cur.countingDropActive);
+        const wantCount = activeModeProfile.id === 'edu_counting_drop';
         if (wantCount !== countingState.active) {
           countingState = createCountingDropState(wantCount);
           countingBalls.forEach((b) => {
@@ -13147,7 +13290,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
         }
 
         // #26 Mini-Story 3 Babak Otomatis (Rescue Mode)
-        const wantRescue = Boolean(cur.rescueModeActive);
+        const wantRescue = activeModeProfile.id === 'edu_rescue';
         rescueGroup.visible = wantRescue;
         if (wantRescue) {
           rescueElapsed += dt;
@@ -13188,11 +13331,196 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
           rescueElapsed = 0;
         }
 
-        // Unified Engine Sound Arbiter: ensures engine RPM sound plays across
-        // Mode Baca/Eja (Spelling), Jalur Otomatis (RUN), Rescue Story, AND Manual driving!
+        // Tebak Suara! (Drive -> Pass Sponsor Reklame -> Stop in Garage -> Guess Name -> Roll Out)
+        const gsPlan = activeModeProfile.id === 'edu_guess_sound' ? (cur.guessSoundPlan ?? null) : null;
+        const gsSeq = cur.guessSoundRunSeq ?? 0;
+        if (gsPlan && cur.mode === 'play') {
+          const sampleGroundGs = (x: number, z: number) => sampleTerrainHeight(cur.terrain, x, z);
+          if (gsSeq !== guessSoundBoundSeq) {
+            guessSoundBoundSeq = gsSeq;
+            guessSoundCountdownVal = 0;
+            guessSoundStage.root.visible = true;
+            guessSoundStage.root.position.set(0, 0, 0);
+            const initM = createAutoEduMachine({
+              format: cur.guessSoundFormat ?? 'short_9_16',
+              roundCount: gsPlan.rounds.length,
+              activeModes: ['guess_sound'],
+            });
+            guessSoundMachine = startAutoEduMachine(initM).state;
+            guessSoundStage.populateEpisode(gsPlan, sampleGroundGs);
+            // Force reklame/billboard rebuild right onto this episode's randomized approach lanes!
+            syncAdBillboards(true);
+            cur.onGuessSoundHud?.(null);
+          }
+
+          if (guessSoundMachine) {
+            const stepped = stepAutoEduMachine(
+              { ...guessSoundMachine, paused: Boolean(cur.runSettings.paused) },
+              dt,
+            );
+            guessSoundMachine = stepped.state;
+            const activeRound =
+              gsPlan.rounds[Math.min(guessSoundMachine.roundIndex, gsPlan.rounds.length - 1)];
+
+            for (const ev of stepped.events) {
+              if (ev.type === 'round_start' && gsPlan.rounds[ev.roundIndex]) {
+                guessSoundCountdownVal = 0;
+                guessSoundStage.setActiveRound(
+                  gsPlan.rounds[ev.roundIndex],
+                  sampleGroundGs,
+                  gsPlan.lang,
+                );
+              } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
+                guessSoundCountdownVal = 0;
+                // Actor is now 100% STOPPED inside the garage — play clean real MP3 clue!
+                cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+              } else if (ev.type === 'countdown_tick' && ev.countdownValue) {
+                guessSoundCountdownVal = ev.countdownValue;
+                cur.audioEngine.playCountdownTick(ev.countdownValue);
+              } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
+                guessSoundCountdownVal = 0;
+                cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang);
+                const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
+                triggerPartyEffects(
+                  new THREE.Vector3(activeRound.stopPos.x, stopGy + 3.4, activeRound.stopPos.z),
+                  true,
+                );
+              } else if (ev.type === 'phase_enter' && ev.phase === 'CTA') {
+                guessSoundCountdownVal = 0;
+                cur.audioEngine.playEduCta(gsPlan.lang);
+              }
+            }
+
+            // Drive actor along lane -> STOP at garage -> reveal marquee -> roll out on CELEBRATE
+            if (activeRound) {
+              const pProg = getPhaseProgress(guessSoundMachine);
+              const dPose = computeGuessSoundDrivePose(guessSoundMachine.phase, pProg);
+              guessSoundStage.updatePose(
+                activeRound,
+                dPose,
+                clockElapsed,
+                dt,
+                sampleGroundGs,
+                gsPlan.lang,
+              );
+
+              // Dynamic auto-director camera keeping actor + Mystery Garage + Sponsor Reklame visible!
+              const isPortrait = cur.recordAspect === '9:16' || cur.guessSoundFormat === 'short_9_16';
+              const fx = -Math.sin(activeRound.headingRotY);
+              const fz = -Math.cos(activeRound.headingRotY);
+              // Right perpendicular in XZ
+              const rx = -fz;
+              const rz = fx;
+              const side = activeRound.cameraSide;
+              const actorPos = guessSoundStage.getActorWorldPos();
+              const stopGy = sampleGroundGs(activeRound.stopPos.x, activeRound.stopPos.z);
+
+              if (guessSoundMachine.phase === 'HOOK' || guessSoundMachine.phase === 'SETUP') {
+                // Behind & slightly beside the actor looking THROUGH the sponsor reklame toward the garage!
+                const backDist = isPortrait ? 21 : 18.5;
+                const latOff = (isPortrait ? 3.5 : 8.5) * side;
+                const lookX = activeRound.stopPos.x * 0.6 + activeRound.adAnchorPos.x * 0.4;
+                const lookZ = activeRound.stopPos.z * 0.6 + activeRound.adAnchorPos.z * 0.4;
+                gsCamLookTarget.set(lookX, stopGy + 3.4, lookZ);
+                gsCamPosTarget.set(
+                  actorPos.x - fx * backDist + rx * latOff,
+                  actorPos.y + (isPortrait ? 8.2 : 7.0),
+                  actorPos.z - fz * backDist + rz * latOff,
+                );
+              } else if (
+                guessSoundMachine.phase === 'ACTION' ||
+                guessSoundMachine.phase === 'COUNTDOWN'
+              ) {
+                // Incoming three-quarter hero shot: frames stopped actor, glowing garage marquee, AND sponsor billboard face!
+                const backDist = isPortrait ? 27 : 24;
+                const latOff = (isPortrait ? 4.2 : 11.5) * side + Math.sin(clockElapsed * 0.55) * 1.4;
+                gsCamLookTarget.set(
+                  activeRound.stopPos.x - fx * 3.0,
+                  stopGy + 3.8,
+                  activeRound.stopPos.z - fz * 3.0,
+                );
+                gsCamPosTarget.set(
+                  activeRound.stopPos.x - fx * backDist + rx * latOff,
+                  stopGy + (isPortrait ? 9.2 : 7.6),
+                  activeRound.stopPos.z - fz * backDist + rz * latOff,
+                );
+              } else if (guessSoundMachine.phase === 'REVEAL') {
+                // Crisp celebratory close-mid framing of the revealed marquee + stopped actor
+                const backDist = isPortrait ? 21 : 17.5;
+                const latOff = (isPortrait ? 3.2 : 8.2) * side;
+                gsCamLookTarget.set(activeRound.stopPos.x, stopGy + 3.8, activeRound.stopPos.z);
+                gsCamPosTarget.set(
+                  activeRound.stopPos.x - fx * backDist + rx * latOff,
+                  stopGy + (isPortrait ? 7.6 : 6.2),
+                  activeRound.stopPos.z - fz * backDist + rz * latOff,
+                );
+              } else {
+                // CELEBRATE / CTA / DONE: follow the joyful roll-out past the garage!
+                const backDist = isPortrait ? 20 : 16.5;
+                const latOff = (isPortrait ? 3.8 : 7.8) * side;
+                gsCamLookTarget.set(actorPos.x, actorPos.y + 2.6, actorPos.z);
+                gsCamPosTarget.set(
+                  actorPos.x - fx * backDist + rx * latOff,
+                  actorPos.y + (isPortrait ? 7.5 : 6.2),
+                  actorPos.z - fz * backDist + rz * latOff,
+                );
+              }
+
+              camera.position.lerp(gsCamPosTarget, 1 - Math.exp(-3.2 * dt));
+              controls.target.lerp(gsCamLookTarget, 1 - Math.exp(-3.8 * dt));
+              camera.lookAt(controls.target);
+
+              // Throttled HUD snapshot push (~10Hz)
+              if (clockElapsed - guessSoundLastHudPushAt >= 0.1 || stepped.events.length > 0) {
+                guessSoundLastHudPushAt = clockElapsed;
+                cur.onGuessSoundHud?.({
+                  active: true,
+                  phase: guessSoundMachine.phase,
+                  lang: gsPlan.lang,
+                  seedCode: gsPlan.seedCode,
+                  title: gsPlan.title,
+                  badge: gsPlan.badge,
+                  mapId: gsPlan.mapId,
+                  lanePreset: gsPlan.lanePreset,
+                  roundIndex: guessSoundMachine.roundIndex,
+                  roundCount: gsPlan.rounds.length,
+                  countdownValue: guessSoundCountdownVal,
+                  winnerSlot: activeRound.winnerSlot,
+                  winnerLabel: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
+                  winnerEmoji: activeRound.winner.emoji,
+                  winnerSoundHint:
+                    gsPlan.lang === 'en'
+                      ? activeRound.winner.soundHintEn
+                      : activeRound.winner.soundHintId,
+                  stoppedAtGarage: dPose.stoppedAtGarage,
+                  gates: activeRound.gates.map((gt) => ({
+                    slotIndex: gt.slotIndex,
+                    hex: gt.color.hex,
+                    label: getSoundQuizLabel(gt.actor, gsPlan.lang),
+                    emoji: gt.actor.emoji,
+                    isWinner: gt.isWinner,
+                  })),
+                  progress: getEpisodeProgress(guessSoundMachine),
+                });
+              }
+            }
+          }
+        } else if (guessSoundBoundSeq !== -1) {
+          guessSoundBoundSeq = -1;
+          guessSoundMachine = null;
+          guessSoundCountdownVal = 0;
+          guessSoundStage.root.visible = false;
+          guessSoundStage.disposeActors();
+          cur.audioEngine.stopGuessSoundAudio();
+          cur.onGuessSoundHud?.(null);
+          syncAdBillboards(true);
+        }
+
+        // Unified Engine Sound Arbiter: strictly gated by JSON ModeProfile audio.engine
         const engDecision = resolveActiveEngineAudio({
-          mode: cur.mode,
-          paused: Boolean(cur.runSettings.paused),
+          mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
+          paused: Boolean(cur.runSettings.paused) || !activeModeProfile.audio.engine,
+          guessSoundActive: Boolean(gsPlan) || activeModeProfile.id === 'edu_guess_sound',
           spellingActive: spellingActiveNow,
           spellingRunner: spellingEngineCandidate,
           rescueActive: wantRescue,

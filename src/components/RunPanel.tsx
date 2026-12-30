@@ -26,6 +26,7 @@ import {
   Undo2,
   UserRound,
   Video,
+  Volume2,
 } from 'lucide-react';
 import type { MapPresetId, QuizState, RecordResolution, RunSettings, SceneObject, SpellingSettings, WordPlaylist } from '../sim/types.ts';
 import { BATTLE_ZONES, type BattleSettings, type BattleZoneId } from '../sim/battle.ts';
@@ -35,11 +36,14 @@ import { getAllWeaponChoices, getWeaponForAsset } from '../sim/weapons.ts';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
 import { ColorTunnelControls } from './ColorTunnelPanel.tsx';
+import { GuessSoundControls } from './GuessSoundHud.tsx';
 import type { ColorTunnelSettings } from '../sim/colorTunnel.ts';
+import type { EpisodeFormatPreset, EpisodeLang } from '../sim/eduAutoDirector.ts';
+import type { SoundQuizTheme } from '../sim/eduModes/guessSound.ts';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'colors' | 'quiz';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'colors' | 'quiz' | 'guess_sound';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -164,6 +168,14 @@ const AUTO_EDU_SUB_TABS: Array<{
     activeClass: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/80',
     hint: 'Map otomatis bersih — objek utama berjalan sendiri mencari target kuis yang disorot.',
   },
+  {
+    id: 'guess_sound',
+    label: 'Suara',
+    title: 'Tebak Suara! (100% Auto & Anti-Duplikat)',
+    icon: Volume2,
+    activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
+    hint: '3 gerbang misteri acak + suara asli kendaraan/karakter/hewan + hitung mundur 3-2-1 otomatis.',
+  },
 ];
 
 const AUTO_SUB_TABS = [...AUTO_ACTION_SUB_TABS, ...AUTO_EDU_SUB_TABS];
@@ -267,6 +279,19 @@ interface RunPanelProps {
   onColorTunnelUpdate?: (patch: Partial<ColorTunnelSettings>) => void;
   onStartColorTunnel?: () => void;
   onStopColorTunnel?: () => void;
+  guessSoundActive?: boolean;
+  guessSoundLang?: EpisodeLang;
+  guessSoundFormat?: EpisodeFormatPreset;
+  guessSoundTheme?: SoundQuizTheme;
+  guessSoundHistoryCount?: number;
+  guessSoundLastSeedCode?: string | null;
+  guessSoundLastTitle?: string | null;
+  onGuessSoundLangChange?: (lang: EpisodeLang) => void;
+  onGuessSoundFormatChange?: (format: EpisodeFormatPreset) => void;
+  onGuessSoundThemeChange?: (theme: SoundQuizTheme) => void;
+  onStartGuessSound?: () => void;
+  onStopGuessSound?: () => void;
+  onResetGuessSoundHistory?: () => void;
 }
 
 export function RunPanel({
@@ -342,6 +367,19 @@ export function RunPanel({
   onColorTunnelUpdate,
   onStartColorTunnel,
   onStopColorTunnel,
+  guessSoundActive = false,
+  guessSoundLang = 'id',
+  guessSoundFormat = 'short_9_16',
+  guessSoundTheme = 'mixed',
+  guessSoundHistoryCount = 0,
+  guessSoundLastSeedCode = null,
+  guessSoundLastTitle = null,
+  onGuessSoundLangChange,
+  onGuessSoundFormatChange,
+  onGuessSoundThemeChange,
+  onStartGuessSound,
+  onStopGuessSound,
+  onResetGuessSoundHistory,
 }: RunPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [modeState, setModeState] = useState<SavedModeState>(loadSavedModeState);
@@ -1016,6 +1054,30 @@ export function RunPanel({
                 onUpdate={onColorTunnelUpdate}
                 onStart={onStartColorTunnel}
                 onStop={onStopColorTunnel}
+              />
+            )}
+
+          {/* SUB-MODE: TEBAK SUARA! (100% Auto & Anti-Duplikat) */}
+          {activeTab === 'guess_sound' &&
+            onGuessSoundLangChange &&
+            onGuessSoundFormatChange &&
+            onStartGuessSound &&
+            onStopGuessSound &&
+            onResetGuessSoundHistory && (
+              <GuessSoundControls
+                active={guessSoundActive}
+                lang={guessSoundLang}
+                format={guessSoundFormat}
+                theme={guessSoundTheme}
+                historyCount={guessSoundHistoryCount}
+                lastSeedCode={guessSoundLastSeedCode}
+                lastTitle={guessSoundLastTitle}
+                onLangChange={onGuessSoundLangChange}
+                onFormatChange={onGuessSoundFormatChange}
+                onThemeChange={onGuessSoundThemeChange}
+                onStartRandom={onStartGuessSound}
+                onStop={onStopGuessSound}
+                onResetHistory={onResetGuessSoundHistory}
               />
             )}
 

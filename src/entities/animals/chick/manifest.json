@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "chick",
+  "name": "Anak Ayam",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#fde047",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.18,
+    "y": 0.28,
+    "z": 0.24
+  },
+  "mass": 1.5,
+  "maxSpeed": 3.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "anak ayam",
+    "imut"
+  ],
+  "description": "Anak ayam berbulu bulat kuning cerah, jambul kecil di kepala, sayap mungil, paruh oranye, dan kaki kecil lincah."
+}

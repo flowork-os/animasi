@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "suv_offroad",
+  "name": "Mobil Off-Road",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#16a34a",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.05,
+    "y": 0.98,
+    "z": 2.3
+  },
+  "mass": 2100,
+  "maxSpeed": 30,
+  "soundClass": "sedan",
+  "defaultWeapon": "harpoon_rail",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "suv",
+    "4x4",
+    "offroad",
+    "mobil"
+  ],
+  "description": "SUV 4x4 ekspedisi modern dengan snorkel, winch bumper, ban knobby, dan roof rack LED."
+}

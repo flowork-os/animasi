@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "sheep",
+  "name": "Domba",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#e2e8f0",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.38,
+    "y": 0.55,
+    "z": 0.65
+  },
+  "mass": 65,
+  "maxSpeed": 3.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "domba",
+    "ternak"
+  ],
+  "description": "Domba berbulu tebal menggumpal alami dengan wajah gelap ramah, telinga terkulai, kuku kecil, serta gerak merumput dan kibas ekor imut."
+}

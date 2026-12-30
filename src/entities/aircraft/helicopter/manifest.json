@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "helicopter",
+  "name": "Helikopter",
+  "category": "aircraft",
+  "interaction": "aircraft",
+  "defaultColor": "#f59e0b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 2.2,
+    "y": 1.55,
+    "z": 3.4
+  },
+  "mass": 1800,
+  "maxSpeed": 32,
+  "soundClass": "heli",
+  "defaultWeapon": "air_rocket",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "heli",
+    "hover",
+    "terbang"
+  ],
+  "description": "Helikopter utilitas modern bergaya H145 dengan bodi aerodinamis, turbin ganda, rotor utama 4 bilah, dan ekor Fenestron."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "rooster",
+  "name": "Ayam Jantan",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#f8fafc",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.24,
+    "y": 0.45,
+    "z": 0.38
+  },
+  "mass": 5,
+  "maxSpeed": 4.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "ayam",
+    "ternak"
+  ],
+  "description": "Ayam jantan gagah berjengger merah menyala, paruh kuning lancip, ekor lengkung hijau-emas, serta dua kaki lincah."
+}

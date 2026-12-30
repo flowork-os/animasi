@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pickup_raptor",
+  "name": "F-150 Raptor R",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#dc2626",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.14,
+    "y": 1.02,
+    "z": 2.76
+  },
+  "mass": 2700,
+  "maxSpeed": 36,
+  "soundClass": "sedan",
+  "defaultWeapon": "raptor_baja_rocket",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "pickup",
+    "ford",
+    "raptor",
+    "f150",
+    "baja",
+    "offroad",
+    "truk",
+    "utama",
+    "realistis"
+  ],
+  "description": "Pickup off-road widebody Baja dengan grille sarang lebah + 3 lampu amber ikonik, C-clamp LED, ban knobby 37-inci beadlock, bak terbuka & rak chase."
+}

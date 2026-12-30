@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_leopard",
+  "name": "Leopard 2A7+",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#4f5d3b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.72,
+    "y": 1.4,
+    "z": 2.94
+  },
+  "mass": 16200,
+  "maxSpeed": 24,
+  "soundClass": "truck",
+  "defaultWeapon": "leopard_l55",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "tank",
+    "leopard",
+    "2a7",
+    "jerman",
+    "nato",
+    "militer",
+    "tempur",
+    "meriam"
+  ],
+  "description": "Tank tempur utama Leopard 2A7+ dengan moncong turret arrowhead wedge tajam, skirt baja modular, periskop PERI R17A3, rak belakang, dan meriam panjang 120mm L/55."
+}

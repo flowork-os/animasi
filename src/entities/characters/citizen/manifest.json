@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "citizen",
+  "name": "Superhero Petir",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#2563eb",
+  "defaultScale": 1.04,
+  "halfExtents": {
+    "x": 0.44,
+    "y": 1,
+    "z": 0.44
+  },
+  "mass": 110,
+  "maxSpeed": 14,
+  "defaultWeapon": "citizen_blaster",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "superhero",
+    "hero",
+    "petir",
+    "thor",
+    "palu",
+    "jubah",
+    "senjata"
+  ],
+  "description": "Superhero Petir berarmor sculpted dan jubah merah berkibar dengan helm bersayap emas, visor petir, dan Palu Petir Super bercahaya emas (E)."
+}

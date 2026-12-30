@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "heavy_tractor",
+  "name": "Traktor Berat",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#ca8a04",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.35,
+    "y": 1.5,
+    "z": 2.55
+  },
+  "mass": 5400,
+  "maxSpeed": 14,
+  "soundClass": "tractor",
+  "defaultWeapon": "seismic_slam",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "traktor",
+    "berat",
+    "dozer",
+    "industri"
+  ],
+  "description": "Traktor dozer industri kelas berat dengan blade baja lengkung hidraulik ganda, rangka pelindung atap ROPS, knalpot kembar, lampu sorot, dan ban lug ekstra besar."
+}

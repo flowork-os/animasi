@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "satria_bintang",
+  "name": "Satria Bintang",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#4f46e5",
+  "defaultScale": 1.08,
+  "halfExtents": {
+    "x": 0.56,
+    "y": 1.38,
+    "z": 0.56
+  },
+  "mass": 95,
+  "maxSpeed": 16,
+  "defaultWeapon": "star_nova_blaster",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "satria",
+    "bintang",
+    "utama",
+    "hero",
+    "pemeran utama",
+    "karakter",
+    "kapten",
+    "nova",
+    "perisai",
+    "blaster",
+    "sayap"
+  ],
+  "description": "Pemeran utama Satria Bintang berarmor sculpted putih-indigo & emas, helm berbevel V-crest, jubah berkibar berlapis, Perisai Bintang holo, jetpack kembar, dan Blaster Bintang Nova (E)."
+}

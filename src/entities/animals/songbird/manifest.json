@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "songbird",
+  "name": "Burung Kicau",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#38bdf8",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.18,
+    "y": 0.3,
+    "z": 0.3
+  },
+  "mass": 1.2,
+  "maxSpeed": 7.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "kicau",
+    "bluejay"
+  ],
+  "description": "Burung kicau biru ceria berdada putih, jambul tipis di kepala, sayap bergaris putih, dan ekor panjang ramping."
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "horse",
+  "name": "Kuda",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#7c2d12",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.45,
+    "y": 0.98,
+    "z": 1.2
+  },
+  "mass": 420,
+  "maxSpeed": 9,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "kuda",
+    "ladang"
+  ],
+  "description": "Kuda gagah sculpted berleher lengkung, surai tebal & ekor panjang berkibar, pelana kulit, kuku besi, serta animasi langkah trot/gallop diagonal."
+}

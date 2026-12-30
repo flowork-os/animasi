@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "tank_t90",
+  "name": "T-90M Proryv",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#3f4f38",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.62,
+    "y": 1.28,
+    "z": 2.58
+  },
+  "mass": 13800,
+  "maxSpeed": 22,
+  "soundClass": "truck",
+  "defaultWeapon": "t90_atgm",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "tank",
+    "t90",
+    "t90m",
+    "rusia",
+    "era",
+    "militer",
+    "tempur",
+    "meriam"
+  ],
+  "description": "Tank tempur utama T-90M Proryv berprofil rendah dengan blok ERA Relikt penuh, armor slat belakang, 2 drum bahan bakar eksternal, pisau dozer depan, pod optik, dan meriam 125mm 2A46M-5."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "owl",
+  "name": "Burung Hantu",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#78350f",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.24,
+    "y": 0.42,
+    "z": 0.26
+  },
+  "mass": 3,
+  "maxSpeed": 6,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "hantu",
+    "malam"
+  ],
+  "description": "Burung hantu bermata besar emas, cakram wajah krem, jumbai telinga khas, sayap cokelat rapi, dan paruh kecil melengkung."
+}

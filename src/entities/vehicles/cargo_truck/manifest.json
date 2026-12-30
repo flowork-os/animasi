@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "cargo_truck",
+  "name": "Truk Kargo",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#2563eb",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.3,
+    "y": 1.85,
+    "z": 3.8
+  },
+  "mass": 7200,
+  "maxSpeed": 24,
+  "soundClass": "truck",
+  "defaultWeapon": "crate_mortar",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "truk",
+    "box",
+    "logistik",
+    "kargo"
+  ],
+  "description": "Truk logistik box tertutup dengan fairing aerodinamis, panel bergelombang, dan pengunci pintu belakang."
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "cat",
+  "name": "Kucing",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#f59e0b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.22,
+    "y": 0.36,
+    "z": 0.48
+  },
+  "mass": 8,
+  "maxSpeed": 6.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "kucing",
+    "peliharaan"
+  ],
+  "description": "Kucing belang oranye manis bertelinga lancip, kumis tipis, kerah lonceng biru, ekor panjang melengkung ke atas, serta langkah lincah."
+}

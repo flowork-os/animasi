@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "siluman_rubah",
+  "name": "Kitsune Cahaya",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#312e81",
+  "defaultScale": 1.03,
+  "halfExtents": {
+    "x": 0.62,
+    "y": 1.45,
+    "z": 0.78
+  },
+  "mass": 68,
+  "maxSpeed": 16,
+  "defaultWeapon": "kitsune_orb",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "kitsune",
+    "rubah",
+    "fox",
+    "malam",
+    "kunang",
+    "mistis",
+    "karakter",
+    "hero"
+  ],
+  "description": "Roh penjaga rubah cahaya dengan telinga bergerak alami, dua ekor panjang bergelombang S-curve, dan orb giok bercahaya."
+}

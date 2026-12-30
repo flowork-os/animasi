@@ -40,6 +40,22 @@ import {
   resolveStepSoundProfile,
   resolveVehicleMovementSound,
 } from '../sim/movementSounds.ts';
+import {
+  isChannelAllowedInScope,
+  type AudioChannel,
+  type AudioSandboxScope,
+} from '../sim/audioSandbox.ts';
+import {
+  isModeAudioChannelAllowed,
+  type ModeAudioPolicy,
+} from '../sim/modeSandbox.ts';
+import { resolveCreatureSoundProfile } from '../sim/animalSoundSynth.ts';
+import {
+  getEntityAudioUrl,
+  getUniqueEntityAudioUrlsToPreload,
+  hasEntityBundle,
+} from '../entities/loader.ts';
+import type { EntityAudioSlot } from '../entities/types.ts';
 
 /**
  * Formats an alphabet letter for clear TTS pronunciation (uppercase A–Z prevents
@@ -60,6 +76,22 @@ export function formatWordTtsText(rawWord: string): string {
     .split(' ')
     .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''))
     .join(' ');
+}
+
+/**
+ * Resolves the single canonical non-duplicate SFX folder path for any real recorded asset:
+ * - Animals & birds (16): `hewan_sfx/<assetId>` (separate from spoken names in `edu/hewan/`)
+ * - Monster roar (1): `aksi/monster_titan`
+ * - Vehicles, aircraft, boats, tanks, tractors & trailers (26): `kendaraan_sfx/<assetId>`
+ */
+export function resolveRealSfxFolder(assetId: string): string {
+  if (resolveCreatureSoundProfile(assetId)) {
+    return `hewan_sfx/${assetId}`;
+  }
+  if (assetId === 'monster_titan') {
+    return 'aksi/monster_titan';
+  }
+  return `kendaraan_sfx/${assetId}`;
 }
 
 export class StudioAudioEngine {
@@ -84,6 +116,9 @@ export class StudioAudioEngine {
   private engineWhineGain: GainNode | null = null;
   private engineNoiseFilter: BiquadFilterNode | null = null;
   private engineNoiseGain: GainNode | null = null;
+  private realEngineLoopSource: AudioBufferSourceNode | null = null;
+  private realEngineLoopGain: GainNode | null = null;
+  private realEngineLoopAssetId: string | null = null;
   private lastEnginePulseAt = 0;
   private prevEngineSpeedAbs = 0;
   private lastAirBrakeAt = 0;
@@ -101,6 +136,17 @@ export class StudioAudioEngine {
   private limiter: DynamicsCompressorNode | null = null;
   private sfxGainNode: GainNode | null = null;
   private sfxLimiter: DynamicsCompressorNode | null = null;
+  // Audio Sandbox channel sub-buses (hardware-level isolation so blocked channels can NEVER leak!)
+  private sandboxScope: AudioSandboxScope = 'editor';
+  private activeAudioPolicy: ModeAudioPolicy | null = null;
+  private ambientAllowed = true;
+  private engineBus: GainNode | null = null;
+  private sirenBus: GainNode | null = null;
+  private vocalBus: GainNode | null = null;
+  private worldSfxBus: GainNode | null = null;
+  private stepBus: GainNode | null = null;
+  private eduBus: GainNode | null = null;
+  private sandboxTimers = new Map<AudioChannel, number[]>();
   private lastWeaponSfxAt = 0;
   private lastExplosionSfxAt = 0;
   private lastWaterSfxAt = 0;
@@ -113,6 +159,7 @@ export class StudioAudioEngine {
   private driveCurves = new Map<number, Float32Array<ArrayBuffer>>();
   private echoInput: GainNode | null = null;
   private sfxBuffers = new Map<string, AudioBuffer[]>();
+  private entityBuffers = new Map<string, AudioBuffer>();
   private lastSfxIdxByFolder = new Map<string, number>();
   private sfxLoadPromise: Promise<number> | null = null;
   private lastAutoExplodeReactAt = -99;
@@ -348,6 +395,7 @@ export class StudioAudioEngine {
     this.engineWhineGain = null;
     this.engineNoiseFilter = null;
     this.engineNoiseGain = null;
+    this.stopRealEngineLoop(true);
     this.lastEnginePulseAt = 0;
     this.prevEngineSpeedAbs = 0;
     this.lastAirBrakeAt = 0;
@@ -360,6 +408,13 @@ export class StudioAudioEngine {
     this.limiter = null;
     this.sfxGainNode = null;
     this.sfxLimiter = null;
+    this.engineBus = null;
+    this.sirenBus = null;
+    this.vocalBus = null;
+    this.worldSfxBus = null;
+    this.stepBus = null;
+    this.eduBus = null;
+    this.clearAllSandboxTimers();
     this.echoInput = null;
     this.musicBus = null;
     this.noiseBuffer = null;
@@ -481,6 +536,31 @@ export class StudioAudioEngine {
       this.sfxLimiter.release.value = 0.11;
       this.sfxGainNode.connect(this.sfxLimiter);
       this.sfxLimiter.connect(this.masterGain);
+      // Hardware-isolated Audio Sandbox sub-buses
+      this.engineBus = this.ctx.createGain();
+      this.engineBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'engine') ? 1 : 0;
+      this.engineBus.connect(this.masterGain);
+
+      this.sirenBus = this.ctx.createGain();
+      this.sirenBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'siren') ? 1 : 0;
+      this.sirenBus.connect(this.sfxGainNode);
+
+      this.vocalBus = this.ctx.createGain();
+      this.vocalBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'vocal_reaction') ? 1 : 0;
+      this.vocalBus.connect(this.sfxGainNode);
+
+      this.worldSfxBus = this.ctx.createGain();
+      this.worldSfxBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'world_sfx') ? 1 : 0;
+      this.worldSfxBus.connect(this.sfxGainNode);
+
+      this.stepBus = this.ctx.createGain();
+      this.stepBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'movement_step') ? 1 : 0;
+      this.stepBus.connect(this.sfxGainNode);
+
+      this.eduBus = this.ctx.createGain();
+      this.eduBus.gain.value = isChannelAllowedInScope(this.sandboxScope, 'edu_quiz') ? 1 : 0;
+      this.eduBus.connect(this.sfxGainNode);
+
       // Short slapback room echo send routed into sfxGainNode (100% captured in recordings!)
       this.echoInput = this.ctx.createGain();
       this.echoInput.gain.value = 0.52;
@@ -512,7 +592,7 @@ export class StudioAudioEngine {
         this.limiter.connect(this.recordDest);
       }
 
-      // Engine synth
+      // Engine synth (strictly routed through engineBus so sandbox shuts it off instantaneously)
       this.engineFilter = this.ctx.createBiquadFilter();
       this.engineFilter.type = 'lowpass';
       this.engineFilter.frequency.value = 320;
@@ -529,7 +609,7 @@ export class StudioAudioEngine {
       this.engineOsc.connect(this.engineFilter);
       this.engineSubOsc.connect(this.engineFilter);
       this.engineFilter.connect(this.engineGain);
-      this.engineGain.connect(this.masterGain);
+      this.engineGain.connect(this.engineBus);
       this.engineOsc.start();
       this.engineSubOsc.start();
 
@@ -540,7 +620,7 @@ export class StudioAudioEngine {
       this.engineWhineGain = this.ctx.createGain();
       this.engineWhineGain.gain.value = 0;
       this.engineWhineOsc.connect(this.engineWhineGain);
-      this.engineWhineGain.connect(this.masterGain);
+      this.engineWhineGain.connect(this.engineBus);
       this.engineWhineOsc.start();
 
       // Continuous surface/air texture noise (offroad gravel, jet whoosh, boat spray, rotor wash)
@@ -556,7 +636,7 @@ export class StudioAudioEngine {
         this.engineNoiseGain.gain.value = 0;
         engNoise.connect(this.engineNoiseFilter);
         this.engineNoiseFilter.connect(this.engineNoiseGain);
-        this.engineNoiseGain.connect(this.masterGain);
+        this.engineNoiseGain.connect(this.engineBus);
         engNoise.start();
       }
 
@@ -679,6 +759,24 @@ export class StudioAudioEngine {
             this.lastSfxIdxByFolder.delete(existingKey);
           }
         }
+        // Preload self-contained Entity Bundle MP3s (deduplicated per file URL)
+        const entityUrls = getUniqueEntityAudioUrlsToPreload();
+        await Promise.all(
+          entityUrls.map(async (url) => {
+            if (!forceRescan && this.entityBuffers.has(url)) return;
+            try {
+              const eRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
+              if (!eRes.ok) return;
+              const ab = await eRes.arrayBuffer();
+              const buf = await ctx.decodeAudioData(ab);
+              if (this.ctx === ctx && ctx.state !== 'closed') {
+                this.entityBuffers.set(url, buf);
+              }
+            } catch {
+              // Keep bundle isolated without cross-fallback
+            }
+          }),
+        );
       } catch {
         // Gracefully keep existing buffers / procedural fallback if offline
       }
@@ -716,9 +814,21 @@ export class StudioAudioEngine {
 
   private playAiBuffer(
     category: string,
-    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean; isEduVoice?: boolean },
+    opts?: {
+      gain?: number;
+      rateMin?: number;
+      rateMax?: number;
+      echoMix?: number;
+      isVocal?: boolean;
+      isEduVoice?: boolean;
+      channel?: AudioChannel;
+    },
   ): boolean {
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return false;
+    const ch: AudioChannel =
+      opts?.channel ??
+      (opts?.isVocal ? 'vocal_reaction' : opts?.isEduVoice ? 'edu_quiz' : 'world_sfx');
+    if (!this.isChannelAllowed(ch)) return false;
     const key = normalizeSfxFolderKey(category);
     const pool = this.sfxBuffers.get(key);
     if (!pool || pool.length === 0) return false;
@@ -728,7 +838,7 @@ export class StudioAudioEngine {
     this.lastSfxIdxByFolder.set(key, idx);
     const buf = pool[idx];
     const now = this.ctx.currentTime;
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus(ch);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const rMin = opts?.rateMin ?? 0.94;
@@ -739,7 +849,7 @@ export class StudioAudioEngine {
     gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), now);
     src.connect(gain);
     gain.connect(bus);
-    const echoSend = (opts?.echoMix ?? 0.18) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.18) : null;
+    const echoSend = (opts?.echoMix ?? 0.18) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.18, ch) : null;
     const trackVocal = Boolean(opts?.isVocal);
     const trackEdu = Boolean(opts?.isEduVoice);
     if (trackVocal) {
@@ -783,7 +893,15 @@ export class StudioAudioEngine {
 
   private playSfxFromFolders(
     folders: readonly string[],
-    opts?: { gain?: number; rateMin?: number; rateMax?: number; echoMix?: number; isVocal?: boolean; isEduVoice?: boolean },
+    opts?: {
+      gain?: number;
+      rateMin?: number;
+      rateMax?: number;
+      echoMix?: number;
+      isVocal?: boolean;
+      isEduVoice?: boolean;
+      channel?: AudioChannel;
+    },
   ): boolean {
     for (const folder of folders) {
       if (this.playAiBuffer(folder, opts)) return true;
@@ -810,8 +928,8 @@ export class StudioAudioEngine {
     startTime: number,
     opts?: { gain?: number; echoMix?: number },
   ): number {
-    if (!this.ctx || !this.masterGain) return 0;
-    const bus = this.sfxGainNode ?? this.masterGain;
+    if (!this.ctx || !this.masterGain || !this.isChannelAllowed('edu_quiz')) return 0;
+    const bus = this.getChannelBus('edu_quiz');
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const gain = this.ctx.createGain();
@@ -819,7 +937,7 @@ export class StudioAudioEngine {
     gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), startTime);
     src.connect(gain);
     gain.connect(bus);
-    const echoSend = (opts?.echoMix ?? 0.08) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.08) : null;
+    const echoSend = (opts?.echoMix ?? 0.08) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0.08, 'edu_quiz') : null;
     this.activeEduVoiceNodes.add(src);
     src.onended = () => {
       this.activeEduVoiceNodes.delete(src);
@@ -1032,7 +1150,8 @@ export class StudioAudioEngine {
     if (opts.ambient !== undefined) {
       this.ambientVol = opts.ambient;
       if (this.ambientGain && this.ctx) {
-        this.ambientGain.gain.setTargetAtTime(this.ambientVol * 0.09, this.ctx.currentTime, 0.08);
+        const target = this.ambientAllowed ? this.ambientVol * 0.09 : 0;
+        this.ambientGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
       }
     }
     if (opts.music !== undefined) {
@@ -1117,8 +1236,222 @@ export class StudioAudioEngine {
     return curve;
   }
 
-  private sendEcho(source: AudioNode, mix: number): GainNode | null {
+  private getChannelBus(channel: AudioChannel): AudioNode {
+    switch (channel) {
+      case 'engine':
+        return this.engineBus ?? this.masterGain!;
+      case 'siren':
+        return this.sirenBus ?? this.sfxGainNode ?? this.masterGain!;
+      case 'vocal_reaction':
+        return this.vocalBus ?? this.sfxGainNode ?? this.masterGain!;
+      case 'movement_step':
+        return this.stepBus ?? this.sfxGainNode ?? this.masterGain!;
+      case 'edu_quiz':
+        return this.eduBus ?? this.sfxGainNode ?? this.masterGain!;
+      case 'world_sfx':
+        return this.worldSfxBus ?? this.sfxGainNode ?? this.masterGain!;
+      case 'music':
+        return this.musicBus ?? this.limiter ?? this.masterGain!;
+      case 'ui':
+        return this.sfxGainNode ?? this.masterGain!;
+    }
+  }
+
+  public getSandboxScope(): AudioSandboxScope {
+    return this.sandboxScope;
+  }
+
+  public isChannelAllowed(channel: AudioChannel): boolean {
+    if (this.activeAudioPolicy) {
+      return isModeAudioChannelAllowed(this.activeAudioPolicy, channel);
+    }
+    return isChannelAllowedInScope(this.sandboxScope, channel);
+  }
+
+  private scheduleScopedTimer(channel: AudioChannel, fn: () => void, delayMs: number): void {
+    if (typeof window === 'undefined') return;
+    const id = window.setTimeout(() => {
+      const list = this.sandboxTimers.get(channel);
+      if (list) {
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+      }
+      if (!this.isChannelAllowed(channel)) return;
+      fn();
+    }, delayMs);
+    const list = this.sandboxTimers.get(channel) ?? [];
+    list.push(id);
+    this.sandboxTimers.set(channel, list);
+  }
+
+  public clearChannelTimers(channel: AudioChannel): void {
+    const list = this.sandboxTimers.get(channel);
+    if (!list || list.length === 0) return;
+    if (typeof window !== 'undefined') {
+      for (const id of list) {
+        window.clearTimeout(id);
+      }
+    }
+    this.sandboxTimers.set(channel, []);
+  }
+
+  private clearAllSandboxTimers(): void {
+    if (typeof window !== 'undefined') {
+      for (const list of this.sandboxTimers.values()) {
+        for (const id of list) {
+          window.clearTimeout(id);
+        }
+      }
+    }
+    this.sandboxTimers.clear();
+  }
+
+  /**
+   * Switches the active Audio Sandbox scope.
+   * Immediately snaps blocked channel sub-bus GainNodes to 0 (hard silence in ~12ms)
+   * and cancels all pending delayed timers on blocked channels so ZERO audio leaks across modes.
+   */
+  public setSandboxScope(scope: AudioSandboxScope): void {
+    const prev = this.sandboxScope;
+    this.activeAudioPolicy = null;
+    this.sandboxScope = scope;
+    const now = this.ctx?.currentTime ?? 0;
+
+    const applyBus = (bus: GainNode | null, ch: AudioChannel) => {
+      const allowed = isChannelAllowedInScope(scope, ch);
+      if (!allowed) {
+        this.clearChannelTimers(ch);
+      }
+      if (bus && this.ctx) {
+        bus.gain.cancelScheduledValues(now);
+        if (allowed) {
+          bus.gain.setTargetAtTime(1, now, 0.018);
+        } else {
+          bus.gain.setTargetAtTime(0, now, 0.012);
+        }
+      }
+    };
+
+    applyBus(this.engineBus, 'engine');
+    applyBus(this.sirenBus, 'siren');
+    applyBus(this.vocalBus, 'vocal_reaction');
+    applyBus(this.worldSfxBus, 'world_sfx');
+    applyBus(this.stepBus, 'movement_step');
+    applyBus(this.eduBus, 'edu_quiz');
+
+    // If engine is blocked, also hard-zero individual engine synth gains & release horn
+    if (!isChannelAllowedInScope(scope, 'engine') && this.ctx) {
+      this.engineGain?.gain.setTargetAtTime(0, now, 0.015);
+      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.015);
+      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.015);
+      this.prevEngineSpeedAbs = 0;
+    }
+    if (prev !== scope && !isChannelAllowedInScope(scope, 'edu_quiz')) {
+      this.stopEduVoices();
+    }
+    if (prev !== scope && (scope === 'paused' || scope === 'editor')) {
+      this.setHorn(false);
+    }
+  }
+
+  /**
+   * Enforces a data-driven JSON `ModeAudioPolicy` directly at the Web Audio sub-bus level,
+   * including silencing ambient wind (`ambientGain`) whenever `ambientWind` is false.
+   */
+  public applyModeAudioPolicy(policy: ModeAudioPolicy): void {
+    const prevEdu = this.activeAudioPolicy?.eduQuiz ?? isChannelAllowedInScope(this.sandboxScope, 'edu_quiz');
+    this.activeAudioPolicy = policy;
+    this.ambientAllowed = Boolean(policy.ambientWind);
+    const now = this.ctx?.currentTime ?? 0;
+
+    const applyBus = (bus: GainNode | null, ch: AudioChannel) => {
+      const allowed = isModeAudioChannelAllowed(policy, ch);
+      if (!allowed) {
+        this.clearChannelTimers(ch);
+      }
+      if (bus && this.ctx) {
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setTargetAtTime(allowed ? 1 : 0, now, allowed ? 0.018 : 0.012);
+      }
+    };
+
+    applyBus(this.engineBus, 'engine');
+    applyBus(this.sirenBus, 'siren');
+    applyBus(this.vocalBus, 'vocal_reaction');
+    applyBus(this.worldSfxBus, 'world_sfx');
+    applyBus(this.stepBus, 'movement_step');
+    applyBus(this.eduBus, 'edu_quiz');
+
+    if (this.ambientGain && this.ctx) {
+      this.ambientGain.gain.cancelScheduledValues(now);
+      const targetAmbient = this.ambientAllowed ? this.ambientVol * 0.09 : 0;
+      this.ambientGain.gain.setTargetAtTime(targetAmbient, now, 0.04);
+    }
+
+    if (!policy.engine) {
+      if (this.ctx) {
+        this.engineGain?.gain.setTargetAtTime(0, now, 0.012);
+        this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.012);
+        this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.012);
+      }
+      this.stopRealEngineLoop(false);
+      this.prevEngineSpeedAbs = 0;
+      this.setHorn(false);
+    }
+    if (prevEdu && !policy.eduQuiz) {
+      this.stopEduVoices();
+    }
+  }
+
+  /**
+   * Hard-flushes every transient sound, pending timer, engine synth gain, horn,
+   * siren/footstep cooldown cache, and edu voice on Exclusive Mode transitions.
+   */
+  public flushAllTransientAudio(): void {
+    this.clearAllSandboxTimers();
+    this.stopEduVoices();
+    this.setHorn(false);
+    const now = this.ctx?.currentTime ?? 0;
+    if (this.ctx) {
+      this.engineGain?.gain.cancelScheduledValues(now);
+      this.engineGain?.gain.setTargetAtTime(0, now, 0.01);
+      this.engineWhineGain?.gain.cancelScheduledValues(now);
+      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.01);
+      this.engineNoiseGain?.gain.cancelScheduledValues(now);
+      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.01);
+    }
+    this.stopRealEngineLoop(true);
+    this.prevEngineSpeedAbs = 0;
+    this.lastEnginePulseAt = 0;
+    this.lastAirBrakeAt = 0;
+    this.lastTrailerRattleAt = 0;
+    this.lastMovingSirenAt.clear();
+    this.lastStepAtByAsset.clear();
+    this.stepSideToggle.clear();
+    this.lastVocalAtByKind = {};
+  }
+
+  private stopEduVoices(): void {
+    for (const node of this.activeEduVoiceNodes) {
+      try {
+        node.stop();
+        node.disconnect();
+      } catch {
+        // already stopped
+      }
+    }
+    this.activeEduVoiceNodes.clear();
+  }
+
+  /** Stops all active Tebak Suara / quiz voice buffers & pending clue timers immediately. */
+  public stopGuessSoundAudio(): void {
+    this.clearChannelTimers('edu_quiz');
+    this.stopEduVoices();
+  }
+
+  private sendEcho(source: AudioNode, mix: number, channel: AudioChannel = 'ui'): GainNode | null {
     if (!this.ctx || !this.echoInput || mix <= 0.01) return null;
+    if (!this.isChannelAllowed(channel)) return null;
     const send = this.ctx.createGain();
     send.gain.value = Math.min(0.9, mix);
     source.connect(send);
@@ -1140,9 +1473,9 @@ export class StudioAudioEngine {
   }
 
   private triggerSubKick(startHz: number, endHz: number, durSec: number, peakGain: number, driveAmount = 22): void {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.masterGain || !this.isChannelAllowed('world_sfx')) return;
     const now = this.ctx.currentTime;
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus('world_sfx');
     const osc = this.ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(Math.max(30, startHz), now);
@@ -1249,11 +1582,16 @@ export class StudioAudioEngine {
     this.engineFilter.Q.value = profile.filterQ;
   }
 
-  private playVehiclePulse(kind: string, speedRatio: number, assetId: string | null): void {
-    if (!this.ctx || !this.masterGain || !this.noiseBuffer || this.muted) return;
-    const bus = this.sfxGainNode ?? this.masterGain;
+  private playVehiclePulse(
+    kind: string,
+    speedRatio: number,
+    assetId: string | null,
+    channel: AudioChannel = 'engine',
+  ): void {
+    if (!this.ctx || !this.masterGain || !this.noiseBuffer || this.muted || !this.isChannelAllowed(channel)) return;
+    const bus = this.getChannelBus(channel);
     const now = this.ctx.currentTime;
-    const duck = this.getEngineDuckFactor();
+    const duck = channel === 'edu_quiz' ? this.getChimeDuckFactor() : this.getEngineDuckFactor();
     if (kind === 'tracks') {
       // Metallic tank track clatter
       const src = this.ctx.createBufferSource();
@@ -1361,15 +1699,51 @@ export class StudioAudioEngine {
     }
   }
 
+  private stopRealEngineLoop(immediate = false): void {
+    const src = this.realEngineLoopSource;
+    const g = this.realEngineLoopGain;
+    this.realEngineLoopSource = null;
+    this.realEngineLoopGain = null;
+    this.realEngineLoopAssetId = null;
+    if (!src) return;
+    try {
+      if (g && this.ctx && !immediate) {
+        const now = this.ctx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setTargetAtTime(0, now, 0.035);
+        src.stop(now + 0.14);
+      } else {
+        src.stop();
+      }
+    } catch {
+      // already stopped
+    }
+    if (immediate) {
+      try {
+        src.disconnect();
+        g?.disconnect();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   public updateEngine(active: boolean, speedAbs: number, maxSpeed: number): void {
     if (!this.started || !this.ctx || !this.engineGain || !this.engineOsc || !this.engineSubOsc || !this.engineFilter) {
       return;
     }
     const now = this.ctx.currentTime;
-    if (!active) {
-      this.engineGain.gain.setTargetAtTime(0, now, 0.12);
-      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.12);
-      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.12);
+    const allowEngine =
+      active &&
+      !this.muted &&
+      this.engineVol > 0.001 &&
+      Math.abs(speedAbs) >= 0.25 &&
+      this.isChannelAllowed('engine');
+    if (!allowEngine) {
+      this.engineGain.gain.setTargetAtTime(0, now, 0.06);
+      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.06);
+      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.06);
+      this.stopRealEngineLoop(false);
       this.prevEngineSpeedAbs = 0;
       return;
     }
@@ -1377,15 +1751,78 @@ export class StudioAudioEngine {
     const p = computeVehicleAudioParams(profile, speedAbs, maxSpeed);
     const duck = this.getEngineDuckFactor();
 
+    // Prefer self-contained Entity Bundle audio when migrated (strictly no legacy cross-fallback!)
+    const migratedEngineUrl =
+      this.currentAssetId && hasEntityBundle(this.currentAssetId)
+        ? getEntityAudioUrl(this.currentAssetId, 'engine')
+        : null;
+    const realKey =
+      this.currentAssetId && !hasEntityBundle(this.currentAssetId)
+        ? normalizeSfxFolderKey(`kendaraan_sfx/${this.currentAssetId}`)
+        : '';
+    const migratedEngineBuf = migratedEngineUrl ? this.entityBuffers.get(migratedEngineUrl) : undefined;
+    const realPool = migratedEngineBuf
+      ? [migratedEngineBuf]
+      : realKey
+        ? this.sfxBuffers.get(realKey)
+        : undefined;
+    const isEmergencySirenVehicle = Boolean(profile.sirenKind);
+    if (realPool && realPool.length > 0 && this.engineBus && !isEmergencySirenVehicle) {
+      // Silence synthetic oscillators completely whenever a real MP3 recording exists!
+      this.engineGain.gain.setTargetAtTime(0, now, 0.03);
+      this.engineWhineGain?.gain.setTargetAtTime(0, now, 0.03);
+      this.engineNoiseGain?.gain.setTargetAtTime(0, now, 0.03);
+
+      if (this.realEngineLoopAssetId !== this.currentAssetId || !this.realEngineLoopSource || !this.realEngineLoopGain) {
+        this.stopRealEngineLoop(true);
+        const buf = realPool[0];
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        // Loop gently over the main body of the recording
+        if (buf.duration > 0.6) {
+          src.loopStart = 0.08;
+          src.loopEnd = Math.max(0.4, buf.duration - 0.14);
+        }
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        src.connect(g);
+        g.connect(this.engineBus);
+        try {
+          src.start(now, Math.min(0.08, buf.duration * 0.1));
+          this.realEngineLoopSource = src;
+          this.realEngineLoopGain = g;
+          this.realEngineLoopAssetId = this.currentAssetId;
+        } catch {
+          // ignore
+        }
+      }
+
+      if (this.realEngineLoopSource && this.realEngineLoopGain) {
+        const rate = 0.74 + Math.min(1.0, p.ratio) * 0.58;
+        const speedFade = Math.min(1, (Math.abs(speedAbs) - 0.25) / 1.4);
+        const targetGain = Math.min(0.85, (0.24 + Math.min(1.0, p.ratio) * 0.42) * speedFade) * this.engineVol * duck;
+        this.realEngineLoopSource.playbackRate.setTargetAtTime(rate, now, 0.09);
+        this.realEngineLoopGain.gain.setTargetAtTime(Math.max(0, targetGain), now, 0.08);
+      }
+
+      this.prevEngineSpeedAbs = speedAbs;
+      this.applyMusicDuckVolume();
+      return;
+    }
+
+    // Emergency vehicles (ambulance/police/fire_truck) rely on their real siren MP3 in tickMovingSiren
+    if (isEmergencySirenVehicle) {
+      this.stopRealEngineLoop(false);
+    } else if (this.realEngineLoopSource) {
+      this.stopRealEngineLoop(false);
+    }
+
     this.engineOsc.frequency.setTargetAtTime(p.freq, now, 0.06);
     this.engineSubOsc.frequency.setTargetAtTime(p.subFreq, now, 0.06);
     this.engineFilter.frequency.setTargetAtTime(p.filterFreq, now, 0.06);
     this.engineFilter.Q.value = profile.filterQ;
-    this.engineGain.gain.setTargetAtTime(
-      Math.max(0.015, p.gain * this.engineVol * duck),
-      now,
-      0.07,
-    );
+    this.engineGain.gain.setTargetAtTime(Math.max(0, p.gain * this.engineVol * duck * (isEmergencySirenVehicle ? 0.35 : 1)), now, 0.07);
 
     if (this.engineWhineOsc && this.engineWhineGain) {
       if (p.whineGain > 0.001) {
@@ -1434,14 +1871,14 @@ export class StudioAudioEngine {
 
   /** Subtle rolling rattle for hitched trailers (cargo_trailer, farm_trailer). */
   public playTrailerRattle(assetId: string, speedAbs: number): void {
-    if (this.eduCleanAudioMode || speedAbs < 0.8 || this.muted) return;
+    if (this.eduCleanAudioMode || speedAbs < 0.8 || this.muted || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain || !this.noiseBuffer) return;
     const now = this.ctx.currentTime;
     const interval = Math.max(0.22, 0.62 - Math.min(1, speedAbs / 18) * 0.36);
     if (now - this.lastTrailerRattleAt < interval) return;
     this.lastTrailerRattleAt = now;
     const isWood = assetId === 'farm_trailer';
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus('world_sfx');
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
     const filt = this.ctx.createBiquadFilter();
@@ -1460,8 +1897,14 @@ export class StudioAudioEngine {
   }
 
   /** Plays a unique, speed-responsive footstep / hoof / paw sound for any moving character or animal. */
-  public tickMovementStep(assetId: string, speedAbs: number, maxSpeed: number, clockSec: number): void {
-    if (speedAbs < 0.35 || this.muted) return;
+  public tickMovementStep(
+    assetId: string,
+    speedAbs: number,
+    maxSpeed: number,
+    clockSec: number,
+    channel: AudioChannel = 'movement_step',
+  ): void {
+    if (speedAbs < 0.35 || this.muted || !this.isChannelAllowed(channel)) return;
     const profile = resolveStepSoundProfile(assetId);
     if (!profile) return;
     const interval = resolveStepIntervalSec(profile, speedAbs, maxSpeed);
@@ -1470,8 +1913,8 @@ export class StudioAudioEngine {
     this.lastStepAtByAsset.set(assetId, clockSec);
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    const bus = this.sfxGainNode ?? this.masterGain;
-    const duck = this.getEngineDuckFactor();
+    const bus = this.getChannelBus(channel);
+    const duck = channel === 'edu_quiz' ? this.getChimeDuckFactor() : this.getEngineDuckFactor();
     const stepIdx = (this.stepSideToggle.get(assetId) ?? 0) + 1;
     this.stepSideToggle.set(assetId, stepIdx);
     const pitchJitter = stepIdx % 2 === 0 ? 1.0 : 1.08;
@@ -1549,14 +1992,35 @@ export class StudioAudioEngine {
     }
   }
 
-  /** Periodic emergency siren pulse while an ambulance, police car, or fire truck is actively moving. */
+  /** Periodic real emergency siren recording while an ambulance, police car, or fire truck is actively moving. */
   public tickMovingSiren(kind: 'police_car' | 'fire_truck' | 'ambulance', clockSec: number, urgent = false): void {
-    const profile = resolveVehicleMovementSound(kind, kind === 'fire_truck' ? 'truck' : 'sedan');
-    const baseInt = profile.sirenIntervalSec ?? 1.1;
-    const minInterval = urgent ? baseInt * 0.72 : baseInt * 1.15;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('siren')) return;
+    const minInterval = urgent ? 2.5 : 3.4;
     const lastAt = this.lastMovingSirenAt.get(kind) ?? -99;
     if (clockSec - lastAt < minInterval) return;
     this.lastMovingSirenAt.set(kind, clockSec);
+    // Migrated Entity Bundle siren: strict isolated playback (zero legacy/synth cross-fallback!)
+    if (hasEntityBundle(kind)) {
+      this.playEntitySlotAudio(kind, 'siren', {
+        gain: urgent ? 0.85 : 0.62,
+        rate: 1.0,
+        echoMix: 0.06,
+        channel: 'siren',
+      });
+      return;
+    }
+    // Prefer REAL recorded siren MP3 from `public/sfx/kendaraan_sfx/<kind>/`
+    if (
+      this.playSfxFromFolders([`kendaraan_sfx/${kind}`], {
+        gain: urgent ? 0.85 : 0.62,
+        rateMin: 1.0,
+        rateMax: 1.0,
+        echoMix: 0.06,
+        channel: 'siren',
+      })
+    ) {
+      return;
+    }
     this.playSirenPulse(kind, urgent ? 1.0 : 0.72);
   }
 
@@ -1605,7 +2069,7 @@ export class StudioAudioEngine {
   }
 
   public playImpact(strength = 0.6): void {
-    if (this.eduCleanAudioMode) return;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const s = Math.max(0.25, Math.min(1, strength));
     const vol = s * this.sfxVol * this.getDuckFactor();
@@ -1771,7 +2235,7 @@ export class StudioAudioEngine {
   private lastLetterVoiceAt = 0;
 
   public playCrash(strength = 0.7): void {
-    if (this.eduCleanAudioMode) return;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     if (!shouldTriggerCooldown(this.lastCrashAt, now, 0.14)) return;
@@ -1812,6 +2276,8 @@ export class StudioAudioEngine {
     kind: VocalReactionKind | 'blast',
     opts?: { priority?: boolean; distanceScale?: number; seed?: number },
   ): void {
+    const targetCh: AudioChannel = kind === 'animal' ? 'edu_quiz' : 'vocal_reaction';
+    if (!this.isChannelAllowed(targetCh)) return;
     if (kind !== 'animal' && (this.vocalReactionsSuppressed || this.eduCleanAudioMode)) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
@@ -1855,7 +2321,7 @@ export class StudioAudioEngine {
 
     const seed = opts?.seed ?? (this.vocalSeq += 1);
     const v = pickVocalVariant(kind, seed);
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus(kind === 'animal' ? 'edu_quiz' : 'vocal_reaction');
     const voiceAtten = 1 / Math.sqrt(this.activeVocalVoices);
     const vol = v.outputGain * this.sfxVol * this.getDuckFactor() * distScale * voiceAtten;
     const dur = v.durationSec;
@@ -2695,6 +3161,376 @@ export class StudioAudioEngine {
     }
   }
 
+  /** Crisp kids-friendly countdown tick (3, 2, 1) for Auto Edu quiz modes. */
+  public playCountdownTick(value: 1 | 2 | 3): void {
+    if (this.muted || !this.isChannelAllowed('edu_quiz') || !this.ensureContextReady() || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const bus = this.getChannelBus('edu_quiz');
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    const baseHz = value === 1 ? 880 : value === 2 ? 660 : 523.25;
+    osc.frequency.setValueAtTime(baseHz, now);
+    osc.frequency.exponentialRampToValueAtTime(baseHz * (value === 1 ? 1.18 : 1.04), now + 0.12);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.22 * this.sfxVol * this.getChimeDuckFactor(), now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(g);
+    g.connect(bus);
+    this.sendEcho(g, 0.18, 'edu_quiz');
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  /**
+   * Plays an audio clip strictly from a migrated Entity Bundle slot (`src/entities/<bucket>/<id>/sfx/*`).
+   * Never cross-falls back to another slot, entity, legacy folder, or synth oscillator.
+   */
+  private playEntitySlotAudio(
+    assetId: string,
+    slot: EntityAudioSlot,
+    opts?: {
+      gain?: number;
+      rate?: number;
+      echoMix?: number;
+      isEduVoice?: boolean;
+      channel?: AudioChannel;
+    },
+  ): boolean {
+    const url = getEntityAudioUrl(assetId, slot);
+    if (!url) return false;
+    if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return false;
+    const ch: AudioChannel = opts?.channel ?? (opts?.isEduVoice ? 'edu_quiz' : 'world_sfx');
+    if (!this.isChannelAllowed(ch)) return false;
+    const buf = this.entityBuffers.get(url);
+    if (!buf) return false;
+    const now = this.ctx.currentTime;
+    const bus = this.getChannelBus(ch);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = opts?.rate ?? 1.0;
+    const gain = this.ctx.createGain();
+    const target = (opts?.gain ?? 1.0) * this.sfxVol * this.getDuckFactor();
+    gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), now);
+    src.connect(gain);
+    gain.connect(bus);
+    const echoSend = (opts?.echoMix ?? 0) > 0 ? this.sendEcho(gain, opts?.echoMix ?? 0, ch) : null;
+    const trackEdu = Boolean(opts?.isEduVoice);
+    if (trackEdu) {
+      this.activeEduVoiceNodes.add(src);
+    }
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      if (trackEdu) {
+        this.activeEduVoiceNodes.delete(src);
+      }
+      try {
+        src.disconnect();
+        gain.disconnect();
+        echoSend?.disconnect();
+      } catch {
+        // already disconnected
+      }
+    };
+    src.onended = release;
+    if (typeof window !== 'undefined') {
+      const safeMs = Math.max(900, Math.round((buf.duration / Math.max(0.5, src.playbackRate.value)) * 1000) + 450);
+      window.setTimeout(release, safeMs);
+    }
+    try {
+      src.start(now);
+      return true;
+    } catch {
+      release();
+      return false;
+    }
+  }
+
+  /**
+   * Plays a bird, farm/pet animal, or wild animal call routed cleanly through `eduBus`.
+   * Uses the migrated Entity Bundle audio when available, or legacy `public/sfx/hewan_sfx/<assetId>/`.
+   */
+  public playCreatureVoice(assetId: string): boolean {
+    const profile = resolveCreatureSoundProfile(assetId);
+    if (!profile) return false;
+    if (this.muted || !this.isChannelAllowed('edu_quiz') || !this.ensureContextReady() || !this.ctx || !this.masterGain) {
+      return false;
+    }
+    if (hasEntityBundle(assetId)) {
+      if (
+        this.playEntitySlotAudio(assetId, 'voice', {
+          gain: 1.0,
+          rate: 1.0,
+          echoMix: 0,
+          isEduVoice: true,
+          channel: 'edu_quiz',
+        })
+      ) {
+        return true;
+      }
+      if (this.sfxLoadPromise && getEntityAudioUrl(assetId, 'voice')) {
+        void this.sfxLoadPromise.then(() => {
+          if (!this.muted && this.isChannelAllowed('edu_quiz')) {
+            this.playEntitySlotAudio(assetId, 'voice', {
+              gain: 1.0,
+              rate: 1.0,
+              echoMix: 0,
+              isEduVoice: true,
+              channel: 'edu_quiz',
+            });
+          }
+        });
+        return true;
+      }
+      return false;
+    }
+    const folder = resolveRealSfxFolder(assetId);
+    if (
+      this.playSfxFromFolders([folder], {
+        gain: 1.0,
+        rateMin: 1.0,
+        rateMax: 1.0,
+        echoMix: 0,
+        isEduVoice: true,
+        channel: 'edu_quiz',
+      })
+    ) {
+      return true;
+    }
+    if (this.sfxLoadPromise) {
+      void this.sfxLoadPromise.then(() => {
+        if (!this.muted && this.isChannelAllowed('edu_quiz')) {
+          this.playSfxFromFolders([folder], {
+            gain: 1.0,
+            rateMin: 1.0,
+            rateMax: 1.0,
+            echoMix: 0,
+            isEduVoice: true,
+            channel: 'edu_quiz',
+          });
+        }
+      });
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Plays the authentic clue audio for Tebak Suara! inside the isolated `edu_quiz` channel.
+   * Uses ONLY real recorded MP3 assets from canonical folders (`hewan_sfx/`, `kendaraan_sfx/`, `aksi/monster_titan/`)
+   * at exact 1.0x pitch, loudness-normalized, with zero oscillator synthesis.
+   */
+  public playGuessSoundClue(assetId: string, _lang: 'en' | 'id' = 'id'): void {
+    this.stopGuessSoundAudio();
+    if (this.muted || !this.isChannelAllowed('edu_quiz') || !this.ensureContextReady() || !this.ctx || !this.masterGain) {
+      return;
+    }
+    // Migrated Entity Bundle clue: strict isolated playback (ZERO cross-fallback!)
+    if (hasEntityBundle(assetId)) {
+      if (
+        this.playEntitySlotAudio(assetId, 'clue', {
+          gain: 1.0,
+          rate: 1.0,
+          echoMix: 0,
+          isEduVoice: true,
+          channel: 'edu_quiz',
+        })
+      ) {
+        return;
+      }
+      if (this.sfxLoadPromise && getEntityAudioUrl(assetId, 'clue')) {
+        void this.sfxLoadPromise.then(() => {
+          if (!this.muted && this.isChannelAllowed('edu_quiz')) {
+            this.playEntitySlotAudio(assetId, 'clue', {
+              gain: 1.0,
+              rate: 1.0,
+              echoMix: 0,
+              isEduVoice: true,
+              channel: 'edu_quiz',
+            });
+          }
+        });
+      }
+      return;
+    }
+    const folder = resolveRealSfxFolder(assetId);
+
+    // 1. Primary path: REAL recorded MP3 asset from canonical SFX folder
+    if (
+      this.playSfxFromFolders([folder], {
+        gain: 1.0,
+        rateMin: 1.0,
+        rateMax: 1.0,
+        echoMix: 0,
+        isEduVoice: true,
+        channel: 'edu_quiz',
+      })
+    ) {
+      return;
+    }
+
+    // Wait for initial manifest preload instead of falling back to harsh synth oscillators
+    if (this.sfxLoadPromise) {
+      void this.sfxLoadPromise.then(() => {
+        if (!this.muted && this.isChannelAllowed('edu_quiz')) {
+          this.playSfxFromFolders([folder], {
+            gain: 1.0,
+            rateMin: 1.0,
+            rateMax: 1.0,
+            echoMix: 0,
+            isEduVoice: true,
+            channel: 'edu_quiz',
+          });
+        }
+      });
+      return;
+    }
+
+    // 2. Character footsteps (only if a custom footstep actor without MP3 is requested manually)
+    const stepProfile = resolveStepSoundProfile(assetId);
+    if (stepProfile) {
+      for (let i = 0; i < 4; i++) {
+        this.scheduleScopedTimer(
+          'edu_quiz',
+          () => {
+            this.tickMovementStep(assetId, 8, 10, performance.now() / 1000 + i * 0.01, 'edu_quiz');
+          },
+          i * Math.max(150, Math.min(340, Math.round(stepProfile.baseIntervalSec * 650))),
+        );
+      }
+      return;
+    }
+
+    // 3. Emergency sirens — routed cleanly through `edu_quiz` bus so background sirens stay HARD-SILENCED!
+    const vProfile = resolveVehicleMovementSound(assetId, 'sedan');
+    if (vProfile.sirenKind) {
+      this.playSirenPulse(vProfile.sirenKind, 1.0, 'edu_quiz');
+      this.scheduleScopedTimer(
+        'edu_quiz',
+        () => {
+          this.playSirenPulse(vProfile.sirenKind!, 0.96, 'edu_quiz');
+        },
+        720,
+      );
+      return;
+    }
+
+    // 4. Vehicle/tank/aircraft/boat engine preview routed through `edu_quiz` bus
+    const now = this.ctx.currentTime;
+    const bus = this.getChannelBus('edu_quiz');
+    const p = computeVehicleAudioParams(vProfile, 12, 18);
+    const osc = this.ctx.createOscillator();
+    const sub = this.ctx.createOscillator();
+    const filt = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = vProfile.oscType;
+    sub.type = vProfile.subOscType;
+    osc.frequency.setValueAtTime(vProfile.baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(p.freq * 1.15, now + 0.55);
+    osc.frequency.exponentialRampToValueAtTime(vProfile.baseFreq * 1.1, now + 1.25);
+    sub.frequency.setValueAtTime(vProfile.baseFreq * vProfile.subRatio, now);
+    sub.frequency.exponentialRampToValueAtTime(p.subFreq * 1.15, now + 0.55);
+    filt.type = 'lowpass';
+    filt.frequency.setValueAtTime(p.filterFreq * 1.2, now);
+    filt.Q.value = vProfile.filterQ;
+    const peak = Math.min(0.28, 0.22 * vProfile.gainScale) * this.sfxVol * this.getChimeDuckFactor();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.08);
+    g.gain.setValueAtTime(peak * 0.9, now + 0.95);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
+    osc.connect(filt);
+    sub.connect(filt);
+    filt.connect(g);
+    g.connect(bus);
+    osc.start(now);
+    sub.start(now);
+    osc.stop(now + 1.36);
+    sub.stop(now + 1.36);
+
+    if (p.whineGain > 0.001) {
+      const wOsc = this.ctx.createOscillator();
+      const wG = this.ctx.createGain();
+      wOsc.type = 'sine';
+      wOsc.frequency.setValueAtTime(vProfile.whineFreqBase ?? 320, now);
+      wOsc.frequency.exponentialRampToValueAtTime(p.whineFreq * 1.1, now + 0.65);
+      wG.gain.setValueAtTime(0.001, now);
+      wG.gain.linearRampToValueAtTime(Math.min(0.14, p.whineGain * 0.5) * this.sfxVol, now + 0.1);
+      wG.gain.exponentialRampToValueAtTime(0.001, now + 1.28);
+      wOsc.connect(wG);
+      wG.connect(bus);
+      wOsc.start(now);
+      wOsc.stop(now + 1.32);
+    }
+
+    if (vProfile.pulseKind !== 'none' && vProfile.pulseKind !== 'air_brake') {
+      const count = vProfile.pulseKind === 'boat_wake' ? 2 : 5;
+      const stepMs = vProfile.pulseKind === 'boat_wake' ? 420 : 190;
+      for (let i = 0; i < count; i++) {
+        this.scheduleScopedTimer(
+          'edu_quiz',
+          () => {
+            this.playVehiclePulse(vProfile.pulseKind, 0.85, assetId, 'edu_quiz');
+          },
+          i * stepMs,
+        );
+      }
+    }
+  }
+
+  /** Plays the reveal fanfare plus recorded vehicle/animal name MP3 (or bird/animal sound encore) when a Tebak Suara gate opens. */
+  public playGuessSoundReveal(assetId: string, lang: 'en' | 'id' = 'id'): void {
+    this.clearChannelTimers('edu_quiz');
+    if (this.muted || !this.isChannelAllowed('edu_quiz')) return;
+    this.playQuizSuccessFanfare({ skipPraise: true });
+    const creature = resolveCreatureSoundProfile(assetId);
+    const clipFolder = creature?.hasVoiceClip
+      ? buildAnimalSfxKey(assetId)
+      : creature
+        ? null
+        : `edu/kendaraan_${lang}/${assetId}`;
+    const praiseFolder = lang === 'en' ? 'edu/pujian_en' : 'edu/pujian_id';
+    this.scheduleScopedTimer(
+      'edu_quiz',
+      () => {
+        if (creature && !creature.hasVoiceClip) {
+          this.playCreatureVoice(assetId);
+          this.scheduleScopedTimer(
+            'edu_quiz',
+            () => {
+              this.playSfxFromFolders([praiseFolder], { gain: 0.86, echoMix: 0.12, isEduVoice: true });
+            },
+            1650,
+          );
+          return;
+        }
+        if (
+          !clipFolder ||
+          !this.playSfxFromFolders([clipFolder], { gain: 0.95, echoMix: 0.08, isEduVoice: true })
+        ) {
+          this.playSfxFromFolders([praiseFolder], { gain: 0.9, echoMix: 0.12, isEduVoice: true });
+          return;
+        }
+        this.scheduleScopedTimer(
+          'edu_quiz',
+          () => {
+            this.playSfxFromFolders([praiseFolder], { gain: 0.86, echoMix: 0.12, isEduVoice: true });
+          },
+          900,
+        );
+      },
+      260,
+    );
+  }
+
+  /** Plays the recorded short CTA audio clip in ID or EN. */
+  public playEduCta(lang: 'en' | 'id' = 'id'): void {
+    if (this.muted || !this.isChannelAllowed('edu_quiz')) return;
+    const folder = lang === 'en' ? 'edu/cta_short_en' : 'edu/cta_short_id';
+    this.playSfxFromFolders([folder], { gain: 0.95, echoMix: 0.08, isEduVoice: true });
+  }
+
   /** #29 Multi-language global TTS speech with music auto-ducking. */
   public playGlobalSpeech(
     text: string,
@@ -2866,7 +3702,7 @@ export class StudioAudioEngine {
 
   /** Thunderous multi-layer explosion boom (sub kick + blast crack + debris roar + echo) captured in recordings. */
   public playExplosion(strength = 0.9, opts?: { priority?: boolean; distanceScale?: number }): void {
-    if (this.eduCleanAudioMode) return;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const priority = Boolean(opts?.priority);
@@ -2877,7 +3713,7 @@ export class StudioAudioEngine {
     this.lastExplosionSfxAt = now;
     this.activeExplosionVoices += 1;
 
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus('world_sfx');
     const voiceAtten = 1 / Math.sqrt(this.activeExplosionVoices);
     const s = Math.max(0.28, Math.min(1.0, strength)) * distScale * voiceAtten * this.sfxVol * this.getDuckFactor();
 
@@ -2942,7 +3778,7 @@ export class StudioAudioEngine {
 
   /** Subtle warm fire crackle tick for burning vehicles. */
   public playFireCrackle(): void {
-    if (this.eduCleanAudioMode) return;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.started || !this.ctx || !this.masterGain || this.muted) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
@@ -2953,26 +3789,40 @@ export class StudioAudioEngine {
     gain.gain.setValueAtTime(0.04 * this.sfxVol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.getChannelBus('world_sfx'));
     osc.start(now);
     osc.stop(now + 0.065);
   }
 
   /** Alternating kids-safe emergency siren pulse with distinct patterns for ambulance (hi-lo), police (yelp), and fire truck (horn/wail). */
-  public playSirenPulse(kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car', intensity = 1): void {
-    if (this.eduCleanAudioMode) return;
+  public playSirenPulse(
+    kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car',
+    intensity = 1,
+    channel: AudioChannel = 'siren',
+  ): void {
+    if (channel === 'siren' && this.eduCleanAudioMode) return;
+    if (!this.isChannelAllowed(channel)) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
-    if (this.playSfxFromFolders(['kendaraan/sirene'], { gain: 0.68 * intensity, rateMin: 0.96, rateMax: 1.04, echoMix: 0.14 })) {
+    if (
+      channel === 'siren' &&
+      this.playSfxFromFolders(['kendaraan/sirene'], {
+        gain: 0.68 * intensity,
+        rateMin: 0.96,
+        rateMax: 1.04,
+        echoMix: 0.14,
+        channel: 'siren',
+      })
+    ) {
       return;
     }
     const profile = resolveVehicleMovementSound(kind, kind === 'fire_truck' ? 'truck' : 'sedan');
     const now = this.ctx.currentTime;
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus(channel);
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     const lo = profile.sirenLoHz ?? 620;
     const hi = profile.sirenHiHz ?? 880;
-    const peak = 0.065 * intensity * this.sfxVol * this.getDuckFactor();
+    const peak = 0.065 * intensity * this.sfxVol * (channel === 'edu_quiz' ? this.getChimeDuckFactor() : this.getDuckFactor());
 
     if (profile.sirenStyle === 'hilo') {
       // Classic 2-tone ambulance hi-lo ("NEE-NAW / WI-WO")
@@ -2985,7 +3835,7 @@ export class StudioAudioEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
       osc.connect(gain);
       gain.connect(bus);
-      this.sendEcho(gain, 0.18);
+      this.sendEcho(gain, 0.18, channel);
       osc.start(now);
       osc.stop(now + 0.65);
     } else if (profile.sirenStyle === 'yelp') {
@@ -3005,7 +3855,7 @@ export class StudioAudioEngine {
       osc.connect(filt);
       filt.connect(gain);
       gain.connect(bus);
-      this.sendEcho(gain, 0.16);
+      this.sendEcho(gain, 0.16, channel);
       osc.start(now);
       osc.stop(now + 0.62);
     } else {
@@ -3029,7 +3879,7 @@ export class StudioAudioEngine {
       osc2.connect(filt);
       filt.connect(gain);
       gain.connect(bus);
-      this.sendEcho(gain, 0.22);
+      this.sendEcho(gain, 0.22, channel);
       osc.start(now);
       osc2.start(now);
       osc.stop(now + 0.78);
@@ -3085,7 +3935,7 @@ export class StudioAudioEngine {
     kind: WeaponAudioKind,
     opts?: { priority?: boolean; distanceScale?: number },
   ): void {
-    if (this.eduCleanAudioMode) return;
+    if (this.eduCleanAudioMode || !this.isChannelAllowed('world_sfx')) return;
     if (!this.ensureContextReady() || !this.ctx || !this.masterGain) return;
     if (kind === 'water_cannon') {
       this.playWaterSpray();
@@ -3103,7 +3953,7 @@ export class StudioAudioEngine {
     const voiceAtten = 1 / Math.sqrt(this.activeWeaponVoices);
     const vol = this.sfxVol * this.getDuckFactor() * distScale * voiceAtten;
     const spec = getWeaponLayerSpec(kind);
-    const bus = this.sfxGainNode ?? this.masterGain;
+    const bus = this.getChannelBus('world_sfx');
 
     // Layer 1: Punchy sub-bass kick
     this.triggerSubKick(
@@ -3371,6 +4221,7 @@ export function pickRecordMimeTypeForFormat(
 export function resolveActiveEngineAudio(input: {
   mode: 'editor' | 'play';
   paused: boolean;
+  guessSoundActive?: boolean;
   spellingActive: boolean;
   spellingRunner?: EngineAudioCandidate | null;
   rescueActive: boolean;
@@ -3379,60 +4230,60 @@ export function resolveActiveEngineAudio(input: {
   autoRunMovers: EngineAudioCandidate[];
   manualVehicle?: EngineAudioCandidate | null;
 }): ActiveEngineDecision {
-  if (input.mode !== 'play') {
+  // Strict Audio Sandbox: never emit engine sound in Editor, Paused, or Tebak Suara!
+  if (input.mode !== 'play' || input.paused || input.guessSoundActive) {
     return { active: false, soundClass: 'truck', speedAbs: 0, maxSpeed: 20 };
   }
+  const MIN_MOVE_SPEED = 0.25;
   if (input.spellingActive && input.spellingRunner) {
-    if (input.paused) {
-      return {
-        active: false,
-        assetId: input.spellingRunner.assetId,
-        soundClass: input.spellingRunner.soundClass,
-        speedAbs: 0,
-        maxSpeed: Math.max(5, input.spellingRunner.maxSpeed),
-      };
-    }
+    const moving = !input.spellingRunner.isCharacter && Math.abs(input.spellingRunner.speedAbs) >= MIN_MOVE_SPEED;
     return {
-      active: !input.spellingRunner.isCharacter,
+      active: moving,
       assetId: input.spellingRunner.assetId,
       soundClass: input.spellingRunner.soundClass,
-      speedAbs: Math.max(0.6, input.spellingRunner.speedAbs),
+      speedAbs: moving ? Math.abs(input.spellingRunner.speedAbs) : 0,
       maxSpeed: Math.max(5, input.spellingRunner.maxSpeed),
     };
   }
-  if (input.rescueActive && !input.paused) {
-    const moving = (input.rescueActIndex ?? 0) > 0;
+  if (input.rescueActive && (input.rescueActIndex ?? 0) > 0) {
     return {
       active: true,
       assetId: 'cargo_truck',
       soundClass: 'truck',
-      speedAbs: moving ? 8.5 : 1.5,
+      speedAbs: 8.5,
       maxSpeed: 18,
     };
   }
-  if (input.runActive && !input.paused && input.autoRunMovers.length > 0) {
-    let best = input.autoRunMovers[0];
-    for (let i = 1; i < input.autoRunMovers.length; i++) {
-      if (input.autoRunMovers[i].speedAbs > best.speedAbs) {
-        best = input.autoRunMovers[i];
+  if (input.runActive && input.autoRunMovers.length > 0) {
+    let best: EngineAudioCandidate | null = null;
+    for (let i = 0; i < input.autoRunMovers.length; i++) {
+      const m = input.autoRunMovers[i];
+      if (!m.isCharacter && Math.abs(m.speedAbs) >= MIN_MOVE_SPEED) {
+        if (!best || Math.abs(m.speedAbs) > Math.abs(best.speedAbs)) {
+          best = m;
+        }
       }
     }
-    if (!best.isCharacter) {
+    if (best) {
       return {
         active: true,
         assetId: best.assetId,
         soundClass: best.soundClass,
-        speedAbs: Math.max(0.6, best.speedAbs),
+        speedAbs: Math.abs(best.speedAbs),
         maxSpeed: Math.max(5, best.maxSpeed),
       };
     }
   }
-  if (input.manualVehicle && !input.manualVehicle.isCharacter) {
+  if (
+    input.manualVehicle &&
+    !input.manualVehicle.isCharacter &&
+    Math.abs(input.manualVehicle.speedAbs) >= MIN_MOVE_SPEED
+  ) {
     return {
       active: true,
       assetId: input.manualVehicle.assetId,
       soundClass: input.manualVehicle.soundClass,
-      speedAbs: input.manualVehicle.speedAbs,
+      speedAbs: Math.abs(input.manualVehicle.speedAbs),
       maxSpeed: Math.max(5, input.manualVehicle.maxSpeed),
     };
   }

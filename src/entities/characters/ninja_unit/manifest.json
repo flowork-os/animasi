@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ninja_unit",
+  "name": "Ninja Katana",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#0f172a",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.56,
+    "y": 1.32,
+    "z": 0.56
+  },
+  "mass": 75,
+  "maxSpeed": 15,
+  "defaultWeapon": "katana_slash",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "ninja",
+    "samurai",
+    "katana",
+    "pedang",
+    "karakter",
+    "neon",
+    "tempur",
+    "cyberpunk"
+  ],
+  "description": "Ninja Shinobi lincah berarmor bahu sode berlapis, obi merah & pouch kunai, ikat kepala berkibar, visor neon, sarung pedang punggung, dan Katana bercahaya."
+}

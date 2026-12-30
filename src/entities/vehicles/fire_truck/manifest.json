@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "fire_truck",
+  "name": "Truk Pemadam",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#dc2626",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.32,
+    "y": 1.55,
+    "z": 3.45
+  },
+  "mass": 7200,
+  "maxSpeed": 26,
+  "soundClass": "truck",
+  "defaultWeapon": "water_cannon",
+  "audio": {
+    "engine": null,
+    "siren": "sfx/siren.mp3",
+    "voice": null,
+    "clue": "sfx/siren.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "pemadam",
+    "kebakaran",
+    "air",
+    "rescue",
+    "sirine"
+  ],
+  "description": "Truk pemadam kebakaran heavy pumper dengan kabin kru panoramik, roller shutter aluminium, tangga atap, dan meriam semprot air."
+}

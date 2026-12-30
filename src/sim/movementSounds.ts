@@ -59,7 +59,19 @@ export type StepSoundStyle =
   | 'cow_hoof'
   | 'dog_paw'
   | 'horse_gallop'
-  | 'sheep_trot';
+  | 'sheep_trot'
+  | 'cat_paw'
+  | 'rooster_step'
+  | 'duck_waddle'
+  | 'owl_flap'
+  | 'crow_hop'
+  | 'chick_patter'
+  | 'songbird_hop'
+  | 'frog_hop'
+  | 'lion_pad'
+  | 'elephant_stomp'
+  | 'wolf_lope'
+  | 'monkey_scamper';
 
 export interface StepSoundProfile {
   assetId: string;
@@ -872,6 +884,216 @@ export const STEP_SOUND_PROFILES: Record<string, StepSoundProfile> = {
     noiseGain: 0.055,
     isFourLegged: true,
   },
+  cat: {
+    assetId: 'cat',
+    label: 'Kucing',
+    kind: 'animal',
+    style: 'cat_paw',
+    baseIntervalSec: 0.3,
+    minIntervalSec: 0.14,
+    bodyType: 'sine',
+    bodyFreq: 270,
+    bodyFreqEnd: 135,
+    bodyDurSec: 0.03,
+    bodyGain: 0.055,
+    noiseFreq: 1900,
+    noiseQ: 1.4,
+    noiseDurSec: 0.028,
+    noiseGain: 0.045,
+    isFourLegged: true,
+  },
+  rooster: {
+    assetId: 'rooster',
+    label: 'Ayam Jantan',
+    kind: 'animal',
+    style: 'rooster_step',
+    baseIntervalSec: 0.28,
+    minIntervalSec: 0.14,
+    bodyType: 'triangle',
+    bodyFreq: 320,
+    bodyFreqEnd: 160,
+    bodyDurSec: 0.026,
+    bodyGain: 0.05,
+    noiseFreq: 1800,
+    noiseQ: 2.0,
+    noiseDurSec: 0.028,
+    noiseGain: 0.048,
+  },
+  duck: {
+    assetId: 'duck',
+    label: 'Bebek',
+    kind: 'animal',
+    style: 'duck_waddle',
+    baseIntervalSec: 0.34,
+    minIntervalSec: 0.18,
+    bodyType: 'sine',
+    bodyFreq: 190,
+    bodyFreqEnd: 92,
+    bodyDurSec: 0.04,
+    bodyGain: 0.06,
+    noiseFreq: 1100,
+    noiseQ: 1.2,
+    noiseDurSec: 0.04,
+    noiseGain: 0.05,
+  },
+  owl: {
+    assetId: 'owl',
+    label: 'Burung Hantu',
+    kind: 'animal',
+    style: 'owl_flap',
+    baseIntervalSec: 0.42,
+    minIntervalSec: 0.2,
+    bodyType: 'sine',
+    bodyFreq: 140,
+    bodyFreqEnd: 68,
+    bodyDurSec: 0.065,
+    bodyGain: 0.045,
+    noiseFreq: 680,
+    noiseQ: 0.9,
+    noiseDurSec: 0.075,
+    noiseGain: 0.055,
+  },
+  crow: {
+    assetId: 'crow',
+    label: 'Burung Gagak',
+    kind: 'animal',
+    style: 'crow_hop',
+    baseIntervalSec: 0.3,
+    minIntervalSec: 0.14,
+    bodyType: 'triangle',
+    bodyFreq: 280,
+    bodyFreqEnd: 140,
+    bodyDurSec: 0.028,
+    bodyGain: 0.045,
+    noiseFreq: 1600,
+    noiseQ: 1.6,
+    noiseDurSec: 0.035,
+    noiseGain: 0.045,
+  },
+  chick: {
+    assetId: 'chick',
+    label: 'Anak Ayam',
+    kind: 'animal',
+    style: 'chick_patter',
+    baseIntervalSec: 0.22,
+    minIntervalSec: 0.11,
+    bodyType: 'sine',
+    bodyFreq: 420,
+    bodyFreqEnd: 240,
+    bodyDurSec: 0.02,
+    bodyGain: 0.035,
+    noiseFreq: 2600,
+    noiseQ: 2.2,
+    noiseDurSec: 0.022,
+    noiseGain: 0.032,
+  },
+  songbird: {
+    assetId: 'songbird',
+    label: 'Burung Kicau',
+    kind: 'animal',
+    style: 'songbird_hop',
+    baseIntervalSec: 0.26,
+    minIntervalSec: 0.12,
+    bodyType: 'sine',
+    bodyFreq: 380,
+    bodyFreqEnd: 210,
+    bodyDurSec: 0.022,
+    bodyGain: 0.036,
+    noiseFreq: 2400,
+    noiseQ: 1.8,
+    noiseDurSec: 0.028,
+    noiseGain: 0.034,
+  },
+  frog: {
+    assetId: 'frog',
+    label: 'Katak',
+    kind: 'animal',
+    style: 'frog_hop',
+    baseIntervalSec: 0.44,
+    minIntervalSec: 0.2,
+    bodyType: 'sine',
+    bodyFreq: 210,
+    bodyFreqEnd: 88,
+    bodyDurSec: 0.055,
+    bodyGain: 0.075,
+    noiseFreq: 1050,
+    noiseQ: 1.4,
+    noiseDurSec: 0.042,
+    noiseGain: 0.05,
+    isFourLegged: true,
+  },
+  lion: {
+    assetId: 'lion',
+    label: 'Singa',
+    kind: 'animal',
+    style: 'lion_pad',
+    baseIntervalSec: 0.46,
+    minIntervalSec: 0.22,
+    bodyType: 'triangle',
+    bodyFreq: 128,
+    bodyFreqEnd: 52,
+    bodyDurSec: 0.088,
+    bodyGain: 0.14,
+    noiseFreq: 680,
+    noiseQ: 1.2,
+    noiseDurSec: 0.058,
+    noiseGain: 0.082,
+    isFourLegged: true,
+  },
+  elephant: {
+    assetId: 'elephant',
+    label: 'Gajah',
+    kind: 'animal',
+    style: 'elephant_stomp',
+    baseIntervalSec: 0.72,
+    minIntervalSec: 0.38,
+    bodyType: 'sine',
+    bodyFreq: 86,
+    bodyFreqEnd: 28,
+    bodyDurSec: 0.22,
+    bodyGain: 0.28,
+    noiseFreq: 260,
+    noiseQ: 0.85,
+    noiseDurSec: 0.15,
+    noiseGain: 0.13,
+    isFourLegged: true,
+  },
+  wolf: {
+    assetId: 'wolf',
+    label: 'Serigala',
+    kind: 'animal',
+    style: 'wolf_lope',
+    baseIntervalSec: 0.32,
+    minIntervalSec: 0.14,
+    bodyType: 'triangle',
+    bodyFreq: 195,
+    bodyFreqEnd: 88,
+    bodyDurSec: 0.048,
+    bodyGain: 0.09,
+    noiseFreq: 1380,
+    noiseQ: 1.6,
+    noiseDurSec: 0.038,
+    noiseGain: 0.068,
+    isFourLegged: true,
+  },
+  monkey: {
+    assetId: 'monkey',
+    label: 'Monyet',
+    kind: 'animal',
+    style: 'monkey_scamper',
+    baseIntervalSec: 0.28,
+    minIntervalSec: 0.13,
+    bodyType: 'sine',
+    bodyFreq: 260,
+    bodyFreqEnd: 120,
+    bodyDurSec: 0.036,
+    bodyGain: 0.072,
+    noiseFreq: 1550,
+    noiseQ: 1.5,
+    noiseDurSec: 0.032,
+    noiseGain: 0.058,
+    isFourLegged: true,
+  },
 };
 
 export const TRACKED_VEHICLE_SOUND_IDS = Object.keys(VEHICLE_MOVEMENT_SOUNDS);
@@ -923,18 +1145,34 @@ export function computeVehicleAudioParams(
   pulseIntervalSec: number;
 } {
   const safeMax = Math.max(5, maxSpeed);
-  const ratio = Math.max(0, Math.min(1.4, Math.abs(speedAbs) / safeMax));
+  const absSpd = Math.abs(speedAbs);
+  const ratio = Math.max(0, Math.min(1.4, absSpd / safeMax));
   const freq = profile.baseFreq + (profile.maxFreq - profile.baseFreq) * ratio;
   const subFreq = freq * profile.subRatio;
   const filterFreq = profile.filterBase + ratio * profile.filterSpan;
-  const gain = Math.max(0.014, (0.088 + ratio * 0.165) * profile.gainScale);
-  const whineFreq = (profile.whineFreqBase ?? 0) + ratio * (profile.whineFreqSpan ?? 0);
-  const whineGain = (profile.whineGain ?? 0) * (0.28 + Math.min(1.1, ratio) * 0.72);
-  const noiseFreq = (profile.noiseFreqBase ?? 420) + ratio * (profile.noiseFreqSpan ?? 0);
-  const noiseGain = (profile.noiseMix ?? 0) * (0.12 + Math.min(1.1, ratio) * 0.88);
   const pBase = profile.pulseIntervalBase ?? 0.35;
   const pMin = profile.pulseIntervalMin ?? 0.12;
   const pulseIntervalSec = Math.max(pMin, pBase - (pBase - pMin) * Math.min(1, ratio));
+  if (absSpd < 0.25) {
+    return {
+      ratio: 0,
+      freq,
+      subFreq,
+      filterFreq,
+      gain: 0,
+      whineFreq: profile.whineFreqBase ?? 0,
+      whineGain: 0,
+      noiseFreq: profile.noiseFreqBase ?? 420,
+      noiseGain: 0,
+      pulseIntervalSec,
+    };
+  }
+  const speedFade = Math.min(1, (absSpd - 0.25) / 1.4);
+  const gain = (0.028 + ratio * 0.175) * profile.gainScale * speedFade;
+  const whineFreq = (profile.whineFreqBase ?? 0) + ratio * (profile.whineFreqSpan ?? 0);
+  const whineGain = (profile.whineGain ?? 0) * (0.18 + Math.min(1.1, ratio) * 0.82) * speedFade;
+  const noiseFreq = (profile.noiseFreqBase ?? 420) + ratio * (profile.noiseFreqSpan ?? 0);
+  const noiseGain = (profile.noiseMix ?? 0) * (0.08 + Math.min(1.1, ratio) * 0.92) * speedFade;
   return {
     ratio,
     freq,

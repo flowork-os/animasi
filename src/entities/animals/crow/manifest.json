@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "crow",
+  "name": "Burung Gagak",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#1e293b",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.22,
+    "y": 0.36,
+    "z": 0.38
+  },
+  "mass": 2,
+  "maxSpeed": 7,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "burung",
+    "gagak"
+  ],
+  "description": "Burung gagak hitam mengilap dengan paruh panjang tegas, sayap ramping gelap kebiruan, dan ekor kipas."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "monkey",
+  "name": "Monyet",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#92400e",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.28,
+    "y": 0.58,
+    "z": 0.38
+  },
+  "mass": 18,
+  "maxSpeed": 6.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "monyet",
+    "liar",
+    "hutan"
+  ],
+  "description": "Monyet lincah cokelat hangat berwajah krem ramah, telinga bulat lebar, lengan panjang, dan ekor melingkar ceria."
+}

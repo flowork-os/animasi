@@ -108,7 +108,7 @@ test('resolveActiveEngineAudio keeps engine active in Spelling, Auto-Track RUN, 
   assert.equal(res.active, true);
   assert.equal(res.soundClass, 'truck');
 
-  // Manual driving fallback
+  // Manual driving fallback (moving)
   const man = resolveActiveEngineAudio({
     mode: 'play',
     paused: false,
@@ -121,6 +121,45 @@ test('resolveActiveEngineAudio keeps engine active in Spelling, Auto-Track RUN, 
   assert.equal(man.active, true);
   assert.equal(man.soundClass, 'sedan');
   assert.equal(man.speedAbs, 9);
+
+  // Parked manual vehicle (speed 0) MUST be silent (no leaking motor drone!)
+  const parked = resolveActiveEngineAudio({
+    mode: 'play',
+    paused: false,
+    spellingActive: false,
+    rescueActive: false,
+    runActive: false,
+    autoRunMovers: [],
+    manualVehicle: { soundClass: 'sedan', speedAbs: 0, maxSpeed: 22 },
+  });
+  assert.equal(parked.active, false);
+
+  // Paused MUST be silent even if vehicle has speed
+  const paused = resolveActiveEngineAudio({
+    mode: 'play',
+    paused: true,
+    spellingActive: false,
+    rescueActive: true,
+    rescueActIndex: 1,
+    runActive: true,
+    autoRunMovers: [{ soundClass: 'aircraft', speedAbs: 14, maxSpeed: 30 }],
+    manualVehicle: { soundClass: 'sedan', speedAbs: 9, maxSpeed: 22 },
+  });
+  assert.equal(paused.active, false);
+
+  // Tebak Suara! sandbox MUST silence background engine audio completely
+  const quiz = resolveActiveEngineAudio({
+    mode: 'play',
+    paused: false,
+    guessSoundActive: true,
+    spellingActive: false,
+    rescueActive: true,
+    rescueActIndex: 1,
+    runActive: true,
+    autoRunMovers: [{ soundClass: 'sedan', speedAbs: 12, maxSpeed: 22 }],
+    manualVehicle: { soundClass: 'sedan', speedAbs: 9, maxSpeed: 22 },
+  });
+  assert.equal(quiz.active, false);
 });
 
 test('formatLetterTtsText and formatWordTtsText format Eja Kata and A-Z utterances for clear TTS', async () => {

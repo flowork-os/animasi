@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "defaults": {
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "freeze_hide",
+      "staticDecor": "keep",
+      "destructibles": false,
+      "weatherParticles": false,
+      "treeTopple": false,
+      "carDent": false,
+      "fireAndDamage": false,
+      "playgroundTriggers": false,
+      "carWashTriggers": false,
+      "rescueDispatch": false
+    },
+    "player": {
+      "manualControl": false,
+      "allowVehicleSwitch": false,
+      "allowTrailerHitch": false,
+      "weaponsEnabled": false
+    },
+    "audio": {
+      "engine": false,
+      "siren": false,
+      "vocalReaction": false,
+      "worldSfx": false,
+      "movementStep": false,
+      "eduQuiz": false,
+      "ambientWind": false,
+      "music": true,
+      "ui": true,
+      "allowTtsFallback": false
+    },
+    "camera": {
+      "director": "manual",
+      "lockPreset": null,
+      "allowUserOrbit": true
+    },
+    "hud": {
+      "showDriveHud": false,
+      "showBattleHud": false,
+      "showEduBanner": false,
+      "showSafeFrame9x16": true
+    },
+    "ads": {
+      "enabled": true,
+      "protectedMode": true,
+      "policyKey": null
+    },
+    "recording": {
+      "autoStartStop": false,
+      "noTtsSafe": true,
+      "defaultAspect": "9:16"
+    },
+    "antiDuplicate": {
+      "enabled": true,
+      "historyWindow": 100,
+      "minDiversityDimensions": 4
+    }
+  },
+  "modes": {
+    "editor": {
+      "label": "Editor Konstruksi",
+      "category": "core",
+      "world": {
+        "staticDecor": "keep",
+        "backgroundMovers": "keep"
+      },
+      "audio": {
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "manual",
+        "allowUserOrbit": true
+      },
+      "ads": {
+        "enabled": true,
+        "protectedMode": true
+      },
+      "antiDuplicate": {
+        "enabled": false
+      }
+    },
+    "paused": {
+      "label": "Dijeda (Hening)",
+      "category": "core",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "keep"
+      },
+      "audio": {
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "allowUserOrbit": true
+      },
+      "antiDuplicate": {
+        "enabled": false
+      }
+    },
+    "play_free": {
+      "label": "Bermain Bebas (Manual)",
+      "category": "play",
+      "world": {
+        "autoTraffic": true,
+        "backgroundMovers": "keep",
+        "destructibles": true,
+        "weatherParticles": true,
+        "treeTopple": true,
+        "carDent": true,
+        "fireAndDamage": true,
+        "playgroundTriggers": true,
+        "carWashTriggers": true,
+        "rescueDispatch": true
+      },
+      "player": {
+        "manualControl": true,
+        "allowVehicleSwitch": true,
+        "allowTrailerHitch": true,
+        "weaponsEnabled": true
+      },
+      "audio": {
+        "engine": true,
+        "siren": true,
+        "vocalReaction": true,
+        "worldSfx": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "ambientWind": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "hud": {
+        "showDriveHud": true
+      },
+      "antiDuplicate": {
+        "enabled": false
+      }
+    },
+    "play_auto_run": {
+      "label": "Auto-Run Lintasan",
+      "category": "play",
+      "world": {
+        "autoTraffic": true,
+        "backgroundMovers": "keep",
+        "destructibles": true,
+        "weatherParticles": true,
+        "treeTopple": true,
+        "carDent": true,
+        "fireAndDamage": true,
+        "playgroundTriggers": true,
+        "carWashTriggers": true,
+        "rescueDispatch": true
+      },
+      "player": {
+        "manualControl": false,
+        "allowVehicleSwitch": true,
+        "allowTrailerHitch": true,
+        "weaponsEnabled": true
+      },
+      "audio": {
+        "engine": true,
+        "siren": true,
+        "vocalReaction": true,
+        "worldSfx": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "ambientWind": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "auto_run",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showDriveHud": true
+      },
+      "antiDuplicate": {
+        "enabled": false
+      }
+    },
+    "battle": {
+      "label": "Mode Tempur / Battle",
+      "category": "action",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "keep",
+        "destructibles": true,
+        "weatherParticles": true,
+        "treeTopple": true,
+        "carDent": true,
+        "fireAndDamage": true
+      },
+      "player": {
+        "manualControl": true,
+        "allowVehicleSwitch": false,
+        "weaponsEnabled": true
+      },
+      "audio": {
+        "engine": true,
+        "siren": false,
+        "vocalReaction": true,
+        "worldSfx": true,
+        "movementStep": true,
+        "ambientWind": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "battle_shorts",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showBattleHud": true
+      },
+      "ads": {
+        "enabled": false
+      }
+    },
+    "edu_spelling": {
+      "label": "Eja Kata / A-Z / Bentuk",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "corridor_clean",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "spelling_auto",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "ads": {
+        "enabled": true,
+        "protectedMode": true,
+        "policyKey": "spell"
+      }
+    },
+    "edu_quiz": {
+      "label": "Kuis Find It!",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "keep",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "edu_seek",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showEduBanner": true
+      }
+    },
+    "edu_color_tunnel": {
+      "label": "Belajar Warna (Terowongan Cat)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "corridor_clean",
+        "staticDecor": "keep",
+        "carWashTriggers": true
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "auto_run",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showEduBanner": true
+      }
+    },
+    "edu_counting_drop": {
+      "label": "Counting Drop (Berhitung)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "freeze_hide",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "eduQuiz": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showEduBanner": true
+      }
+    },
+    "edu_rescue": {
+      "label": "Cerita Rescue 3 Babak",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "freeze_hide",
+        "staticDecor": "keep",
+        "rescueDispatch": true
+      },
+      "audio": {
+        "engine": true,
+        "siren": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true,
+        "allowTtsFallback": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": true
+      },
+      "hud": {
+        "showEduBanner": true
+      }
+    },
+    "edu_guess_sound": {
+      "label": "Tebak Suara! (100% Auto)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "hide",
+        "staticDecor": "keep",
+        "weatherParticles": false,
+        "destructibles": false,
+        "fireAndDamage": false
+      },
+      "audio": {
+        "eduQuiz": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": false
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "recording": {
+        "autoStartStop": true,
+        "noTtsSafe": true,
+        "defaultAspect": "9:16"
+      }
+    },
+    "edu_traffic_light": {
+      "label": "Lampu Merah, Lampu Hijau (100% Auto)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "hide",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": false
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "recording": {
+        "autoStartStop": true,
+        "noTtsSafe": true,
+        "defaultAspect": "9:16"
+      }
+    },
+    "edu_math_race": {
+      "label": "Balapan Matematika (100% Auto)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "hide",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": false
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "recording": {
+        "autoStartStop": true,
+        "noTtsSafe": true,
+        "defaultAspect": "9:16"
+      }
+    },
+    "edu_compare_race": {
+      "label": "Besar vs Kecil / Cepat vs Lambat (100% Auto)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "hide",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "engine": true,
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": false
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "recording": {
+        "autoStartStop": true,
+        "noTtsSafe": true,
+        "defaultAspect": "9:16"
+      }
+    },
+    "edu_habitat_sort": {
+      "label": "Tebak Habitat (100% Auto)",
+      "category": "edu",
+      "world": {
+        "autoTraffic": false,
+        "backgroundMovers": "hide",
+        "staticDecor": "keep"
+      },
+      "audio": {
+        "movementStep": true,
+        "eduQuiz": true,
+        "music": true,
+        "ui": true
+      },
+      "camera": {
+        "director": "stage_auto",
+        "allowUserOrbit": false
+      },
+      "hud": {
+        "showEduBanner": true
+      },
+      "recording": {
+        "autoStartStop": true,
+        "noTtsSafe": true,
+        "defaultAspect": "9:16"
+      }
+    }
+  }
+}

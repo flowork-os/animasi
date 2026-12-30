@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "penjelajah_aurora",
+  "name": "Penjelajah Aurora",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#0e7490",
+  "defaultScale": 1.05,
+  "halfExtents": {
+    "x": 0.58,
+    "y": 1.44,
+    "z": 0.58
+  },
+  "mass": 82,
+  "maxSpeed": 15,
+  "defaultWeapon": "aurora_lance",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "aurora",
+    "penjelajah",
+    "arctic",
+    "salju",
+    "malam",
+    "karakter",
+    "explorer",
+    "hero"
+  ],
+  "description": "Penjelajah kutub malam berjaket parka berbulu, kacamata visor aurora bercahaya, ransel radar titanium, dan gerak lari atletis."
+}

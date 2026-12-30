@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "monster_truck",
+  "name": "Truk Monster",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#dc2626",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.56,
+    "y": 1.62,
+    "z": 2.52
+  },
+  "mass": 5200,
+  "maxSpeed": 34,
+  "soundClass": "truck",
+  "defaultWeapon": "monster_crush",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "monster",
+    "truk",
+    "roda",
+    "besar",
+    "tempur"
+  ],
+  "description": "Truk monster widebody beroda raksasa dengan shock coilover, supercharger blower, roll cage, dan Hentak Monster (E)."
+}

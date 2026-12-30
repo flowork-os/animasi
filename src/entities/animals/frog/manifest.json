@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "frog",
+  "name": "Katak",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#22c55e",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.26,
+    "y": 0.28,
+    "z": 0.34
+  },
+  "mass": 2,
+  "maxSpeed": 5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "katak",
+    "kodok",
+    "air"
+  ],
+  "description": "Katak hijau ceria bermata bulat menonjol, perut krem cerah, kaki belakang panjang siap melompat."
+}

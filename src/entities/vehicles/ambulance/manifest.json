@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ambulance",
+  "name": "Ambulans",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#f8fafc",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.12,
+    "y": 1.32,
+    "z": 2.85
+  },
+  "mass": 3200,
+  "maxSpeed": 30,
+  "soundClass": "sedan",
+  "defaultWeapon": "heal_wave",
+  "audio": {
+    "engine": null,
+    "siren": "sfx/siren.mp3",
+    "voice": null,
+    "clue": "sfx/siren.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": ["ambulans", "medis", "rescue", "sirine"],
+  "description": "Ambulans Type-III penyelamat dengan modul medis berbulat, lambang palang merah, strobo keliling, dan pintu ganda belakang."
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "roblox_avatar",
+  "name": "Karakter Roblox",
+  "category": "character",
+  "interaction": "character",
+  "defaultColor": "#0284c7",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.55,
+    "y": 1.32,
+    "z": 0.55
+  },
+  "mass": 85,
+  "maxSpeed": 12,
+  "defaultWeapon": "bazoka_blok",
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": null,
+    "clue": null,
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "roblox",
+    "noob",
+    "karakter",
+    "blok",
+    "bazoka",
+    "roket",
+    "pukul"
+  ],
+  "description": "Karakter blok klasik Roblox Noob bertepi beveled halus, ekspresi senyum ikonik, jahitan bahu/sabuk rapi, dan Bazoka Blok berventilasi dengan roket bersirip (E)."
+}

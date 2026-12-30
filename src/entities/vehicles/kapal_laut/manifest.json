@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "kapal_laut",
+  "name": "Kapal Laut",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#f8fafc",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.55,
+    "y": 1.45,
+    "z": 3.9
+  },
+  "mass": 8500,
+  "maxSpeed": 28,
+  "soundClass": "truck",
+  "defaultWeapon": "naval_cannon",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "kapal",
+    "laut",
+    "perahu",
+    "ship",
+    "boat",
+    "cruise"
+  ],
+  "description": "Kapal patroli modern berdek jati, pagar haluan stainless, anjungan kaca miring, radar berputar, sekoci, dan meriam haluan."
+}

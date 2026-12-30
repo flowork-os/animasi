@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "dump_truck",
+  "name": "Truk Dump",
+  "category": "vehicle",
+  "interaction": "vehicle",
+  "defaultColor": "#e08b1a",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 1.35,
+    "y": 1.45,
+    "z": 3.35
+  },
+  "mass": 6500,
+  "maxSpeed": 22,
+  "soundClass": "truck",
+  "defaultWeapon": "boulder_cannon",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "truk",
+    "berat",
+    "dump",
+    "proyek"
+  ],
+  "description": "Truk angkut material heavy-duty dengan bak baja berusuk, hidraulik, dan lampu kabin."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "lion",
+  "name": "Singa",
+  "category": "animal",
+  "interaction": "animal",
+  "defaultColor": "#d97706",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 0.45,
+    "y": 0.78,
+    "z": 1.05
+  },
+  "mass": 190,
+  "maxSpeed": 8.5,
+  "defaultWeapon": null,
+  "audio": {
+    "engine": null,
+    "siren": null,
+    "voice": "sfx/voice.mp3",
+    "clue": "sfx/voice.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "hewan",
+    "singa",
+    "liar",
+    "raja"
+  ],
+  "description": "Singa jantan gagah bersurai lebat cokelat tua, moncong tegas, cakar kuat, dan ekor panjang berjumbai."
+}

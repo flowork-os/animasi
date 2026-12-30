@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "light_jet",
+  "name": "Jet Ringan",
+  "category": "aircraft",
+  "interaction": "aircraft",
+  "defaultColor": "#38bdf8",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 4.2,
+    "y": 1.1,
+    "z": 4
+  },
+  "mass": 2400,
+  "maxSpeed": 56,
+  "soundClass": "aircraft",
+  "defaultWeapon": "heat_missile",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "jet",
+    "cepat",
+    "terbang"
+  ],
+  "description": "Pesawat jet tempur ringan bersayap delta, intake ganda, kanopi gelembung emas, dan afterburner kembar."
+}

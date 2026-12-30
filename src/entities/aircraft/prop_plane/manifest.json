@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "prop_plane",
+  "name": "Pesawat Propeller",
+  "category": "aircraft",
+  "interaction": "aircraft",
+  "defaultColor": "#f8fafc",
+  "defaultScale": 1,
+  "halfExtents": {
+    "x": 4.5,
+    "y": 1.35,
+    "z": 3.4
+  },
+  "mass": 1200,
+  "maxSpeed": 44,
+  "soundClass": "aircraft",
+  "defaultWeapon": "dual_mg",
+  "audio": {
+    "engine": "sfx/engine.mp3",
+    "siren": null,
+    "voice": null,
+    "clue": "sfx/engine.mp3",
+    "horn": null,
+    "step": null
+  },
+  "tags": [
+    "pesawat",
+    "baling-baling",
+    "terbang"
+  ],
+  "description": "Pesawat latih sayap tinggi Cessna-style dengan fuselage tirus, baling-baling 3 bilah, kokpit kaca, dan lampu navigasi."
+}
