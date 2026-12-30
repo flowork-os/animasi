@@ -3,6 +3,7 @@ import { isHeroCharacter } from '../../sim/battle.ts';
 import { getAnimalEduInfo } from '../../sim/edu.ts';
 import { computeCirclePush } from '../../sim/physics.ts';
 import { isHeavyStructure, isSolidObstacle, isTreeAsset } from '../../sim/pluggable.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { WeaponVisualSystem } from '../weaponFx.ts';
 import type { SceneRigEntry } from './objectSync.ts';
@@ -22,6 +23,7 @@ export interface RunCollisionsDeps {
   >;
   realisticVfx: RealisticVfxSystem;
   weaponFx: WeaponVisualSystem;
+  camera?: THREE.PerspectiveCamera;
   handleColorTunnelPass: (actor: SceneRigEntry, other: SceneRigEntry) => void;
   handleColorGaragePass: (actor: SceneRigEntry, other: SceneRigEntry) => void;
   handlePlaygroundInteraction: (actor: SceneRigEntry, other: SceneRigEntry, speed: number) => boolean;
@@ -93,7 +95,8 @@ export function stepRunCollisions(
             const bPt = other.rig.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
             deps.realisticVfx.emitExplosionPlume(bPt);
             deps.weaponFx.spawnWave(bPt, 8.2, 0.5, '#ef4444');
-            cur.audioEngine.playExplosion(0.58);
+            const bGain = deps.camera ? computeSpatialGain(deps.camera.position, bPt, 'explosion') : 1;
+            if (bGain > 0.02) cur.audioEngine.playExplosion(0.58, { distanceScale: bGain });
           }
           deps.triggerSmashLaunch(oid, hit.nx, hit.nz, Math.max(18, cur.runSettings.speed), false, isActorEdu);
         }

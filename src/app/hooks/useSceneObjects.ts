@@ -8,6 +8,7 @@ import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { SimulatorViewportHandle } from '../../engine/SimulatorViewport.tsx';
 import type { AssetCatalogItem, LibraryItemMeta, SceneObject, TerrainState } from '../../sim/types.ts';
 import { findClearSpawnPos } from '../defaults.ts';
+import { scheduleFocusObject } from './focusActorHelper.ts';
 
 interface UseSceneObjectsParams {
   objects: SceneObject[]; setObjects: Dispatch<SetStateAction<SceneObject[]>>;
@@ -24,10 +25,10 @@ export function useSceneObjects(p: UseSceneObjectsParams) {
       p.showToast('Objek Utama harus Karakter. Dekati kendaraan lalu tekan [F] untuk naik.');
       return;
     }
-    p.setObjects((prev) => applyVehicleRole(prev, id, role));
+    p.setObjects((prev) => applyVehicleRole(prev.map((o) => (o.id === id ? { ...o, visible: true } : o)), id, role));
     if (role === 'primary') {
       p.setSelectedId(id);
-      window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(id); p.viewportRef.current?.focusObject(id); }, 60);
+      scheduleFocusObject(p.viewportRef, id, { switchActive: true });
     }
     p.showToast(`${target ? formatActorDisplayName(target) : 'Karakter'} dijadikan ${role === 'primary' ? 'Objek Utama' : 'Objek Ke-2'}.`);
   }, [p.objects, p.setObjects, p.setSelectedId, p.viewportRef, p.showToast]);
@@ -40,11 +41,7 @@ export function useSceneObjects(p: UseSceneObjectsParams) {
     p.setObjects((prev) => (role ? applyVehicleRole([...prev, created], created.id, role) : [...prev, created]));
     p.setSelectedId(created.id);
     if (role === 'primary' || created.interaction === 'vehicle' || created.interaction === 'aircraft' || created.interaction === 'character') {
-      const targetId = created.id;
-      window.setTimeout(() => {
-        if (role === 'primary') p.viewportRef.current?.switchActiveVehicle(targetId);
-        p.viewportRef.current?.focusObject(targetId);
-      }, 120);
+      scheduleFocusObject(p.viewportRef, created.id, { switchActive: role === 'primary' });
     }
     p.showToast(role === 'primary' ? `${item.name} ditambahkan sebagai Objek Utama!` : role === 'secondary' ? `${item.name} ditambahkan sebagai Objek Ke-2!` : `${item.name} ditambahkan ke peta.`);
   }, [p.objects, p.terrain, p.audioEngine, p.setObjects, p.setSelectedId, p.viewportRef, p.showToast]);

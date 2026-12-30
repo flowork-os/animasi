@@ -3,13 +3,15 @@ import {
   buildBirthdayGenericFolders,
   buildColoredVehicleSequence,
   buildGarageSortSequence,
+  buildQuizPraiseInfo,
+  buildQuizPraiseSequence,
   buildQuizPromptSequence,
   buildRescueActFolders,
 } from '../../sim/eduVoiceCatalog.ts';
 import type { AudioRuntime } from './runtime.ts';
 import { scheduleSpeechDuck } from './sandboxAndGains.ts';
 import { playSfxFromFolders } from './sfxPlayback.ts';
-import { playEduCue, playEduSequence, playGlobalSpeech, stopEduVoice } from './eduSpeech.ts';
+import { canUseTts, playEduCue, playEduSequence, playGlobalSpeech, speakEdu, stopEduVoice } from './eduSpeech.ts';
 
 export function playColoredVehicleVoice(
   rt: AudioRuntime,
@@ -65,12 +67,33 @@ export function playQuizPromptVoice(
   });
 }
 
-export function playQuizPraiseVoice(rt: AudioRuntime, ensureReady: () => boolean, lang: 'en' | 'id' = 'en'): void {
+export function playQuizPraiseVoice(
+  rt: AudioRuntime,
+  ensureReady: () => boolean,
+  lang: 'en' | 'id' = 'en',
+  target?: { kind: 'letter' | 'number' | 'shape' | 'animal'; key: string },
+): void {
   if (rt.muted) return;
   const nowMs = performance.now();
   if (nowMs - rt.lastQuizPraiseAt < 900) return;
   rt.lastQuizPraiseAt = nowMs;
   stopEduVoice(rt);
+  if (target) {
+    const praise = buildQuizPraiseInfo(lang, target.kind, target.key);
+    if (canUseTts(rt, 'hybrid') && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      speakEdu(rt, praise.text, lang, 'hybrid', { rate: 0.92, pitch: 1.06, minDuckMs: 2200 });
+      return;
+    }
+    playEduSequence(rt, ensureReady, buildQuizPraiseSequence(lang, target.kind, target.key), {
+      gapMs: 110,
+      fallbackText: praise.text,
+      lang,
+      mode: 'hybrid',
+      gain: 1.32,
+      echoMix: 0.05,
+    });
+    return;
+  }
   playEduCue(rt, ensureReady, [`edu/pujian_${lang}`, 'edu/pujian_en'], {
     fallbackText: lang === 'id' ? 'Hebat! Benar!' : 'Great job!',
     lang,

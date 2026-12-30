@@ -5,6 +5,7 @@ import {
 } from '../../sim/adBillboards.ts';
 import type { AdModeKey } from '../../sim/adPlatform.ts';
 import { getPreset } from '../../sim/catalog.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import {
   carveTerrainCrater,
   createWorldPropSmash,
@@ -42,6 +43,7 @@ export interface DestructibleTriggersDeps {
   spawnBurst: (pos: THREE.Vector3, color: string, count: number) => void;
   realisticVfx: RealisticVfxSystem;
   weaponFx: WeaponVisualSystem;
+  camera?: THREE.PerspectiveCamera;
 }
 
 export function createDestructibleTriggers(deps: DestructibleTriggersDeps) {
@@ -69,7 +71,8 @@ export function createDestructibleTriggers(deps: DestructibleTriggersDeps) {
       16,
     );
     deps.realisticVfx.emitSmoke(entry.rig.root.position, '#7c5f42', 4, 1.05, 0.48);
-    deps.getProps().audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
+    const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, entry.rig.root.position, 'crash') : 1;
+    if (crashGain > 0.02) deps.getProps().audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)), crashGain);
   };
 
   const triggerBorderTreeTopple = (tree: BorderTreeData, nx: number, nz: number, impactSpd: number) => {
@@ -83,27 +86,17 @@ export function createDestructibleTriggers(deps: DestructibleTriggersDeps) {
     tree.regrowBurstDone = false;
     deps.spawnBurst(new THREE.Vector3(tree.x, tree.y + 3.2 * tree.scale, tree.z), '#4ade80', 14);
     deps.realisticVfx.emitSmoke(new THREE.Vector3(tree.x, tree.y + 0.5, tree.z), '#7c5f42', 4, 1.0, 0.45);
-    deps.getProps().audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)));
+    const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, { x: tree.x, y: tree.y, z: tree.z }, 'crash') : 1;
+    if (crashGain > 0.02) deps.getProps().audioEngine.playCrash(Math.min(0.85, Math.max(0.35, impactSpd / 20)), crashGain);
   };
 
-  const triggerWorldBillboardSmash = (key: 'domain' | 'cta', nx: number, nz: number, impactSpd: number) => {
-    if (deps.worldBillboardSmash.has(key)) return;
+  const triggerWorldBillboardSmash = (key: 'domain' | 'cta', _nx: number, _nz: number, _impactSpd: number) => {
     const cur = deps.getProps();
     const plankObj = key === 'domain' ? deps.neonPlanks.domainPlank : deps.neonPlanks.ctaPlank;
     const accentColor = key === 'domain' ? cur.brandingSettings?.domainGlowColor || '#00f0ff' : '#ff2bd6';
-    deps.worldBillboardSmash.set(
-      key,
-      createWorldPropSmash(
-        { x: plankObj.position.x, y: plankObj.position.y, z: plankObj.position.z },
-        plankObj.rotation.y, nx, nz, impactSpd, deps.getClockElapsed(), true,
-      ),
-    );
-    const center = new THREE.Vector3(plankObj.position.x, plankObj.position.y + 5.2, plankObj.position.z);
-    deps.spawnBurst(center, accentColor, 26);
-    deps.realisticVfx.emitSparks(center, 26, 1.6);
-    deps.realisticVfx.emitExplosionPlume(center);
-    deps.weaponFx.spawnWave(new THREE.Vector3(plankObj.position.x, plankObj.position.y + 0.4, plankObj.position.z), 12, 0.55, accentColor);
-    cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
+    const center = new THREE.Vector3(plankObj.position.x, plankObj.position.y + 4.8, plankObj.position.z);
+    deps.spawnBurst(center, accentColor, 8);
+    deps.realisticVfx.emitSparks(center, 8, 0.85, accentColor);
   };
 
   const triggerAdBillboardSmash = (entry: AdBillboardEntry, nx: number, nz: number, impactSpd: number) => {
@@ -124,7 +117,8 @@ export function createDestructibleTriggers(deps: DestructibleTriggersDeps) {
     deps.spawnBurst(center, entry.placement.item.frameColor || '#f59e0b', 24);
     deps.realisticVfx.emitSparks(center, 22, 1.45);
     deps.realisticVfx.emitSmoke(new THREE.Vector3(entry.placement.x, entry.placement.y + 0.8, entry.placement.z), '#94a3b8', 5, 1.1, 0.55);
-    cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.42, impactSpd / 15)));
+    const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, center, 'crash') : 1;
+    if (crashGain > 0.02) cur.audioEngine.playCrash(Math.min(0.95, Math.max(0.42, impactSpd / 15)), crashGain);
   };
 
   const triggerStudioPropSmash = (key: 'counting_tower' | 'birthday_cake', nx: number, nz: number, impactSpd: number) => {
@@ -141,7 +135,8 @@ export function createDestructibleTriggers(deps: DestructibleTriggersDeps) {
     const col = key === 'counting_tower' ? '#38bdf8' : '#f472b6';
     deps.spawnBurst(new THREE.Vector3(grp.position.x, grp.position.y + 3.0, grp.position.z), col, 22);
     deps.realisticVfx.emitSparks(grp.position, 18, 1.3);
-    deps.getProps().audioEngine.playCrash(Math.min(0.95, Math.max(0.45, impactSpd / 16)));
+    const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, grp.position, 'crash') : 1;
+    if (crashGain > 0.02) deps.getProps().audioEngine.playCrash(Math.min(0.95, Math.max(0.45, impactSpd / 16)), crashGain);
   };
 
   const applyTerrainCraterAt = (x: number, z: number, radius: number, depth: number) => {

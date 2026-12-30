@@ -3,13 +3,15 @@ import { getChimeDuckFactor, getDuckFactor, isChannelAllowed } from './sandboxAn
 import { sendEcho, triggerNoiseBurst, triggerSubKick } from './dspPrimitives.ts';
 import { playSfxFromFolders } from './sfxPlayback.ts';
 
-export function playImpact(rt: AudioRuntime, ensureReady: () => boolean, strength = 0.6): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'world_sfx')) return;
+export function playImpact(rt: AudioRuntime, ensureReady: () => boolean, strength = 0.6, distanceScale = 1): void {
+  if (!isChannelAllowed(rt, 'world_sfx')) return;
+  const distScale = Math.max(0, Math.min(1, distanceScale));
+  if (distScale <= 0.02) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   const s = Math.max(0.25, Math.min(1, strength));
-  const vol = s * rt.sfxVol * getDuckFactor(rt);
+  const vol = s * distScale * rt.sfxVol * getDuckFactor(rt);
   triggerSubKick(rt, 155 * (0.9 + Math.random() * 0.2), 28, 0.24, Math.min(0.68, 0.56 * vol), 34);
-  if (playSfxFromFolders(rt, ensureReady, ['kendaraan/benturan'], { gain: 0.78 * s, rateMin: 0.92, rateMax: 1.08, echoMix: 0.14 })) {
+  if (playSfxFromFolders(rt, ensureReady, ['kendaraan/benturan'], { gain: 0.78 * s * distScale, rateMin: 0.92, rateMax: 1.08, echoMix: 0.14 })) {
     return;
   }
   triggerNoiseBurst(rt, 'bandpass', 1100 + s * 600, 260, 1.0, 0.14, 0.38 * vol, 0.14, 24);

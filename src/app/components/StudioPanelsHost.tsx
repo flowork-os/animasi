@@ -6,9 +6,12 @@ import { DriveHUD } from '../../components/DriveHUD.tsx';
 import { sampleTerrainHeight } from '../../sim/physics.ts';
 import { filterKidsSafeWords } from '../../sim/edu.ts';
 import { countTotalAdInstances } from '../../sim/adBillboards.ts';
-import { formatActorDisplayName } from '../../sim/actorModes.ts';
+import { createSceneObjectFromCatalog } from '../../sim/catalog.ts';
+import { applyVehicleRole } from '../../sim/traffic.ts';
+import { formatActorDisplayName, isPrimaryRoleEligible } from '../../sim/actorModes.ts';
 import { clampRecordDurationSec } from '../../sim/battle.ts';
-import { pickRandomEligibleActor } from '../defaults.ts';
+import { findClearSpawnPos, pickRandomEligibleActor } from '../defaults.ts';
+import { scheduleFocusObject } from '../hooks/focusActorHelper.ts';
 import type { StudioPanelsHostProps } from './StudioPanelsTypes.ts';
 
 export function StudioPanelsHost(p: StudioPanelsHostProps) {
@@ -73,7 +76,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
             p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');
             p.setMode('play');
             const focusId = target.id;
-            window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(focusId); p.viewportRef.current?.focusObject(focusId); }, 80);
+            scheduleFocusObject(p.viewportRef, focusId, { switchActive: true, initialDelayMs: 60 });
           }}
           onStartFreePlay={() => { p.audioEngine.unlock(); p.prepareRandomMapAndActor('free'); p.deactivateAllModesExcept('play_free'); p.setCameraMode('follow'); p.setMode('play'); }}
           onChangeTargetWeapon={p.trackTargetObj ? (weaponId) => p.handleChangeWeaponForObject(p.trackTargetObj!.id, weaponId) : undefined}
@@ -84,8 +87,29 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
             const chosen = patch.tourActorId ? (p.objects.find((o) => o.id === patch.tourActorId) ?? null) : pickRandomEligibleActor(p.objects, 'any');
             p.setTourActorSelection(patch.tourActorId || 'random');
             p.setSpelling((s) => ({ ...s, ...patch, tourActorId: chosen?.id ?? null }));
-            if (chosen) { p.setSelectedId(chosen.id); window.setTimeout(() => { p.viewportRef.current?.switchActiveVehicle(chosen.id); p.viewportRef.current?.focusObject(chosen.id); }, 60); p.showToast(`${patch.tourActorId ? 'Utama' : 'Utama Acak'}: ${formatActorDisplayName(chosen)}`); }
-            else p.showToast('Utama: Acak (Random)');
+            if (chosen) {
+              p.setObjects((prev) => {
+                const unhidden = prev.map((o) => (o.id === chosen.id && !o.visible ? { ...o, visible: true } : o));
+                return isPrimaryRoleEligible(chosen) ? applyVehicleRole(unhidden, chosen.id, 'primary') : unhidden;
+              });
+              p.setSelectedId(chosen.id);
+              scheduleFocusObject(p.viewportRef, chosen.id, { switchActive: true });
+              p.showToast(`${patch.tourActorId ? 'Utama' : 'Utama Acak'}: ${formatActorDisplayName(chosen)}`);
+            } else {
+              p.showToast('Utama: Acak (Random)');
+            }
+          }}
+          onSpawnTourActor={(assetId) => {
+            const pos = findClearSpawnPos(p.objects, { x: 1.8, z: 2.2 });
+            const created = createSceneObjectFromCatalog(assetId, { x: pos.x, y: sampleTerrainHeight(p.terrain, pos.x, pos.z), z: pos.z });
+            if (!created) return;
+            const spawned = { ...created, visible: true };
+            p.setObjects((prev) => (isPrimaryRoleEligible(spawned) ? applyVehicleRole([...prev, spawned], spawned.id, 'primary') : [...prev, spawned]));
+            p.setTourActorSelection(spawned.id);
+            p.setSpelling((s) => ({ ...s, tourActorId: spawned.id }));
+            p.setSelectedId(spawned.id);
+            scheduleFocusObject(p.viewportRef, spawned.id, { switchActive: true });
+            p.showToast(`${formatActorDisplayName(spawned)} ditambahkan & dipilih sebagai Utama!`);
           }}
           onStartSpelling={() => {
             p.audioEngine.unlock();

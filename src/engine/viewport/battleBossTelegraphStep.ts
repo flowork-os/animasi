@@ -15,6 +15,7 @@ import {
   stepBossTelegraph,
   type BossTelegraphAttack,
 } from '../../sim/battleV4.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { ModelRig } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -33,6 +34,7 @@ export interface BossTelegraphDeps {
   battleAgentMap: Map<string, BattleAgentState>;
   bossSummonedIds: Set<string>;
   detonatedBarrelIds: Set<string>;
+  camera?: THREE.PerspectiveCamera;
   teleRingMesh: THREE.Mesh;
   teleRingMat: THREE.MeshBasicMaterial;
   teleFillMesh: THREE.Mesh;
@@ -79,7 +81,8 @@ export function stepBossTelegraphs(
       deps.weaponFx.spawnWave(new THREE.Vector3(bp.x, bp.y + 0.35, bp.z), 22, 0.85, '#dc2626');
       deps.realisticVfx.emitExplosionPlume(new THREE.Vector3(bp.x, bp.y + 1.4, bp.z));
       deps.realisticVfx.emitSparks(new THREE.Vector3(bp.x, bp.y + 2.2, bp.z), 28, 1.8);
-      cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: 1 });
+      const rageGain = deps.camera ? computeSpatialGain(deps.camera.position, bp, 'vocal') : 1;
+      if (rageGain > 0.02) cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: rageGain });
       state.cameraShake = Math.max(state.cameraShake, 0.45);
       cur.onBossSummonMinions?.({ x: bp.x, y: bp.y, z: bp.z });
       cur.onHighlightEvent?.(
@@ -97,7 +100,8 @@ export function stepBossTelegraphs(
         clockElapsed * 1.9 + bossId.length,
       );
       state.battleLastTelegraphAt = clockElapsed;
-      cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: 0.94 });
+      const rageGain = deps.camera ? computeSpatialGain(deps.camera.position, bossEnt.rig.root.position, 'vocal') : 0.94;
+      if (rageGain > 0.02) cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: 0.94 * rageGain });
     }
     if (state.activeBossTelegraph) {
       const tRes = stepBossTelegraph(state.activeBossTelegraph, clockElapsed);
@@ -139,7 +143,8 @@ export function stepBossTelegraphs(
         deps.realisticVfx.emitSparks(impPt, 30, 1.9);
         deps.weaponFx.spawnWave(impPt, atk.kind === 'ground_slam' ? atk.radius * 1.4 : 16, 0.72, '#f43f5e');
         state.cameraShake = Math.max(state.cameraShake, 0.52);
-        cur.audioEngine.playExplosion(0.8, { priority: true, distanceScale: 0.9 });
+        const slamGain = deps.camera ? computeSpatialGain(deps.camera.position, impPt, 'explosion') : 0.9;
+        if (slamGain > 0.02) cur.audioEngine.playExplosion(0.8, { priority: true, distanceScale: slamGain });
         deps.rigMap.forEach((o, oid) => {
           if (!o.rig.root.visible || oid === bossId || !isPointInTelegraph(o.rig.root.position, atk)) return;
           if (o.meta.isArenaCover) {

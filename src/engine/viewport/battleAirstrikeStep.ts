@@ -8,6 +8,7 @@ import {
   type BattleSettings,
 } from '../../sim/battle.ts';
 import { isHeavyStructure, isSolidObstacle, isTreeAsset } from '../../sim/pluggable.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { ModelRig } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -117,8 +118,8 @@ export function stepBattleAirstrikes(
       deps.realisticVfx.emitSparks(imp, 28, 1.9);
       deps.weaponFx.spawnWave(imp, s.radius * 2.1, 0.68, '#ef4444');
       state.cameraShake = Math.max(state.cameraShake, 0.45);
-      const dCam = deps.camera.position.distanceTo(imp);
-      if (dCam < 95) cur.audioEngine.playExplosion(0.75, { priority: false, distanceScale: Math.max(0.15, 1 - dCam / 100) });
+      const airstrikeGain = computeSpatialGain(deps.camera.position, imp, 'explosion');
+      if (airstrikeGain > 0.02) cur.audioEngine.playExplosion(0.75, { priority: false, distanceScale: airstrikeGain });
       const mSc = deps.scorchPool[state.scorchIdx++ % deps.scorchPool.length];
       mSc.mesh.position.set(s.x, s.groundY + 0.06, s.z);
       mSc.mesh.scale.setScalar(1.4);

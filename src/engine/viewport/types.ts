@@ -15,7 +15,7 @@ import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
 
 export interface SimulatorViewportHandle {
-  focusObject: (id: string) => void;
+  focusObject: (id: string) => boolean | void;
   resetCamera: () => void;
   captureThumbnail: () => string | undefined;
   captureHighResPng: (w?: number, h?: number) => string | undefined;

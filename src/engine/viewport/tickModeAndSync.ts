@@ -74,6 +74,14 @@ export function runTickModeAndSync(
   if (shouldHideBackgroundMovers(activeModeProfile)) {
     st.rigMap.forEach((entry, id) => {
       if (!isBackgroundMoverInteraction(entry.meta.interaction)) return;
+      if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
+        if (st.sandboxHiddenIds.has(id)) {
+          st.sandboxHiddenIds.delete(id);
+          entry.rig.root.visible = entry.meta.visible !== false;
+          entry.shadowDisc.visible = entry.meta.visible !== false && entry.meta.assetId !== 'road_strip';
+        }
+        return;
+      }
       st.sandboxHiddenIds.add(id);
       entry.rig.root.visible = false;
       entry.shadowDisc.visible = false;
@@ -159,7 +167,7 @@ export function runTickModeAndSync(
     terrainMesh: s.terrainMesh, hasCustomMap: () => Boolean(st.customMapGroup),
     getTerrainBaseHeights: () => st.terrainBaseHeights, getActiveAdModeKey: () => st.activeAdModeKey,
     getClockElapsed: () => st.clockElapsed, getProps,
-    spawnBurst: s.vfxPools.spawnBurst, realisticVfx: s.realisticVfx, weaponFx: s.weaponFx,
+    spawnBurst: s.vfxPools.spawnBurst, realisticVfx: s.realisticVfx, weaponFx: s.weaponFx, camera: s.camera,
   });
 
   const propCol = createWorldPropCollision({
@@ -181,7 +189,7 @@ export function runTickModeAndSync(
         rigMap: st.rigMap, smashFlyMap: st.smashFlyMap, brokenSet: st.brokenSet,
         getClockElapsed: () => st.clockElapsed, getProps, sampleWorldGround: h.sampleWorldGround,
         spawnBurst: s.vfxPools.spawnBurst, triggerPartyEffects: s.vfxPools.triggerPartyEffects,
-        realisticVfx: s.realisticVfx,
+        realisticVfx: s.realisticVfx, camera: s.camera,
       },
       objs, oid, nx, nz, impactSpd, isHeavy, triggerEdu,
     );

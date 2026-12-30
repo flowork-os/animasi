@@ -1,6 +1,11 @@
 export const NEON_BRAND_DOMAIN = 'floworkos.com';
 export const NEON_DEFAULT_DOMAIN_COLOR = '#00e5ff';
 export const NEON_CTA_HEADLINE = 'PLEASE LIKE, COMMENT & SUBSCRIBE';
+export const PROTECTED_BRANDING_PLANK_KEYS: ReadonlySet<'domain' | 'cta'> = new Set(['domain', 'cta']);
+
+export function isProtectedBrandingPlank(key: string): boolean {
+  return PROTECTED_BRANDING_PLANK_KEYS.has(key as 'domain' | 'cta');
+}
 
 export const NEON_COLOR_PRESETS: ReadonlyArray<{ label: string; hex: string }> = [
   { label: 'Cyan', hex: '#00e5ff' },

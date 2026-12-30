@@ -90,7 +90,7 @@ export function runTickBattle(
     };
     const koDeps = {
       rigMap: st.rigMap, battleRagdollMap: st.battleRagdollMap, coverStateMap: st.coverStateMap,
-      brokenSet: st.brokenSet, weaponFx: s.weaponFx, realisticVfx: s.realisticVfx, emitHitMarker,
+      brokenSet: st.brokenSet, camera: s.camera, weaponFx: s.weaponFx, realisticVfx: s.realisticVfx, emitHitMarker,
     };
     const recordBattleKo = (targetMeta: SceneObject, targetId: string, shooterId: string, shooterName: string, koPos?: THREE.Vector3, wasSniperShot = false) => {
       recordBattleKoEvent(
@@ -204,7 +204,7 @@ export function runTickBattle(
     stepBossTelegraphs(
       {
         rigMap: st.rigMap, battleAgentMap: st.battleAgentMap, bossSummonedIds: st.bossSummonedIds,
-        detonatedBarrelIds: st.detonatedBarrelIds, teleRingMesh: ba.teleRingMesh, teleRingMat: ba.teleRingMat,
+        detonatedBarrelIds: st.detonatedBarrelIds, camera: s.camera, teleRingMesh: ba.teleRingMesh, teleRingMat: ba.teleRingMat,
         teleFillMesh: ba.teleFillMesh, teleFillMat: ba.teleFillMat, teleLaneMesh: ba.teleLaneMesh, teleLaneMat: ba.teleLaneMat,
         weaponFx: s.weaponFx, realisticVfx: s.realisticVfx, sampleWorldGround: h.sampleWorldGround,
         damageArenaCover, detonateExplosiveBarrel, getHpScale, recordBattleKo,

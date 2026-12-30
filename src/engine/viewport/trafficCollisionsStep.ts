@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { computeCirclePush, type VehicleDynState } from '../../sim/physics.ts';
 import { isHeavyStructure, isSolidObstacle, isTreeAsset } from '../../sim/pluggable.ts';
 import { triggerSlowMo, type SlowMoState } from '../../sim/realism.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import {
   isAutonomousTrafficEligible,
   shouldTriggerCameraShake,
@@ -28,6 +29,7 @@ export interface TrafficCollisionsDeps {
   ballVelMap: Map<string, { vx: number; vy: number; vz: number; yOff: number }>;
   vehiclePairCrashCooldown: Map<string, number>;
   realisticVfx: RealisticVfxSystem;
+  camera?: THREE.PerspectiveCamera;
   handlePlaygroundInteraction: (entry: SceneRigEntry, other: SceneRigEntry, speed: number) => void;
   triggerTreeTopple: (id: string, dx: number, dz: number, force: number) => void;
   triggerSmashLaunch: (id: string, dx: number, dz: number, force: number, isHeavy: boolean, speakEdu: boolean) => void;
@@ -175,7 +177,8 @@ export function stepTrafficVehiclePairCollisions(
         deps.realisticVfx.emitSmoke(midPos, '#475569', 2, 0.85, 0.45);
         if (impact > 12) deps.spawnCrashDebris(midPos, 5, a.meta.color);
         state.lastCrashSpot = { x: midPos.x, z: midPos.z, at: clockElapsed };
-        cur.audioEngine.playCrash(Math.min(1, impact / 22));
+        const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, midPos, 'crash') : 1;
+        if (crashGain > 0.02) cur.audioEngine.playCrash(Math.min(1, impact / 22), crashGain);
         if (shouldTriggerCameraShake([aid, bid], primaryVehicleId)) {
           state.cameraShake = Math.max(state.cameraShake, Math.min(0.45, impact / 45));
           if (impact > 15 && (cur.runSettings.crashSlowMo ?? true)) {

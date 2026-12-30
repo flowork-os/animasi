@@ -13,7 +13,7 @@ export const SimulatorViewport = forwardRef<SimulatorViewportHandle, SimulatorVi
     const sceneApiRef = useRef<SimulatorViewportHandle | null>(null);
 
     useImperativeHandle(ref, () => ({
-      focusObject: (id) => sceneApiRef.current?.focusObject(id),
+      focusObject: (id) => sceneApiRef.current?.focusObject(id) ?? false,
       resetCamera: () => sceneApiRef.current?.resetCamera(),
       captureThumbnail: () => sceneApiRef.current?.captureThumbnail(),
       captureHighResPng: (w, h) => sceneApiRef.current?.captureHighResPng(w, h),

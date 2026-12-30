@@ -17,6 +17,8 @@ export interface CameraAndCaptureDeps {
   rigMap: Map<string, SceneRigEntry>;
   dynMap: Map<string, VehicleDynState>;
   actorAirHopMap: Map<string, { vy: number; yOff: number }>;
+  sandboxHiddenIds?: Set<string>;
+  brokenSet?: Set<string>;
   getActiveBiomeWaterBaseY: () => number;
   sampleWorldGround: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
   flushPendingSyncs: () => void;
@@ -26,14 +28,18 @@ export interface CameraAndCaptureDeps {
 export function createCameraAndCaptureApi(deps: CameraAndCaptureDeps) {
   const {
     container, renderer, scene, camera, controls, canvas, waterMesh,
-    rigMap, dynMap, actorAirHopMap, getActiveBiomeWaterBaseY,
-    sampleWorldGround, flushPendingSyncs, getProps,
+    rigMap, dynMap, actorAirHopMap, sandboxHiddenIds, brokenSet,
+    getActiveBiomeWaterBaseY, sampleWorldGround, flushPendingSyncs, getProps,
   } = deps;
 
-  const focusObject = (id: string) => {
+  const focusObject = (id: string): boolean => {
     flushPendingSyncs();
     const entry = rigMap.get(id);
-    if (!entry) return;
+    if (!entry) return false;
+    sandboxHiddenIds?.delete(id);
+    brokenSet?.delete(id);
+    entry.rig.root.visible = true;
+    entry.shadowDisc.visible = entry.meta.assetId !== 'road_strip';
     const p = entry.rig.root.position;
     const yaw = entry.rig.root.rotation.y || 0;
     const radius =
@@ -53,6 +59,7 @@ export function createCameraAndCaptureApi(deps: CameraAndCaptureDeps) {
     );
     controls.update();
     renderer.render(scene, camera);
+    return true;
   };
 
   const resetCamera = () => {

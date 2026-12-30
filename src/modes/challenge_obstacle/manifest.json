@@ -24,7 +24,8 @@
     "movementStep": true,
     "ambientWind": true,
     "music": true,
-    "ui": true
+    "ui": true,
+    "siren": true
   },
   "hud": {
     "showDriveHud": true

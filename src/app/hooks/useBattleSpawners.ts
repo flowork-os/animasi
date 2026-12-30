@@ -24,6 +24,7 @@ import type { SimulatorViewportHandle } from '../../engine/SimulatorViewport.tsx
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { findClearSpawnPos, pickRandomEligibleActor } from '../defaults.ts';
 import { buildArenaCoverObjectsPure } from '../battleCoverHelper.ts';
+import { scheduleFocusObject } from './focusActorHelper.ts';
 
 const BATTLE_ACTOR_IDS = new Set([
   'roblox_avatar', 'ninja_unit', 'robot_unit', 'citizen',
@@ -69,20 +70,19 @@ export function useBattleSpawners({
   const promoteOrSpawnHero = useCallback((assetId: string, label: string, color: string, toastReady: string, toastAdded: string) => {
     const existing = objects.find((o) => o.assetId === assetId);
     if (existing) {
-      setObjects((prev) => applyVehicleRole(prev, existing.id, 'primary'));
+      setObjects((prev) => applyVehicleRole(prev.map((o) => (o.id === existing.id ? { ...o, visible: true } : o)), existing.id, 'primary'));
       setSelectedId(existing.id);
-      viewportRef.current?.switchActiveVehicle(existing.id);
-      viewportRef.current?.focusObject(existing.id);
+      scheduleFocusObject(viewportRef, existing.id, { switchActive: true });
       showToast(`${existing.name} ${toastReady}`);
       return;
     }
     const pos = findClearSpawnPos(objects, { x: 1.5, z: 1.5 });
     const created = createSceneObjectFromCatalog(assetId, { x: pos.x, y: sampleTerrainHeight(terrain, pos.x, pos.z), z: pos.z });
     if (!created) return;
-    const hero: SceneObject = { ...created, name: label, color, isMainVehicle: true, isSecondaryVehicle: false };
+    const hero: SceneObject = { ...created, name: label, color, visible: true, isMainVehicle: true, isSecondaryVehicle: false };
     setObjects((prev) => applyVehicleRole([...prev, hero], hero.id, 'primary'));
     setSelectedId(hero.id);
-    window.setTimeout(() => { viewportRef.current?.switchActiveVehicle(hero.id); viewportRef.current?.focusObject(hero.id); }, 120);
+    scheduleFocusObject(viewportRef, hero.id, { switchActive: true });
     showToast(toastAdded);
   }, [objects, terrain, setObjects, setSelectedId, viewportRef, showToast]);
 
@@ -98,9 +98,9 @@ export function useBattleSpawners({
     const target = objects.find((o) => o.id === id);
     if (!target) return;
     setBattleHeroSelection(target.id);
-    setObjects((prev) => applyVehicleRole(prev, target.id, 'primary'));
+    setObjects((prev) => applyVehicleRole(prev.map((o) => (o.id === target.id ? { ...o, visible: true } : o)), target.id, 'primary'));
     setSelectedId(target.id);
-    window.setTimeout(() => { viewportRef.current?.switchActiveVehicle(target.id); viewportRef.current?.focusObject(target.id); }, 60);
+    scheduleFocusObject(viewportRef, target.id, { switchActive: true });
     showToast(`${formatActorDisplayName(target)} dijadikan Hero Utama! Mode Tempur siap.`);
   }, [objects, setBattleHeroSelection, setObjects, setSelectedId, viewportRef, showToast]);
 
@@ -108,11 +108,11 @@ export function useBattleSpawners({
     const pos = findClearSpawnPos(objects, { x: 1.5, z: 1.5 });
     const created = createSceneObjectFromCatalog(assetId, { x: pos.x, y: sampleTerrainHeight(terrain, pos.x, pos.z), z: pos.z });
     if (!created) return;
-    const hero: SceneObject = { ...created, isMainVehicle: true, isSecondaryVehicle: false };
+    const hero: SceneObject = { ...created, visible: true, isMainVehicle: true, isSecondaryVehicle: false };
     setBattleHeroSelection(hero.id);
     setObjects((prev) => applyVehicleRole([...prev, hero], hero.id, 'primary'));
     setSelectedId(hero.id);
-    window.setTimeout(() => { viewportRef.current?.switchActiveVehicle(hero.id); viewportRef.current?.focusObject(hero.id); }, 120);
+    scheduleFocusObject(viewportRef, hero.id, { switchActive: true });
     showToast(`${formatActorDisplayName(hero)} ditambahkan sebagai Hero Utama!`);
   }, [objects, terrain, setBattleHeroSelection, setObjects, setSelectedId, viewportRef, showToast]);
 
@@ -120,9 +120,9 @@ export function useBattleSpawners({
     setBattleHeroSelection('random');
     const rand = pickRandomEligibleActor(objects, 'character');
     if (rand) {
-      setObjects((prev) => applyVehicleRole(prev, rand.id, 'primary'));
+      setObjects((prev) => applyVehicleRole(prev.map((o) => (o.id === rand.id ? { ...o, visible: true } : o)), rand.id, 'primary'));
       setSelectedId(rand.id);
-      window.setTimeout(() => { viewportRef.current?.switchActiveVehicle(rand.id); viewportRef.current?.focusObject(rand.id); }, 60);
+      scheduleFocusObject(viewportRef, rand.id, { switchActive: true });
       showToast(`Hero Utama Acak: ${formatActorDisplayName(rand)}`);
     } else showToast('Hero Utama: Acak (Random)');
   }, [objects, setBattleHeroSelection, setObjects, setSelectedId, viewportRef, showToast]);

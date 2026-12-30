@@ -9,6 +9,7 @@ import {
   type AdBillboardsConfig,
 } from '../../sim/adBillboards.ts';
 import { computeNeonPlanksLayout } from '../../engine/neonPlanks.ts';
+import { buildQuizPraiseInfo } from '../../sim/eduVoiceCatalog.ts';
 import { getModeProfile, type ModeId } from '../../sim/modeSandbox.ts';
 import type { AutoViewMode } from '../../components/RunPanel.tsx';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -110,15 +111,31 @@ export function useQuizMode(p: UseQuizModeParams) {
     if (!quiz.active || quiz.targetObjectId !== objectId) return;
     const nextScore = quiz.score + 1;
     const nextStreak = quiz.streak + 1;
-    p.showEduPopup('LETTER', '★', p.spelling.voiceLang === 'id' ? 'HEBAT! BENAR!' : 'GREAT JOB!', '#16a34a');
-    p.audioEngine.playQuizPraiseVoice(p.spelling.voiceLang === 'id' ? 'id' : 'en');
+    const lang = p.spelling.voiceLang === 'id' ? 'id' : 'en';
+    const targetObj = p.objects.find((o) => o.id === objectId);
+    const kind = quiz.targetKind;
+    if (kind === 'color') {
+      const label = lang === 'id' ? `Hebat! Ini warna ${quiz.targetLabel}!` : `Great job! This is ${quiz.targetLabel}!`;
+      p.showEduPopup('LETTER', quiz.targetLabel.toUpperCase(), label.toUpperCase(), '#16a34a');
+      p.audioEngine.playQuizPraiseVoice(lang);
+    } else {
+      const rawTargetKey =
+        kind === 'animal'
+          ? (targetObj?.assetId ?? quiz.targetLabel).toLowerCase()
+          : kind === 'shape'
+            ? (targetObj?.decalText ?? quiz.targetLabel).toLowerCase()
+            : quiz.targetLabel;
+      const praise = buildQuizPraiseInfo(lang, kind, rawTargetKey);
+      p.showEduPopup(praise.popupTag, praise.popupBig, praise.popupLabel, '#16a34a');
+      p.audioEngine.playQuizPraiseVoice(lang, { kind, key: rawTargetKey });
+    }
     setQuiz((q) => ({ ...q, score: nextScore, streak: nextStreak, lastResult: 'correct' }));
     if (p.quizNextTimerRef.current !== null) window.clearTimeout(p.quizNextTimerRef.current);
     p.quizNextTimerRef.current = window.setTimeout(() => {
       p.quizNextTimerRef.current = null;
       startNextQuizRound(objectId, nextScore, nextStreak);
-    }, 2200);
-  }, [quiz.active, quiz.targetObjectId, quiz.score, quiz.streak, p, startNextQuizRound]);
+    }, 3100);
+  }, [quiz.active, quiz.targetObjectId, quiz.targetKind, quiz.targetLabel, quiz.score, quiz.streak, p, startNextQuizRound]);
 
   return { quiz, setQuiz, handleToggleQuiz, handleQuizHit };
 }

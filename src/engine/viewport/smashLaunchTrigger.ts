@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { normalizeNumberValue } from '../../sim/edu.ts';
 import { getShapeLabel, normalizeAlphabetLetter } from '../../sim/pluggable.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { GlobalLangCode } from '../../sim/studioPro.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -34,6 +35,7 @@ export interface SmashLaunchDeps {
   spawnBurst: (pos: THREE.Vector3, color: string, count: number) => void;
   triggerPartyEffects: (pos: THREE.Vector3, grand: boolean) => void;
   realisticVfx: RealisticVfxSystem;
+  camera?: THREE.PerspectiveCamera;
 }
 
 export function triggerSmashLaunchImpl(
@@ -118,9 +120,11 @@ export function triggerSmashLaunchImpl(
   } else if (isHeavy) {
     deps.realisticVfx.emitSparks(entry.rig.root.position, 14, 1.15);
     deps.realisticVfx.emitSmoke(entry.rig.root.position, '#52525b', 4, 1.35, 0.55);
-    cur.audioEngine.playCrash(Math.min(1, Math.max(0.5, impactSpd / 16)));
+    const crashGain = deps.camera ? computeSpatialGain(deps.camera.position, entry.rig.root.position, 'crash') : 1;
+    if (crashGain > 0.02) cur.audioEngine.playCrash(Math.min(1, Math.max(0.5, impactSpd / 16)), crashGain);
     if (impactSpd >= 12) {
-      cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.72 });
+      const vGain = deps.camera ? computeSpatialGain(deps.camera.position, entry.rig.root.position, 'vocal') : 1;
+      if (vGain > 0.02) cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.72 * vGain });
     }
   } else if (triggerEdu) {
     cur.audioEngine.playPop();

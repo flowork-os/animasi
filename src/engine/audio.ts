@@ -97,7 +97,8 @@ export class StudioAudioEngine {
   private readonly horn = (on: boolean) => setHorn(this.rt, () => this.unlockCtx(), on);
   private readonly vocal = (kind: VocalReactionKind | 'blast', opts?: { priority?: boolean; distanceScale?: number; seed?: number }) =>
     playVocalReaction(this.rt, this.ensureReady, kind, opts);
-  private readonly crash = (strength = 0.7) => playCrash(this.rt, this.ensureReady, this.vocal, strength);
+  private readonly crash = (strength = 0.7, distanceScale = 1) =>
+    playCrash(this.rt, this.ensureReady, this.vocal, strength, distanceScale);
   private readonly siren = (kind: 'police_car' | 'fire_truck' | 'ambulance' = 'police_car', intensity = 1, ch: AudioChannel = 'siren') =>
     playSirenPulse(this.rt, this.ensureReady, kind, intensity, ch);
   private readonly step = (assetId: string, speedAbs: number, maxSpeed: number, clockSec: number, ch: AudioChannel = 'movement_step') =>
@@ -138,16 +139,18 @@ export class StudioAudioEngine {
   public stopGuessSoundAudio(): void { stopGuessSoundAudio(this.rt); }
   public setEngineClass(cls: EngineSoundClass): void { setEngineAsset(this.rt, null, cls); }
   public setEngineAsset(assetId: string | null | undefined, cls: EngineSoundClass): void { setEngineAsset(this.rt, assetId, cls); }
-  public updateEngine(active: boolean, speedAbs: number, maxSpeed: number): void { updateEngine(this.rt, active, speedAbs, maxSpeed); }
+  public updateEngine(active: boolean, speedAbs: number, maxSpeed: number, distanceScale = 1): void {
+    updateEngine(this.rt, active, speedAbs, maxSpeed, distanceScale);
+  }
   public playTrailerRattle(assetId: string, speedAbs: number): void { playTrailerRattle(this.rt, this.ensureReady, assetId, speedAbs); }
   public tickMovementStep(assetId: string, speedAbs: number, maxSpeed: number, clockSec: number, ch: AudioChannel = 'movement_step'): void {
     this.step(assetId, speedAbs, maxSpeed, clockSec, ch);
   }
-  public tickMovingSiren(kind: 'police_car' | 'fire_truck' | 'ambulance', clockSec: number, urgent = false): void {
-    tickMovingSiren(this.rt, this.ensureReady, kind, clockSec, urgent);
+  public tickMovingSiren(kind: 'police_car' | 'fire_truck' | 'ambulance', clockSec: number, urgent = false, distanceScale = 1): void {
+    tickMovingSiren(this.rt, this.ensureReady, kind, clockSec, urgent, distanceScale);
   }
   public setHorn(on: boolean): void { this.horn(on); }
-  public playImpact(strength = 0.6): void { playImpact(this.rt, this.ensureReady, strength); }
+  public playImpact(strength = 0.6, distanceScale = 1): void { playImpact(this.rt, this.ensureReady, strength, distanceScale); }
   public playGateDing(): void { playGateDing(this.rt, this.ensureReady); }
   public playPop(): void { playPop(this.rt); }
   public playBoing(): void { playBoing(this.rt); }
@@ -155,7 +158,7 @@ export class StudioAudioEngine {
   public playDominoClack(chainStep = 0): void { playDominoClack(this.rt, this.ensureReady, chainStep); }
   public playSwingGateWhoosh(): void { playSwingGateWhoosh(this.rt, this.ensureReady); }
   public playFoamWashBubbles(): void { playFoamWashBubbles(this.rt); }
-  public playCrash(strength = 0.7): void { this.crash(strength); }
+  public playCrash(strength = 0.7, distanceScale = 1): void { this.crash(strength, distanceScale); }
   public playVocalReaction(kind: VocalReactionKind | 'blast', opts?: { priority?: boolean; distanceScale?: number; seed?: number }): void {
     this.vocal(kind, opts);
   }
@@ -190,7 +193,9 @@ export class StudioAudioEngine {
   public playQuizPromptVoice(kind: 'letter' | 'number' | 'shape' | 'animal', target: string, fallbackPrompt: string, lang: 'en' | 'id' = 'en'): void {
     playQuizPromptVoice(this.rt, this.ensureReady, kind, target, fallbackPrompt, lang);
   }
-  public playQuizPraiseVoice(lang: 'en' | 'id' = 'en'): void { playQuizPraiseVoice(this.rt, this.ensureReady, lang); }
+  public playQuizPraiseVoice(lang: 'en' | 'id' = 'en', target?: { kind: 'letter' | 'number' | 'shape' | 'animal'; key: string }): void {
+    playQuizPraiseVoice(this.rt, this.ensureReady, lang, target);
+  }
   public playRescueActVoice(actIndex: number, fallbackLine: string, lang: GlobalLangCode = 'en'): void {
     playRescueActVoice(this.rt, this.ensureReady, actIndex, fallbackLine, lang);
   }

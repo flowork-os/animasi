@@ -5,6 +5,7 @@ import {
   shouldTriggerCameraShake,
   type VehicleFireState,
 } from '../../sim/traffic.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { updateRigColor } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -147,11 +148,11 @@ export function applyVehicleFireDamageTick(
         state.slowMoState = triggerSlowMo(entry.rig.root.position, 1.35);
       }
     }
-    const expDist = deps.camera.position.distanceTo(entry.rig.root.position);
-    if (expDist < 85) {
+    const expGain = computeSpatialGain(deps.camera.position, entry.rig.root.position, 'explosion');
+    if (expGain > 0.02) {
       cur.audioEngine.playExplosion(0.8, {
-        priority: expDist < 28,
-        distanceScale: Math.max(0.12, 1 - expDist / 90),
+        priority: expGain > 0.85,
+        distanceScale: expGain,
       });
     }
     if (!cur.battleSettings?.active) {

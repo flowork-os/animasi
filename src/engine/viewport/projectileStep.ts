@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BattleSettings } from '../../sim/battle.ts';
 import { isWeaponHittable } from '../../sim/pluggable.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { getWeaponFireProfile } from '../../sim/weaponVisuals.ts';
 import { stepProjectileMotion } from '../../sim/weapons.ts';
@@ -130,12 +131,12 @@ export function stepProjectiles(
     }
     if (!hitObjId && !hitWorldProp) {
       for (const key of ['domain', 'cta'] as const) {
-        if (deps.worldBillboardSmash.has(key)) continue;
         const plank = key === 'domain' ? deps.neonPlanks.domainPlank : deps.neonPlanks.ctaPlank;
         if (!plank.visible) continue;
         if (testObbProjectileHit(next.pos, plank.position, plank.rotation.y, NEON_PLANK_COLLIDER.halfW, NEON_PLANK_COLLIDER.halfD, NEON_PLANK_COLLIDER.boardMaxY)) {
           hitWorldProp = true;
-          deps.triggerWorldBillboardSmash(key, next.pos.x - p.mesh.position.x, next.pos.z - p.mesh.position.z, Math.max(18, p.spec.knockback));
+          // Mandatory branding planks ('domain' / 'cta') are indestructible; emit subtle spark only.
+          deps.realisticVfx.emitSparks(new THREE.Vector3(next.pos.x, next.pos.y, next.pos.z), 4, 0.45, '#fde047');
           break;
         }
       }
@@ -179,10 +180,14 @@ export function stepProjectiles(
       if (pProf.heavyExplosion || p.spec.effectKind === 'fire' || p.spec.blastRadius >= 5.0) {
         deps.realisticVfx.emitExplosionPlume(impactPos);
         deps.weaponFx.spawnWave(impactPos, Math.max(4.8, p.spec.blastRadius * 1.45), 0.56, pProf.waveColor);
-        const blastDist = deps.camera.position.distanceTo(impactPos);
+        const blastGain = computeSpatialGain(deps.camera.position, impactPos, 'explosion');
         const isHeroProj = p.ownerId === primaryVehicleId || (battleHeroId !== null && p.ownerId === battleHeroId);
-        if (isHeroProj) cur.audioEngine.playExplosion(0.65, { priority: true, distanceScale: 1 });
-        else if (blastDist < 72) cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: Math.max(0.1, 1 - blastDist / 76) });
+        if (blastGain > 0.02) {
+          cur.audioEngine.playExplosion(isHeroProj ? 0.65 : 0.55, {
+            priority: isHeroProj,
+            distanceScale: blastGain,
+          });
+        }
         const sc = deps.scorchPool[state.scorchIdx++ % deps.scorchPool.length];
         sc.mesh.position.set(impactPos.x, gy + 0.06, impactPos.z);
         sc.mesh.scale.setScalar(hitGroundDirectly ? 1.25 : 1.0);
@@ -201,8 +206,8 @@ export function stepProjectiles(
         sc.mesh.visible = true;
         sc.mat.opacity = 0.58;
         sc.life = 14;
-        const crashDist = deps.camera.position.distanceTo(impactPos);
-        if (crashDist < 55) cur.audioEngine.playCrash(0.42 * Math.max(0.15, 1 - crashDist / 60));
+        const crashGain = computeSpatialGain(deps.camera.position, impactPos, 'crash');
+        if (crashGain > 0.02) cur.audioEngine.playCrash(0.42, crashGain);
       }
       deps.blastWorldProps(impactPos, p.spec.blastRadius, Math.max(14, p.spec.knockback));
       applyProjectileBlastDamage(deps, state, cur, p.ownerId, p.spec, impactPos, primaryVehicleId, battleHeroId, battleActiveNow, battleCfg, clockElapsed, objs);

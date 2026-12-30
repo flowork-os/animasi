@@ -35,7 +35,7 @@ export interface StudioPanelsHostProps {
   runSettings: RunSettings; setRunSettings: Dispatch<SetStateAction<RunSettings>>;
   runPanelPos: { x: number; y: number }; setRunPanelPos: Dispatch<SetStateAction<{ x: number; y: number }>>;
   autoView: AutoViewMode; handleChangeAutoView: (view: AutoViewMode) => void;
-  trackTargetObj: SceneObject | null; objects: SceneObject[]; selectedObj: SceneObject | null;
+  trackTargetObj: SceneObject | null; objects: SceneObject[]; setObjects: Dispatch<SetStateAction<SceneObject[]>>; selectedObj: SceneObject | null;
   setSelectedId: Dispatch<SetStateAction<string | null>>; libraryObjects: LibraryItemMeta[];
   terrain: TerrainState; spelling: SpellingSettings; setSpelling: Dispatch<SetStateAction<SpellingSettings>>;
   setSpellingHud: Dispatch<SetStateAction<SpellingHudState | null>>;

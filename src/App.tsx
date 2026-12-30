@@ -149,7 +149,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         recordAspect={st.recordAspect} setRecordAspect={st.setRecordAspect} recordResolution={st.recordResolution} setRecordResolution={st.setRecordResolution}
         videoClipCount={rec.videoClips.length} ecoMode={st.ecoMode} setEcoMode={st.setEcoMode} onLogout={onLogout} runSettings={st.runSettings} setRunSettings={st.setRunSettings}
         runPanelPos={st.runPanelPos} setRunPanelPos={st.setRunPanelPos} autoView={st.autoView} handleChangeAutoView={st.handleChangeAutoView}
-        trackTargetObj={st.trackTargetObj} objects={st.objects} selectedObj={st.selectedObj} setSelectedId={st.setSelectedId} libraryObjects={library.libraryObjects}
+        trackTargetObj={st.trackTargetObj} objects={st.objects} setObjects={st.setObjects} selectedObj={st.selectedObj} setSelectedId={st.setSelectedId} libraryObjects={library.libraryObjects}
         terrain={st.terrain} spelling={st.spelling} setSpelling={st.setSpelling} setSpellingHud={st.setSpellingHud} tourActorSelection={st.tourActorSelection} setTourActorSelection={st.setTourActorSelection}
         wordPlaylists={edu.wordPlaylists} quiz={edu.quiz} battleSettings={st.battleSettings} setBattleSettings={st.setBattleSettings}
         isMainRoblox={spawners.isMainRoblox} canBattleHero={spawners.canBattleHero} rivalRobloxCount={spawners.rivalRobloxCount}

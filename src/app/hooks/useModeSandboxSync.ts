@@ -53,7 +53,7 @@ export function useModeSandboxSync({
           studioSubMode === 'shapes' ||
           studioSubMode === 'quiz'));
     audioEngine.setVocalReactionsSuppressed(isEduFocus || !profile.audio.vocalReaction);
-    audioEngine.setEduCleanAudioMode(profile.category === 'edu');
+    audioEngine.setEduCleanAudioMode(false);
   }, [
     audioEngine,
     mode,

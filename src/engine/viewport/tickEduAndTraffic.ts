@@ -121,7 +121,7 @@ export function runTickEduAndTraffic(
         runSmoothSpeedMap: st.runSmoothSpeedMap, runSmoothYawMap: st.runSmoothYawMap, runDistMap: st.runDistMap,
         brokenSet: st.brokenSet, smashFlyMap: st.smashFlyMap, weaponCooldownMap: st.weaponCooldownMap,
         robloxRunTargetCooldownMap: st.robloxRunTargetCooldownMap, robloxRecoilUntilMap: st.robloxRecoilUntilMap,
-        ninjaSlashMap: st.ninjaSlashMap, waterMesh: s.waterMesh, weaponFx: s.weaponFx, realisticVfx: s.realisticVfx,
+        ninjaSlashMap: st.ninjaSlashMap, waterMesh: s.waterMesh, weaponFx: s.weaponFx, realisticVfx: s.realisticVfx, camera: s.camera,
         hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, getChassisState: h.getChassisState,
         animateRobloxWalkPose, triggerSmashLaunch,
       },
@@ -132,7 +132,7 @@ export function runTickEduAndTraffic(
       {
         rigMap: st.rigMap, brokenSet: st.brokenSet, smashFlyMap: st.smashFlyMap, treeToppleMap: st.treeToppleMap,
         gateCooldownMap: st.gateCooldownMap, ballVelMap: st.ballVelMap, ballVoiceCooldownMap: st.ballVoiceCooldownMap,
-        knockbackMap: st.knockbackMap, realisticVfx: s.realisticVfx, weaponFx: s.weaponFx,
+        knockbackMap: st.knockbackMap, realisticVfx: s.realisticVfx, weaponFx: s.weaponFx, camera: s.camera,
         handleColorTunnelPass: playground.handleColorTunnelPass, handleColorGaragePass: playground.handleColorGaragePass,
         handlePlaygroundInteraction: playground.handlePlaygroundInteraction, triggerTreeTopple: destructibles.triggerTreeTopple,
         triggerSmashLaunch, collideActorWithWorldProps: propCol.collideActorWithWorldProps,
@@ -204,7 +204,7 @@ export function runTickEduAndTraffic(
     const tcDeps = {
       rigMap: st.rigMap, dynMap: st.dynMap, trafficAgentMap: st.trafficAgentMap, brokenSet: st.brokenSet,
       smashFlyMap: st.smashFlyMap, treeToppleMap: st.treeToppleMap, ballVelMap: st.ballVelMap,
-      vehiclePairCrashCooldown: st.vehiclePairCrashCooldown, realisticVfx: s.realisticVfx,
+      vehiclePairCrashCooldown: st.vehiclePairCrashCooldown, realisticVfx: s.realisticVfx, camera: s.camera,
       handlePlaygroundInteraction: playground.handlePlaygroundInteraction,
       triggerTreeTopple: destructibles.triggerTreeTopple, triggerSmashLaunch,
       collideActorWithWorldProps: propCol.collideActorWithWorldProps, spawnCrashDebris, applyVehicleFireDamage,

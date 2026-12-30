@@ -21,6 +21,7 @@ import type { HeroEvolutionState } from '../../sim/battleV4.ts';
 import type { VehicleFireState } from '../../sim/traffic.ts';
 import { computeWeaponSpawn, type WeaponSpec } from '../../sim/weapons.ts';
 import { getWeaponFireProfile } from '../../sim/weaponVisuals.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject } from '../../sim/types.ts';
 import type { ModelRig } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -110,8 +111,8 @@ export function fireBattleWeaponImpl(
     deps.realisticVfx.emitFlame(muzzlePos, fireProf.muzzleFlameIntensity * 0.68, fireProf.muzzleFlameSpread * 0.85, fireProf.flameColor);
     deps.realisticVfx.emitSparks(muzzlePos, Math.max(6, Math.round(fireProf.muzzleSparkCount * 0.55)), 0.78, fireProf.emberColor);
   }
-  const sfxDist = deps.camera.position.distanceTo(muzzlePos);
-  const sfxOpts = shooterId === heroId ? { priority: true, distanceScale: 1 } : sfxDist < 62 ? { priority: false, distanceScale: Math.max(0.1, 1 - sfxDist / 66) } : null;
+  const wepGain = computeSpatialGain(deps.camera.position, muzzlePos, 'weapon');
+  const sfxOpts = wepGain > 0.02 ? { priority: shooterId === heroId, distanceScale: wepGain } : null;
   if (sfxOpts) cur.audioEngine.playWeaponFire(spec.weaponId, sfxOpts);
 
   const evoDmgMult = shooterId === heroId && battleCfg.comboEvolution !== false ? heroEvo.damageMult : 1;
@@ -144,14 +145,18 @@ export function fireBattleWeaponImpl(
         tBag.respawnAt = res.respawnAt;
         if (res.justKo) {
           deps.realisticVfx.emitExplosionPlume(endPt);
-          if (shooterId === heroId) cur.audioEngine.playExplosion(0.55, { priority: true, distanceScale: 1 });
-          else if (sfxDist < 72) cur.audioEngine.playExplosion(0.5, { priority: false, distanceScale: Math.max(0.1, 1 - sfxDist / 76) });
+          const koGain = computeSpatialGain(deps.camera.position, endPt, 'explosion');
+          if (koGain > 0.02) {
+            cur.audioEngine.playExplosion(shooterId === heroId ? 0.55 : 0.5, { priority: shooterId === heroId, distanceScale: koGain });
+          }
           deps.recordBattleKo(targetEntry.meta, targetId, shooterId, shooter.meta.name, endPt, isSniperShot);
         } else if (shooterId === heroId && targetId !== heroId) {
           deps.emitHitMarker('hit');
-          if (Math.random() < 0.25) cur.audioEngine.playVocalReaction('yelp', { distanceScale: 0.65 });
+          const vGain = computeSpatialGain(deps.camera.position, endPt, 'vocal');
+          if (Math.random() < 0.25 && vGain > 0.02) cur.audioEngine.playVocalReaction('yelp', { distanceScale: 0.65 * vGain });
         } else if (targetId === heroId) {
-          cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.8 });
+          const vGain = computeSpatialGain(deps.camera.position, endPt, 'vocal');
+          if (vGain > 0.02) cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.8 * vGain });
         }
       }
     } else {

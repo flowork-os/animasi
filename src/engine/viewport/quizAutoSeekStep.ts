@@ -125,8 +125,9 @@ export function stepQuizAutoSeekFrame(
       speedAbs: activeSpd,
       maxSpeed: Math.max(5, runner.meta.maxSpeed || cruiseSpeed),
       isCharacter: runner.meta.interaction === 'character' || runner.meta.interaction === 'animal',
+      worldPos: { x: nextX, y: gy, z: nextZ },
     });
-    if (runner.meta.interaction === 'character' && cur.mode === 'play' && !cur.runSettings.paused) {
+    if ((runner.meta.interaction === 'character' || runner.meta.interaction === 'animal') && cur.mode === 'play' && !cur.runSettings.paused) {
       cur.audioEngine.tickMovementStep(runner.meta.assetId, activeSpd, Math.max(5, runner.meta.maxSpeed || 12), clockElapsed);
     }
   }

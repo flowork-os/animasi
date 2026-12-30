@@ -24,6 +24,7 @@ import {
   type HeroEvolutionState,
 } from '../../sim/battleV4.ts';
 import { triggerSlowMo, type SlowMoState } from '../../sim/realism.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject } from '../../sim/types.ts';
 import type { ModelRig } from '../models.ts';
 import { updateRigColor } from '../models.ts';
@@ -55,6 +56,7 @@ export interface BattleKoDeps {
   battleRagdollMap: Map<string, BattleRagdollEntry>;
   coverStateMap: Map<string, DestructibleCoverState>;
   brokenSet: Set<string>;
+  camera?: THREE.PerspectiveCamera;
   weaponFx: WeaponVisualSystem;
   realisticVfx: RealisticVfxSystem;
   emitHitMarker: (kind: 'hit' | 'kill') => void;
@@ -99,16 +101,20 @@ export function recordBattleKoEvent(
     return;
   }
   const heroScored = shooterId === heroId;
-  if (targetMeta.isBoss || isMonsterAsset(targetMeta)) {
-    cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: 0.96 });
-  } else {
-    cur.audioEngine.playVocalReaction(Math.random() < 0.72 ? 'scream' : 'groan', {
-      priority: heroScored,
-      distanceScale: heroScored ? 0.95 : 0.72,
-    });
-  }
-  if (heroScored && Math.random() < 0.45) {
-    cur.audioEngine.playVocalReaction('cheer', { priority: false, distanceScale: 0.72 });
+  const koRefPos = koPos ?? deps.rigMap.get(targetId)?.rig.root.position;
+  const koVocalGain = deps.camera && koRefPos ? computeSpatialGain(deps.camera.position, koRefPos, 'vocal') : 1;
+  if (koVocalGain > 0.02) {
+    if (targetMeta.isBoss || isMonsterAsset(targetMeta)) {
+      cur.audioEngine.playVocalReaction('rage', { priority: true, distanceScale: 0.96 * koVocalGain });
+    } else {
+      cur.audioEngine.playVocalReaction(Math.random() < 0.72 ? 'scream' : 'groan', {
+        priority: heroScored,
+        distanceScale: (heroScored ? 0.95 : 0.72) * koVocalGain,
+      });
+    }
+    if (heroScored && Math.random() < 0.45) {
+      cur.audioEngine.playVocalReaction('cheer', { priority: false, distanceScale: 0.72 * koVocalGain });
+    }
   }
   if (battleCfg.ragdollKo !== false) {
     const koEntry = deps.rigMap.get(targetId);
@@ -207,7 +213,8 @@ export function applyArenaCoverDamage(
     deps.realisticVfx.emitExplosionPlume(pos);
     deps.realisticVfx.emitSmoke(pos, '#94a3b8', 8, 1.9, 0.75);
     deps.weaponFx.spawnWave(pos, 7.5, 0.45, '#f59e0b');
-    cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: 0.65 });
+    const coverGain = deps.camera ? computeSpatialGain(deps.camera.position, pos, 'explosion') : 0.65;
+    if (coverGain > 0.02) cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: coverGain });
     if (shooterId === heroId && battleCfg.comboEvolution !== false) {
       state.heroEvo = registerHeroKillEvolution(state.heroEvo, 'cover').next;
     }

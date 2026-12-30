@@ -27,7 +27,7 @@ export function RunPanel(props: RunPanelProps) {
     run, waypointCount, targetName, targetAssetId, targetWeaponOverride, secondaryTargetName,
     pos, onMovePos, onUpdate, onStartFreePlay, onStartTrackRun, autoView = 'follow',
     onChangeAutoView, onChangeTargetWeapon, onUndoPoint, onClearTrack, onResetRunVehicles,
-    spelling, playlists, quiz, tourActors, onSpellingUpdate, onStartSpelling, onStopSpelling,
+    spelling, playlists, quiz, tourActors, onSpellingUpdate, onSpawnTourActor, onStartSpelling, onStopSpelling,
     onSavePlaylist, onDeletePlaylist, onStartAutoTour, onToggleQuiz, battle,
     isMainRoblox = false, canBattleHero = false, rivalCountInScene = 0,
     monsterCountInScene = 0, gankCountInScene = 0, onBattleUpdate, onStartBattle,
@@ -124,8 +124,8 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && spelling && onSpellingUpdate && tourActors && tourActors.length > 0 && (
-            <TourActorPicker spelling={spelling} tourActors={tourActors} onSpellingUpdate={onSpellingUpdate} />
+          {mainMode === 'auto' && activeTab !== 'battle' && spelling && onSpellingUpdate && (
+            <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
             <div className="space-y-0.5 text-[11px] text-slate-300">

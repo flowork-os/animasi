@@ -60,12 +60,12 @@ export function applyModeAudioPolicy(
   stopRealEngineLoop: (immediate?: boolean) => void,
   setHorn: (on: boolean) => void,
 ): void {
-  const prevEdu = rt.activeAudioPolicy?.eduQuiz ?? isChannelAllowedInScope(rt.sandboxScope, 'edu_quiz');
+  const prevPolicy = rt.activeAudioPolicy;
+  const prevEdu = prevPolicy?.eduQuiz ?? isChannelAllowedInScope(rt.sandboxScope, 'edu_quiz');
   rt.activeAudioPolicy = policy;
   rt.ambientAllowed = Boolean(policy.ambientWind);
   const now = rt.ctx?.currentTime ?? 0;
 
-  const prevPolicy = rt.activeAudioPolicy;
   const applyBus = (bus: GainNode | null, ch: AudioChannel) => {
     const allowed = isModeAudioChannelAllowed(policy, ch);
     const prevAllowed = prevPolicy ? isModeAudioChannelAllowed(prevPolicy, ch) : !allowed;

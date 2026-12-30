@@ -35,6 +35,8 @@ export function createViewportApi(
     rigMap: st.rigMap,
     dynMap: st.dynMap,
     actorAirHopMap: st.actorAirHopMap,
+    sandboxHiddenIds: st.sandboxHiddenIds,
+    brokenSet: st.brokenSet,
     getActiveBiomeWaterBaseY: () => st.activeBiomeWaterBaseY,
     sampleWorldGround: h.sampleWorldGround,
     flushPendingSyncs: () => {

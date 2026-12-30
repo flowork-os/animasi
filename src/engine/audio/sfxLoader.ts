@@ -36,6 +36,41 @@ export async function loadAiSfxPack(rt: AudioRuntime, forceRescan = false): Prom
       const manifest = normalizeSfxManifest(rawManifest);
       const ctx = rt.ctx;
       if (!ctx) return 0;
+      const preloadBundles = async () => {
+        const entityUrls = getUniqueEntityAudioUrlsToPreload();
+        const weaponUrls = getUniqueWeaponAudioUrlsToPreload();
+        await Promise.all([
+          ...entityUrls.map(async (url) => {
+            if (!forceRescan && rt.entityBuffers.has(url)) return;
+            try {
+              const eRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
+              if (!eRes.ok) return;
+              const ab = await eRes.arrayBuffer();
+              const buf = await ctx.decodeAudioData(ab);
+              if (rt.ctx === ctx && ctx.state !== 'closed') {
+                rt.entityBuffers.set(url, buf);
+              }
+            } catch {
+              // Keep bundle isolated without cross-fallback
+            }
+          }),
+          ...weaponUrls.map(async (url) => {
+            if (!forceRescan && rt.weaponBuffers.has(url)) return;
+            try {
+              const wRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
+              if (!wRes.ok) return;
+              const ab = await wRes.arrayBuffer();
+              const buf = await ctx.decodeAudioData(ab);
+              if (rt.ctx === ctx && ctx.state !== 'closed') {
+                rt.weaponBuffers.set(url, buf);
+              }
+            } catch {
+              // Keep bundle isolated without cross-fallback
+            }
+          }),
+        ]);
+      };
+      const bundlePromise = preloadBundles();
       const nextBuffers = new Map<string, AudioBuffer[]>();
       const tasks: { folderKey: string; url: string; priority: number }[] = [];
       for (const [folderKey, urls] of Object.entries(manifest.folders)) {
@@ -80,7 +115,7 @@ export async function loadAiSfxPack(rt: AudioRuntime, forceRescan = false): Prom
           }
         }
       });
-      await Promise.all(workers);
+      await Promise.all([bundlePromise, ...workers]);
       if (rt.ctx !== ctx || ctx.state === 'closed') return 0;
       rt.sfxBuffers = nextBuffers;
       for (const existingKey of Array.from(rt.lastSfxIdxByFolder.keys())) {
@@ -88,38 +123,6 @@ export async function loadAiSfxPack(rt: AudioRuntime, forceRescan = false): Prom
           rt.lastSfxIdxByFolder.delete(existingKey);
         }
       }
-      const entityUrls = getUniqueEntityAudioUrlsToPreload();
-      const weaponUrls = getUniqueWeaponAudioUrlsToPreload();
-      await Promise.all([
-        ...entityUrls.map(async (url) => {
-          if (!forceRescan && rt.entityBuffers.has(url)) return;
-          try {
-            const eRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
-            if (!eRes.ok) return;
-            const ab = await eRes.arrayBuffer();
-            const buf = await ctx.decodeAudioData(ab);
-            if (rt.ctx === ctx && ctx.state !== 'closed') {
-              rt.entityBuffers.set(url, buf);
-            }
-          } catch {
-            // Keep bundle isolated without cross-fallback
-          }
-        }),
-        ...weaponUrls.map(async (url) => {
-          if (!forceRescan && rt.weaponBuffers.has(url)) return;
-          try {
-            const wRes = await fetch(url, forceRescan ? { cache: 'no-store' } : undefined);
-            if (!wRes.ok) return;
-            const ab = await wRes.arrayBuffer();
-            const buf = await ctx.decodeAudioData(ab);
-            if (rt.ctx === ctx && ctx.state !== 'closed') {
-              rt.weaponBuffers.set(url, buf);
-            }
-          } catch {
-            // Keep bundle isolated without cross-fallback
-          }
-        }),
-      ]);
     } catch {
       // Gracefully keep existing buffers / procedural fallback if offline
     }

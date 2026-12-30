@@ -35,7 +35,8 @@ export function playAiBuffer(
   src.playbackRate.value = rMin + Math.random() * (rMax - rMin);
   const gain = rt.ctx.createGain();
   const target = (opts?.gain ?? 0.85) * rt.sfxVol * getDuckFactor(rt);
-  gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), now);
+  if (target <= 0.012) return false;
+  gain.gain.setValueAtTime(Math.max(0.004, Math.min(1.15, target)), now);
   src.connect(gain);
   gain.connect(bus);
   const echoSend = (opts?.echoMix ?? 0.18) > 0 ? sendEcho(rt, gain, opts?.echoMix ?? 0.18, ch) : null;
@@ -156,7 +157,8 @@ export function playEntitySlotAudio(
   src.playbackRate.value = opts?.rate ?? 1.0;
   const gain = rt.ctx.createGain();
   const target = (opts?.gain ?? 1.0) * rt.sfxVol * getDuckFactor(rt);
-  gain.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, target)), now);
+  if (target <= 0.012) return false;
+  gain.gain.setValueAtTime(Math.max(0.004, Math.min(1.15, target)), now);
   src.connect(gain);
   gain.connect(bus);
   const echoSend = (opts?.echoMix ?? 0) > 0 ? sendEcho(rt, gain, opts?.echoMix ?? 0, ch) : null;
@@ -212,7 +214,8 @@ export function playWeaponBundleSlot(
   src.playbackRate.value = rMin + Math.random() * (rMax - rMin);
   const g = rt.ctx.createGain();
   const vol = (opts?.gain ?? 0.9) * (audio?.volume ?? 0.9) * rt.sfxVol * getDuckFactor(rt);
-  g.gain.setValueAtTime(Math.max(0.05, Math.min(1.15, vol)), now);
+  if (vol <= 0.012) return false;
+  g.gain.setValueAtTime(Math.max(0.004, Math.min(1.15, vol)), now);
   src.connect(g);
   g.connect(bus);
   const echoSend = (opts?.echoMix ?? 0.14) > 0 ? sendEcho(rt, g, opts?.echoMix ?? 0.14, 'world_sfx') : null;

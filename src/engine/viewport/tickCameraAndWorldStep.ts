@@ -165,7 +165,7 @@ export function runTickCameraAndWorld(
   );
 
   const emRes = stepEmergencyVehicles(
-    { rigMap: st.rigMap, dynMap: st.dynMap, damageMap: st.damageMap, fireStateMap: st.fireStateMap, realisticVfx: s.realisticVfx, manualWaterJetOrigin: st.manualWaterJetOrigin, manualWaterJetTarget: st.manualWaterJetTarget },
+    { rigMap: st.rigMap, dynMap: st.dynMap, damageMap: st.damageMap, fireStateMap: st.fireStateMap, camera: s.camera, realisticVfx: s.realisticVfx, manualWaterJetOrigin: st.manualWaterJetOrigin, manualWaterJetTarget: st.manualWaterJetTarget },
     cur, activeModeProfile, st.activeControlId, st.lastCrashSpot, st.manualWaterJetUntil, st.waterSprayTickAt, dt, clockElapsed,
   );
   st.waterSprayTickAt = emRes.waterSprayTickAt;

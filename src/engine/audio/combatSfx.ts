@@ -19,12 +19,12 @@ export function playExplosion(
   strength = 0.9,
   opts?: { priority?: boolean; distanceScale?: number; weaponId?: string },
 ): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'world_sfx')) return;
+  if (!isChannelAllowed(rt, 'world_sfx')) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   const now = rt.ctx.currentTime;
   const priority = Boolean(opts?.priority);
   const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
-  if (distScale <= 0.05) return;
+  if (distScale <= 0.02) return;
   if (!priority && (!shouldTriggerCooldown(rt.lastExplosionSfxAt, now, 0.16) || rt.activeExplosionVoices >= 3)) return;
   if (priority && !shouldTriggerCooldown(rt.lastExplosionSfxAt, now, 0.07)) return;
   rt.lastExplosionSfxAt = now;
@@ -77,7 +77,7 @@ export function playExplosion(
   }
 
   const playedFolderBoom = playSfxFromFolders(rt, ensureReady, ['aksi/ledakan'], {
-    gain: Math.min(1.0, 0.95 * distScale * voiceAtten + 0.1),
+    gain: Math.min(1.0, 0.95 * distScale * voiceAtten),
     rateMin: 0.91,
     rateMax: 1.06,
     echoMix: 0.26,
@@ -99,16 +99,16 @@ export function playWeaponFire(
   kind: WeaponAudioKind,
   opts?: { priority?: boolean; distanceScale?: number },
 ): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'world_sfx')) return;
+  if (!isChannelAllowed(rt, 'world_sfx')) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   const now = rt.ctx.currentTime;
   const priority = Boolean(opts?.priority);
   const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
-  if (distScale <= 0.05) return;
+  if (distScale <= 0.02) return;
   if (!priority && (!shouldTriggerCooldown(rt.lastWeaponSfxAt, now, 0.08) || rt.activeWeaponVoices >= 5)) return;
   if (priority && !shouldTriggerCooldown(rt.lastWeaponSfxAt, now, 0.045)) return;
   rt.lastWeaponSfxAt = now;
-  if (playWeaponBundleSlot(rt, ensureReady, kind, 'fire', { gain: Math.min(1.0, 0.92 * distScale + 0.08), echoMix: 0.12 })) {
+  if (playWeaponBundleSlot(rt, ensureReady, kind, 'fire', { gain: Math.min(1.0, 0.92 * distScale), echoMix: 0.12 })) {
     return;
   }
   if (kind === 'water_cannon') {
@@ -133,7 +133,7 @@ export function playWeaponFire(
 
   if (
     playSfxFromFolders(rt, ensureReady, getWeaponSfxFolderCandidates(kind), {
-      gain: Math.min(1.0, 0.88 * distScale * voiceAtten + 0.08),
+      gain: Math.min(1.0, 0.88 * distScale * voiceAtten),
       rateMin: 0.94,
       rateMax: 1.07,
       echoMix: spec.echoMix,

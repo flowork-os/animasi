@@ -25,6 +25,7 @@ export interface RunPanelProps {
   quiz?: QuizState;
   tourActors?: SceneObject[];
   onSpellingUpdate?: (patch: Partial<SpellingSettings>) => void;
+  onSpawnTourActor?: (assetId: string) => void;
   onStartSpelling?: () => void;
   onStopSpelling?: () => void;
   onSavePlaylist?: (name: string, rawInput: string) => void;

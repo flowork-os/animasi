@@ -21,7 +21,7 @@
   },
   "audio": {
     "engine": true,
-    "siren": false,
+    "siren": true,
     "vocalReaction": true,
     "worldSfx": true,
     "movementStep": true,

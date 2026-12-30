@@ -54,15 +54,18 @@ export function updateEngine(
   active: boolean,
   speedAbs: number,
   maxSpeed: number,
+  distanceScale = 1,
 ): void {
   if (!rt.started || !rt.ctx || !rt.engineGain || !rt.engineOsc || !rt.engineSubOsc || !rt.engineFilter) {
     return;
   }
   const now = rt.ctx.currentTime;
+  const distScale = Math.max(0, Math.min(1, distanceScale));
   const allowEngine =
     active &&
     !rt.muted &&
     rt.engineVol > 0.001 &&
+    distScale > 0.015 &&
     Math.abs(speedAbs) >= 0.25 &&
     isChannelAllowed(rt, 'engine');
   if (!allowEngine) {
@@ -124,7 +127,7 @@ export function updateEngine(
     if (rt.realEngineLoopSource && rt.realEngineLoopGain) {
       const rate = 0.74 + Math.min(1.0, p.ratio) * 0.58;
       const speedFade = Math.min(1, (Math.abs(speedAbs) - 0.25) / 1.4);
-      const targetGain = Math.min(0.85, (0.24 + Math.min(1.0, p.ratio) * 0.42) * speedFade) * rt.engineVol * duck;
+      const targetGain = Math.min(0.85, (0.24 + Math.min(1.0, p.ratio) * 0.42) * speedFade) * rt.engineVol * duck * distScale;
       rt.realEngineLoopSource.playbackRate.setTargetAtTime(rate, now, 0.09);
       rt.realEngineLoopGain.gain.setTargetAtTime(Math.max(0, targetGain), now, 0.08);
       rt.prevEngineSpeedAbs = speedAbs;
@@ -140,7 +143,7 @@ export function updateEngine(
   rt.engineFilter.frequency.setTargetAtTime(p.filterFreq, now, 0.06);
   rt.engineFilter.Q.value = profile.filterQ;
   rt.engineGain.gain.setTargetAtTime(
-    Math.max(0, p.gain * rt.engineVol * duck * (isEmergencySirenVehicle ? 0.35 : 1)),
+    Math.max(0, p.gain * rt.engineVol * duck * distScale * (isEmergencySirenVehicle ? 0.35 : 1)),
     now,
     0.07,
   );
@@ -148,7 +151,7 @@ export function updateEngine(
   if (rt.engineWhineOsc && rt.engineWhineGain) {
     if (p.whineGain > 0.001) {
       rt.engineWhineOsc.frequency.setTargetAtTime(p.whineFreq, now, 0.07);
-      rt.engineWhineGain.gain.setTargetAtTime(p.whineGain * rt.engineVol * duck, now, 0.08);
+      rt.engineWhineGain.gain.setTargetAtTime(p.whineGain * rt.engineVol * duck * distScale, now, 0.08);
     } else {
       rt.engineWhineGain.gain.setTargetAtTime(0, now, 0.08);
     }
@@ -158,7 +161,7 @@ export function updateEngine(
     if (p.noiseGain > 0.001) {
       rt.engineNoiseFilter.frequency.setTargetAtTime(p.noiseFreq, now, 0.08);
       rt.engineNoiseFilter.Q.value = profile.noiseQ ?? 0.9;
-      rt.engineNoiseGain.gain.setTargetAtTime(p.noiseGain * rt.engineVol * duck, now, 0.08);
+      rt.engineNoiseGain.gain.setTargetAtTime(p.noiseGain * rt.engineVol * duck * distScale, now, 0.08);
     } else {
       rt.engineNoiseGain.gain.setTargetAtTime(0, now, 0.08);
     }
@@ -194,7 +197,7 @@ export function playTrailerRattle(
   assetId: string,
   speedAbs: number,
 ): void {
-  if (rt.eduCleanAudioMode || speedAbs < 0.8 || rt.muted || !isChannelAllowed(rt, 'world_sfx')) return;
+  if (speedAbs < 0.8 || rt.muted || !isChannelAllowed(rt, 'world_sfx')) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain || !rt.noiseBuffer) return;
   const now = rt.ctx.currentTime;
   const interval = Math.max(0.22, 0.62 - Math.min(1, speedAbs / 18) * 0.36);

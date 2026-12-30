@@ -1,4 +1,5 @@
 import defaultsJson from '../../modes/defaults.json';
+import { MODE_FOLDER_MANIFESTS } from '../../modes/registry.generated.ts';
 import type {
   ModeAdsPolicy,
   ModeAntiDuplicatePolicy,
@@ -41,12 +42,27 @@ function makeProfile(id: ModeId, category: ModeCategory, patch: {
 }
 
 export function getModeProfile(modeId: ModeId): ModeProfile {
+  const manifest = MODE_FOLDER_MANIFESTS[modeId];
+  if (manifest) {
+    const category: ModeCategory = manifest.category === 'challenge' ? 'action' : manifest.category;
+    return makeProfile(manifest.id, category, {
+      world: manifest.world,
+      player: manifest.player,
+      audio: manifest.audio,
+      camera: manifest.camera,
+      hud: manifest.hud,
+      ads: manifest.ads,
+      recording: manifest.recording,
+      antiDuplicate: manifest.antiDuplicate,
+    });
+  }
   if (modeId === 'editor' || modeId === 'paused') {
     return makeProfile(modeId, 'core', {
+      world: { backgroundMovers: 'keep', staticDecor: 'keep' },
       audio: { engine: false, siren: false, vocalReaction: false, worldSfx: false, movementStep: false, eduQuiz: false, ambientWind: false, music: true, ui: true, allowTtsFallback: false },
     });
   }
-  if (modeId.startsWith('battle_') || modeId.startsWith('challenge_')) {
+  if (modeId.startsWith('battle') || modeId.startsWith('challenge_')) {
     return makeProfile(modeId, 'action', {
       world: { autoTraffic: modeId === 'challenge_police_chase', backgroundMovers: 'active', destructibles: true, weatherParticles: true, treeTopple: true, carDent: true, fireAndDamage: true, playgroundTriggers: true },
       player: { manualControl: modeId === 'battle_manual' || modeId.startsWith('challenge_'), weaponsEnabled: true, allowVehicleSwitch: true },
@@ -59,7 +75,7 @@ export function getModeProfile(modeId: ModeId): ModeProfile {
     return makeProfile(modeId, 'edu', {
       world: { autoTraffic: false, backgroundMovers: modeId === 'edu_guess_sound' ? 'freeze_hide' : 'keep', carWashTriggers: modeId === 'edu_colors', rescueDispatch: modeId === 'edu_rescue', playgroundTriggers: true },
       player: { manualControl: false, weaponsEnabled: false },
-      audio: { engine: modeId === 'edu_colors' || modeId === 'edu_spell' || modeId === 'edu_az', siren: modeId === 'edu_rescue', vocalReaction: false, worldSfx: true, movementStep: false, eduQuiz: true, ambientWind: false, music: true, ui: true, allowTtsFallback: true },
+      audio: { engine: modeId !== 'edu_guess_sound', siren: modeId !== 'edu_guess_sound', vocalReaction: false, worldSfx: false, movementStep: modeId !== 'edu_guess_sound', eduQuiz: true, ambientWind: false, music: true, ui: true, allowTtsFallback: true },
       camera: { director: 'edu', allowUserOrbit: false },
       hud: { showEduBanner: true },
     });
@@ -121,7 +137,8 @@ export function isModeAudioChannelAllowed(
 }
 
 export function shouldHideBackgroundMovers(profile: ModeProfile | null | undefined): boolean {
-  return profile?.world.backgroundMovers === 'freeze_hide';
+  const mode = profile?.world.backgroundMovers;
+  return mode === 'freeze_hide' || mode === 'hide';
 }
 
 export function isBackgroundMoverInteraction(interaction: string): boolean {

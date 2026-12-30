@@ -70,16 +70,9 @@ export function createWorldPropCollision(deps: WorldPropCollisionDeps) {
         NEON_PLANK_COLLIDER.halfD,
       );
       if (!hit.colliding) continue;
-      if (isRoblox || impactSpd > 2.0) {
-        deps.triggerWorldBillboardSmash(key, hit.nx, hit.nz, isRoblox ? 20 : impactSpd);
-        if (!isRoblox) {
-          onPush(-hit.nx * (hit.overlap + 0.1), -hit.nz * (hit.overlap + 0.1));
-          onHitHeavy(true);
-        }
-      } else {
-        onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
-        onHitHeavy(false);
-      }
+      // Plang branding (floworkos.com & FLOW-ANIMATION) bersifat permanen & kebal jatuh.
+      onPush(-hit.nx * (hit.overlap + 0.08), -hit.nz * (hit.overlap + 0.08));
+      onHitHeavy(false);
     }
 
     deps.adBillboardEntries.forEach((entry) => {
@@ -172,22 +165,7 @@ export function createWorldPropCollision(deps: WorldPropCollisionDeps) {
         }
       }
     }
-    for (const key of ['domain', 'cta'] as const) {
-      if (deps.worldBillboardSmash.has(key)) continue;
-      const plank = key === 'domain' ? deps.neonPlanks.domainPlank : deps.neonPlanks.ctaPlank;
-      if (!plank.visible) continue;
-      const hit = testObbCirclePush(
-        origin,
-        radius,
-        plank.position,
-        plank.rotation.y,
-        NEON_PLANK_COLLIDER.halfW,
-        NEON_PLANK_COLLIDER.halfD,
-      );
-      if (hit.colliding) {
-        deps.triggerWorldBillboardSmash(key, -hit.nx, -hit.nz, impactSpd);
-      }
-    }
+    // Plang branding (floworkos.com & FLOW-ANIMATION) tidak terdampak ledakan area.
     deps.adBillboardEntries.forEach((entry) => {
       if (entry.smash || !entry.rig.group.visible) return;
       if (entry.placement.placementKind === 'road_decal') return;

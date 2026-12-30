@@ -22,11 +22,11 @@ export function playVocalReaction(
 ): void {
   const targetCh: AudioChannel = kind === 'animal' ? 'edu_quiz' : 'vocal_reaction';
   if (!isChannelAllowed(rt, targetCh)) return;
-  if (kind !== 'animal' && (rt.vocalReactionsSuppressed || rt.eduCleanAudioMode)) return;
+  if (kind !== 'animal' && rt.vocalReactionsSuppressed) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   const now = rt.ctx.currentTime;
   const distScale = Math.max(0, Math.min(1, opts?.distanceScale ?? 1));
-  if (distScale <= 0.08) return;
+  if (distScale <= 0.02) return;
   const basePreset = VOCAL_FORMANT_PRESETS[kind === 'blast' ? 'rage' : kind];
   const lastAt = rt.lastVocalAtByKind[kind] ?? -99;
   const minGap = opts?.priority ? basePreset.cooldownSec * 1.1 : basePreset.cooldownSec * 1.8;

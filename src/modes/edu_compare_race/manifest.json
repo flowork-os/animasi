@@ -15,7 +15,8 @@
     "movementStep": true,
     "eduQuiz": true,
     "music": true,
-    "ui": true
+    "ui": true,
+    "siren": true
   },
   "camera": {
     "director": "stage_auto",

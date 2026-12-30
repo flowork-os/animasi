@@ -13,8 +13,8 @@ export function playSirenPulse(
   intensity = 1,
   channel: AudioChannel = 'siren',
 ): void {
-  if (channel === 'siren' && rt.eduCleanAudioMode) return;
   if (!isChannelAllowed(rt, channel)) return;
+  if (intensity <= 0.015) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   if (
     channel === 'siren' &&
@@ -103,15 +103,19 @@ export function tickMovingSiren(
   kind: 'police_car' | 'fire_truck' | 'ambulance',
   clockSec: number,
   urgent = false,
+  distanceScale = 1,
 ): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'siren')) return;
+  if (!isChannelAllowed(rt, 'siren')) return;
+  const distScale = Math.max(0, Math.min(1, distanceScale));
+  if (distScale <= 0.02) return;
   const minInterval = urgent ? 2.5 : 3.4;
   const lastAt = rt.lastMovingSirenAt.get(kind) ?? -99;
   if (clockSec - lastAt < minInterval) return;
   rt.lastMovingSirenAt.set(kind, clockSec);
+  const gainBase = (urgent ? 0.85 : 0.62) * distScale;
   if (hasEntityBundle(kind)) {
     playEntitySlotAudio(rt, ensureReady, kind, 'siren', {
-      gain: urgent ? 0.85 : 0.62,
+      gain: gainBase,
       rate: 1.0,
       echoMix: 0.06,
       channel: 'siren',
@@ -120,7 +124,7 @@ export function tickMovingSiren(
   }
   if (
     playSfxFromFolders(rt, ensureReady, [`kendaraan_sfx/${kind}`], {
-      gain: urgent ? 0.85 : 0.62,
+      gain: gainBase,
       rateMin: 1.0,
       rateMax: 1.0,
       echoMix: 0.06,
@@ -129,7 +133,7 @@ export function tickMovingSiren(
   ) {
     return;
   }
-  playSirenPulse(rt, ensureReady, kind, urgent ? 1.0 : 0.72);
+  playSirenPulse(rt, ensureReady, kind, (urgent ? 1.0 : 0.72) * distScale);
 }
 
 export function setHorn(

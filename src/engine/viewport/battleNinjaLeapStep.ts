@@ -18,6 +18,7 @@ import {
 } from '../../sim/battle.ts';
 import type { HeroEvolutionState } from '../../sim/battleV4.ts';
 import { getWeaponForObject } from '../../sim/weapons.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject } from '../../sim/types.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { WeaponVisualSystem } from '../weaponFx.ts';
@@ -150,10 +151,10 @@ export function stepBattleNinjaLeapImpact(
       isFinisher ? 1.55 : 1.15, isFinisher ? 30 : 20, '#ff4d00',
     );
     deps.realisticVfx.emitMist(center, '#fb923c', isFinisher ? 7 : 4, isFinisher ? 1.25 : 0.95);
-    cur.audioEngine.playWeaponFire('katana_slash', {
-      priority: isHero,
-      distanceScale: isHero ? 1 : Math.max(0.25, 1 - deps.camera.position.distanceTo(center) / 68),
-    });
+    const slashGain = computeSpatialGain(deps.camera.position, center, 'weapon');
+    if (slashGain > 0.02) {
+      cur.audioEngine.playWeaponFire('katana_slash', { priority: isHero, distanceScale: slashGain });
+    }
     if (isHero) state.cameraShake = Math.max(state.cameraShake, isFinisher ? 0.36 : 0.24);
     const reach = NINJA_MELEE_REACH + (isFinisher ? 3.5 : 2.0);
     const evoDmgMult = isHero && battleCfg.comboEvolution !== false ? heroEvo.damageMult : 1;
@@ -182,9 +183,11 @@ export function stepBattleNinjaLeapImpact(
             deps.recordBattleKo(candEntry.meta, cid, id, entry.meta.name, candEntry.rig.root.position, false);
           } else if (isHero && cid !== heroId) {
             deps.emitHitMarker('hit');
-            if (Math.random() < 0.4) cur.audioEngine.playVocalReaction('yelp', { distanceScale: 0.72 });
+            const vGain = computeSpatialGain(deps.camera.position, candEntry.rig.root.position, 'vocal');
+            if (Math.random() < 0.4 && vGain > 0.02) cur.audioEngine.playVocalReaction('yelp', { distanceScale: 0.72 * vGain });
           } else if (cid === heroId) {
-            cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.8 });
+            const vGain = computeSpatialGain(deps.camera.position, candEntry.rig.root.position, 'vocal');
+            if (vGain > 0.02) cur.audioEngine.playVocalReaction(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: 0.8 * vGain });
           }
         }
       } else {

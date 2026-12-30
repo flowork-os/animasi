@@ -16,6 +16,8 @@ export {
   NEON_BRAND_DOMAIN,
   NEON_DEFAULT_DOMAIN_COLOR,
   NEON_CTA_HEADLINE,
+  PROTECTED_BRANDING_PLANK_KEYS,
+  isProtectedBrandingPlank,
   NEON_COLOR_PRESETS,
   normalizeNeonChannelName,
   normalizeNeonDomainText,

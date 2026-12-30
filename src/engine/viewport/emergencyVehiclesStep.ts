@@ -10,6 +10,7 @@ import {
   stepFireExtinguish,
   type EmergencyCandidate,
 } from '../../sim/realism.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { VehicleFireState } from '../../sim/traffic.ts';
 import { updateRigColor } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
@@ -21,6 +22,7 @@ export interface EmergencyVehiclesDeps {
   dynMap: Map<string, VehicleDynState>;
   damageMap: Map<string, number>;
   fireStateMap: Map<string, VehicleFireState>;
+  camera: THREE.PerspectiveCamera;
   realisticVfx: RealisticVfxSystem;
   manualWaterJetOrigin: THREE.Vector3;
   manualWaterJetTarget: THREE.Vector3;
@@ -78,7 +80,10 @@ export function stepEmergencyVehicles(
         !cur.guessSoundPlan &&
         (anyCrisis || isEmergencyMoving)
       ) {
-        cur.audioEngine.tickMovingSiren(erole, clockElapsed, anyCrisis);
+        const sirenGain = computeSpatialGain(deps.camera.position, entry.rig.root.position, 'siren');
+        if (sirenGain > 0.02) {
+          cur.audioEngine.tickMovingSiren(erole, clockElapsed, anyCrisis, sirenGain);
+        }
       }
     }
 

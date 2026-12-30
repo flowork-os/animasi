@@ -9,21 +9,24 @@ export function playCrash(
   ensureReady: () => boolean,
   triggerVocal: (kind: VocalReactionKind | 'blast', opts?: { priority?: boolean; distanceScale?: number }) => void,
   strength = 0.7,
+  distanceScale = 1,
 ): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'world_sfx')) return;
+  if (!isChannelAllowed(rt, 'world_sfx')) return;
+  const distScale = Math.max(0, Math.min(1, distanceScale));
+  if (distScale <= 0.02) return;
   if (!ensureReady() || !rt.ctx || !rt.masterGain) return;
   const now = rt.ctx.currentTime;
   if (!shouldTriggerCooldown(rt.lastCrashAt, now, 0.14)) return;
   rt.lastCrashAt = now;
   const s = Math.max(0.25, Math.min(1, strength));
-  const vol = s * rt.sfxVol * getDuckFactor(rt);
+  const vol = s * distScale * rt.sfxVol * getDuckFactor(rt);
   triggerSubKick(rt, 125, 24, 0.34, 0.72 * vol, 44);
   const isHeavyVehicle = rt.currentClass === 'truck' || rt.currentClass === 'tractor';
   const crashFolders = isHeavyVehicle
     ? ['kendaraan/tabrakan_truk', 'kendaraan/tabrakan_mobil']
     : ['kendaraan/tabrakan_mobil'];
   const playedFolderCrash = playSfxFromFolders(rt, ensureReady, crashFolders, {
-    gain: Math.min(1.0, 0.88 * s + 0.12),
+    gain: Math.min(1.0, (0.88 * s + 0.12) * distScale),
     rateMin: 0.92,
     rateMax: 1.06,
     echoMix: 0.18,
@@ -32,14 +35,14 @@ export function playCrash(
     triggerNoiseBurst(rt, 'bandpass', 980 + s * 650, 210, 0.9, 0.28, 0.56 * vol, 0.22, 36);
     triggerNoiseBurst(rt, 'highpass', 2600, 900, 0.8, 0.1, 0.3 * vol, 0.12, 0);
   }
-  if (s >= 0.55 && shouldTriggerCooldown(rt.lastAutoCrashReactAt, now, 2.1)) {
+  if (s >= 0.55 && distScale >= 0.35 && shouldTriggerCooldown(rt.lastAutoCrashReactAt, now, 2.1)) {
     rt.lastAutoCrashReactAt = now;
-    triggerVocal(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: Math.min(1, s + 0.12) });
+    triggerVocal(Math.random() < 0.55 ? 'yelp' : 'groan', { distanceScale: Math.min(1, (s + 0.12) * distScale) });
   }
 }
 
 export function playFireCrackle(rt: AudioRuntime): void {
-  if (rt.eduCleanAudioMode || !isChannelAllowed(rt, 'world_sfx')) return;
+  if (!isChannelAllowed(rt, 'world_sfx')) return;
   if (!rt.started || !rt.ctx || !rt.masterGain || rt.muted) return;
   const now = rt.ctx.currentTime;
   const osc = rt.ctx.createOscillator();

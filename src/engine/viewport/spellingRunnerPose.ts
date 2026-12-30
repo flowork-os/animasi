@@ -179,5 +179,6 @@ export function stepSpellingRunnerPose(
     speedAbs: liveSpellSpeed,
     maxSpeed: Math.max(5, runner.meta.maxSpeed || 18),
     isCharacter: isLiving,
+    worldPos: { x: sp.x, y: elev.y, z: sp.z },
   };
 }

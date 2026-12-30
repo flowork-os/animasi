@@ -26,6 +26,7 @@ import {
 import type { VehicleDynState } from '../../sim/physics.ts';
 import { isHeavyStructure, isSolidObstacle, isTreeAsset } from '../../sim/pluggable.ts';
 import { triggerSlowMo, type SlowMoState } from '../../sim/realism.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import { shouldTriggerEduTts, type VehicleFireState } from '../../sim/traffic.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { WeaponSpec } from '../../sim/weapons.ts';
@@ -102,7 +103,7 @@ export function applyProjectileBlastDamage(
         bag.respawnAt = dmgRes.respawnAt;
         if (dmgRes.justKo) {
           deps.realisticVfx.emitExplosionPlume(o.rig.root.position);
-          const koDist = deps.camera.position.distanceTo(o.rig.root.position);
+          const koGain = computeSpatialGain(deps.camera.position, o.rig.root.position, 'explosion');
           if (isHeroBlast) {
             state.battleLastKoAt = clockElapsed;
             cur.onHeroHitMarker?.('kill');
@@ -110,9 +111,9 @@ export function applyProjectileBlastDamage(
               state.slowMoState = triggerSlowMo(o.rig.root.position, o.meta.isBoss ? 0.72 : 0.5);
               state.cameraShake = Math.max(state.cameraShake, o.meta.isBoss ? 0.52 : 0.32);
             }
-            cur.audioEngine.playExplosion(0.6, { priority: true, distanceScale: 1 });
-          } else if (koDist < 72) {
-            cur.audioEngine.playExplosion(0.5, { priority: false, distanceScale: Math.max(0.1, 1 - koDist / 76) });
+          }
+          if (koGain > 0.02) {
+            cur.audioEngine.playExplosion(isHeroBlast ? 0.6 : 0.5, { priority: isHeroBlast, distanceScale: koGain });
           }
           if (o.meta.isMainVehicle) { deps.battleStats.deaths += 1; deps.battleStats.lastEvent = 'KAMU KO!'; }
           else if (isMonsterAsset(o.meta)) { deps.battleStats.monsterKos += 1; deps.battleStats.lastEvent = `KO ${o.meta.name}!`; }
@@ -134,7 +135,8 @@ export function applyProjectileBlastDamage(
       deps.realisticVfx.emitSparks(barrelOrigin, 24, 1.75);
       deps.weaponFx.spawnWave(barrelOrigin, BATTLE_BARREL_BLAST_RADIUS * 1.15, 0.65, '#f97316');
       state.cameraShake = Math.max(state.cameraShake, 0.55);
-      cur.audioEngine.playExplosion(0.85, { priority: isHeroBlast, distanceScale: 1 });
+      const barrelGain = computeSpatialGain(deps.camera.position, barrelOrigin, 'explosion');
+      if (barrelGain > 0.02) cur.audioEngine.playExplosion(0.85, { priority: isHeroBlast, distanceScale: barrelGain });
       const nearTargets: Array<{ id: string; x: number; y: number; z: number }> = [];
       deps.rigMap.forEach((no, nid) => {
         if (nid === oid || !no.rig.root.visible) return;
@@ -190,7 +192,8 @@ export function applyProjectileBlastDamage(
         o.shadowDisc.visible = false;
         deps.realisticVfx.emitExplosionPlume(o.rig.root.position);
         deps.weaponFx.spawnWave(o.rig.root.position, 7.5, 0.45, '#f59e0b');
-        cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: 0.65 });
+        const coverGain = computeSpatialGain(deps.camera.position, o.rig.root.position, 'explosion');
+        if (coverGain > 0.02) cur.audioEngine.playExplosion(0.55, { priority: false, distanceScale: coverGain });
         if (isHeroBlast && battleCfg?.comboEvolution !== false) {
           state.heroEvo = registerHeroKillEvolution(state.heroEvo, 'cover').next;
         }

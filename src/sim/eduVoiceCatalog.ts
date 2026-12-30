@@ -1,3 +1,6 @@
+import { getShapeDef, normalizeAlphabetLetter } from './pluggable.ts';
+import { getAnimalEduInfo, normalizeNumberValue } from './edu/catalog.ts';
+
 export type EduVoiceMode = 'en' | 'id' | 'bilingual' | 'clip' | 'hybrid' | 'tts-only';
 
 export interface EduSequenceStep {
@@ -56,6 +59,58 @@ export function buildQuizPromptSequence(
     steps.push({ folder: targetFolder, folders: [targetFolder], fallbackText: targetKey });
   }
   return steps;
+}
+
+export interface QuizPraiseInfo {
+  text: string;
+  popupTag: 'LETTER' | 'NUMBER' | 'SHAPE' | 'ANIMAL';
+  popupBig: string;
+  popupLabel: string;
+  targetFolder: string;
+}
+
+export function buildQuizPraiseInfo(
+  lang: 'id' | 'en',
+  kind: 'letter' | 'number' | 'shape' | 'animal',
+  rawTargetKey: string,
+): QuizPraiseInfo {
+  if (kind === 'letter') {
+    const ch = normalizeAlphabetLetter(rawTargetKey);
+    const text = lang === 'id' ? `Hebat! Ini adalah huruf ${ch}!` : `Great job! This is the letter ${ch}!`;
+    return { text, popupTag: 'LETTER', popupBig: ch, popupLabel: text.toUpperCase(), targetFolder: `edu/huruf_${lang}/${ch}` };
+  }
+  if (kind === 'number') {
+    const n = normalizeNumberValue(rawTargetKey);
+    const text = lang === 'id' ? `Hebat! Ini adalah angka ${n}!` : `Great job! This is number ${n}!`;
+    return { text, popupTag: 'NUMBER', popupBig: `${n}`, popupLabel: text.toUpperCase(), targetFolder: `edu/angka_${lang}/${n}` };
+  }
+  if (kind === 'shape') {
+    const def = getShapeDef(rawTargetKey);
+    const labelId = def.id === 'sphere' ? 'bulat' : def.labelId.toLowerCase();
+    const labelEn = def.labelEn.toLowerCase();
+    const text = lang === 'id' ? `Hebat! Ini adalah bentuk ${labelId}!` : `Great job! This is a ${labelEn}!`;
+    const big = lang === 'id' ? (def.id === 'sphere' ? 'BULAT' : def.labelId.toUpperCase()) : def.labelEn.toUpperCase();
+    return { text, popupTag: 'SHAPE', popupBig: big, popupLabel: text.toUpperCase(), targetFolder: `edu/bentuk_${lang}/${def.id}` };
+  }
+  const key = rawTargetKey.trim().toLowerCase();
+  const info = getAnimalEduInfo(key);
+  const nameId = (info?.labelId ?? key).toLowerCase();
+  const nameEn = (info?.labelEn ?? key).toLowerCase();
+  const text = lang === 'id' ? `Hebat! Ini adalah ${nameId}!` : `Great job! This is a ${nameEn}!`;
+  const big = (lang === 'id' ? (info?.labelId ?? key) : (info?.labelEn ?? key)).toUpperCase();
+  return { text, popupTag: 'ANIMAL', popupBig: big, popupLabel: text.toUpperCase(), targetFolder: `edu/hewan/${info?.assetId ?? key}` };
+}
+
+export function buildQuizPraiseSequence(
+  lang: 'id' | 'en',
+  kind: 'letter' | 'number' | 'shape' | 'animal',
+  rawTargetKey: string,
+): EduSequenceStep[] {
+  const praise = buildQuizPraiseInfo(lang, kind, rawTargetKey);
+  return [
+    { folder: `edu/pujian_${lang}`, folders: [`edu/pujian_${lang}`, 'edu/pujian_en'], pauseMs: 110 },
+    { folder: praise.targetFolder, folders: [praise.targetFolder], fallbackText: praise.popupBig },
+  ];
 }
 
 export function buildRescueActFolders(lang: 'id' | 'en', act: 1 | 2 | 3): string[] {

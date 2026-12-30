@@ -9,6 +9,7 @@ import {
   isBattleCombatant,
   type BattleAgentState,
 } from '../../sim/battle.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import type { SceneObject } from '../../sim/types.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { WeaponVisualSystem } from '../weaponFx.ts';
@@ -56,10 +57,11 @@ export function detonateBattleExplosiveBarrel(
   deps.weaponFx.spawnWave(originPt, BATTLE_BARREL_BLAST_RADIUS * 1.15, 0.65, '#f97316');
   const camD = deps.camera.position.distanceTo(originPt);
   state.cameraShake = Math.max(state.cameraShake, Math.max(0.18, 0.72 * Math.max(0.2, 1 - camD / 85)));
-  if (camD < 95) {
+  const barrelGain = computeSpatialGain(deps.camera.position, originPt, 'explosion');
+  if (barrelGain > 0.02) {
     cur.audioEngine.playExplosion(0.85, {
       priority: shooterId === heroId,
-      distanceScale: Math.max(0.18, 1 - camD / 100),
+      distanceScale: barrelGain,
     });
   }
 

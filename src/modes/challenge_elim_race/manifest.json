@@ -21,7 +21,8 @@
     "worldSfx": true,
     "movementStep": true,
     "music": true,
-    "ui": true
+    "ui": true,
+    "siren": true
   },
   "camera": {
     "director": "auto_run",

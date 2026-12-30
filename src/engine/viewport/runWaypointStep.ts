@@ -5,6 +5,7 @@ import { computeAircraftMotion, computeBoatMotion } from '../../sim/craftMotion.
 import { sampleTerrainNormal, sampleWaypointPath, type VehicleDynState } from '../../sim/physics.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import { resolveVehicleProfile, stepVehicleChassis, type VehicleChassisState } from '../../sim/vehicleDynamics.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import { getWeaponForObject } from '../../sim/weapons.ts';
 import type { EngineAudioCandidate } from '../audio.ts';
 import type { ModelRig } from '../models.ts';
@@ -30,6 +31,7 @@ export interface RunWaypointDeps {
   waterMesh: { visible: boolean };
   weaponFx: WeaponVisualSystem;
   realisticVfx: RealisticVfxSystem;
+  camera?: THREE.PerspectiveCamera;
   hashPhaseSeed: (id: string) => number;
   sampleWorldGround: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
   getChassisState: (id: string) => VehicleChassisState;
@@ -171,7 +173,8 @@ export function stepRunWaypoints(
             deps.weaponFx.spawnCrossSlash(chosen.pos, sample.rotationY, 4.4, '#ff4d00', 0.38, false);
             const isEntryEduActor = Boolean(entry.meta.isMainVehicle || (cur.spelling?.tourActorId && entry.meta.id === cur.spelling.tourActorId));
             deps.triggerSmashLaunch(chosen.oid, fX, fZ, Math.max(18, activeSpd * 1.4), false, isEntryEduActor);
-            cur.audioEngine.playWeaponFire(bazSpec.weaponId);
+            const wGain = deps.camera ? computeSpatialGain(deps.camera.position, chosen.pos, 'weapon') : 1;
+            if (wGain > 0.02) cur.audioEngine.playWeaponFire(bazSpec.weaponId, { distanceScale: wGain });
           } else {
             deps.robloxRecoilUntilMap.set(id, clockElapsed + 0.3);
             const rX = Math.cos(sample.rotationY);
@@ -180,7 +183,8 @@ export function stepRunWaypoints(
             const backPos = new THREE.Vector3(sample.x + rX * 0.78 - fX * 1.45, gy + 2.08, sample.z + rZ * 0.78 - fZ * 1.45);
             const dir = chosen.pos.clone().sub(muzzlePos).normalize();
             deps.weaponFx.spawnProjectile(muzzlePos, dir.multiplyScalar(Math.max(40, bazSpec.speed)), bazSpec, id, null);
-            cur.audioEngine.playWeaponFire(bazSpec.weaponId);
+            const wGain = deps.camera ? computeSpatialGain(deps.camera.position, muzzlePos, 'weapon') : 1;
+            if (wGain > 0.02) cur.audioEngine.playWeaponFire(bazSpec.weaponId, { distanceScale: wGain });
             deps.realisticVfx.emitFlame(muzzlePos, 1.15, 0.7);
             deps.realisticVfx.emitSmoke(muzzlePos, '#e2e8f0', 4, 1.1, 0.5);
             deps.realisticVfx.emitFlame(backPos, 1.0, 0.55);
@@ -215,6 +219,7 @@ export function stepRunWaypoints(
         speedAbs: activeSpd,
         maxSpeed: Math.max(5, entry.meta.maxSpeed || 20),
         isCharacter: entry.meta.interaction === 'character' || entry.meta.interaction === 'animal',
+        worldPos: { x: sample.x, y: gy, z: sample.z },
       });
       if (entry.meta.interaction === 'character' && cur.mode === 'play' && !cur.runSettings.paused) {
         cur.audioEngine.tickMovementStep(entry.meta.assetId, activeSpd, Math.max(5, entry.meta.maxSpeed || 12), clockElapsed);

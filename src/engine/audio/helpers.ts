@@ -45,6 +45,8 @@ export interface EngineAudioCandidate {
   speedAbs: number;
   maxSpeed: number;
   isCharacter?: boolean;
+  distanceScale?: number;
+  worldPos?: { x: number; y: number; z: number };
 }
 
 export interface ActiveEngineDecision {
@@ -53,6 +55,8 @@ export interface ActiveEngineDecision {
   soundClass: EngineSoundClass;
   speedAbs: number;
   maxSpeed: number;
+  distanceScale?: number;
+  worldPos?: { x: number; y: number; z: number };
 }
 
 /**
@@ -160,6 +164,8 @@ export function resolveActiveEngineAudio(input: {
       soundClass: input.spellingRunner.soundClass,
       speedAbs: moving ? Math.abs(input.spellingRunner.speedAbs) : 0,
       maxSpeed: Math.max(5, input.spellingRunner.maxSpeed),
+      distanceScale: input.spellingRunner.distanceScale,
+      worldPos: input.spellingRunner.worldPos,
     };
   }
   if (input.rescueActive && (input.rescueActIndex ?? 0) > 0) {
@@ -188,6 +194,8 @@ export function resolveActiveEngineAudio(input: {
         soundClass: best.soundClass,
         speedAbs: Math.abs(best.speedAbs),
         maxSpeed: Math.max(5, best.maxSpeed),
+        distanceScale: best.distanceScale,
+        worldPos: best.worldPos,
       };
     }
   }
@@ -202,6 +210,8 @@ export function resolveActiveEngineAudio(input: {
       soundClass: input.manualVehicle.soundClass,
       speedAbs: Math.abs(input.manualVehicle.speedAbs),
       maxSpeed: Math.max(5, input.manualVehicle.maxSpeed),
+      distanceScale: input.manualVehicle.distanceScale,
+      worldPos: input.manualVehicle.worldPos,
     };
   }
   return { active: false, soundClass: 'sedan', speedAbs: 0, maxSpeed: 20 };

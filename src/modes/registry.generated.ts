@@ -52,7 +52,7 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     },
     "audio": {
       "engine": true,
-      "siren": false,
+      "siren": true,
       "vocalReaction": true,
       "worldSfx": true,
       "movementStep": true,
@@ -96,7 +96,7 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     },
     "audio": {
       "engine": true,
-      "siren": false,
+      "siren": true,
       "vocalReaction": true,
       "worldSfx": true,
       "movementStep": true,
@@ -177,7 +177,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "worldSfx": true,
       "movementStep": true,
       "music": true,
-      "ui": true
+      "ui": true,
+      "siren": true
     },
     "camera": {
       "director": "auto_run",
@@ -256,7 +257,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "movementStep": true,
       "ambientWind": true,
       "music": true,
-      "ui": true
+      "ui": true,
+      "siren": true
     },
     "hud": {
       "showDriveHud": true
@@ -349,7 +351,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "eduQuiz": true,
       "music": true,
       "ui": true,
-      "allowTtsFallback": true
+      "allowTtsFallback": true,
+      "siren": true
     },
     "camera": {
       "director": "spelling_auto",
@@ -414,7 +417,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "eduQuiz": true,
       "music": true,
       "ui": true,
-      "allowTtsFallback": true
+      "allowTtsFallback": true,
+      "siren": true
     },
     "camera": {
       "director": "auto_run",
@@ -446,7 +450,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "movementStep": true,
       "eduQuiz": true,
       "music": true,
-      "ui": true
+      "ui": true,
+      "siren": true
     },
     "camera": {
       "director": "stage_auto",
@@ -568,7 +573,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "movementStep": true,
       "eduQuiz": true,
       "music": true,
-      "ui": true
+      "ui": true,
+      "siren": true
     },
     "camera": {
       "director": "stage_auto",
@@ -601,7 +607,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "eduQuiz": true,
       "music": true,
       "ui": true,
-      "allowTtsFallback": true
+      "allowTtsFallback": true,
+      "siren": true
     },
     "camera": {
       "director": "edu_seek",
@@ -664,7 +671,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "eduQuiz": true,
       "music": true,
       "ui": true,
-      "allowTtsFallback": true
+      "allowTtsFallback": true,
+      "siren": true
     },
     "camera": {
       "director": "spelling_auto",
@@ -697,7 +705,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "eduQuiz": true,
       "music": true,
       "ui": true,
-      "allowTtsFallback": true
+      "allowTtsFallback": true,
+      "siren": true
     },
     "camera": {
       "director": "spelling_auto",
@@ -729,7 +738,8 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "movementStep": true,
       "eduQuiz": true,
       "music": true,
-      "ui": true
+      "ui": true,
+      "siren": true
     },
     "camera": {
       "director": "stage_auto",

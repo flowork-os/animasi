@@ -16,7 +16,8 @@
     "eduQuiz": true,
     "music": true,
     "ui": true,
-    "allowTtsFallback": true
+    "allowTtsFallback": true,
+    "siren": true
   },
   "camera": {
     "director": "edu_seek",

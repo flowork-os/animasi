@@ -1,4 +1,5 @@
 import { computeCoverCrop } from '../../sim/pluggable.ts';
+import { computeSpatialGain } from '../../sim/spatialAudio.ts';
 import { resolveActiveEngineAudio } from '../audio.ts';
 import { stepBirthdayMascotAndFireworks } from './birthdayAndMascotStep.ts';
 import { stepCartoonEyesAndSquash } from './cartoonEyesAndSquashStep.ts';
@@ -76,7 +77,14 @@ export function runTickPostAndPresent(
     manualVehicle: manualEngineCandidate,
   });
   cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);
-  cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed);
+  const engWorldPos = engDecision.worldPos ?? (activeEntry ? activeEntry.rig.root.position : null);
+  const engDistScale =
+    engDecision.distanceScale !== undefined
+      ? engDecision.distanceScale
+      : engWorldPos
+        ? computeSpatialGain(s.camera.position, engWorldPos, 'engine')
+        : 1;
+  cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed, engDistScale);
 
   stepBirthdayMascotAndFireworks(
     {
