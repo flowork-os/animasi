@@ -7,7 +7,7 @@
 
 ## Ringkasan Hasil Razia Monolitik (Terverifikasi)
 
-Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`414` file** (per update terakhir `npm run audit:monoliths`).
+Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`429` file** (per update terakhir `npm run audit:monoliths`).
 
 | Kategori | Ambang Baris | Jumlah File | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Total file non-test & non-generated yang diaudit di `src/` dan `scripts/`: **`41
 
 ## Fase 1 (P0) — Pecah 5 Mega-Monolith Inti
 
-### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 7 selesai (`14.030` → `6.763` baris | −7.267 baris | 59 nano-modul `<= 247` baris di `src/engine/viewport/`)**
+### 1.1 `src/engine/SimulatorViewport.tsx` — **Batch 9 selesai (`14.030` → `4.641` baris | −9.389 baris / 66,9% | 74 nano-modul `<= 250` baris di `src/engine/viewport/`)**
 Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine berikut:
 - [x] `viewport/types.ts` (`161`) — kontrak `SimulatorViewportHandle`, `SimulatorViewportProps`, `PAINT_COLORS`, `detectSoftwareWebGL`, `ParticleItem`
 - [x] `viewport/skyAtmosphere.ts` (`142`) — cloud deck, radial glow, starfield (`starPoints`), bulan + halo, aurora & kunang-kunang
@@ -102,6 +102,21 @@ Target: shell orkestrasi tipis (`<= 250` baris) yang memuat plugin-plugin engine
 - [x] `viewport/hudTelemetryStep.ts` (`91`) — pembangun payload telemetri HUD throttled (~10Hz)
 - [x] `viewport/battleHookAndAuraStep.ts` (`153`) — ledakan pembuka `#50`, aura skin hero `#49` & air drop parasut `#45`
 - [x] `viewport/battleAirstrikeStep.ts` (`152`) — barrage meteor/airstrike `#46`, ring peringatan, kawah & KO tempur
+- [x] `viewport/robloxWalkPoseStep.ts` (`250`) — animasi rig natural, scarf/cape & koreografi lompat-tebas udara Ninja
+- [x] `viewport/spellingRunnerPose.ts` (`173`) — pose pelari Eja Kata, kemiringan terrain, roda & jejak debu
+- [x] `viewport/spellingTrackStep.ts` (`233`) — lintasan Eja Kata, balok terbang, selebrasi kembang api & HUD
+- [x] `viewport/quizAutoSeekStep.ts` (`189`) — pelacak otomatis kuis *Find It!* menuju target yang disorot
+- [x] `viewport/runWaypointStep.ts` (`225`) — laju waypoint otonom, wiggle booth cuci & tembak otomatis hero
+- [x] `viewport/runCollisionsStep.ts` (`193`) — kolisi mode RUN terhadap gate, playground, pohon, bola, hewan & properti
+- [x] `viewport/battleBossTelegraphStep.ts` (`173`) — boss summon mini `<50% HP` & pola telegraph slam/lane
+- [x] `viewport/battleDerbyAndDuelStep.ts` (`190`) — ring listrik menyusut Demolition Derby & parry clash duel melee
+- [x] `viewport/battleKothStep.ts` (`106`) — zona rebutan *King of the Hill* (KOTH) & rotasi anchor
+- [x] `viewport/playerCharacterStep.ts` (`190`) — gerak karakter manual, lompat-tebas udara Ninja, lompat tanah & animasi anggota tubuh
+- [x] `viewport/playerVehiclePoseStep.ts` (`179`) — suspensi pesawat/perahu/kendaraan, putaran roda, steer pivot, lampu/sein/hazard, jejak ban & kandidat audio
+- [x] `viewport/playerCollisionsCore.ts` (`235`) — kolisi manual gerbang cincin, lorong warna/garasi, playground, pohon, destructible, bola & karakter/hewan
+- [x] `viewport/playerCollisionsSolid.ts` (`122`) — pantulan/penyok/api kendaraan-kendaraan, tinju kendaraan Roblox & hancur/mental rintangan solid
+- [x] `viewport/battleKoAndCover.ts` (`216`) — kill feed, streak, ragdoll launch, callout KO, evolusi hero, counter boss/monster/gank & damage cover arena
+- [x] `viewport/battleBarrelExplosion.ts` (`101`) — ledakan barel berantai & damage area terhadap cover, kendaraan dan petarung
 - [ ] `terrainRuntime.ts` — terrain mesh, sculpt, craters (ref L724, L857, L3258, L3824)
 - [ ] `vfxRuntime.ts` — partikel & efek visual panggung (ref L1080)
 - [ ] `neonBrandingRuntime.ts` — pemasangan & update plang branding neon (ref L1722, L3425, L5564, L11702)
