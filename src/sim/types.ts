@@ -1,64 +1,51 @@
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export type AppMode = 'editor' | 'play';
-
-export type QualityLevel = 'low' | 'medium' | 'high';
-
-export type DockTab =
-  | 'backup'
-  | 'peta'
-  | 'koleksi'
-  | 'kendaraan'
-  | 'pesawat'
-  | 'tractor'
-  | 'karakter'
-  | 'animal'
-  | 'dekorasi'
-  | 'objek'
-  | 'lanskap'
-  | 'sketch';
 
 export type ObjectCategory =
   | 'kendaraan'
+  | 'trailer'
   | 'pesawat'
-  | 'tractor'
+  | 'bangunan'
+  | 'alam'
+  | 'jalan'
+  | 'hewan'
   | 'karakter'
-  | 'animal'
-  | 'dekorasi';
+  | 'edukasi'
+  | 'dekorasi'
+  | 'koleksi';
 
 export type InteractionMode =
   | 'static'
-  | 'surface'
-  | 'dynamic'
-  | 'destructible'
   | 'decor'
+  | 'dynamic'
   | 'vehicle'
   | 'trailer'
   | 'aircraft'
   | 'character'
-  | 'animal';
+  | 'animal'
+  | 'destructible'
+  | 'surface';
 
-export type MapPresetId =
-  | 'padang'
-  | 'pesisir'
-  | 'ladang'
-  | 'sirkuit'
-  | 'darat'
-  | 'laut'
-  | 'udara'
-  | 'gunung'
-  | 'salju'
-  | (string & {});
+export type DockTab = ObjectCategory | 'peta' | 'lanskap' | 'sketch' | 'simpan' | 'backup';
 
-export type CameraMode = 'orbit' | 'follow' | 'cinematic' | 'top' | 'cockpit';
+export type QualityLevel = 'low' | 'medium' | 'high';
+
+export type TimeOfDay = 'siang' | 'sore' | 'senja' | 'malam';
+
+export type CameraMode = 'follow' | 'chase' | 'orbit' | 'top' | 'hood' | 'cockpit' | 'cinematic' | 'free';
 
 export type LightMode = 'off' | 'parking' | 'low' | 'high';
 
 export type TurnSignal = 'none' | 'left' | 'right' | 'hazard';
 
-export type TimeOfDay = 'siang' | 'sore' | 'senja' | 'malam';
+export type EngineSoundClass = 'truck' | 'sedan' | 'tractor' | 'plane' | 'heli' | 'aircraft' | 'foot' | 'tank';
 
-export type WeatherMode = 'cerah' | 'mendung';
-
-export type PaintTexture = 'grass' | 'soil' | 'sand' | 'asphalt' | 'gravel' | 'reset';
+export type AudioPresetId = 'cinematic' | 'arcade' | 'kids' | 'quiet' | 'studio' | 'live' | 'fokus_ejaan' | 'musik_ceria' | 'balap_realistis';
 
 export type BrushTool =
   | 'none'
@@ -66,58 +53,133 @@ export type BrushTool =
   | 'lower'
   | 'flatten'
   | 'smooth'
-  | 'paint';
+  | 'paint'
+  | 'road'
+  | 'water'
+  | 'noise';
 
-export type EngineSoundClass = 'sedan' | 'truck' | 'tractor' | 'aircraft' | 'heli';
+export type PaintTexture = 'reset' | 'grass' | 'soil' | 'sand' | 'asphalt' | 'gravel' | 'snow' | 'mud';
 
-export interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
+export type EduLanguage = 'off' | 'id' | 'en' | 'bilingual';
+
+export type RecordFormat = 'mp4' | 'webm';
+
+export type RecordResolution = '720p' | '1080p' | '1440p' | '4k';
+
+export type KidsPresetId =
+  | 'tanjakan_bola'
+  | 'kebun_traktor'
+  | 'pantai_pesawat'
+  | 'parade_warna'
+  | string;
+
+export type MapPresetId =
+  | 'padang'
+  | 'darat'
+  | 'gunung'
+  | 'gunung_berapi'
+  | 'gurun_ngarai'
+  | 'hutan_kunang'
+  | 'kota_cyberpunk'
+  | 'kota_mini'
+  | 'kota_terbengkalai'
+  | 'ladang'
+  | 'laut'
+  | 'lembah_sakura'
+  | 'mega_ramp'
+  | 'pelabuhan_kontainer'
+  | 'pesisir'
+  | 'salju'
+  | 'sirkuit'
+  | 'taman_dino'
+  | 'teluk_aurora'
+  | 'udara'
+  | 'festival_lampion'
+  | 'tanjakan_bola'
+  | 'kebun_traktor'
+  | 'pantai_pesawat'
+  | 'parade_warna'
+  | string;
+
+export type SpellingCinematicShot =
+  | 'auto'
+  | 'orbit'
+  | 'follow'
+  | 'front'
+  | 'top'
+  | 'side'
+  | 'side_sweep'
+  | 'low'
+  | 'low_hero'
+  | 'high_arc'
+  | 'hero'
+  | 'flyby';
 
 export interface Waypoint {
   x: number;
-  y: number;
+  y?: number;
   z: number;
+  speed?: number;
+}
+
+export interface PluggableManifest {
+  manifestType?: 'object' | 'map';
+  version?: number;
+  id?: string;
+  name?: string;
+  category?: ObjectCategory;
+  interaction?: InteractionMode;
+  targetSize?: number;
+  waterLevel?: number | null;
+  skyHorizon?: string;
+  spawn?: Vec3;
+  defaultColor?: string;
+  defaultScale?: number;
+  soundClass?: EngineSoundClass;
+  defaultWeapon?: string | null;
+  description?: string;
+  tags?: string[];
+  [key: string]: unknown;
 }
 
 export interface SceneObject {
   id: string;
-  name: string;
   assetId: string;
+  customModelId?: string;
+  name: string;
   category: ObjectCategory;
   interaction: InteractionMode;
   position: Vec3;
-  rotationY: number; // radians
-  scale: number; // 1 = 100%
+  rotationY: number;
+  scale: number;
   color: string;
-  decalText?: string;
-  visible: boolean;
-  isMainVehicle?: boolean;
-  isSecondaryVehicle?: boolean;
-  customModelKey?: string; // points to IndexedDB/in-memory uploaded file
-  forwardYawDeg?: number; // model facing correction applied at load
-  eduColorName?: string; // optional override for kids edu overlay
-  eduLabelEn?: string; // optional English label for kids edu overlay
-  waypoints: Waypoint[];
-  // Runtime / physics metadata hints
   halfExtents: Vec3;
   mass: number;
-  maxSpeed: number; // m/s
+  maxSpeed: number;
   soundClass?: EngineSoundClass;
-  // Optional universal weapon override (any vehicle, aircraft, or character can pick any weapon)
-  weaponOverride?: string;
-  // Optional attachment (trailer to tractor/truck)
-  hitchedToId?: string | null;
-  // Optional Mode Tempur v2 tags (backward-compatible)
+  visible?: boolean;
+  locked?: boolean;
+  waypoints?: Waypoint[];
+  label?: string;
+  shapeKind?: string;
+  letter?: string;
+  numberValue?: number;
+  variantId?: string;
+  weaponId?: string | null;
+  vehicleRole?: 'civilian' | 'police' | 'fire' | 'ambulance' | 'racer' | 'enemy' | 'hero' | string;
   battleTeam?: 'hero' | 'enemy';
-  isBoss?: boolean;
-  isExplosiveBarrel?: boolean;
-  isArenaCover?: boolean;
-  isBattleProp?: boolean;
-  /** True for scattered/parked world vehicles that stay stationary until boarded or selected as tour runner. */
+  isMainHero?: boolean;
+  isMainVehicle?: boolean;
   isParked?: boolean;
+  isExplosiveBarrel?: boolean;
+  isBoss?: boolean;
+  eduLabelEn?: string;
+  eduLabelId?: string;
+  eduColorName?: string;
+  hp?: number;
+  maxHp?: number;
+  metadata?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface AssetCatalogItem {
@@ -131,126 +193,108 @@ export interface AssetCatalogItem {
   mass: number;
   maxSpeed: number;
   soundClass?: EngineSoundClass;
-  tags: string[];
-  description: string;
+  defaultWeapon?: string | null;
+  description?: string;
+  tags?: string[];
+  icon?: string;
+  isCustom?: boolean;
+  customModelId?: string;
+  [key: string]: unknown;
 }
 
-export interface MapPreset {
-  id: MapPresetId;
+export interface LibraryItemMeta {
+  id: string;
   name: string;
-  description: string;
-  terrainSize: number;
-  gridRes: number;
-  baseColor: string;
-  groundTint: string;
-  accentColor: string;
-  skyTop: string;
-  skyHorizon: string;
-  fogDensity: number;
-  waterLevel: number | null;
-  defaultTimeOfDay?: TimeOfDay;
+  filename?: string;
+  format?: string;
+  kind?: 'object' | 'map';
+  category: ObjectCategory;
+  interaction?: InteractionMode;
+  sizeBytes?: number;
+  createdAt?: number;
+  manifest?: PluggableManifest;
+  thumbnailDataUrl?: string;
+  socketSummary?: string;
+  [key: string]: unknown;
 }
 
 export interface TerrainState {
   presetId: MapPresetId;
-  size: number; // world meters (square: -size/2 .. +size/2)
-  res: number; // vertices per side
-  heights: number[]; // res * res
-  paint: number[]; // res * res (0=base, 1=grass, 2=soil, 3=sand, 4=asphalt, 5=gravel)
-  groundTint: string;
-  // Optional pluggable 3D custom map overlay/surface
+  size: number;
+  res: number;
+  heights: Float32Array;
+  paint: Uint8Array;
+  waterLevel: number | null;
+  version: number;
+  groundTint?: string;
   customMapKey?: string;
   customMapName?: string;
   customMapWaterLevel?: number | null;
-  customMapSkyHex?: string;
-  customMapSpawn?: Vec3;
-}
-
-export interface BrushSettings {
-  tool: BrushTool;
-  radius: number; // meters
-  strength: number; // 0.1 - 1.0
-  texture: PaintTexture;
 }
 
 export interface VisualSettings {
   timeOfDay: TimeOfDay;
-  weather: WeatherMode;
-  exposure: number; // 0.6 - 1.8
-  contrast: number; // 0.8 - 1.4
-  saturation: number; // 0.6 - 1.5
-  sunAzimuth: number; // degrees 0-360
-  sunElevation: number; // degrees 10-85
-  sunIntensity: number; // 0.2 - 3.0
-  shadowStrength: number; // 0.0 - 1.0
-  shadowSoftness: number; // 1 - 6
-  fogDistance: number; // 40 - 300
-  tiltShift: boolean;
+  sunElevation: number;
+  sunAzimuth: number;
+  sunIntensity: number;
+  exposure: number;
+  fogDistance: number;
+  skyTop?: string;
+  skyHorizon?: string;
+  fogColor?: string;
+  groundTint?: string;
+  waterTint?: string;
+  clouds?: boolean;
+  cloudDensity?: number;
+  rain?: boolean;
+  snow?: boolean;
+  bloom?: boolean;
+  shadows?: boolean;
+  saturation?: number;
+  contrast?: number;
+  brightness?: number;
+  vignette?: number;
+  autoDayNight?: boolean;
+  [key: string]: unknown;
 }
 
 export interface AudioSettings {
   muted: boolean;
-  masterVolume: number; // 0 - 1
-  engineVolume: number; // 0 - 1
-  sfxVolume: number; // 0 - 1
-  ambientVolume: number; // 0 - 1
-  musicVolume: number; // 0 - 1
+  masterVolume: number;
+  engineVolume: number;
+  sfxVolume: number;
+  ambientVolume: number;
+  musicVolume: number;
   engineClass: EngineSoundClass;
   autoDucking: boolean;
   showNowPlaying: boolean;
   shuffleMusic: boolean;
   loopMusic: boolean;
   crossfadeSec: number;
-  autoPlayMusicOnRecord?: boolean;
-  /** Mode Rekam Aman (No-TTS): matikan fallback speechSynthesis agar rekaman video bersih tanpa jeda ducking kosong. */
-  safeRecordNoTts?: boolean;
+  autoPlayMusicOnRecord: boolean;
+  safeRecordNoTts: boolean;
+  presetId?: AudioPresetId;
+  [key: string]: unknown;
+}
+
+export interface BrushSettings {
+  tool: BrushTool;
+  radius: number;
+  strength: number;
+  texture: PaintTexture;
 }
 
 export interface RunSettings {
   active: boolean;
   paused: boolean;
   drawingTrack: boolean;
-  speed: number; // m/s
+  speed: number;
   loop: boolean;
   subtle: boolean;
-  autoTraffic?: boolean;
-  crashSlowMo?: boolean;
-}
-
-export type AudioPresetId = 'fokus_ejaan' | 'musik_ceria' | 'balap_realistis';
-
-export type SpellingCinematicShot = 'follow' | 'side_sweep' | 'low_hero' | 'high_arc';
-
-export interface WordPlaylist {
-  id: string;
-  name: string;
-  rawInput: string;
-  builtIn?: boolean;
-}
-
-export interface QuizState {
-  active: boolean;
-  score: number;
-  streak: number;
-  targetObjectId: string | null;
-  targetKind: 'letter' | 'number' | 'shape' | 'animal' | null;
-  promptEn: string;
-  promptId: string;
-  targetLabel: string;
-  targetColor: string;
-  lastResult: 'correct' | null;
-}
-
-export interface SpellingSettings {
-  active: boolean;
-  rawInput: string;
-  secondsPerLetter: number;
-  celebrateSec: number;
-  voiceLang: 'en' | 'id';
-  wordIndex: number;
-  rerollSeed?: number;
-  /** Optional chosen primary object (vehicle, aircraft, or character) for Eja Kata, Auto A→Z, and Shape Tour. */
-  tourActorId?: string | null;
+  autoTraffic: boolean;
+  crashSlowMo: boolean;
+  recordLayer?: boolean;
+  [key: string]: unknown;
 }
 
 export interface PanelVisibility {
@@ -262,59 +306,19 @@ export interface PanelVisibility {
   runPanel: boolean;
 }
 
-export interface RecordedFrame {
-  t: number; // seconds
-  x: number;
-  y: number;
-  z: number;
-  rotY: number;
-  pitch: number;
-  roll: number;
-  speed: number;
-}
-
-export interface RecordedLayer {
-  id: string;
-  name: string;
-  assetId: string;
-  color: string;
-  duration: number;
-  frames: RecordedFrame[];
-}
-
-export interface SavedMapSlot {
-  id: string;
-  name: string;
-  updatedAt: string;
-  presetId: MapPresetId;
-  objectCount: number;
-  thumbnail?: string; // data URL jpeg
-  data: MapBackupPayload;
-}
-
-export interface MapBackupPayload {
-  version: number;
-  name: string;
-  savedAt: string;
-  terrain: TerrainState;
-  visual: VisualSettings;
-  objects: SceneObject[];
-  runSpeed: number;
-}
-
 export interface HudTelemetry {
   speedKmh: number;
   altitudeM: number;
   gear: string;
   headingDeg: number;
   activeObjectName: string;
-  activeCategory: ObjectCategory | 'none';
+  activeCategory: string;
   isAircraft: boolean;
   isCharacter: boolean;
   isVehicle: boolean;
   canEnterVehicle: string | null;
-  canExitVehicle?: string | null;
-  isRidingVehicle?: boolean;
+  canExitVehicle: string | null;
+  isRidingVehicle: boolean;
   canHitchTrailer: boolean;
   isHitched: boolean;
   hoverActive: boolean;
@@ -324,141 +328,150 @@ export interface HudTelemetry {
   destructibleTotal: number;
   gateCount: number;
   damagePct: number;
-  dirtPct?: number;
   playerPos: Vec3;
   playerRotY: number;
   fps: number;
-  activeAssetId?: string;
-  activeWeaponId?: string;
-  activeWeaponName?: string;
-  activeWeaponKey?: string;
-  activeWeaponReadyPct?: number;
-  activeWeaponColor?: string;
 }
 
-export type RecordResolution = '1080p' | '2k' | '4k';
-export type RecordFormat = 'mp4' | 'webm';
+export interface MapPreset {
+  id: MapPresetId;
+  name: string;
+  description: string;
+  terrainPreset?: string;
+  size?: number;
+  res?: number;
+  terrainSize?: number;
+  gridRes?: number;
+  waterLevel: number | null;
+  defaultTimeOfDay?: TimeOfDay;
+  thumbnail?: string;
+  accent?: string;
+  tags?: string[];
+  visual?: Partial<VisualSettings>;
+  [key: string]: unknown;
+}
+
+export interface SavedMapSlot {
+  id: string;
+  name: string;
+  savedAt: number;
+  terrain: TerrainState;
+  objects: SceneObject[];
+  visual?: VisualSettings;
+  runSpeed?: number;
+  thumbnail?: string | null;
+  objectCount?: number;
+  data?: {
+    name?: string;
+    terrain: TerrainState;
+    visual: VisualSettings;
+    objects: SceneObject[];
+    runSpeed: number;
+  };
+}
+
+export interface RecordedFrame {
+  t: number;
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  pitch?: number;
+  roll?: number;
+  speed?: number;
+  horn?: boolean;
+  lightMode?: LightMode;
+  turnSignal?: TurnSignal;
+}
+
+export interface RecordedLayer {
+  id: string;
+  objectId: string;
+  assetId?: string;
+  name: string;
+  color: string;
+  frames: RecordedFrame[];
+  durationSec: number;
+  visible?: boolean;
+  enabled?: boolean;
+}
 
 export interface VideoClip {
   id: string;
   name: string;
   url: string;
-  aspect: '16:9' | '9:16';
-  resolution?: RecordResolution;
-  format?: RecordFormat;
-  mimeType?: string;
-  width?: number;
-  height?: number;
-  durationSec: number;
-  sizeBytes: number;
-  createdAt: string;
-  thumbnailDataUrl?: string;
-  youtubeMeta?: {
-    title: string;
-    description: string;
-    tags: string[];
-    hashtags: string[];
-    thumbnailHeadline: string;
-    thumbnailBadge: string;
-  };
-}
-
-export interface CustomAssetRecord {
-  key: string;
-  name: string;
-  format: string;
-  category: ObjectCategory | 'map';
-}
-
-export type EduLanguage = 'off' | 'id' | 'en' | 'bilingual';
-
-export type KidsPresetId =
-  | 'parade_warna'
-  | 'tanjakan_bola'
-  | 'kebun_traktor'
-  | 'pantai_pesawat'
-  | (string & {});
-
-export type AutoCamShot = 'side' | 'chase_low' | 'drone_orbit' | 'wide_scenic' | 'road_pov';
-
-export interface LiveStudioSettings {
-  active: boolean; // OBS Clean Feed Mode
-  aspect: '16:9' | '9:16';
-  autoCamera: boolean;
-  camIntervalSec: number; // 6 - 20
-  autoDayNight: boolean;
-  dayCycleMin: number; // 5 / 15 / 30
-  autoResetDestructibles: boolean;
-  resetIntervalSec: number; // 8 - 30
-  autoSceneRotation: boolean;
-  sceneIntervalMin: number; // 5 / 15 / 30
-  eduLanguage: EduLanguage;
-  brandWatermark: string;
-  brandLogoDataUrl?: string;
-  showTitleBanner: string;
-  visualTheme: 'default' | 'sunny' | 'pastel' | 'golden';
-  antiStuck: boolean;
-}
-
-export interface PluggableManifest {
-  manifestType: 'object' | 'map';
-  version: number;
-  name: string;
-  eduLabelEn?: string;
-  eduColorName?: string;
-  category?: ObjectCategory;
-  interaction?: InteractionMode;
-  forwardYawDeg?: number;
-  targetSize?: number; // meters
-  maxSpeed?: number;
-  soundClass?: EngineSoundClass;
-  color?: string;
-  // Map-only optional fields
-  waterLevel?: number | null;
-  skyHorizon?: string;
-  spawn?: Vec3;
-  defaultWaypoints?: Waypoint[];
-}
-
-export interface LibraryItemMeta {
-  key: string;
-  kind: 'object' | 'map';
-  name: string;
-  format: string; // e.g. 'GLB', 'ZIP/GLTF', 'OBJ'
-  fileName: string;
+  blob?: Blob;
   mimeType: string;
   sizeBytes: number;
-  category: ObjectCategory;
-  interaction: InteractionMode;
-  forwardYawDeg: number;
-  targetSize: number;
-  maxSpeed: number;
-  soundClass: EngineSoundClass;
-  color: string;
-  eduColorName?: string;
-  eduLabelEn?: string;
-  waterLevel?: number | null;
-  skyHorizon?: string;
-  spawn?: Vec3;
-  halfExtents: Vec3;
-  animationCount: number;
-  socketSummary: string[];
-  thumbnail?: string; // data URL PNG/JPEG
-  createdAt: string;
-}
-
-export interface GateEventInfo {
-  count: number;
-  actorName: string;
-  actorColor: string;
+  durationSec: number;
+  createdAt: number;
+  aspect: '16:9' | '9:16';
+  resolution?: RecordResolution;
+  thumbnailUrl?: string;
+  youtubeMeta?: unknown;
 }
 
 export interface MusicTrackItem {
   id: string;
-  name: string;
+  title: string;
   url: string;
-  source?: 'folder' | 'upload';
-  file?: string;
-  format?: string;
+  source: 'folder' | 'upload';
+  artist?: string;
+  durationSec?: number;
   sizeBytes?: number;
+  mimeType?: string;
+}
+
+export interface SpellingSettings {
+  active: boolean;
+  rawInput: string;
+  secondsPerLetter: number;
+  celebrateSec: number;
+  voiceLang: EduLanguage;
+  wordIndex: number;
+  tourMode?: 'spell' | 'az' | 'shapes' | 'colors' | 'numbers' | string;
+  tourActorId?: string;
+  cinematicShot?: SpellingCinematicShot;
+  [key: string]: unknown;
+}
+
+export interface WordPlaylist {
+  id: string;
+  name: string;
+  words: string[];
+  rawInput: string;
+  createdAt?: number;
+  builtIn?: boolean;
+}
+
+export interface QuizState {
+  active: boolean;
+  score: number;
+  streak: number;
+  targetObjectId: string | null;
+  targetKind: 'letter' | 'number' | 'shape' | 'animal' | 'color' | null;
+  promptEn: string;
+  promptId: string;
+  targetLabel: string;
+  targetColor: string;
+  lastResult: 'correct' | 'wrong' | null;
+}
+
+export interface LiveStudioSettings {
+  active: boolean;
+  aspect: '16:9' | '9:16';
+  autoCamera: boolean;
+  camIntervalSec: number;
+  autoDayNight: boolean;
+  dayCycleMin: number;
+  autoResetDestructibles: boolean;
+  resetIntervalSec: number;
+  autoSceneRotation: boolean;
+  sceneIntervalMin: number;
+  eduLanguage: EduLanguage;
+  brandWatermark: string;
+  showTitleBanner: string;
+  visualTheme: string;
+  antiStuck: boolean;
+  [key: string]: unknown;
 }

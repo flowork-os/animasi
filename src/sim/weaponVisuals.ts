@@ -1,109 +1,105 @@
-import type { WeaponArchetype } from './weapons.ts';
-import { WEAPON_MANIFESTS } from '../weapons/registry.generated.ts';
-
-export type WeaponFireVisualKind =
-  | 'fireball'
-  | 'inferno_rocket'
-  | 'fire_shell'
-  | 'fire_crate'
-  | 'fire_harpoon'
-  | 'fire_bolt'
-  | 'fire_wave'
-  | 'fire_beam'
-  | 'fire_slash'
-  | 'fire_stream';
+import { getWeaponById, type WeaponArchetype } from './weapons.ts';
 
 export interface WeaponFireProfile {
-  weaponId: WeaponArchetype;
-  visualKind: WeaponFireVisualKind;
-  /** True when the projectile replaces any plain sphere/orb/bolt with a roaring multi-layered fireball */
+  visualKind:
+    | 'fireball'
+    | 'inferno_rocket'
+    | 'fire_shell'
+    | 'fire_crate'
+    | 'fire_harpoon'
+    | 'fire_bolt'
+    | 'fire_wave'
+    | 'fire_beam'
+    | 'fire_slash'
+    | 'fire_stream';
   isFireball: boolean;
-  /** Hot inner flame/core color */
   coreColor: string;
-  /** Vivid outer roaring flame shell color */
   flameColor: string;
-  /** Secondary ember / tail / shockwave color */
   emberColor: string;
-  /** Smoke / soot trail color */
   smokeColor: string;
-  /** Scale multiplier for the projectile group */
   scale: number;
-  /** Trailing flame cone length multiplier */
   tailLength: number;
-  /** Glow halo sprite size multiplier */
   glowSize: number;
-  /** Muzzle flame intensity (always > 0 so every weapon has visible fire FX) */
   muzzleFlameIntensity: number;
-  /** Muzzle flame spread radius */
   muzzleFlameSpread: number;
-  /** Muzzle ember/spark count */
   muzzleSparkCount: number;
-  /** Per-frame probability of emitting trail flame while flying */
   trailFlameChance: number;
-  /** Trail flame intensity */
   trailFlameIntensity: number;
-  /** Per-frame probability of emitting trail smoke while flying */
   trailSmokeChance: number;
-  /** Per-frame probability of shedding glowing embers while flying */
   trailEmberChance: number;
-  /** True when impact triggers full volumetric explosion plume */
   heavyExplosion: boolean;
-  /** Impact fire burst scale (used when heavyExplosion is false or to augment flame) */
   impactFlameScale: number;
-  /** Impact ember count */
   impactSparkCount: number;
-  /** Fiery shockwave ring color on fire/impact */
   waveColor: string;
-  /** Secondary inner shockwave heat ring color */
   waveInnerColor: string;
+  screenShake: number;
 }
 
-/**
- * Single Source of Truth: derived directly from isolated `src/weapons/<weaponId>/manifest.json` bundles.
- * Edit a weapon's visual/explosion config in its own folder and run `npm run weapons:sync`.
- */
-const FIRE_PROFILES = Object.fromEntries(
-  Object.values(WEAPON_MANIFESTS).map((m) => [
-    m.id,
-    {
-      weaponId: m.id,
-      visualKind: m.visual.visualKind,
-      isFireball: m.visual.isFireball,
-      coreColor: m.visual.coreColor,
-      flameColor: m.visual.flameColor,
-      emberColor: m.visual.emberColor,
-      smokeColor: m.visual.smokeColor,
-      scale: m.visual.scale,
-      tailLength: m.visual.tailLength,
-      glowSize: m.visual.glowSize,
-      muzzleFlameIntensity: m.visual.muzzleFlameIntensity,
-      muzzleFlameSpread: m.visual.muzzleFlameSpread,
-      muzzleSparkCount: m.visual.muzzleSparkCount,
-      trailFlameChance: m.visual.trailFlameChance,
-      trailFlameIntensity: m.visual.trailFlameIntensity,
-      trailSmokeChance: m.visual.trailSmokeChance,
-      trailEmberChance: m.visual.trailEmberChance,
-      heavyExplosion: m.explosion.heavyExplosion,
-      impactFlameScale: m.explosion.impactFlameScale,
-      impactSparkCount: m.explosion.impactSparkCount,
-      waveColor: m.explosion.waveColor,
-      waveInnerColor: m.explosion.waveInnerColor,
-    } satisfies WeaponFireProfile,
-  ]),
-) as Record<WeaponArchetype, WeaponFireProfile>;
+const DEFAULT_PROFILE: WeaponFireProfile = {
+  visualKind: 'fireball',
+  isFireball: true,
+  coreColor: '#fff5b0',
+  flameColor: '#ff5a00',
+  emberColor: '#ff9500',
+  smokeColor: '#2a1a14',
+  scale: 1.0,
+  tailLength: 1.35,
+  glowSize: 2.6,
+  muzzleFlameIntensity: 1.0,
+  muzzleFlameSpread: 0.9,
+  muzzleSparkCount: 10,
+  trailFlameChance: 0.85,
+  trailFlameIntensity: 0.85,
+  trailSmokeChance: 0.45,
+  trailEmberChance: 0.65,
+  heavyExplosion: false,
+  impactFlameScale: 1.2,
+  impactSparkCount: 16,
+  waveColor: '#ff5500',
+  waveInnerColor: '#fef08a',
+  screenShake: 0.35,
+};
 
-export function getWeaponFireProfile(weaponId: WeaponArchetype): WeaponFireProfile {
-  return FIRE_PROFILES[weaponId] ?? FIRE_PROFILES.energy_bolt;
-}
+const OVERRIDES: Partial<Record<WeaponArchetype, Partial<WeaponFireProfile>>> = {
+  boulder_cannon: { visualKind: 'fireball', isFireball: true, scale: 1.25, tailLength: 1.75, heavyExplosion: true, impactFlameScale: 1.5, screenShake: 0.55 },
+  crate_mortar: { visualKind: 'fire_crate', isFireball: false, scale: 1.1, tailLength: 1.4, heavyExplosion: true, impactFlameScale: 1.65, screenShake: 0.6 },
+  sonic_pulse: { visualKind: 'fire_wave', isFireball: false, waveColor: '#fb923c', screenShake: 0.5 },
+  harpoon_rail: { visualKind: 'fire_harpoon', isFireball: false, coreColor: '#fef08a', scale: 1.0, tailLength: 1.6 },
+  twin_plasma: { visualKind: 'fire_bolt', isFireball: false, scale: 0.82, tailLength: 1.2 },
+  water_cannon: { visualKind: 'fire_stream', isFireball: false, coreColor: '#bae6fd', flameColor: '#38bdf8', emberColor: '#7dd3fc', smokeColor: '#e0f2fe', waveColor: '#38bdf8', screenShake: 0.1 },
+  emp_burst: { visualKind: 'fire_wave', isFireball: false, flameColor: '#38bdf8', waveColor: '#38bdf8', screenShake: 0.45 },
+  heal_wave: { visualKind: 'fire_wave', isFireball: false, flameColor: '#34d399', waveColor: '#34d399', waveInnerColor: '#d1fae5', screenShake: 0.08 },
+  biker_smg: { visualKind: 'fire_bolt', isFireball: false, scale: 0.72, tailLength: 1.05 },
+  tank_cannon: { visualKind: 'fireball', isFireball: true, scale: 1.45, tailLength: 2.0, heavyExplosion: true, impactFlameScale: 2.1, impactSparkCount: 28, screenShake: 0.85 },
+  monster_crush: { visualKind: 'fire_wave', isFireball: false, heavyExplosion: true, impactFlameScale: 1.8, screenShake: 0.75 },
+  svj_plasma: { visualKind: 'fire_bolt', isFireball: false, scale: 0.9, tailLength: 1.35 },
+  amg_mortar: { visualKind: 'fire_shell', isFireball: false, scale: 1.15, heavyExplosion: true, impactFlameScale: 1.65 },
+  raptor_baja_rocket: { visualKind: 'inferno_rocket', isFireball: false, scale: 1.15, tailLength: 1.85, heavyExplosion: true, impactFlameScale: 1.75 },
+  hay_launcher: { visualKind: 'fireball', isFireball: true, scale: 1.05, tailLength: 1.5 },
+  seismic_slam: { visualKind: 'fire_wave', isFireball: false, heavyExplosion: true, screenShake: 0.7 },
+  naval_cannon: { visualKind: 'fireball', isFireball: true, scale: 1.3, tailLength: 1.75, heavyExplosion: true, impactFlameScale: 1.75 },
+  dual_mg: { visualKind: 'fire_bolt', isFireball: false, scale: 0.65, tailLength: 1.0 },
+  heat_missile: { visualKind: 'inferno_rocket', isFireball: false, scale: 1.2, tailLength: 2.0, heavyExplosion: true, impactFlameScale: 1.85 },
+  air_rocket: { visualKind: 'inferno_rocket', isFireball: false, scale: 1.05, tailLength: 1.7, heavyExplosion: true, impactFlameScale: 1.55 },
+  laser_beam: { visualKind: 'fire_beam', isFireball: false, impactFlameScale: 1.4 },
+  bazoka_blok: { visualKind: 'inferno_rocket', isFireball: false, scale: 1.3, tailLength: 2.0, heavyExplosion: true, impactFlameScale: 2.0, impactSparkCount: 26, screenShake: 0.8 },
+  lava_breath: { visualKind: 'fireball', isFireball: true, scale: 1.65, tailLength: 2.2, heavyExplosion: true, impactFlameScale: 2.3, impactSparkCount: 30, screenShake: 0.9 },
+  katana_slash: { visualKind: 'fire_slash', isFireball: false, impactFlameScale: 1.45, screenShake: 0.45 },
+  citizen_blaster: { visualKind: 'fire_bolt', isFireball: false, coreColor: '#fef08a', flameColor: '#f59e0b', scale: 0.95 },
+  star_nova_blaster: { visualKind: 'fire_bolt', isFireball: false, coreColor: '#fffbeb', flameColor: '#facc15', scale: 0.92 },
+  lantern_ember: { visualKind: 'fireball', isFireball: true, scale: 1.12, tailLength: 1.8 },
+  aurora_lance: { visualKind: 'fire_harpoon', isFireball: false, coreColor: '#fef08a', flameColor: '#fb923c', scale: 1.05, tailLength: 1.65 },
+  kitsune_orb: { visualKind: 'fireball', isFireball: true, scale: 0.96, tailLength: 1.55 },
+  sniper_rail: { visualKind: 'fire_beam', isFireball: false, heavyExplosion: true, impactFlameScale: 1.75, screenShake: 0.7 },
+};
 
-export function getAllWeaponFireProfiles(): WeaponFireProfile[] {
-  return Object.values(FIRE_PROFILES);
-}
-
-/**
- * Returns true for weapons whose old geometry looked like a plain sphere/ball/orb
- * and is now replaced with a roaring multi-layered fireball.
- */
-export function isFireballWeapon(weaponId: WeaponArchetype): boolean {
-  return getWeaponFireProfile(weaponId).isFireball;
+export function getWeaponFireProfile(weaponId: string | WeaponArchetype): WeaponFireProfile {
+  const spec = getWeaponById(weaponId);
+  const ov = OVERRIDES[spec.weaponId];
+  return {
+    ...DEFAULT_PROFILE,
+    flameColor: spec.color || DEFAULT_PROFILE.flameColor,
+    waveColor: spec.color || DEFAULT_PROFILE.waveColor,
+    ...ov,
+  };
 }

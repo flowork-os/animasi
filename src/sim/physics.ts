@@ -1,54 +1,62 @@
 import type {
   BrushSettings,
   MapPresetId,
-  PaintTexture,
   RecordedFrame,
-  SceneObject,
+  RecordedLayer,
   TerrainState,
   Vec3,
   Waypoint,
 } from './types.ts';
-import { getPreset } from './catalog.ts';
 import { getStandardMapPlugin } from '../maps/registry.ts';
 
-export const PAINT_CODE_MAP: Record<PaintTexture, number> = {
-  reset: 0,
-  grass: 1,
-  soil: 2,
-  sand: 3,
-  asphalt: 4,
-  gravel: 5,
-};
+export const VEHICLE_JUMP_IMPULSE = 11.5;
+export const CHARACTER_JUMP_IMPULSE = 9.5;
 
-export function createTerrainForPreset(presetId: MapPresetId): TerrainState {
-  const preset = getPreset(presetId);
-  const { terrainSize: size, gridRes: res } = preset;
-  const heights = new Array<number>(res * res).fill(0);
-  const paint = new Array<number>(res * res).fill(0);
+export interface VehicleDynState {
+  position: Vec3;
+  rotationY: number;
+  speed: number;
+  steerAngle: number;
+  pitch: number;
+  roll: number;
+  verticalVel: number;
+  grounded: boolean;
+  jumpCooldown: number;
+  wheelSpin: number;
+  isReversing?: boolean;
+}
 
+export function normalizeAngleDeg(deg: number): number {
+  let d = deg % 360;
+  if (d < 0) d += 360;
+  return d;
+}
+
+export function createTerrainForPreset(
+  presetId: MapPresetId,
+  customSize?: number,
+  customRes?: number,
+): TerrainState {
+  const plugin = getStandardMapPlugin(presetId);
+  const size = customSize ?? plugin?.preset.size ?? 240;
+  const res = customRes ?? plugin?.preset.res ?? 57;
+  const heights = new Float32Array(res * res);
+  const paint = new Uint8Array(res * res);
   const half = size / 2;
-  for (let gz = 0; gz < res; gz++) {
-    for (let gx = 0; gx < res; gx++) {
-      const idx = gz * res + gx;
-      const x = (gx / (res - 1)) * size - half;
-      const z = (gz / (res - 1)) * size - half;
-      const distFromCenter = Math.hypot(x, z);
 
-      const edgeStart = size * 0.28;
-      const edgeSpan = size * 0.24;
-      const pluginSampler = getStandardMapPlugin(presetId)?.sampleTerrain;
-      let h = 0;
-      if (pluginSampler) {
-        const sample = pluginSampler(x, z, size);
-        h = sample.height;
-        paint[idx] = sample.paint;
+  for (let iz = 0; iz < res; iz++) {
+    const z = -half + (iz / Math.max(1, res - 1)) * size;
+    for (let ix = 0; ix < res; ix++) {
+      const x = -half + (ix / Math.max(1, res - 1)) * size;
+      const idx = iz * res + ix;
+      if (plugin?.sampleTerrain) {
+        const s = plugin.sampleTerrain(x, z, size);
+        heights[idx] = Number.isFinite(s.height) ? s.height : 0;
+        paint[idx] = s.paint | 0;
       } else {
-        // Generic flat-hub rolling hills fallback for custom maps without sampleTerrain
-        const edge = Math.max(0, (distFromCenter - edgeStart) / edgeSpan);
-        h = edge * edge * Math.max(0, Math.sin(x * 0.04) * Math.cos(z * 0.04) * 4.5 + 2.0);
+        heights[idx] = 0;
+        paint[idx] = 1;
       }
-
-      heights[idx] = Number(h.toFixed(3));
     }
   }
 
@@ -58,85 +66,46 @@ export function createTerrainForPreset(presetId: MapPresetId): TerrainState {
     res,
     heights,
     paint,
-    groundTint: preset.groundTint,
+    waterLevel: plugin?.preset.waterLevel ?? null,
+    version: 1,
   };
 }
 
-/** Resize terrain world size while preserving sculpted heights & painted ground textures */
-export function resizeTerrain(
-  terrain: TerrainState,
-  newSize: number,
-  newRes?: number,
-): TerrainState {
-  const safeSize = Math.max(120, Math.min(1000, Math.round(newSize)));
-  const res = newRes ?? terrain.res;
-  const heights = new Array<number>(res * res).fill(0);
-  const paint = new Array<number>(res * res).fill(0);
-  const oldHalf = terrain.size / 2;
-  const newHalf = safeSize / 2;
-
-  for (let gz = 0; gz < res; gz++) {
-    for (let gx = 0; gx < res; gx++) {
-      const idx = gz * res + gx;
-      const wx = (gx / (res - 1)) * safeSize - newHalf;
-      const wz = (gz / (res - 1)) * safeSize - newHalf;
-      if (Math.abs(wx) <= oldHalf && Math.abs(wz) <= oldHalf) {
-        heights[idx] = Number(sampleTerrainHeight(terrain, wx, wz).toFixed(3));
-        const ox = Math.round(((wx + oldHalf) / terrain.size) * (terrain.res - 1));
-        const oz = Math.round(((wz + oldHalf) / terrain.size) * (terrain.res - 1));
-        paint[idx] = terrain.paint[oz * terrain.res + ox] ?? 0;
-      } else {
-        heights[idx] = 0;
-        paint[idx] = terrain.presetId === 'pesisir' ? 3 : 0;
-      }
-    }
-  }
-
-  return {
-    ...terrain,
-    size: safeSize,
-    res,
-    heights,
-    paint,
-  };
-}
-
-/** Bilinear height interpolation at world (x, z) */
 export function sampleTerrainHeight(terrain: TerrainState, x: number, z: number): number {
   const { size, res, heights } = terrain;
-  if (res < 2 || heights.length !== res * res) return 0;
-
-  const half = size / 2;
-  const u = Math.max(0, Math.min(1, (x + half) / size));
-  const v = Math.max(0, Math.min(1, (z + half) / size));
-
-  const fx = u * (res - 1);
-  const fz = v * (res - 1);
-  const x0 = Math.floor(fx);
-  const z0 = Math.floor(fz);
+  if (!heights || heights.length === 0 || res < 2) return 0;
+  const half = size * 0.5;
+  const u = Math.max(0, Math.min(1, (x + half) / size)) * (res - 1);
+  const v = Math.max(0, Math.min(1, (z + half) / size)) * (res - 1);
+  const x0 = Math.floor(u);
+  const z0 = Math.floor(v);
   const x1 = Math.min(res - 1, x0 + 1);
   const z1 = Math.min(res - 1, z0 + 1);
-  const tx = fx - x0;
-  const tz = fz - z0;
-
-  const h00 = heights[z0 * res + x0];
-  const h10 = heights[z0 * res + x1];
-  const h01 = heights[z1 * res + x0];
-  const h11 = heights[z1 * res + x1];
-
-  const h0 = h00 + (h10 - h00) * tx;
-  const h1 = h01 + (h11 - h01) * tx;
-  return h0 + (h1 - h0) * tz;
+  const fx = u - x0;
+  const fz = v - z0;
+  const h00 = heights[z0 * res + x0] ?? 0;
+  const h10 = heights[z0 * res + x1] ?? 0;
+  const h01 = heights[z1 * res + x0] ?? 0;
+  const h11 = heights[z1 * res + x1] ?? 0;
+  const h0 = h00 + (h10 - h00) * fx;
+  const h1 = h01 + (h11 - h01) * fx;
+  return h0 + (h1 - h0) * fz;
 }
 
-/** Terrain surface normal estimate using finite differences */
+export function sampleSurfaceHeight(terrain: TerrainState, x: number, z: number): number {
+  const h = sampleTerrainHeight(terrain, x, z);
+  if (terrain.waterLevel !== null && Number.isFinite(terrain.waterLevel)) {
+    return Math.max(h, terrain.waterLevel);
+  }
+  return h;
+}
+
 export function sampleTerrainNormal(terrain: TerrainState, x: number, z: number): Vec3 {
-  const eps = terrain.size / Math.max(1, terrain.res - 1);
+  const eps = Math.max(0.5, terrain.size / Math.max(8, terrain.res));
   const hL = sampleTerrainHeight(terrain, x - eps, z);
   const hR = sampleTerrainHeight(terrain, x + eps, z);
   const hD = sampleTerrainHeight(terrain, x, z - eps);
   const hU = sampleTerrainHeight(terrain, x, z + eps);
-
   const nx = hL - hR;
   const ny = 2 * eps;
   const nz = hD - hU;
@@ -144,509 +113,353 @@ export function sampleTerrainNormal(terrain: TerrainState, x: number, z: number)
   return { x: nx / len, y: ny / len, z: nz / len };
 }
 
-/** Mutates heights/paint copy based on brush tool and returns a new TerrainState */
+const PAINT_TO_CODE: Record<string, number> = {
+  reset: 0,
+  grass: 1,
+  soil: 2,
+  sand: 3,
+  asphalt: 4,
+  gravel: 5,
+  snow: 6,
+  mud: 7,
+};
+
 export function applyTerrainBrush(
   terrain: TerrainState,
   worldX: number,
   worldZ: number,
   brush: BrushSettings,
-  dt: number,
-  flattenTargetHeight?: number,
+  targetHeight?: number,
 ): TerrainState {
   if (brush.tool === 'none') return terrain;
-
   const { size, res } = terrain;
-  const half = size / 2;
-  const heights = terrain.heights.slice();
-  const paint = terrain.paint.slice();
-  const r = Math.max(1, brush.radius);
-  const rSq = r * r;
-  const rate = Math.max(0.05, Math.min(1, brush.strength)) * dt * 8.0;
-  const targetH =
-    flattenTargetHeight !== undefined
-      ? flattenTargetHeight
-      : sampleTerrainHeight(terrain, worldX, worldZ);
+  const half = size * 0.5;
+  const heights = new Float32Array(terrain.heights);
+  const paint = new Uint8Array(terrain.paint);
+  const radius = Math.max(1, brush.radius);
+  const r2 = radius * radius;
+  const strength = Math.max(0.05, Math.min(2, brush.strength));
+  const flatY = targetHeight ?? sampleTerrainHeight(terrain, worldX, worldZ);
+  let changed = false;
 
-  const paintCode = PAINT_CODE_MAP[brush.texture] ?? 0;
-
-  for (let gz = 0; gz < res; gz++) {
-    for (let gx = 0; gx < res; gx++) {
-      const idx = gz * res + gx;
-      const vx = (gx / (res - 1)) * size - half;
-      const vz = (gz / (res - 1)) * size - half;
-      const dSq = (vx - worldX) * (vx - worldX) + (vz - worldZ) * (vz - worldZ);
-      if (dSq > rSq) continue;
-
-      const falloff = 1 - Math.sqrt(dSq) / r;
-      const w = falloff * falloff; // smooth bell
-
+  for (let iz = 0; iz < res; iz++) {
+    const z = -half + (iz / Math.max(1, res - 1)) * size;
+    const dz = z - worldZ;
+    if (Math.abs(dz) > radius) continue;
+    for (let ix = 0; ix < res; ix++) {
+      const x = -half + (ix / Math.max(1, res - 1)) * size;
+      const dx = x - worldX;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > r2) continue;
+      const falloff = Math.pow(1 - Math.sqrt(d2) / radius, 1.6);
+      const idx = iz * res + ix;
+      changed = true;
       if (brush.tool === 'raise') {
-        heights[idx] = Math.min(22, heights[idx] + w * rate * 1.4);
+        heights[idx] += falloff * strength * 1.4;
       } else if (brush.tool === 'lower') {
-        heights[idx] = Math.max(-8, heights[idx] - w * rate * 1.4);
+        heights[idx] -= falloff * strength * 1.4;
       } else if (brush.tool === 'flatten') {
-        heights[idx] += (targetH - heights[idx]) * Math.min(1, w * rate * 1.2);
+        heights[idx] += (flatY - heights[idx]) * Math.min(1, falloff * strength * 0.55);
       } else if (brush.tool === 'smooth') {
-        let sum = terrain.heights[idx];
-        let count = 1;
-        if (gx > 0) { sum += terrain.heights[idx - 1]; count++; }
-        if (gx < res - 1) { sum += terrain.heights[idx + 1]; count++; }
-        if (gz > 0) { sum += terrain.heights[idx - res]; count++; }
-        if (gz < res - 1) { sum += terrain.heights[idx + res]; count++; }
-        const avg = sum / count;
-        heights[idx] += (avg - heights[idx]) * Math.min(1, w * rate * 1.1);
-      } else if (brush.tool === 'paint' && falloff > 0.15) {
-        paint[idx] = paintCode;
+        let sum = heights[idx];
+        let cnt = 1;
+        if (ix > 0) { sum += heights[idx - 1]; cnt++; }
+        if (ix < res - 1) { sum += heights[idx + 1]; cnt++; }
+        if (iz > 0) { sum += heights[idx - res]; cnt++; }
+        if (iz < res - 1) { sum += heights[idx + res]; cnt++; }
+        heights[idx] += (sum / cnt - heights[idx]) * Math.min(1, falloff * strength * 0.65);
+      } else if (brush.tool === 'noise') {
+        heights[idx] += Math.sin(x * 0.35 + z * 0.27) * falloff * strength * 0.9;
+      } else if (brush.tool === 'paint' || brush.tool === 'road') {
+        if (falloff > 0.15) {
+          paint[idx] = brush.tool === 'road' ? 4 : (PAINT_TO_CODE[brush.texture] ?? 1);
+        }
+      } else if (brush.tool === 'water') {
+        heights[idx] -= falloff * strength * 1.2;
       }
     }
   }
 
+  if (!changed) return terrain;
   return {
     ...terrain,
     heights,
     paint,
+    waterLevel: brush.tool === 'water' && terrain.waterLevel === null ? -0.5 : terrain.waterLevel,
+    version: (terrain.version ?? 0) + 1,
   };
 }
 
-/** Check if (x, z) lies on a driveable surface object (ramp / road_strip / bridge) */
-export function sampleSurfaceHeight(
-  terrain: TerrainState,
-  objects: SceneObject[],
-  x: number,
-  z: number,
-): number {
-  let y = sampleTerrainHeight(terrain, x, z);
-
-  for (const obj of objects) {
-    if (!obj.visible || obj.interaction !== 'surface') continue;
-    const dx = x - obj.position.x;
-    const dz = z - obj.position.z;
-    const c = Math.cos(-obj.rotationY);
-    const s = Math.sin(-obj.rotationY);
-    const lx = dx * c - dz * s;
-    const lz = dx * s + dz * c;
-    const hx = obj.halfExtents.x * obj.scale;
-    const hz = obj.halfExtents.z * obj.scale;
-
-    if (Math.abs(lx) <= hx && Math.abs(lz) <= hz) {
-      let surfY = obj.position.y;
-      if (obj.assetId === 'ramp') {
-        // Local -Z is high end, +Z is ground entry
-        const t = Math.max(0, Math.min(1, (hz - lz) / (2 * hz)));
-        surfY = obj.position.y + t * (obj.halfExtents.y * 2 * obj.scale);
-      } else if (obj.assetId === 'bridge') {
-        const edgeDist = Math.min(hz - lz, lz + hz);
-        const rampLen = Math.max(1.5, hz * 0.35);
-        const t = Math.max(0, Math.min(1, edgeDist / rampLen));
-        surfY = obj.position.y + t * (obj.halfExtents.y * obj.scale);
-      } else if (obj.assetId === 'wobble_bridge') {
-        const u = Math.max(0, Math.min(1, (lz + hz) / (2 * hz)));
-        surfY = obj.position.y + (0.38 + Math.sin(u * Math.PI) * 0.44) * obj.scale;
-      } else {
-        // Flat road strip — subtle raise to avoid Z-fighting
-        surfY = obj.position.y + obj.halfExtents.y * obj.scale;
-      }
-      if (surfY > y) y = surfY;
+export function resizeTerrain(terrain: TerrainState, newSize: number, newRes: number): TerrainState {
+  const heights = new Float32Array(newRes * newRes);
+  const paint = new Uint8Array(newRes * newRes);
+  const half = newSize * 0.5;
+  const oldHalf = terrain.size * 0.5;
+  for (let iz = 0; iz < newRes; iz++) {
+    const z = -half + (iz / Math.max(1, newRes - 1)) * newSize;
+    for (let ix = 0; ix < newRes; ix++) {
+      const x = -half + (ix / Math.max(1, newRes - 1)) * newSize;
+      const idx = iz * newRes + ix;
+      heights[idx] = sampleTerrainHeight(terrain, x, z);
+      const ou = Math.max(0, Math.min(1, (x + oldHalf) / terrain.size)) * (terrain.res - 1);
+      const ov = Math.max(0, Math.min(1, (z + oldHalf) / terrain.size)) * (terrain.res - 1);
+      paint[idx] = terrain.paint[Math.round(ov) * terrain.res + Math.round(ou)] ?? 1;
     }
   }
-
-  return y;
+  return {
+    ...terrain,
+    size: newSize,
+    res: newRes,
+    heights,
+    paint,
+    version: (terrain.version ?? 0) + 1,
+  };
 }
 
-export interface VehicleInput {
-  throttle: number; // -1..1 (W = +1, S = -1)
-  steer: number; // -1..1 (A = +1 left, D = -1 right)
-  brake: boolean;
-  ascend?: number; // -1..1 (Space/PageUp = +1, Shift/Ctrl/C/Q/Z/PageDown = -1)
+export function computeCirclePush(
+  a: { x: number; z: number },
+  ar: number,
+  b: { x: number; z: number },
+  br: number,
+): { colliding: boolean; nx: number; nz: number; overlap: number; pushX: number; pushZ: number } {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const dist = Math.hypot(dx, dz);
+  const minDist = ar + br;
+  if (dist >= minDist) {
+    return { colliding: false, nx: 0, nz: 0, overlap: 0, pushX: 0, pushZ: 0 };
+  }
+  const nx = dist > 0.0001 ? dx / dist : 1;
+  const nz = dist > 0.0001 ? dz / dist : 0;
+  const overlap = minDist - dist;
+  return { colliding: true, nx, nz, overlap, pushX: -nx * overlap, pushZ: -nz * overlap };
 }
 
-export interface VehicleDynState {
-  position: Vec3;
-  rotationY: number;
-  speed: number; // signed forward speed m/s (+ = forward along -Z local)
-  steerAngle: number; // radians
-  wheelSpin: number; // radians
-  pitch: number;
-  roll: number;
-  verticalVel: number;
+export function stepGroundJump(
+  y: number,
+  vy: number,
+  groundY: number,
+  dt: number,
+  gravity = 28,
+): { y: number; verticalVel: number; vy: number; grounded: boolean } {
+  let nextVy = vy - gravity * dt;
+  let nextY = y + nextVy * dt;
+  if (nextY <= groundY) {
+    nextY = groundY;
+    nextVy = 0;
+    return { y: nextY, verticalVel: nextVy, vy: nextVy, grounded: true };
+  }
+  return { y: nextY, verticalVel: nextVy, vy: nextVy, grounded: false };
 }
 
-/** Step ground vehicle physics (local -Z is forward, +Y is up) */
 export function stepVehicleKinematics(
   state: VehicleDynState,
-  input: VehicleInput,
-  maxSpeed: number,
-  dt: number,
-  boundsHalf: number,
+  input: { throttle: number; steer: number; brake?: boolean; jump?: boolean; handbrake?: boolean },
+  opts: { maxSpeed: number; accel?: number; drag?: number; turnRate?: number; groundY: number; dt: number; halfSize?: number; boundsHalf?: number },
 ): VehicleDynState {
-  const safeDt = Math.min(0.05, Math.max(0, dt));
-  let { speed, rotationY, steerAngle, wheelSpin, pitch, roll } = state;
+  const dt = Math.min(0.05, Math.max(0, opts.dt));
+  const maxSpeed = Math.max(4, opts.maxSpeed);
+  const accel = opts.accel ?? maxSpeed * 1.45;
+  const drag = opts.drag ?? 2.8;
+  const turnRate = opts.turnRate ?? 2.2;
 
-  const accelRate = maxSpeed * 0.65;
-  const reverseMax = maxSpeed * 0.42;
-  const drag = input.brake ? 14 : 2.8;
-
-  if (input.brake) {
-    if (Math.abs(speed) < 0.4) {
-      speed = 0;
-    } else {
-      speed -= Math.sign(speed) * drag * safeDt;
-    }
-  } else if (Math.abs(input.throttle) > 0.01) {
-    if (input.throttle > 0) {
-      speed = Math.min(maxSpeed, speed + accelRate * input.throttle * safeDt);
-    } else {
-      speed = Math.max(-reverseMax, speed + accelRate * 1.15 * input.throttle * safeDt);
-    }
-  } else {
-    // Natural rolling resistance
-    if (Math.abs(speed) < 0.12) {
-      speed = 0;
-    } else {
-      speed -= Math.sign(speed) * Math.min(Math.abs(speed), drag * safeDt);
-    }
+  let speed = state.speed + input.throttle * accel * dt;
+  if (input.brake || input.handbrake) {
+    speed *= Math.max(0, 1 - 6.5 * dt);
+  } else if (Math.abs(input.throttle) < 0.05) {
+    speed *= Math.max(0, 1 - drag * dt);
   }
+  speed = Math.max(-maxSpeed * 0.45, Math.min(maxSpeed, speed));
+  if (Math.abs(speed) < 0.05 && Math.abs(input.throttle) < 0.05) speed = 0;
 
-  // Smooth steering angle
-  const targetSteer = input.steer * 0.52;
-  steerAngle += (targetSteer - steerAngle) * Math.min(1, safeDt * 10);
-
-  // Turn rate scales with speed so stationary cars don't pivot in place
-  const speedRatio = Math.min(1, Math.abs(speed) / 4.5);
-  const turnSign = speed >= 0 ? 1 : -1;
-  const yawRate = steerAngle * 2.35 * speedRatio * turnSign;
-  rotationY += yawRate * safeDt;
-
-  // Forward direction for local -Z axis rotated by rotationY
+  const steerFactor = Math.min(1, Math.abs(speed) / 4.5) * (speed >= 0 ? 1 : -1);
+  const rotationY = state.rotationY - input.steer * turnRate * steerFactor * dt;
   const fwdX = -Math.sin(rotationY);
   const fwdZ = -Math.cos(rotationY);
-
-  let nx = state.position.x + fwdX * speed * safeDt;
-  let nz = state.position.z + fwdZ * speed * safeDt;
-
-  // Clamp cleanly to terrain bounds with soft stop
-  const limit = Math.max(10, boundsHalf - 4);
-  if (nx < -limit || nx > limit) {
-    nx = Math.max(-limit, Math.min(limit, nx));
-    speed *= 0.2;
-  }
-  if (nz < -limit || nz > limit) {
-    nz = Math.max(-limit, Math.min(limit, nz));
-    speed *= 0.2;
+  let x = state.position.x + fwdX * speed * dt;
+  let z = state.position.z + fwdZ * speed * dt;
+  const lim = opts.boundsHalf ?? opts.halfSize ?? 0;
+  if (lim > 0) {
+    x = Math.max(-lim, Math.min(lim, x));
+    z = Math.max(-lim, Math.min(lim, z));
   }
 
-  wheelSpin += (speed * safeDt) / 0.48;
-
-  // Dynamic suspension body roll & squat/dive
-  const targetRoll = -steerAngle * Math.min(1, Math.abs(speed) / 14) * 0.08 * turnSign;
-  const targetPitch = input.brake
-    ? -0.045 * Math.min(1, Math.abs(speed) / 10)
-    : input.throttle * 0.03;
-  roll += (targetRoll - roll) * Math.min(1, safeDt * 8);
-  pitch += (targetPitch - pitch) * Math.min(1, safeDt * 6);
-
-  return {
-    position: { x: nx, y: state.position.y, z: nz },
-    rotationY,
-    speed,
-    steerAngle,
-    wheelSpin,
-    pitch,
-    roll,
-    verticalVel: state.verticalVel,
-  };
-}
-
-export const GROUND_JUMP_GRAVITY = 28;
-export const VEHICLE_JUMP_IMPULSE = 11.2;
-export const CHARACTER_JUMP_IMPULSE = 12.0;
-
-export interface GroundJumpResult {
-  y: number;
-  verticalVel: number;
-  grounded: boolean;
-  justJumped: boolean;
-  justLanded: boolean;
-  heightAboveGround: number;
-}
-
-/** Pure vertical jump physics for ground vehicles and characters (Space key) */
-export function stepGroundJump(
-  currentY: number,
-  groundY: number,
-  verticalVel: number,
-  wantJump: boolean,
-  dt: number,
-  jumpImpulse = VEHICLE_JUMP_IMPULSE,
-  gravity = GROUND_JUMP_GRAVITY,
-): GroundJumpResult {
-  const safeDt = Math.min(0.05, Math.max(0, dt));
-  const wasAirborne = currentY > groundY + 0.08 || verticalVel > 0.05;
-  let y = Math.max(groundY, currentY);
-  let vy = verticalVel;
-  let justJumped = false;
-  let justLanded = false;
-
-  if (!wasAirborne && wantJump) {
-    vy = jumpImpulse;
-    justJumped = true;
+  let verticalVel = state.verticalVel ?? 0;
+  let y = state.position.y;
+  let grounded = state.grounded ?? true;
+  let jumpCooldown = Math.max(0, (state.jumpCooldown ?? 0) - dt);
+  if (input.jump && grounded && jumpCooldown <= 0) {
+    verticalVel = VEHICLE_JUMP_IMPULSE;
+    grounded = false;
+    jumpCooldown = 0.45;
   }
-
-  if (justJumped || wasAirborne) {
-    y += vy * safeDt;
-    vy -= gravity * safeDt;
-    if (y <= groundY) {
-      y = groundY;
-      vy = 0;
-      if (wasAirborne && !justJumped) {
-        justLanded = true;
-      }
-    }
-  } else {
-    y = groundY;
-    vy = 0;
-  }
-
-  const heightAboveGround = Math.max(0, y - groundY);
-  return {
-    y,
-    verticalVel: vy,
-    grounded: heightAboveGround <= 0.02 && vy <= 0,
-    justJumped,
-    justLanded,
-    heightAboveGround,
-  };
-}
-
-/** Step aircraft / helicopter flight kinematics */
-export function stepAircraftKinematics(
-  state: VehicleDynState,
-  input: VehicleInput,
-  maxSpeed: number,
-  groundY: number,
-  hoverMode: boolean,
-  dt: number,
-  boundsHalf: number,
-): VehicleDynState {
-  const safeDt = Math.min(0.05, Math.max(0, dt));
-  let { speed, rotationY, pitch, roll, verticalVel } = state;
-  let { x, y, z } = state.position;
-
-  const targetSpeed =
-    Math.abs(input.throttle) > 0.01
-      ? input.throttle > 0
-        ? maxSpeed * input.throttle
-        : -maxSpeed * 0.25
-      : hoverMode
-        ? 0
-        : speed * Math.max(0, 1 - safeDt * 0.45);
-
-  speed += (targetSpeed - speed) * Math.min(1, safeDt * 2.4);
-
-  const yawRate = input.steer * 1.45;
-  rotationY += yawRate * safeDt;
-
-  const ascend = input.ascend ?? 0;
-  if (Math.abs(ascend) > 0.01) {
-    verticalVel = ascend * 14;
-  } else if (hoverMode || y > groundY + 0.05) {
-    verticalVel *= Math.max(0, 1 - safeDt * 4.5);
-  } else {
-    verticalVel = 0;
-  }
-
-  y += verticalVel * safeDt;
-  if (y < groundY) {
-    y = groundY;
-    verticalVel = 0;
-  }
-  y = Math.min(groundY + 75, y);
-
-  const fwdX = -Math.sin(rotationY);
-  const fwdZ = -Math.cos(rotationY);
-  x += fwdX * speed * safeDt;
-  z += fwdZ * speed * safeDt;
-
-  const limit = Math.max(10, boundsHalf - 2);
-  x = Math.max(-limit, Math.min(limit, x));
-  z = Math.max(-limit, Math.min(limit, z));
-
-  const targetRoll = input.steer * (y > groundY + 0.5 ? 0.36 : 0.05);
-  const targetPitch =
-    y > groundY + 0.5 ? Math.max(-0.28, Math.min(0.28, verticalVel * 0.02)) : 0;
-  roll += (targetRoll - roll) * Math.min(1, safeDt * 5);
-  pitch += (targetPitch - pitch) * Math.min(1, safeDt * 5);
+  const j = stepGroundJump(y, verticalVel, opts.groundY, dt);
+  y = j.y;
+  verticalVel = j.verticalVel;
+  grounded = j.grounded;
 
   return {
     position: { x, y, z },
     rotationY,
     speed,
-    steerAngle: input.steer * 0.3,
-    wheelSpin: state.wheelSpin + Math.max(12, Math.abs(speed)) * safeDt,
-    pitch,
-    roll,
+    steerAngle: input.steer * 0.42,
+    pitch: state.pitch * (1 - Math.min(1, dt * 6)),
+    roll: -input.steer * steerFactor * 0.06,
     verticalVel,
+    grounded,
+    jumpCooldown,
+    wheelSpin: (state.wheelSpin ?? 0) + speed * dt * 1.15,
+    isReversing: speed < -0.5,
   };
 }
 
-/** Articulated trailer hitch following */
+export function stepAircraftKinematics(
+  state: VehicleDynState,
+  input: { throttle: number; steer: number; ascend?: number; climb?: number; brake?: boolean; hover?: boolean },
+  opts: { maxSpeed: number; groundY: number; dt: number; boundsHalf?: number; isHeli?: boolean },
+): VehicleDynState {
+  const dt = Math.min(0.05, Math.max(0, opts.dt));
+  const ascend = input.ascend ?? input.climb ?? 0;
+  const minSpeed = input.hover || opts.isHeli ? 0 : 0;
+  const nextSpeed = Math.max(
+    minSpeed,
+    Math.min(
+      opts.maxSpeed,
+      state.speed + input.throttle * opts.maxSpeed * 0.75 * dt - (Math.abs(input.throttle) < 0.05 ? state.speed * 0.55 * dt : 0),
+    ),
+  );
+  const rotationY = state.rotationY - input.steer * 1.65 * dt;
+  const fx = -Math.sin(rotationY);
+  const fz = -Math.cos(rotationY);
+  let x = state.position.x + fx * nextSpeed * dt;
+  let z = state.position.z + fz * nextSpeed * dt;
+  const lim = opts.boundsHalf ?? 0;
+  if (lim > 0) {
+    x = Math.max(-lim, Math.min(lim, x));
+    z = Math.max(-lim, Math.min(lim, z));
+  }
+  const y = Math.max(opts.groundY, Math.min(120, state.position.y + ascend * 18 * dt));
+  return {
+    ...state,
+    position: { x, y, z },
+    rotationY,
+    speed: nextSpeed,
+    pitch: Math.max(-0.4, Math.min(0.4, ascend * 0.25)),
+    roll: Math.max(-0.55, Math.min(0.55, -input.steer * 0.35)),
+    verticalVel: ascend * 18,
+    grounded: y <= opts.groundY + 0.05,
+  };
+}
+
 export function stepTrailerHitch(
-  parentPos: Vec3,
-  parentRotY: number,
-  parentHalfZ: number,
+  tractorPos: Vec3,
+  tractorRotY: number,
   trailerPos: Vec3,
   trailerRotY: number,
-  trailerHalfZ: number,
-  groundY: number,
+  hitchDist = 6.2,
+  groundY = 0,
 ): { position: Vec3; rotationY: number } {
-  const hitchOffset = parentHalfZ + 0.85;
-  const hitchX = parentPos.x + Math.sin(parentRotY) * hitchOffset;
-  const hitchZ = parentPos.z + Math.cos(parentRotY) * hitchOffset;
-
-  const dx = hitchX - trailerPos.x;
-  const dz = hitchZ - trailerPos.z;
-  const dist = Math.hypot(dx, dz);
-
-  // Maintain fixed distance behind hitch point
-  const desiredRot = dist > 0.01 ? Math.atan2(-dx, -dz) : trailerRotY;
-  const drawbarLen = trailerHalfZ + 0.45;
-
-  const nx = hitchX + Math.sin(desiredRot) * drawbarLen;
-  const nz = hitchZ + Math.cos(desiredRot) * drawbarLen;
-
-  return {
-    position: { x: nx, y: groundY, z: nz },
-    rotationY: desiredRot,
-  };
+  const anchorX = tractorPos.x + Math.sin(tractorRotY) * (hitchDist * 0.45);
+  const anchorZ = tractorPos.z + Math.cos(tractorRotY) * (hitchDist * 0.45);
+  const dx = anchorX - trailerPos.x;
+  const dz = anchorZ - trailerPos.z;
+  const dist = Math.hypot(dx, dz) || 0.001;
+  const nextRotY = Math.atan2(-dx, -dz);
+  const targetLen = hitchDist * 0.55;
+  if (dist > targetLen) {
+    return {
+      position: {
+        x: anchorX - (dx / dist) * targetLen,
+        y: groundY,
+        z: anchorZ - (dz / dist) * targetLen,
+      },
+      rotationY: Number.isFinite(nextRotY) ? nextRotY : trailerRotY,
+    };
+  }
+  return { position: { x: trailerPos.x, y: groundY, z: trailerPos.z }, rotationY: trailerRotY };
 }
 
-/** Calculate total polyline path length for RUN waypoints */
-export function getWaypointPathLength(waypoints: Waypoint[], loop = false): number {
-  if (waypoints.length < 2) return 0;
-  let total = 0;
-  for (let i = 1; i < waypoints.length; i++) {
-    total += Math.hypot(
-      waypoints[i].x - waypoints[i - 1].x,
-      waypoints[i].z - waypoints[i - 1].z,
-    );
-  }
-  if (loop && waypoints.length >= 2) {
-    total += Math.hypot(
-      waypoints[0].x - waypoints[waypoints.length - 1].x,
-      waypoints[0].z - waypoints[waypoints.length - 1].z,
-    );
-  }
-  return total;
-}
-
-/** Sample position and heading along waypoint polyline at distance `dist` */
 export function sampleWaypointPath(
-  waypoints: Waypoint[],
-  dist: number,
+  waypoints: readonly Waypoint[],
+  distanceM: number,
   loop = true,
-): { x: number; z: number; rotationY: number; finished: boolean } {
-  if (waypoints.length === 0) {
-    return { x: 0, z: 0, rotationY: 0, finished: true };
+): { x: number; y?: number; z: number; rotY: number; segmentIdx: number; totalLen: number; done: boolean } {
+  if (!waypoints || waypoints.length === 0) {
+    return { x: 0, z: 0, rotY: 0, segmentIdx: 0, totalLen: 0, done: true };
   }
   if (waypoints.length === 1) {
-    return { x: waypoints[0].x, z: waypoints[0].z, rotationY: 0, finished: true };
+    return { x: waypoints[0].x, y: waypoints[0].y, z: waypoints[0].z, rotY: 0, segmentIdx: 0, totalLen: 0, done: !loop };
   }
-
-  const totalLen = getWaypointPathLength(waypoints, loop);
-  if (totalLen <= 0.001) {
-    return { x: waypoints[0].x, z: waypoints[0].z, rotationY: 0, finished: true };
-  }
-
-  let d = dist;
-  let finished = false;
-  if (loop) {
-    d = ((dist % totalLen) + totalLen) % totalLen;
-  } else if (dist >= totalLen) {
-    d = totalLen;
-    finished = true;
-  } else if (dist < 0) {
-    d = 0;
-  }
-
-  const segCount = loop && waypoints.length >= 2 ? waypoints.length : waypoints.length - 1;
-  let acc = 0;
+  const segCount = loop ? waypoints.length : waypoints.length - 1;
+  const segLens: number[] = [];
+  let totalLen = 0;
   for (let i = 0; i < segCount; i++) {
     const a = waypoints[i];
     const b = waypoints[(i + 1) % waypoints.length];
-    const segLen = Math.hypot(b.x - a.x, b.z - a.z);
-    if (acc + segLen >= d || i === segCount - 1) {
-      const t = segLen > 0.0001 ? Math.max(0, Math.min(1, (d - acc) / segLen)) : 0;
-      const x = a.x + (b.x - a.x) * t;
-      const z = a.z + (b.z - a.z) * t;
-      // Forward is local -Z
-      const rotationY = Math.atan2(-(b.x - a.x), -(b.z - a.z));
-      return { x, z, rotationY, finished };
-    }
-    acc += segLen;
+    const l = Math.max(0.01, Math.hypot(b.x - a.x, b.z - a.z));
+    segLens.push(l);
+    totalLen += l;
   }
-
-  const last = waypoints[waypoints.length - 1];
-  return { x: last.x, z: last.z, rotationY: 0, finished: true };
-}
-
-/** Sample interpolated frame from a recorded Multi-Layer replay clip */
-export function sampleRecordedLayer(
-  frames: RecordedFrame[],
-  timeSec: number,
-  loop = true,
-): RecordedFrame | null {
-  if (frames.length === 0) return null;
-  if (frames.length === 1) return frames[0];
-  const duration = frames[frames.length - 1].t;
-  if (duration <= 0.001) return frames[0];
-  const t = loop ? timeSec % duration : Math.min(duration, Math.max(0, timeSec));
-
-  for (let i = 0; i < frames.length - 1; i++) {
-    const a = frames[i];
-    const b = frames[i + 1];
-    if (t >= a.t && t <= b.t) {
-      const span = b.t - a.t;
-      const f = span > 0.0001 ? (t - a.t) / span : 0;
-      // Shortest angle lerp
-      let dRot = b.rotY - a.rotY;
-      while (dRot > Math.PI) dRot -= Math.PI * 2;
-      while (dRot < -Math.PI) dRot += Math.PI * 2;
+  let d = distanceM;
+  let done = false;
+  if (loop) {
+    d = ((d % totalLen) + totalLen) % totalLen;
+  } else if (d >= totalLen) {
+    d = totalLen;
+    done = true;
+  } else if (d < 0) {
+    d = 0;
+  }
+  let acc = 0;
+  for (let i = 0; i < segCount; i++) {
+    const l = segLens[i];
+    if (d <= acc + l || i === segCount - 1) {
+      const t = Math.max(0, Math.min(1, (d - acc) / l));
+      const a = waypoints[i];
+      const b = waypoints[(i + 1) % waypoints.length];
       return {
-        t,
-        x: a.x + (b.x - a.x) * f,
-        y: a.y + (b.y - a.y) * f,
-        z: a.z + (b.z - a.z) * f,
-        rotY: a.rotY + dRot * f,
-        pitch: a.pitch + (b.pitch - a.pitch) * f,
-        roll: a.roll + (b.roll - a.roll) * f,
-        speed: a.speed + (b.speed - a.speed) * f,
+        x: a.x + (b.x - a.x) * t,
+        y: a.y !== undefined && b.y !== undefined ? a.y + (b.y - a.y) * t : a.y,
+        z: a.z + (b.z - a.z) * t,
+        rotY: Math.atan2(-(b.x - a.x), -(b.z - a.z)),
+        segmentIdx: i,
+        totalLen,
+        done,
       };
     }
+    acc += l;
   }
-  return frames[frames.length - 1];
+  return { x: waypoints[0].x, z: waypoints[0].z, rotY: 0, segmentIdx: 0, totalLen, done };
 }
 
-/** Circle-circle collision push check in XZ plane */
-export function computeCirclePush(
-  aPos: Vec3,
-  aRadius: number,
-  bPos: Vec3,
-  bRadius: number,
-): { colliding: boolean; nx: number; nz: number; overlap: number } {
-  const dx = bPos.x - aPos.x;
-  const dz = bPos.z - aPos.z;
-  const dist = Math.hypot(dx, dz);
-  const minDist = aRadius + bRadius;
-  if (dist < minDist) {
-    const nx = dist > 0.0001 ? dx / dist : 1;
-    const nz = dist > 0.0001 ? dz / dist : 0;
-    return { colliding: true, nx, nz, overlap: minDist - dist };
+export function sampleRecordedLayer(layer: RecordedLayer, timeSec: number): RecordedFrame | null {
+  const frames = layer.frames;
+  if (!frames || frames.length === 0) return null;
+  if (frames.length === 1) return frames[0];
+  const dur = Math.max(0.01, layer.durationSec || frames[frames.length - 1].t || 1);
+  const t = ((timeSec % dur) + dur) % dur;
+  let lo = 0;
+  let hi = frames.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (frames[mid].t <= t) lo = mid;
+    else hi = mid;
   }
-  return { colliding: false, nx: 0, nz: 0, overlap: 0 };
-}
-
-export function normalizeAngleDeg(rad: number): number {
-  let deg = (rad * 180) / Math.PI;
-  deg = ((deg % 360) + 360) % 360;
-  return Math.round(deg);
+  const a = frames[lo];
+  const b = frames[hi];
+  const span = Math.max(0.0001, b.t - a.t);
+  const k = Math.max(0, Math.min(1, (t - a.t) / span));
+  return {
+    t,
+    x: a.x + (b.x - a.x) * k,
+    y: a.y + (b.y - a.y) * k,
+    z: a.z + (b.z - a.z) * k,
+    rotY: a.rotY + Math.atan2(Math.sin(b.rotY - a.rotY), Math.cos(b.rotY - a.rotY)) * k,
+    pitch: (a.pitch ?? 0) + ((b.pitch ?? 0) - (a.pitch ?? 0)) * k,
+    roll: (a.roll ?? 0) + ((b.roll ?? 0) - (a.roll ?? 0)) * k,
+    speed: (a.speed ?? 0) + ((b.speed ?? 0) - (a.speed ?? 0)) * k,
+    horn: a.horn || b.horn,
+    lightMode: a.lightMode,
+    turnSignal: a.turnSignal,
+  };
 }
