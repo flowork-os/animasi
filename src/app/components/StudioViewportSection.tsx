@@ -6,6 +6,7 @@ import { ConvoyOrderHUD } from '../../components/ConvoyOrderHUD.tsx';
 import { TourMomentHUD } from '../../components/TourMomentHUD.tsx';
 import { GuessSoundHUD } from '../../components/GuessSoundHUD.tsx';
 import { ShadowQuizHUD } from '../../components/ShadowQuizHUD.tsx';
+import { CrashRaceHUD } from '../../components/CrashRaceHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
 import type { StudioViewportSectionProps } from './StudioViewportTypes.ts';
@@ -27,7 +28,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
               p.studioSubMode !== 'shadow_quiz' &&
               p.studioSubMode !== 'colors' &&
               p.studioSubMode !== 'garage_match' &&
-              p.studioSubMode !== 'convoy_order')
+              p.studioSubMode !== 'convoy_order' &&
+              p.studioSubMode !== 'crash_race')
           ? 'free'
           : undefined;
   const guessSoundActive = Boolean(p.guessSoundPlan && p.mode === 'play');
@@ -35,6 +37,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
   const colorModeActive = Boolean(p.colorModePlan && p.mode === 'play');
   const garageMatchActive = Boolean(p.garageMatchPlan && p.mode === 'play');
   const convoyOrderActive = Boolean(p.convoyOrderPlan && p.mode === 'play');
+  const crashRaceActive = Boolean(p.crashRacePlan && p.mode === 'play');
 
   return (
     <>
@@ -106,8 +109,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         birthdayFinale={p.birthdayFinale}
         driverCtaMsg={p.driverCtaMsg}
         rescueSubtitle={p.rescueSubtitle}
-        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
-        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
         battleSettings={p.battleSettings}
         onBattleHud={p.setBattleHud}
         onHeroHitMarker={p.triggerHeroHitMarker}
@@ -143,6 +146,11 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         shadowQuizHud={p.shadowQuizHud}
         onShadowQuizHud={p.setShadowQuizHud}
         onShadowQuizLoopNext={p.handleShadowQuizLoopNext}
+        crashRacePlan={p.crashRacePlan}
+        crashRaceRunSeq={p.crashRaceRunSeq}
+        crashRacePaused={p.crashRacePaused}
+        crashRaceMuted={p.crashRaceMuted}
+        onCrashRaceHud={p.setCrashRaceHud}
       />
 
       {p.visual.tiltShift && (
@@ -152,8 +160,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         />
       )}
 
-      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
       {guessSoundActive && p.guessSoundHud && (
         <GuessSoundHUD
           hud={p.guessSoundHud}
@@ -192,6 +200,19 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           shortMode={p.recordAspect === '9:16'}
           compactTop={p.hideAllUiForLive || p.isRecordingVideo}
           onStop={p.hideAllUiForLive || p.isRecordingVideo ? undefined : p.handleStopConvoyOrder}
+        />
+      )}
+      {crashRaceActive && p.crashRaceHud && !p.hideAllUiForLive && !p.isRecordingVideo && (
+        <CrashRaceHUD
+          hud={p.crashRaceHud}
+          shortMode={p.recordAspect === '9:16'}
+          compactTop={p.hideAllUiForLive || p.isRecordingVideo}
+          paused={p.crashRacePaused}
+          muted={p.crashRaceMuted}
+          onTogglePaused={p.onToggleCrashRacePaused}
+          onToggleMuted={p.onToggleCrashRaceMuted}
+          onRestart={p.handleRestartCrashRace}
+          onStop={p.handleStopCrashRace}
         />
       )}
       {p.tourMomentsPlan && p.tourMomentHud && p.mode === 'play' && (

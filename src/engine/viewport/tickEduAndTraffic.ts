@@ -13,6 +13,7 @@ import { stepTourMomentsStage } from './tourMomentsStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepShadowQuizStage } from './shadowQuizStep.ts';
+import { stepCrashRaceStage } from './crashRaceStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -209,6 +210,49 @@ export function runTickEduAndTraffic(
   st.convoyOrderQuietGapSec = coState.quietGapSec;
   st.convoyOrderQuietWaitTotalSec = coState.quietWaitTotalSec;
 
+  const crashRaceActiveNow = activeModeProfile.id === 'challenge_crash_race' && Boolean(cur.crashRacePlan);
+  const crState = {
+    prevState: st.crashRacePrevState,
+    currState: st.crashRaceCurrState,
+    accum: st.crashRaceAccum,
+    boundSeq: st.crashRaceBoundSeq,
+    lastHudPushAt: st.crashRaceLastHudPushAt,
+    audio: st.crashRaceAudio,
+    smoothFocus: st.crashRaceSmoothFocus,
+    smoothLook: st.crashRaceSmoothLook,
+    smSide: st.crashRaceSmSide,
+    smBack: st.crashRaceSmBack,
+    smHeight: st.crashRaceSmHeight,
+    smLookAhead: st.crashRaceSmLookAhead,
+    latestHud: st.latestCrashRaceOverlayHud,
+  };
+  stepCrashRaceStage(
+    {
+      stage: s.crashRaceStage,
+      waterMesh: s.waterMesh,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      syncAdBillboards: h.syncAdBillboards,
+    },
+    crState,
+    cur,
+    crashRaceActiveNow ? (cur.crashRacePlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.crashRacePrevState = crState.prevState;
+  st.crashRaceCurrState = crState.currState;
+  st.crashRaceAccum = crState.accum;
+  st.crashRaceBoundSeq = crState.boundSeq;
+  st.crashRaceLastHudPushAt = crState.lastHudPushAt;
+  st.crashRaceAudio = crState.audio;
+  st.crashRaceSmSide = crState.smSide;
+  st.crashRaceSmBack = crState.smBack;
+  st.crashRaceSmHeight = crState.smHeight;
+  st.crashRaceSmLookAhead = crState.smLookAhead;
+  st.latestCrashRaceOverlayHud = crState.latestHud;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -220,7 +264,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -267,7 +311,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -282,7 +326,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
       activePlan: st.tourMomentsActivePlan,
@@ -442,7 +486,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -459,6 +503,7 @@ export function runTickEduAndTraffic(
     animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, shadowQuizActiveNow, shadowQuizHostCandidate, colorModeActiveNow, colorModeHostCandidate,
     garageMatchActiveNow, garageMatchHostCandidate,
     convoyOrderActiveNow, convoyOrderHostCandidate,
+    crashRaceActiveNow,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,

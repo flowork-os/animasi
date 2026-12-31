@@ -96,5 +96,7 @@ export interface VideoGenCapabilities {
   hasOfflineAudio: boolean;
   preferredVideoCodec: string;
   preferredAudioCodec: string;
+  preferredAudioMuxCodec?: 'aac' | 'opus';
+  preferredAudioSampleRate?: number;
   reason?: string;
 }

@@ -101,6 +101,7 @@ export function resolveActiveModeProfile(flags: {
   colorTunnelActive?: boolean;
   garageMatchActive?: boolean;
   convoyOrderActive?: boolean;
+  crashRaceActive?: boolean;
   countingDropActive?: boolean;
   rescueActive?: boolean;
   runActive?: boolean;
@@ -110,6 +111,7 @@ export function resolveActiveModeProfile(flags: {
   if (flags.paused) return getModeProfile('paused');
   if (flags.guessSoundActive) return getModeProfile('edu_guess_sound');
   if (flags.shadowQuizActive) return getModeProfile('edu_shadow_quiz');
+  if (flags.crashRaceActive) return getModeProfile('challenge_crash_race');
   if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
   if (flags.quizActive) return getModeProfile('edu_quiz');
   if (flags.colorTunnelActive) return getModeProfile('edu_colors');

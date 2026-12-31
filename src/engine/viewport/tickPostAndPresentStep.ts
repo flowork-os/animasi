@@ -77,6 +77,9 @@ export function runTickPostAndPresent(
   if (!eduRes.convoyOrderActiveNow && s.convoyOrderStage.root.visible) {
     s.convoyOrderStage.root.visible = false;
   }
+  if (!eduRes.crashRaceActiveNow && s.crashRaceStage.root.visible) {
+    s.crashRaceStage.root.visible = false;
+  }
   if ((!cur.tourMomentsPlan || cur.mode !== 'play' || !cur.runSettings.active) && s.tourMomentsStage.root.visible) {
     s.tourMomentsStage.root.visible = false;
   }
@@ -100,15 +103,19 @@ export function runTickPostAndPresent(
     autoRunMovers: autoRunEngineMovers,
     manualVehicle: manualEngineCandidate,
   });
-  cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);
-  const engWorldPos = engDecision.worldPos ?? (activeEntry ? activeEntry.rig.root.position : null);
-  const engDistScale =
-    engDecision.distanceScale !== undefined
-      ? engDecision.distanceScale
-      : engWorldPos
-        ? computeSpatialGain(s.camera.position, engWorldPos, 'engine')
-        : 1;
-  cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed, engDistScale);
+  if (eduRes.crashRaceActiveNow) {
+    cur.audioEngine.updateEngine(false, 0, 20, 0);
+  } else {
+    cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);
+    const engWorldPos = engDecision.worldPos ?? (activeEntry ? activeEntry.rig.root.position : null);
+    const engDistScale =
+      engDecision.distanceScale !== undefined
+        ? engDecision.distanceScale
+        : engWorldPos
+          ? computeSpatialGain(s.camera.position, engWorldPos, 'engine')
+          : 1;
+    cur.audioEngine.updateEngine(engDecision.active, engDecision.speedAbs, engDecision.maxSpeed, engDistScale);
+  }
 
   stepBirthdayMascotAndFireworks(
     {

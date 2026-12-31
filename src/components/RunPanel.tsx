@@ -63,6 +63,10 @@ export function RunPanel(props: RunPanelProps) {
     shadowQuizFormat = 'short_9_16', shadowQuizAutoLoop = true,
     onShadowQuizTheme, onShadowQuizLang, onShadowQuizFormat,
     onToggleShadowQuizAutoLoop, onStartShadowQuiz, onStopShadowQuiz,
+    crashRaceActive = false, crashRaceHeroAssetId = 'supercar_svj', crashRaceMapId,
+    crashRaceAspect = '16:9', crashRaceLang = 'id',
+    onCrashRaceHero, onCrashRaceMap, onCrashRaceAspect, onCrashRaceLang,
+    onStartCrashRace, onStopCrashRace,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -152,8 +156,20 @@ export function RunPanel(props: RunPanelProps) {
           {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'crash_race' && activeTab !== 'guess_sound' && activeTab !== 'shadow_quiz' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
-          {activeTab === 'crash_race' && (
-            <CrashRacePanel defaultMapId={currentMapPresetId || 'mega_ramp'} />
+          {activeTab === 'crash_race' && onCrashRaceHero && onCrashRaceMap && onCrashRaceAspect && onCrashRaceLang && onStartCrashRace && onStopCrashRace && (
+            <CrashRacePanel
+              active={crashRaceActive}
+              heroAssetId={crashRaceHeroAssetId}
+              mapId={crashRaceMapId ?? (currentMapPresetId || 'mega_ramp')}
+              aspect={crashRaceAspect}
+              lang={crashRaceLang}
+              onChangeHero={onCrashRaceHero}
+              onChangeMap={onCrashRaceMap}
+              onChangeAspect={onCrashRaceAspect}
+              onChangeLang={onCrashRaceLang}
+              onStart={onStartCrashRace}
+              onStop={onStopCrashRace}
+            />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
             <div className="space-y-0.5 text-[11px] text-slate-300">

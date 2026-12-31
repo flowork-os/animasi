@@ -134,4 +134,15 @@ export interface RunPanelProps {
   onToggleShadowQuizAutoLoop?: () => void;
   onStartShadowQuiz?: () => void;
   onStopShadowQuiz?: () => void;
+  crashRaceActive?: boolean;
+  crashRaceHeroAssetId?: string;
+  crashRaceMapId?: string;
+  crashRaceAspect?: '16:9' | '9:16';
+  crashRaceLang?: 'id' | 'en';
+  onCrashRaceHero?: (assetId: string) => void;
+  onCrashRaceMap?: (mapId: string) => void;
+  onCrashRaceAspect?: (aspect: '16:9' | '9:16') => void;
+  onCrashRaceLang?: (lang: 'id' | 'en') => void;
+  onStartCrashRace?: () => void;
+  onStopCrashRace?: () => void;
 }

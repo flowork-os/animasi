@@ -101,8 +101,10 @@ export async function runOfflineVideoGen(
       }
     }
 
+    let audioEncoded = false;
     if (wantAudio) {
       if (signal.aborted) throw new DOMException('Dibatalkan pengguna.', 'AbortError');
+      const codecLabel = (caps.preferredAudioMuxCodec ?? 'aac').toUpperCase();
       emit('mixing_audio', plan.totalFrames, 83, 'Meracik musik latar & efek suara offline...');
       const musicUrl = config.includeMusic ? (config.musicUrl ?? await resolveDefaultMusicUrl()) : undefined;
       const audioBuffer = await renderOfflineAudioMix({
@@ -110,10 +112,12 @@ export async function runOfflineVideoGen(
         cues: driver.audioCues,
         musicUrl,
         musicVolume: 0.34,
+        sampleRate: caps.preferredAudioSampleRate ?? 48_000,
       });
       if (audioBuffer) {
-        emit('muxing', plan.totalFrames, 91, 'Menggabungkan trek audio AAC ke MP4...');
+        emit('muxing', plan.totalFrames, 91, `Menggabungkan trek audio ${codecLabel} ke MP4...`);
         await session.encodeAudioBuffer(audioBuffer);
+        audioEncoded = true;
       }
     }
 
@@ -126,7 +130,12 @@ export async function runOfflineVideoGen(
     triggerBlobDownload(blob, plan.fileName);
 
     const actualSizeMb = Math.round((blob.size / (1024 * 1024)) * 10) / 10;
-    emit('done', plan.totalFrames, 100, `Selesai! ${plan.fileName} (${actualSizeMb} MB) telah diunduh.`);
+    const audioSuffix = config.includeAudio
+      ? audioEncoded
+        ? ` (Audio ${(caps.preferredAudioMuxCodec ?? 'aac').toUpperCase()})`
+        : ' (tanpa audio — encoder tidak tersedia)'
+      : '';
+    emit('done', plan.totalFrames, 100, `Selesai! ${plan.fileName} (${actualSizeMb} MB)${audioSuffix}.`);
     return {
       fileName: plan.fileName,
       sizeMb: actualSizeMb,

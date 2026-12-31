@@ -6,7 +6,27 @@ const VIDEO_CODEC_CANDIDATES = [
   'avc1.42001f', // H.264 Baseline Level 3.1 (wide compatibility incl. Android)
 ];
 
-const AUDIO_CODEC_CANDIDATES = ['mp4a.40.2']; // AAC-LC
+export interface AudioCodecCandidate {
+  codec: string;
+  muxCodec: 'aac' | 'opus';
+  sampleRate: number;
+}
+
+export const AUDIO_CODEC_CANDIDATES: readonly AudioCodecCandidate[] = [
+  { codec: 'mp4a.40.2', muxCodec: 'aac', sampleRate: 48_000 },
+  { codec: 'mp4a.40.2', muxCodec: 'aac', sampleRate: 44_100 },
+  { codec: 'opus', muxCodec: 'opus', sampleRate: 48_000 },
+];
+
+export function pickFirstSupportedAudioCodec(
+  candidates: readonly AudioCodecCandidate[],
+  supportedFlags: readonly boolean[],
+): AudioCodecCandidate | null {
+  for (let i = 0; i < candidates.length; i++) {
+    if (supportedFlags[i]) return candidates[i];
+  }
+  return null;
+}
 
 export async function detectVideoGenCapabilities(
   width = 1280,
@@ -63,32 +83,36 @@ export async function detectVideoGenCapabilities(
     };
   }
 
-  let preferredAudioCodec = '';
+  let chosenAudio: AudioCodecCandidate | null = null;
   if (hasAudioEncoder) {
-    for (const codec of AUDIO_CODEC_CANDIDATES) {
+    const flags: boolean[] = [];
+    for (const cand of AUDIO_CODEC_CANDIDATES) {
+      let ok = false;
       try {
         const check = await AudioEncoder.isConfigSupported({
-          codec,
-          sampleRate: 48_000,
+          codec: cand.codec,
+          sampleRate: cand.sampleRate,
           numberOfChannels: 2,
           bitrate: 128_000,
         });
-        if (check.supported) {
-          preferredAudioCodec = codec;
-          break;
-        }
+        ok = Boolean(check.supported);
       } catch {
-        // optional audio fallback
+        ok = false;
       }
+      flags.push(ok);
+      if (ok) break;
     }
+    chosenAudio = pickFirstSupportedAudioCodec(AUDIO_CODEC_CANDIDATES.slice(0, flags.length), flags);
   }
 
   return {
     supported: true,
     hasVideoEncoder: true,
-    hasAudioEncoder: Boolean(preferredAudioCodec),
+    hasAudioEncoder: Boolean(chosenAudio),
     hasOfflineAudio,
     preferredVideoCodec,
-    preferredAudioCodec,
+    preferredAudioCodec: chosenAudio?.codec ?? '',
+    preferredAudioMuxCodec: chosenAudio?.muxCodec,
+    preferredAudioSampleRate: chosenAudio?.sampleRate,
   };
 }

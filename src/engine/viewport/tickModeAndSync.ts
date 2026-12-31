@@ -5,6 +5,7 @@ import { doesObjectBlockConvoy } from '../../sim/convoyOrder/index.ts';
 import { sampleGarageAdventureCenterline } from '../../sim/garageMatch/index.ts';
 import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
 import { stepAmbientObjects } from './ambientObjectsStep.ts';
+import { disposeCrashRaceRuntime } from './crashRaceStageStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
 import { createPlaygroundTriggers } from './playgroundTriggers.ts';
 import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
@@ -34,11 +35,13 @@ export function runTickModeAndSync(
   const garageMatchActive = Boolean(cur.garageMatchPlan && cur.mode === 'play');
   const convoyOrderActive = Boolean(cur.convoyOrderPlan && cur.mode === 'play');
   const shadowQuizActive = Boolean(cur.shadowQuizPlan && cur.mode === 'play');
+  const crashRaceActive = Boolean(cur.crashRacePlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
     guessSoundActive,
     shadowQuizActive,
+    crashRaceActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -116,6 +119,31 @@ export function runTickModeAndSync(
       s.convoyOrderStage.dispose();
       cur.onConvoyOrderHud?.(null);
       h.syncAdBillboards(true);
+    }
+    if (!crashRaceActive && st.crashRaceBoundSeq !== -1) {
+      const crState = {
+        prevState: st.crashRacePrevState,
+        currState: st.crashRaceCurrState,
+        accum: st.crashRaceAccum,
+        boundSeq: st.crashRaceBoundSeq,
+        lastHudPushAt: st.crashRaceLastHudPushAt,
+        audio: st.crashRaceAudio,
+        smoothFocus: st.crashRaceSmoothFocus,
+        smoothLook: st.crashRaceSmoothLook,
+        smSide: st.crashRaceSmSide,
+        smBack: st.crashRaceSmBack,
+        smHeight: st.crashRaceSmHeight,
+        smLookAhead: st.crashRaceSmLookAhead,
+        latestHud: st.latestCrashRaceOverlayHud,
+      };
+      disposeCrashRaceRuntime(s.crashRaceStage, crState, cur, h.syncAdBillboards);
+      st.crashRacePrevState = crState.prevState;
+      st.crashRaceCurrState = crState.currState;
+      st.crashRaceAccum = crState.accum;
+      st.crashRaceBoundSeq = crState.boundSeq;
+      st.crashRaceLastHudPushAt = crState.lastHudPushAt;
+      st.crashRaceAudio = crState.audio;
+      st.latestCrashRaceOverlayHud = crState.latestHud;
     }
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
@@ -222,7 +250,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

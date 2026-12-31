@@ -197,6 +197,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleShadowQuizAutoLoop={p.onToggleShadowQuizAutoLoop}
           onStartShadowQuiz={p.onStartShadowQuiz}
           onStopShadowQuiz={p.onStopShadowQuiz}
+          crashRaceActive={p.crashRaceActive}
+          crashRaceHeroAssetId={p.crashRaceHeroAssetId}
+          crashRaceMapId={p.crashRaceMapId}
+          crashRaceAspect={p.crashRaceAspect}
+          crashRaceLang={p.crashRaceLang}
+          onCrashRaceHero={p.onCrashRaceHero}
+          onCrashRaceMap={p.onCrashRaceMap}
+          onCrashRaceAspect={p.onCrashRaceAspect}
+          onCrashRaceLang={p.onCrashRaceLang}
+          onStartCrashRace={p.onStartCrashRace}
+          onStopCrashRace={p.onStopCrashRace}
         />
       )}
 
@@ -213,7 +224,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

@@ -11,6 +11,8 @@ import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot, TourMomentRuntimeState, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizHudSnapshot, ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
+import type { CrashRaceHudSnapshot, CrashRaceState } from '../../sim/crashRace/index.ts';
+import type { CrashRaceAudioController } from '../crashRaceAudio.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
@@ -119,6 +121,18 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     shadowQuizBuiltRoundIndex: -1,
     shadowQuizLoopTriggeredSeq: -1,
     shadowQuizLastHudPushAt: 0,
+    crashRacePrevState: null as CrashRaceState | null,
+    crashRaceCurrState: null as CrashRaceState | null,
+    crashRaceAccum: 0,
+    crashRaceBoundSeq: -1,
+    crashRaceLastHudPushAt: 0,
+    crashRaceAudio: null as CrashRaceAudioController | null,
+    crashRaceSmoothFocus: new THREE.Vector3(),
+    crashRaceSmoothLook: new THREE.Vector3(),
+    crashRaceSmSide: 8.2,
+    crashRaceSmBack: 17.5,
+    crashRaceSmHeight: 7.8,
+    crashRaceSmLookAhead: 11.5,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',
@@ -263,6 +277,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     latestGuessSoundOverlayHud: null as GuessSoundHudSnapshot | null,
     latestShadowQuizOverlayHud: null as ShadowQuizHudSnapshot | null,
     latestTourMomentOverlayHud: null as TourMomentHudSnapshot | null,
+    latestCrashRaceOverlayHud: null as CrashRaceHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,

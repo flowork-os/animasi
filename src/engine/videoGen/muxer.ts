@@ -19,6 +19,8 @@ export function createMp4EncoderSession(
 ): Mp4EncoderSession {
   const target = new ArrayBufferTarget();
   const useAudio = withAudio && caps.hasAudioEncoder && Boolean(caps.preferredAudioCodec);
+  const audioMuxCodec: 'aac' | 'opus' = caps.preferredAudioMuxCodec ?? (caps.preferredAudioCodec === 'opus' ? 'opus' : 'aac');
+  const audioSampleRate = caps.preferredAudioSampleRate ?? 48_000;
 
   const muxer = new Muxer({
     target,
@@ -30,8 +32,8 @@ export function createMp4EncoderSession(
     ...(useAudio
       ? {
           audio: {
-            codec: 'aac',
-            sampleRate: 48_000,
+            codec: audioMuxCodec,
+            sampleRate: audioSampleRate,
             numberOfChannels: 2,
           },
         }
@@ -62,7 +64,7 @@ export function createMp4EncoderSession(
   if (audioEncoder) {
     audioEncoder.configure({
       codec: caps.preferredAudioCodec,
-      sampleRate: 48_000,
+      sampleRate: audioSampleRate,
       numberOfChannels: 2,
       bitrate: 128_000,
     });
@@ -92,10 +94,12 @@ export function createMp4EncoderSession(
     const channels = Math.min(2, audioBuffer.numberOfChannels);
     const left = audioBuffer.getChannelData(0);
     const right = channels > 1 ? audioBuffer.getChannelData(1) : left;
-    const chunkSamples = 4096;
+    // Opus prefers 20ms frames (960 @ 48kHz); AAC handles 4096 cleanly.
+    const chunkSamples = audioMuxCodec === 'opus' ? 960 : 4096;
     const total = audioBuffer.length;
 
     for (let offset = 0; offset < total; offset += chunkSamples) {
+      if (encoderError) throw encoderError;
       const len = Math.min(chunkSamples, total - offset);
       const planar = new Float32Array(len * 2);
       planar.set(left.subarray(offset, offset + len), 0);
@@ -127,6 +131,7 @@ export function createMp4EncoderSession(
       await audioEncoder.flush();
       audioEncoder.close();
     }
+    if (encoderError) throw encoderError;
     muxer.finalize();
     return new Blob([target.buffer], { type: 'video/mp4' });
   };

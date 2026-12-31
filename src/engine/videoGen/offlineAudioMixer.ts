@@ -30,6 +30,7 @@ export interface OfflineMixOptions {
   cues: readonly AudioCueEvent[];
   musicUrl?: string;
   musicVolume?: number;
+  sampleRate?: number;
 }
 
 /**
@@ -40,8 +41,9 @@ export async function renderOfflineAudioMix(opts: OfflineMixOptions): Promise<Au
   const Ctor = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
   if (!Ctor) return null;
 
-  const length = Math.max(1, Math.ceil(opts.durationSec * SAMPLE_RATE));
-  const ctx = new Ctor(CHANNELS, length, SAMPLE_RATE);
+  const sampleRate = opts.sampleRate ?? SAMPLE_RATE;
+  const length = Math.max(1, Math.ceil(opts.durationSec * sampleRate));
+  const ctx = new Ctor(CHANNELS, length, sampleRate);
   const cache = new Map<string, AudioBuffer | null>();
   const cues = sanitizeAudioCuesForDuration(opts.cues, opts.durationSec);
   const duckWindows = buildMusicDuckWindows(cues, 0.22, 1.15);
@@ -51,15 +53,17 @@ export async function renderOfflineAudioMix(opts: OfflineMixOptions): Promise<Au
     if (musicBuf) {
       const musicGain = ctx.createGain();
       const baseVol = opts.musicVolume ?? 0.34;
+      const fadeStart = Math.max(0, opts.durationSec - 1.2);
       musicGain.gain.setValueAtTime(baseVol, 0);
       for (const dw of duckWindows) {
+        if (dw.startSec >= fadeStart) continue;
+        const duckEnd = Math.min(fadeStart, dw.endSec);
         musicGain.gain.setValueAtTime(baseVol, Math.max(0, dw.startSec));
-        musicGain.gain.linearRampToValueAtTime(baseVol * dw.gain, Math.min(opts.durationSec, dw.startSec + 0.08));
-        musicGain.gain.setValueAtTime(baseVol * dw.gain, Math.min(opts.durationSec, dw.endSec));
-        musicGain.gain.linearRampToValueAtTime(baseVol, Math.min(opts.durationSec, dw.endSec + 0.14));
+        musicGain.gain.linearRampToValueAtTime(baseVol * dw.gain, Math.min(fadeStart, dw.startSec + 0.08));
+        musicGain.gain.setValueAtTime(baseVol * dw.gain, duckEnd);
+        musicGain.gain.linearRampToValueAtTime(baseVol, Math.min(fadeStart, duckEnd + 0.14));
       }
       // Gentle fade out in final 1.2s
-      const fadeStart = Math.max(0, opts.durationSec - 1.2);
       musicGain.gain.setValueAtTime(baseVol, fadeStart);
       musicGain.gain.linearRampToValueAtTime(0, opts.durationSec);
       musicGain.connect(ctx.destination);

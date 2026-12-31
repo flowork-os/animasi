@@ -48,6 +48,7 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
   let finaleHold = 0;
   let lap = 1;
   let cueSeq = 0;
+  let lastEngineCueAt = -10;
   const audioCues: AudioCueEvent[] = [];
 
   const smoothFocus = new THREE.Vector3(0, baseY + 1, 0);
@@ -66,12 +67,22 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
     raceState = stepped.state;
     const clockSec = frameIndex * dt;
 
+    if ((raceState.phase === 'racing' || raceState.phase === 'crash_slowmo') && clockSec - lastEngineCueAt >= 2.2) {
+      lastEngineCueAt = clockSec;
+      const engCue = buildSimpleAudioCue(resolveHeroEngineUrl(racePlan.racers[0]?.assetId ?? 'supercar_svj'), clockSec, cueSeq++, 'sfx');
+      engCue.volume = 0.28;
+      audioCues.push(engCue);
+    }
+
     for (const ev of stepped.events) {
       if (ev.type === 'countdown_tick') {
         audioCues.push(buildSimpleAudioCue(resolveCountAudioUrl(ev.value, config.lang), clockSec, cueSeq++, 'voice'));
       } else if (ev.type === 'race_start') {
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/fire.mp3', clockSec, cueSeq++, 'sfx'));
-        audioCues.push(buildSimpleAudioCue(resolveHeroEngineUrl(racePlan.racers[0]?.assetId ?? 'supercar_svj'), clockSec + 0.05, cueSeq++, 'sfx'));
+        const startEng = buildSimpleAudioCue(resolveHeroEngineUrl(racePlan.racers[0]?.assetId ?? 'supercar_svj'), clockSec + 0.05, cueSeq++, 'sfx');
+        startEng.volume = 0.34;
+        audioCues.push(startEng);
+        lastEngineCueAt = clockSec;
       } else if (ev.type === 'crash_flip' || ev.type === 'hazard_hit') {
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/impact.mp3', clockSec, cueSeq++, 'sfx'));
       } else if (ev.type === 'vehicle_exploded') {

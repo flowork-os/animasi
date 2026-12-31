@@ -15,6 +15,7 @@ import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/g
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
+import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -156,6 +157,11 @@ export interface SimulatorViewportProps {
   shadowQuizHud?: ShadowQuizHudSnapshot | null;
   onShadowQuizHud?: (hud: ShadowQuizHudSnapshot | null) => void;
   onShadowQuizLoopNext?: () => void;
+  crashRacePlan?: CrashRacePlan | null;
+  crashRaceRunSeq?: number;
+  crashRacePaused?: boolean;
+  crashRaceMuted?: boolean;
+  onCrashRaceHud?: (hud: CrashRaceHudSnapshot | null) => void;
 }
 
 export const PAINT_COLORS = [

@@ -138,6 +138,13 @@ export function VideoGeneratorModal({
             </div>
           )}
 
+          {caps && caps.supported && includeAudio && !caps.hasAudioEncoder && (
+            <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+              <span>Browser ini tidak mendukung encoding audio WebCodecs (AAC/Opus), sehingga MP4 akan diekspor tanpa suara.</span>
+            </div>
+          )}
+
           <VideoGenTourFields
             mode={mode} setMode={setMode}
             actorId={actorId} setActorId={setActorId}

@@ -11,6 +11,7 @@ import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/g
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
+import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -40,6 +41,9 @@ interface UseStudioDeactivateParams {
   setTourMomentHud: Dispatch<SetStateAction<TourMomentHudSnapshot | null>>;
   setShadowQuizPlan: Dispatch<SetStateAction<ShadowQuizEpisodePlan | null>>;
   setShadowQuizHud: Dispatch<SetStateAction<ShadowQuizHudSnapshot | null>>;
+  setCrashRacePlan: Dispatch<SetStateAction<CrashRacePlan | null>>;
+  setCrashRaceHud: Dispatch<SetStateAction<CrashRaceHudSnapshot | null>>;
+  setCrashRacePaused: Dispatch<SetStateAction<boolean>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -60,6 +64,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'edu_colors') { p.setColorModePlan(null); p.setColorModeHud(null); }
       if (keep !== 'edu_garage_match') { p.setGarageMatchPlan(null); p.setGarageMatchHud(null); }
       if (keep !== 'edu_convoy_order') { p.setConvoyOrderPlan(null); p.setConvoyOrderHud(null); }
+      if (keep !== 'challenge_crash_race') { p.setCrashRacePlan(null); p.setCrashRaceHud(null); p.setCrashRacePaused(false); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));
