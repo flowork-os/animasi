@@ -267,3 +267,14 @@ Seluruh 30 adegan plugin di 3 batch telah aktif, terindeks via `scripts/sync-sce
 - **Semua Mode Otomatis + Pemilih Aktor (`src/sim/videoGen/`, `src/engine/videoGen/`, `src/components/videoGen/`):** mendukung 12 mode otomatis (`az`, `custom_az`, `shapes`, `spell`, `quiz`, `guess_sound`, `shadow_quiz`, `colors`, `garage_match`, `convoy_order`, `battle`, `track`), pemilih **Karakter / Kendaraan / Pesawat & Heli** (33 aset + Acak), input kata kustom dinamis, serta pemilih 25 peta dan 4 mood episode.
 - **Catatan Batasan:** Web Speech TTS live tidak dapat ditangkap oleh `OfflineAudioContext` sehingga narasi offline memakai aset lokal `.mp3`/`.wav`.
 
+### C. Stunt Crash Race (`challenge_crash_race`) — **CR-1 s/d CR-4 Selesai**
+- **Pure Sim (`src/sim/crashRace/`):** `types.ts`, `planner.ts`, `damageAndHud.ts`, `hazardPhysics.ts`, `engine.ts` + unit test (`13/13` test lulus bersama `videoGen` & `modes`).
+  - Default **3 pembalap ngebut (`44–50+ m/s`)** di 3 gaya trek lintas 25 peta (`mega_ramp`, `circuit_chaos`, `convoy_hazard`), pemilih kendaraan hero + acak, lompatan balistik deterministik di setiap crest ramp/jembatan (`findCrossedCrashRamp` — tidak langsung jatuh/tembus), *slow-mo* `0.35×` halus, tahapan kerusakan `intact → smoking → burning → exploded`, ban terlepas, serta cameo penyelamat `fire_truck`.
+- **Stage 3D, Jalan Aspal Penuh, Reklame Tepi Jalan & Rintangan Plugin (`src/engine/crashRace*.ts`):**
+  - Jalan aspal penuh **3 lajur** dengan bahu merah-putih, pagar pembatas, dan tiang beton viaduk di atas kontur bukit/air (`computeSafeCrashTrackBaseY`).
+  - Orientasi kendaraan `-Z` tepat (`Math.PI + yaw`), putaran roda maju, dan *clearance* `Box3` dinamis agar roda & atap tidak tembus aspal saat terbalik.
+  - **Banner iklan/reklame** dipasang **eksklusif di luar pagar kiri & kanan jalan** (tanpa plang di tengah jalan), memakai kampanye aktif dari pengaturan Reklame atau fallback slot sponsor bawaan.
+  - **Rintangan & properti plugin asli:** `ramp`, `bridge_jump`, `trampoline`, `ring_gate`, `domino_block` (klaster 3), `traffic_cone` (klaster 3), `barrier`, `crate`, `rock_cluster`, `physics_ball`, `mud_puddle`, `swing_gate`, `color_tunnel`, `shape_block`, `number_block`, `letter_block`, barrel peledak, plus pemandangan tepi jalan (`street_lamp`, `oak_tree`, `pine_tree`, `house`, `barn`, `counting_tower`, `hot_air_balloon`).
+- **Audio Real-Time (`src/engine/crashRaceAudio.ts`) & Mode Plugin ke-28 (`src/modes/challenge_crash_race/`):**
+  - Suara mesin `engine.mp3` asli kendaraan hero yang *pitch*-nya mengikuti kecepatan & *slow-mo*, hitung mundur 3–2–1, letusan start, desing lompatan/boing trampolin, dentuman tabrakan, ledakan, sirene `fire_truck`, sorak finis, serta tombol **Suara / Bisu** di modal `CrashRaceLiveModal.tsx`.
+  - Terintegrasi ke menu **Automatic → Crash Race** (`RunPanel`) dan sebagai **mode ke-13 (`crash_race`)** di **Generator Video MP4 Offline** (`src/engine/videoGen/crashRaceDriver.ts`).
