@@ -47,20 +47,33 @@ export function resolveRacerHazardHits(
 ): void {
   for (let hi = 0; hi < plan.hazards.length; hi++) {
     const hz = plan.hazards[hi];
-    if (hz.kind === 'ramp' || hz.kind === 'oil_slick') continue;
+    if (hz.kind === 'ramp' || hz.kind === 'bridge_jump' || hz.kind === 'oil_slick') continue;
     const hs = next.hazardStates[hi];
     if (!hs || hs.hit) continue;
-    if (Math.abs(r.z - hz.z) > 2.1 || Math.abs(r.x - hz.laneX) > hz.width * 0.55 + 1.0) continue;
-    if (hz.propId === 'swing_gate' || hz.propId === 'mud_puddle') continue;
+    if (Math.abs(r.z - hz.z) > 2.2 || Math.abs(r.x - hz.laneX) > hz.width * 0.55 + 1.0) continue;
+    if (hz.propId === 'swing_gate' || hz.propId === 'color_tunnel') continue;
+    if (hz.propId === 'mud_puddle') {
+      r.vz *= 0.92;
+      continue;
+    }
+    if (hz.propId === 'trampoline' && !r.airborne) {
+      r.airborne = true;
+      r.y = Math.max(r.y, 0.8);
+      r.vy = 18.5;
+      r.pitchVel = 1.4;
+      next.cameraShake = Math.max(next.cameraShake, 0.25);
+      events.push({ type: 'hazard_hit', slotIndex: r.slotIndex, label: r.label, hazardId: hz.id, propId: 'trampoline' });
+      continue;
+    }
     if (!hz.knockable) continue;
     hs.hit = true;
     const side = r.x <= hz.laneX ? 1 : -1;
-    hs.vx = side * (7.5 + (r.slotIndex % 3) * 2.5);
-    hs.vy = 9.5 + (hz.heavy ? 2.5 : 4.5);
+    hs.vx = side * (8.5 + (r.slotIndex % 3) * 2.5);
+    hs.vy = 10.5 + (hz.heavy ? 2.5 : 4.5);
     hs.vz = r.vz * 1.15;
-    hs.spinX = 8.0;
-    hs.spinZ = side * 11.0;
-    next.cameraShake = Math.max(next.cameraShake, hz.heavy ? 0.48 : 0.2);
+    hs.spinX = 8.5;
+    hs.spinZ = side * 12.0;
+    next.cameraShake = Math.max(next.cameraShake, hz.heavy ? 0.48 : 0.22);
     events.push({ type: 'hazard_hit', slotIndex: r.slotIndex, label: r.label, hazardId: hz.id, propId: hz.propId });
     if (hz.heavy || hz.kind === 'barrel_pack') {
       applyCrashDamage(next, r, hz.kind === 'barrel_pack' ? 0.22 : 0.14, plan, events);

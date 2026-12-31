@@ -87,4 +87,29 @@ test('default plan spawns 3 fast racers with plugin_prop obstacles and smooth cr
   const hud = buildCrashRaceHudSnapshot(plan, state);
   assert.equal(hud.standings.length, 3);
   assert.equal(hud.standings[0].rank, 1);
+  assert.ok(plan.hazards.length >= 20, `expected dense plugin obstacles, got ${plan.hazards.length}`);
+});
+
+test('crossing a ramp or bridge crest ALWAYS launches car upward without falling through', () => {
+  const plan = buildCrashRacePlan({ seed: 77, mapId: 'mega_ramp', durationSec: 40 });
+  const ramp = plan.hazards.find((h) => h.kind === 'ramp' || h.kind === 'bridge_jump');
+  assert.ok(ramp, 'must have ramp or bridge_jump');
+  let state = createCrashRaceState(plan);
+  state.phase = 'racing';
+  state.elapsedSec = 3.5;
+  // Place racer 0 right at the ramp crest going 48 m/s
+  state.racers[0].x = ramp.laneX;
+  state.racers[0].z = ramp.z - 0.35;
+  state.racers[0].vz = 48;
+  state.racers[0].y = ramp.height * 0.94;
+  state.racers[0].airborne = false;
+  // Disable scripted crash trigger so we isolate ramp launch physics
+  plan.racers[0].crashTriggerZ = null;
+
+  const res = stepCrashRace(state, plan, 1 / 60);
+  const launched = res.state.racers[0];
+  assert.equal(launched.airborne, true, 'car must launch into air on ramp crest');
+  assert.ok(launched.vy >= 12, `launch vy must be strong upward (got ${launched.vy})`);
+  assert.ok(launched.y >= ramp.height, `car y must not drop below ramp crest (got ${launched.y} vs ${ramp.height})`);
+  assert.ok(res.events.some((e) => e.type === 'ramp_launch'));
 });

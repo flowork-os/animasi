@@ -13,6 +13,7 @@ import {
   type VideoGenPlan,
 } from '../../sim/videoGen/index.ts';
 import { loadAdBillboardsConfig } from '../adMediaStore.ts';
+import { resolveHeroEngineUrl } from '../crashRaceAudio.ts';
 import { createCrashRaceStage } from '../crashRace3d.ts';
 import { computeSafeCrashTrackBaseY } from '../crashRaceTrackBuilder.ts';
 import { drawStudioOverlaysOnCanvas } from '../recordOverlays.ts';
@@ -68,6 +69,9 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
     for (const ev of stepped.events) {
       if (ev.type === 'countdown_tick') {
         audioCues.push(buildSimpleAudioCue(resolveCountAudioUrl(ev.value, config.lang), clockSec, cueSeq++, 'voice'));
+      } else if (ev.type === 'race_start') {
+        audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/fire.mp3', clockSec, cueSeq++, 'sfx'));
+        audioCues.push(buildSimpleAudioCue(resolveHeroEngineUrl(racePlan.racers[0]?.assetId ?? 'supercar_svj'), clockSec + 0.05, cueSeq++, 'sfx'));
       } else if (ev.type === 'crash_flip' || ev.type === 'hazard_hit') {
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/impact.mp3', clockSec, cueSeq++, 'sfx'));
       } else if (ev.type === 'vehicle_exploded') {

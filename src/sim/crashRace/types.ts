@@ -4,7 +4,7 @@ export type CrashDamageStage = 'intact' | 'smoking' | 'burning' | 'exploded';
 
 export type CrashRacePhase = 'countdown' | 'racing' | 'crash_slowmo' | 'finale';
 
-export type CrashHazardKind = 'ramp' | 'boulder' | 'barrel_pack' | 'oil_slick' | 'plugin_prop';
+export type CrashHazardKind = 'ramp' | 'bridge_jump' | 'boulder' | 'barrel_pack' | 'oil_slick' | 'plugin_prop';
 
 export interface CrashHazardSpec {
   id: string;
@@ -13,6 +13,8 @@ export interface CrashHazardSpec {
   kind: CrashHazardKind;
   width: number;
   height: number;
+  /** Optional custom ramp/bridge length (defaults to `plan.rampLength`). */
+  length?: number;
   /** Optional real plugin ID from `src/props/registry.generated.ts`. */
   propId?: string;
   /** Optional variant ID (e.g. letter/number/shape block variant). */

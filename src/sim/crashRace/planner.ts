@@ -1,6 +1,6 @@
 import type { CrashHazardSpec, CrashRacePlan, CrashRacerPlan, CrashTrackStyle } from './types.ts';
 
-export const CRASH_RAMP_LENGTH = 11.0;
+export const CRASH_RAMP_LENGTH = 13.0;
 
 const MEGA_RAMP_MAPS = new Set(['mega_ramp', 'gurun_ngarai', 'gunung_berapi', 'gunung', 'udara']);
 const CIRCUIT_MAPS = new Set(['sirkuit', 'tanjakan_bola', 'pelabuhan_kontainer', 'padang', 'parade_warna']);
@@ -18,7 +18,7 @@ const RIVAL_POOL: ReadonlyArray<{ assetId: string; label: string; colorHex: stri
   { assetId: 'city_bus', label: 'Bus Kota', colorHex: '#ec4899' },
 ];
 
-/** Real multi-part prop plugins from `src/props/registry.generated.ts` repurposed as track obstacles. */
+/** Rich pool of real multi-part prop plugins from `src/props/registry.generated.ts`. */
 const PLUGIN_OBSTACLE_POOL: ReadonlyArray<{
   propId: string;
   width: number;
@@ -28,13 +28,15 @@ const PLUGIN_OBSTACLE_POOL: ReadonlyArray<{
   variants?: readonly string[];
 }> = [
   { propId: 'barrier', width: 3.4, height: 1.25, knockable: true, heavy: true },
-  { propId: 'traffic_cone', width: 2.2, height: 1.1, knockable: true },
+  { propId: 'traffic_cone', width: 2.4, height: 1.1, knockable: true },
   { propId: 'crate', width: 2.4, height: 1.6, knockable: true },
   { propId: 'domino_block', width: 2.6, height: 3.6, knockable: true },
   { propId: 'rock_cluster', width: 3.2, height: 1.8, knockable: true, heavy: true },
-  { propId: 'physics_ball', width: 2.5, height: 2.2, knockable: true },
-  { propId: 'mud_puddle', width: 7.2, height: 0.25, knockable: false },
-  { propId: 'swing_gate', width: 8.2, height: 4.8, knockable: false },
+  { propId: 'physics_ball', width: 2.6, height: 2.2, knockable: true },
+  { propId: 'trampoline', width: 5.2, height: 1.1, knockable: false },
+  { propId: 'mud_puddle', width: 7.4, height: 0.25, knockable: false },
+  { propId: 'swing_gate', width: 8.6, height: 4.8, knockable: false },
+  { propId: 'color_tunnel', width: 8.8, height: 5.2, knockable: false },
   { propId: 'shape_block', width: 2.4, height: 2.3, knockable: true, variants: ['star', 'heart', 'cube', 'diamond', 'pyramid'] },
   { propId: 'number_block', width: 2.4, height: 2.2, knockable: true, variants: ['1', '2', '3', '5', '7', '10'] },
   { propId: 'letter_block', width: 2.4, height: 2.2, knockable: true, variants: ['A', 'B', 'C', 'F', 'G', 'R', 'S'] },
@@ -66,6 +68,10 @@ export interface BuildCrashRacePlanOptions {
   durationSec?: number;
 }
 
+export function getHazardLength(hz: CrashHazardSpec, plan: CrashRacePlan): number {
+  return hz.length ?? plan.rampLength;
+}
+
 export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashRacePlan {
   const seed = (opts.seed ?? 202607) >>> 0;
   const rng = mulberry32(seed);
@@ -95,7 +101,7 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
 
   const racers: CrashRacerPlan[] = [];
   const crashZSlots = Array.from({ length: count - 1 }, (_, k) =>
-    Math.round(finishZ * (0.28 + (k / Math.max(1, count - 1)) * 0.52) + (rng() - 0.5) * 18),
+    Math.round(finishZ * (0.3 + (k / Math.max(1, count - 1)) * 0.48) + (rng() - 0.5) * 18),
   );
   let crashCursor = 0;
 
@@ -122,67 +128,58 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
     });
   }
 
-  // Mix asphalt stunt ramps with real plugin prop obstacles & barrel packs along the full road
+  // Dense exciting obstacle course mixing ramps, bridge jumps, trampolines, and many real plugins!
   const hazards: CrashHazardSpec[] = [];
-  const spacing = trackStyle === 'mega_ramp' ? 32 : 28;
-  let hIdx = 0;
-  for (let z = 36; z < finishZ - 32; z += spacing) {
-    if (hIdx % 2 === 0 && (trackStyle === 'mega_ramp' || hIdx % 4 === 0)) {
+  const pushPlugin = (id: string, z: number, laneX: number, forcedProp?: string) => {
+    const pick = forcedProp
+      ? (PLUGIN_OBSTACLE_POOL.find((p) => p.propId === forcedProp) ?? PLUGIN_OBSTACLE_POOL[0])
+      : PLUGIN_OBSTACLE_POOL[Math.floor(rng() * PLUGIN_OBSTACLE_POOL.length)];
+    const variantId = pick.variants ? pick.variants[Math.floor(rng() * pick.variants.length)] : undefined;
+    const safeX = (pick.propId === 'swing_gate' || pick.propId === 'color_tunnel') ? 0 : laneX;
+    hazards.push({
+      id, z, laneX: safeX, kind: 'plugin_prop', propId: pick.propId, variantId,
+      width: pick.width, height: pick.height, knockable: pick.knockable, heavy: pick.heavy,
+    });
+  };
+
+  let idx = 0;
+  for (let z = 34; z < finishZ - 42; z += 22) {
+    if (idx % 4 === 0) {
+      // Full-lane jump ramp or steel bridge jump so racers launch sky-high!
+      const isBridge = idx % 8 === 4;
+      const len = isBridge ? 17.0 : CRASH_RAMP_LENGTH;
       hazards.push({
-        id: `hz_ramp_${hIdx}`,
-        z: z + CRASH_RAMP_LENGTH * 0.5,
-        laneX: ((hIdx / 2) % 3 - 1) * 4.8,
-        kind: 'ramp',
-        width: 8.6,
-        height: trackStyle === 'mega_ramp' ? 3.5 : 2.4,
+        id: `hz_${isBridge ? 'bridge' : 'ramp'}_${idx}`,
+        z: z + len,
+        laneX: ((idx / 4) % 3 - 1) * 5.2,
+        kind: isBridge ? 'bridge_jump' : 'ramp',
+        width: isBridge ? 9.2 : 8.8,
+        height: isBridge ? 3.9 : (trackStyle === 'mega_ramp' ? 4.1 : 3.2),
+        length: len,
       });
-    } else if (hIdx % 5 === 3) {
-      hazards.push({
-        id: `hz_barrel_${hIdx}`,
-        z,
-        laneX: (rng() - 0.5) * laneHalfWidth * 1.4,
-        kind: 'barrel_pack',
-        width: 3.8,
-        height: 1.7,
-        knockable: true,
-        heavy: true,
-      });
-    } else {
-      const pick = PLUGIN_OBSTACLE_POOL[Math.floor(rng() * PLUGIN_OBSTACLE_POOL.length)];
-      const variantId = pick.variants ? pick.variants[Math.floor(rng() * pick.variants.length)] : undefined;
-      const laneX = pick.propId === 'swing_gate' ? 0 : (rng() - 0.5) * laneHalfWidth * 1.45;
-      hazards.push({
-        id: `hz_prop_${hIdx}_${pick.propId}`,
-        z,
-        laneX,
-        kind: 'plugin_prop',
-        propId: pick.propId,
-        variantId,
-        width: pick.width,
-        height: pick.height,
-        knockable: pick.knockable,
-        heavy: pick.heavy,
-      });
-    }
-    if (hIdx % 3 === 1 && z + 15 < finishZ - 30) {
-      const sidePick = PLUGIN_OBSTACLE_POOL[Math.floor(rng() * PLUGIN_OBSTACLE_POOL.length)];
-      if (sidePick.propId !== 'swing_gate' && sidePick.propId !== 'mud_puddle') {
-        const sx = (rng() < 0.5 ? -1 : 1) * (4.2 + rng() * (laneHalfWidth - 5.2));
-        hazards.push({
-          id: `hz_side_${hIdx}_${sidePick.propId}`,
-          z: z + 15,
-          laneX: sx,
-          kind: 'plugin_prop',
-          propId: sidePick.propId,
-          variantId: sidePick.variants ? sidePick.variants[Math.floor(rng() * sidePick.variants.length)] : undefined,
-          width: sidePick.width,
-          height: sidePick.height,
-          knockable: sidePick.knockable,
-          heavy: sidePick.heavy,
-        });
+      // Add an explosive side barrel cluster beside the ramp for extra drama
+      if (z + 6 < finishZ - 42) {
+        const oppSide = ((idx / 4) % 3 - 1) >= 0 ? -6.5 : 6.5;
+        hazards.push({ id: `hz_barrel_r_${idx}`, z: z + 5, laneX: oppSide, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
       }
+    } else if (idx % 4 === 1) {
+      // Pair of smashable plugin obstacles across lanes
+      pushPlugin(`hz_pa_${idx}`, z, -5.8);
+      pushPlugin(`hz_pb_${idx}`, z + 4, 5.8);
+    } else if (idx % 4 === 2) {
+      // Trampoline jump pad or explosive barrel pack in center lane
+      if (idx % 8 === 2) {
+        pushPlugin(`hz_tramp_${idx}`, z, (rng() < 0.5 ? -1 : 1) * 2.5, 'trampoline');
+      } else {
+        hazards.push({ id: `hz_barrel_${idx}`, z, laneX: 0, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
+      }
+      pushPlugin(`hz_pc_${idx}`, z + 8, (rng() < 0.5 ? -6.4 : 6.4));
+    } else {
+      // Dramatic gates, tunnels, domino chains & mud hazards
+      const lanePick = idx % 12 === 3 ? 'swing_gate' : idx % 12 === 7 ? 'color_tunnel' : 'domino_block';
+      pushPlugin(`hz_pd_${idx}`, z, lanePick === 'domino_block' ? (rng() - 0.5) * 8 : 0, lanePick);
     }
-    hIdx += 1;
+    idx += 1;
   }
 
   return {
@@ -201,40 +198,58 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
   };
 }
 
-/** Exact continuous vertical ramp profile shared 1:1 by pure physics & 3D ExtrudeGeometry wedges. */
+/** Exact continuous vertical ramp/bridge profile shared 1:1 by pure physics & 3D ExtrudeGeometry wedges. */
 export function sampleCrashTrackElevation(plan: CrashRacePlan, x: number, z: number): number {
   let y = 0;
   for (const hz of plan.hazards) {
-    if (hz.kind !== 'ramp') continue;
+    if (hz.kind !== 'ramp' && hz.kind !== 'bridge_jump') continue;
     const dx = Math.abs(x - hz.laneX);
-    if (dx > hz.width * 0.52) continue;
-    const zStart = hz.z - plan.rampLength;
+    if (dx > hz.width * 0.56) continue;
+    const len = getHazardLength(hz, plan);
+    const zStart = hz.z - len;
     const dz = z - zStart;
-    if (dz >= 0 && dz <= plan.rampLength) {
-      const t = dz / plan.rampLength;
+    if (dz >= 0 && dz <= len) {
+      const t = dz / len;
       y = Math.max(y, t * t * hz.height);
     }
   }
   return y;
 }
 
-/** Exact slope pitch angle (rad, positive = nose UP) for smooth ramp driving. */
+/** Exact slope pitch angle (rad, positive = nose UP) for smooth ramp/bridge climbing. */
 export function sampleCrashTrackSlopeRad(plan: CrashRacePlan, x: number, z: number): number {
   let slope = 0;
   let bestY = -1;
   for (const hz of plan.hazards) {
-    if (hz.kind !== 'ramp') continue;
+    if (hz.kind !== 'ramp' && hz.kind !== 'bridge_jump') continue;
     const dx = Math.abs(x - hz.laneX);
-    if (dx > hz.width * 0.52) continue;
-    const dz = z - (hz.z - plan.rampLength);
-    if (dz >= 0 && dz <= plan.rampLength) {
-      const t = dz / plan.rampLength;
+    if (dx > hz.width * 0.56) continue;
+    const len = getHazardLength(hz, plan);
+    const dz = z - (hz.z - len);
+    if (dz >= 0 && dz <= len) {
+      const t = dz / len;
       const y = t * t * hz.height;
       if (y >= bestY) {
         bestY = y;
-        slope = Math.atan2((2 * t * hz.height) / plan.rampLength, 1);
+        slope = Math.atan2((2 * t * hz.height) / len, 1);
       }
     }
   }
   return slope;
+}
+
+/** Finds a ramp or bridge whose crest `hz.z` was crossed between `prevZ` and `nextZ` (guaranteed launch!). */
+export function findCrossedCrashRamp(
+  plan: CrashRacePlan,
+  x: number,
+  prevZ: number,
+  nextZ: number,
+) {
+  for (const hz of plan.hazards) {
+    if (hz.kind !== 'ramp' && hz.kind !== 'bridge_jump') continue;
+    if (prevZ <= hz.z && nextZ > hz.z && Math.abs(x - hz.laneX) <= hz.width * 0.58) {
+      return hz;
+    }
+  }
+  return null;
 }

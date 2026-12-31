@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, X } from 'lucide-react';
+import { Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import * as THREE from 'three';
 import {
   buildCrashRaceHudSnapshot,
@@ -10,6 +10,7 @@ import {
   type CrashEvent,
 } from '../../sim/crashRace/index.ts';
 import { loadAdBillboardsConfig } from '../../engine/adMediaStore.ts';
+import { createCrashRaceAudio, type CrashRaceAudioController } from '../../engine/crashRaceAudio.ts';
 import { createCrashRaceStage } from '../../engine/crashRace3d.ts';
 import { computeSafeCrashTrackBaseY } from '../../engine/crashRaceTrackBuilder.ts';
 import { drawStudioOverlaysOnCanvas } from '../../engine/recordOverlays.ts';
@@ -36,10 +37,20 @@ export function CrashRaceLiveModal({
   onClose,
 }: CrashRaceLiveModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioRef = useRef<CrashRaceAudioController | null>(null);
   const [runKey, setRunKey] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
+
+  useEffect(() => {
+    audioRef.current?.setPaused(paused);
+  }, [paused]);
+
+  useEffect(() => {
+    audioRef.current?.setMuted(muted);
+  }, [muted]);
 
   useEffect(() => {
     if (!open || !canvasRef.current) return;
@@ -65,6 +76,12 @@ export function CrashRaceLiveModal({
       lang,
       durationSec: 50,
     });
+    const resolvedHero = plan.racers[0]?.assetId ?? 'supercar_svj';
+    const audio = createCrashRaceAudio(resolvedHero);
+    audio.setMuted(muted);
+    audio.setPaused(pausedRef.current);
+    audioRef.current = audio;
+
     const minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
     const baseY = computeSafeCrashTrackBaseY(world.terrain, plan, minWaterY);
     const adCfg = loadAdBillboardsConfig();
@@ -82,7 +99,7 @@ export function CrashRaceLiveModal({
     let smSide = isPortrait ? 5.2 : 8.2;
     let smBack = isPortrait ? 19.0 : 17.5;
     let smHeight = isPortrait ? 10.2 : 7.8;
-    let smLookAhead = 11;
+    let smLookAhead = 11.5;
 
     world.camera.position.copy(desiredCam);
     world.camera.lookAt(smoothLook);
@@ -107,7 +124,12 @@ export function CrashRaceLiveModal({
         const alpha = accum / FIXED_DT;
         const renderState = interpolateCrashRaceState(prevState, currState, alpha);
         const focus = stage.applyState(renderState, pendingEvents, frameDt);
-        pendingEvents = [];
+        const hero = currState.racers[0];
+        audio.updateEngine(hero?.speed ?? 0, currState.timeScale, currState.phase === 'racing' || currState.phase === 'crash_slowmo');
+        if (pendingEvents.length > 0) {
+          audio.handleEvents(pendingEvents, lang);
+          pendingEvents = [];
+        }
 
         const isSlowMo = renderState.timeScale < 0.85;
         const k = 1 - Math.exp(-5.0 * frameDt);
@@ -153,6 +175,8 @@ export function CrashRaceLiveModal({
     rafId = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(rafId);
+      audio.dispose();
+      audioRef.current = null;
       stage.dispose();
       world.dispose();
     };
@@ -173,6 +197,15 @@ export function CrashRaceLiveModal({
           <span className="text-[11px] text-slate-400 uppercase">{aspect} · {mapId}</span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? 'Aktifkan suara' : 'Bisukan suara'}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer"
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+            <span>{muted ? 'Bisu' : 'Suara'}</span>
+          </button>
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}

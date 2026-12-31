@@ -10,7 +10,12 @@ import {
   resolveRacerHazardHits,
   stepFlyingHazards,
 } from './hazardPhysics.ts';
-import { sampleCrashTrackElevation, sampleCrashTrackSlopeRad } from './planner.ts';
+import {
+  findCrossedCrashRamp,
+  getHazardLength,
+  sampleCrashTrackElevation,
+  sampleCrashTrackSlopeRad,
+} from './planner.ts';
 import type {
   CrashEvent,
   CrashHazardRuntime,
@@ -136,29 +141,29 @@ export function stepCrashRace(
   for (const r of next.racers) {
     const rp = plan.racers[r.slotIndex];
     r.impactFlash = Math.max(0, r.impactFlash - dt * 2.5);
-    const groundY = sampleCrashTrackElevation(plan, r.x, r.z);
-    const slopeRad = sampleCrashTrackSlopeRad(plan, r.x, r.z);
+    const prevZ = r.z;
 
     if (r.crashed) {
       r.vz *= Math.exp(-1.5 * simDt);
       r.vx *= Math.exp(-2.0 * simDt);
       r.z += r.vz * simDt;
       r.x = Math.max(-maxLaneX - 1.5, Math.min(maxLaneX + 1.5, r.x + r.vx * simDt));
+      const gY = sampleCrashTrackElevation(plan, r.x, r.z);
       if (r.airborne) {
         r.vy -= GRAVITY * simDt;
         r.y += r.vy * simDt;
         r.pitchRad += r.pitchVel * simDt;
         r.rollRad += r.rollVel * simDt;
         r.yawRad += r.yawVel * simDt;
-        if (r.y <= groundY) {
-          r.y = groundY; r.airborne = false; r.vy = 0;
+        if (r.vy <= 0 && r.y <= gY) {
+          r.y = gY; r.airborne = false; r.vy = 0;
           r.pitchVel *= 0.18; r.rollVel *= 0.18; r.yawVel *= 0.18;
         }
       } else {
         const restRoll = Math.round(r.rollRad / Math.PI) * Math.PI;
         r.rollRad = dampValue(r.rollRad, restRoll, 6.5, simDt);
-        r.pitchRad = dampValue(r.pitchRad, slopeRad * 0.5, 6.5, simDt);
-        r.y = dampValue(r.y, groundY, 18, simDt);
+        r.pitchRad = dampValue(r.pitchRad, sampleCrashTrackSlopeRad(plan, r.x, r.z) * 0.5, 6.5, simDt);
+        r.y = Math.max(gY, dampValue(r.y, gY, 18, simDt));
       }
       r.speed = Math.hypot(r.vx, r.vz);
       continue;
@@ -177,13 +182,28 @@ export function stepCrashRace(
 
     r.x = Math.max(-maxLaneX - 1.2, Math.min(maxLaneX + 1.2, r.x + r.vx * simDt));
     r.z += r.vz * simDt;
+
+    // 100% deterministic ramp & bridge crest crossing -> guaranteed smooth ballistic jump!
+    const crossedRamp = !r.airborne ? findCrossedCrashRamp(plan, r.x, prevZ, r.z) : null;
+    if (crossedRamp) {
+      const exitSlope = Math.atan2((2 * crossedRamp.height) / getHazardLength(crossedRamp, plan), 1);
+      r.airborne = true;
+      r.y = Math.max(r.y, crossedRamp.height + 0.12);
+      r.vy = Math.max(13.8, r.vz * Math.sin(exitSlope) * 0.72 + 5.2);
+      r.pitchRad = exitSlope;
+      r.pitchVel = 0.45;
+      events.push({ type: 'ramp_launch', slotIndex: r.slotIndex, label: r.label });
+    }
+
     resolveRacerHazardHits(next, r, plan, events);
+    const groundY = sampleCrashTrackElevation(plan, r.x, r.z);
+    const frontSlope = Math.max(
+      sampleCrashTrackSlopeRad(plan, r.x, r.z),
+      sampleCrashTrackSlopeRad(plan, r.x, r.z + 2.2),
+    );
 
     if (rp.crashTriggerZ != null && !r.stuntTriggered && r.z >= rp.crashTriggerZ) {
       triggerCrashStunt(next, r, plan, events);
-    } else if (!r.airborne && groundY > 0.4 && r.z > 18 && sampleCrashTrackElevation(plan, r.x, r.z + 2.1) < groundY - 0.55) {
-      r.airborne = true; r.vy = 13.5;
-      events.push({ type: 'ramp_launch', slotIndex: r.slotIndex, label: r.label });
     }
 
     if (r.airborne) {
@@ -192,19 +212,20 @@ export function stepCrashRace(
       r.pitchRad += r.pitchVel * simDt;
       r.rollRad += r.rollVel * simDt;
       r.yawRad += r.yawVel * simDt;
-      if (r.y <= groundY) {
+      if (r.vy <= 0 && r.y <= groundY) {
         r.y = groundY;
         const impact = Math.abs(r.vy);
-        r.airborne = false; r.vy = 0;
+        r.airborne = false; r.vy = 0; r.pitchVel = 0;
         if (r.stuntTriggered) {
           applyCrashDamage(next, r, impact > 14 ? 0.52 : 0.36, plan, events);
-          r.vx *= 0.4; r.pitchVel *= 0.25; r.rollVel *= 0.25; r.yawVel *= 0.25;
+          r.vx *= 0.4; r.rollVel *= 0.25; r.yawVel *= 0.25;
           if (!r.crashed) { r.vy = impact * 0.28; r.airborne = r.vy > 2.4; }
         }
       }
     } else {
-      r.y = groundY;
-      r.pitchRad = dampValue(r.pitchRad, slopeRad, 11, simDt);
+      // Strictly track ramp height & lift nose immediately so cars never clip into wedges!
+      r.y = Math.max(groundY, 0);
+      r.pitchRad = dampValue(r.pitchRad, frontSlope, 22, simDt);
       r.rollRad = dampValue(r.rollRad, r.stuntTriggered ? Math.round(r.rollRad / Math.PI) * Math.PI : 0, 8, simDt);
       if (r.stuntTriggered && r.damage >= 0.35) applyCrashDamage(next, r, simDt * 0.24, plan, events);
     }

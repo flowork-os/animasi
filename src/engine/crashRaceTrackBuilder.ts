@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem } from '../sim/adBillboards.ts';
 import { sampleTerrainHeight } from '../sim/physics.ts';
 import type { TerrainState } from '../sim/types.ts';
-import type { CrashRacePlan } from '../sim/crashRace/index.ts';
+import { getHazardLength, type CrashRacePlan } from '../sim/crashRace/index.ts';
 import { createAdBillboardRig, type AdBillboardRig } from './adBillboards3d.ts';
 import {
   buildRampWedgeGeo,
@@ -19,7 +19,6 @@ export interface BuiltCrashTrackBundle {
   dispose: () => void;
 }
 
-/** Computes a safe elevated road deck Y above every hill and water plane across the track footprint. */
 export function computeSafeCrashTrackBaseY(
   terrain: TerrainState | null,
   plan: CrashRacePlan,
@@ -58,7 +57,7 @@ export function buildCrashRaceTrack(
   const curbTex = makeCurbTexture(totalLen);
   const checkerTex = makeCheckerTexture();
 
-  // 1. Continuous full-length asphalt highway deck (top surface sits EXACTLY at y = baseY)
+  // 1. Continuous full-length asphalt highway (top EXACTLY at y = baseY)
   const deck = new THREE.Mesh(
     new THREE.BoxGeometry(deckW, 1.1, totalLen),
     new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.84, metalness: 0.06 }),
@@ -83,13 +82,12 @@ export function buildCrashRaceTrack(
     const curb = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.24, totalLen), curbMat);
     curb.position.set(side * (deckW * 0.5 - 0.55), baseY + 0.12, midZ);
     trackGroup.add(curb);
-
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.55, totalLen), railMat);
     rail.position.set(side * (deckW * 0.5 + 0.12), baseY + 0.72, midZ);
     trackGroup.add(rail);
   }
 
-  for (let z = zStart + 18; z <= zEnd - 18; z += 30) {
+  for (let z = zStart + 18; z <= zEnd - 18; z += 34) {
     for (const side of [-1, 1]) {
       const px = side * (deckW * 0.42);
       const groundH = terrain ? sampleTerrainHeight(terrain, px, z) : baseY - 8;
@@ -100,23 +98,22 @@ export function buildCrashRaceTrack(
     }
   }
 
-  // 2. Roadside Monetizable Reklame Banners strictly outside the guardrails (never in the road!)
+  // 2. Roadside Reklame banners STRICTLY outside guardrails (never in the road!)
   const activeAds: readonly AdBillboardItem[] = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
   let adIdx = 0;
-  for (let z = 30; z < plan.finishZ - 16; z += 48) {
+  for (let z = 34; z < plan.finishZ - 20; z += 56) {
     for (const side of [-1, 1]) {
-      const item = activeAds[adIdx % activeAds.length];
-      adIdx += 1;
-      const rig = createAdBillboardRig({ ...item, scale: 0.96 }, true, false, 'side');
-      rig.group.position.set(side * (deckW * 0.5 + 6.4), baseY - 0.4, z);
+      const rig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], scale: 0.98 }, true, false, 'side');
+      rig.group.position.set(side * (deckW * 0.5 + 6.8), baseY - 0.4, z);
       rig.group.rotation.y = side * -0.36;
       trackGroup.add(rig.group);
       adRigs.push(rig);
     }
   }
 
-  // 3. Roadside scenery plugins: street_lamp & hot_air_balloon
-  for (let z = 8; z < plan.finishZ + 32; z += 36) {
+  // 3. Roadside world scenery plugins (outside road deck)
+  const sideScenery = ['oak_tree', 'pine_tree', 'house', 'barn', 'counting_tower'];
+  for (let z = 12; z < plan.finishZ + 40; z += 42) {
     for (const side of [-1, 1]) {
       const lamp = spawnPluginPropMesh('street_lamp', { x: side * (deckW * 0.5 + 0.8), y: baseY, z });
       if (lamp) {
@@ -124,37 +121,52 @@ export function buildCrashRaceTrack(
         lamp.root.rotation.y = side > 0 ? Math.PI : 0;
         trackGroup.add(lamp.root);
       }
+      if (Math.round(z) % 84 === 12) {
+        const sp = sideScenery[(Math.round(z) + (side > 0 ? 1 : 0)) % sideScenery.length];
+        const sx = side * (deckW * 0.5 + 17);
+        const sy = terrain ? Math.min(baseY - 0.5, sampleTerrainHeight(terrain, sx, z)) : baseY - 1;
+        const prop = spawnPluginPropMesh(sp, { x: sx, y: sy, z: z + 10 });
+        if (prop) { prop.root.position.set(sx, sy, z + 10); trackGroup.add(prop.root); }
+      }
     }
   }
   for (let i = 0; i < 4; i++) {
-    const bx = (i % 2 === 0 ? -1 : 1) * (deckW * 0.85 + 14);
-    const bz = 55 + i * (plan.finishZ * 0.22);
-    const balloon = spawnPluginPropMesh('hot_air_balloon', { x: bx, y: baseY + 20, z: bz });
-    if (balloon) {
-      balloon.root.position.set(bx, baseY + 20 + (i % 2) * 5, bz);
-      balloon.root.scale.setScalar(1.8);
-      trackGroup.add(balloon.root);
-    }
+    const bx = (i % 2 === 0 ? -1 : 1) * (deckW * 0.85 + 15);
+    const bz = 65 + i * (plan.finishZ * 0.22);
+    const balloon = spawnPluginPropMesh('hot_air_balloon', { x: bx, y: baseY + 22, z: bz });
+    if (balloon) { balloon.root.position.set(bx, baseY + 22 + (i % 2) * 5, bz); balloon.root.scale.setScalar(1.8); trackGroup.add(balloon.root); }
   }
 
-  // 4. Hazards: 1:1 ExtrudeGeometry asphalt stunt ramps + real plugin prop obstacles
+  // 4. Ramps, Steel Bridge Jumps & Dense Real Plugin Obstacles
   const rampMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.72, metalness: 0.14 });
-  const rampLipMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.22, roughness: 0.4 });
+  const rampLipMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.28, roughness: 0.35 });
+  const bridgeRailMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.18, roughness: 0.4, metalness: 0.65 });
   const barrelMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.45, metalness: 0.35 });
 
   for (const hz of plan.hazards) {
-    if (hz.kind === 'ramp') {
-      const rampMesh = new THREE.Mesh(buildRampWedgeGeo(hz.width, hz.height, plan.rampLength), rampMat);
-      rampMesh.position.set(hz.laneX, baseY, hz.z - plan.rampLength);
-      rampMesh.castShadow = true; rampMesh.receiveShadow = true;
-      trackGroup.add(rampMesh);
+    if (hz.kind === 'ramp' || hz.kind === 'bridge_jump') {
+      const len = getHazardLength(hz, plan);
+      const isBridge = hz.kind === 'bridge_jump';
+      const wedge = new THREE.Mesh(buildRampWedgeGeo(hz.width, hz.height, len), isBridge ? new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.68, metalness: 0.35 }) : rampMat);
+      wedge.position.set(hz.laneX, baseY, hz.z - len);
+      wedge.castShadow = true; wedge.receiveShadow = true;
+      trackGroup.add(wedge);
 
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(hz.width + 0.1, 0.24, 0.8), rampLipMat);
-      lip.position.set(hz.laneX, baseY + hz.height - 0.1, hz.z - 0.3);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(hz.width + 0.12, 0.26, 0.9), isBridge ? bridgeRailMat : rampLipMat);
+      lip.position.set(hz.laneX, baseY + hz.height - 0.1, hz.z - 0.35);
       trackGroup.add(lip);
 
-      const ring = spawnPluginPropMesh('ring_gate', { x: hz.laneX, y: baseY + hz.height + 2.4, z: hz.z + 3.2 });
-      if (ring) { ring.root.position.set(hz.laneX, baseY + hz.height + 2.4, hz.z + 3.2); trackGroup.add(ring.root); }
+      if (isBridge) {
+        for (const s of [-1, 1]) {
+          const truss = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.3, len), bridgeRailMat);
+          truss.position.set(hz.laneX + s * (hz.width * 0.5 + 0.1), baseY + hz.height * 0.48 + 0.65, hz.z - len * 0.5);
+          truss.rotation.x = -Math.atan2(hz.height, len);
+          trackGroup.add(truss);
+        }
+      }
+      // Floating glowing stunt ring right along the ballistic flight arc past the crest
+      const ring = spawnPluginPropMesh('ring_gate', { x: hz.laneX, y: baseY + hz.height + 3.8, z: hz.z + 10 });
+      if (ring) { ring.root.position.set(hz.laneX, baseY + hz.height + 3.8, hz.z + 10); trackGroup.add(ring.root); }
     } else if (hz.kind === 'barrel_pack') {
       const grp = new THREE.Group();
       for (let k = -1; k <= 1; k++) {
@@ -167,13 +179,26 @@ export function buildCrashRaceTrack(
       trackGroup.add(grp);
       hazardMeshes.set(hz.id, grp);
     } else if (hz.kind === 'plugin_prop' && hz.propId) {
-      const rig = spawnPluginPropMesh(hz.propId, { x: hz.laneX, y: baseY, z: hz.z }, hz.variantId);
-      if (rig) {
-        rig.root.position.set(hz.laneX, baseY, hz.z);
-        if (hz.propId === 'swing_gate') { rig.root.scale.setScalar(1.35); swingGates.push(rig.root); }
-        else if (hz.propId === 'barrier') { rig.root.scale.setScalar(1.15); }
-        trackGroup.add(rig.root);
-        hazardMeshes.set(hz.id, rig.root);
+      if (hz.propId === 'domino_block' || hz.propId === 'traffic_cone') {
+        const grp = new THREE.Group();
+        const n = 3;
+        for (let k = 0; k < n; k++) {
+          const sub = spawnPluginPropMesh(hz.propId, { x: 0, y: 0, z: 0 }, hz.variantId);
+          if (sub) { sub.root.position.set((k - 1) * 1.35, 0, k * 0.9); grp.add(sub.root); }
+        }
+        grp.position.set(hz.laneX, baseY, hz.z);
+        trackGroup.add(grp);
+        hazardMeshes.set(hz.id, grp);
+      } else {
+        const rig = spawnPluginPropMesh(hz.propId, { x: hz.laneX, y: baseY, z: hz.z }, hz.variantId);
+        if (rig) {
+          rig.root.position.set(hz.laneX, baseY, hz.z);
+          if (hz.propId === 'swing_gate' || hz.propId === 'color_tunnel') { rig.root.scale.setScalar(hz.propId === 'color_tunnel' ? 1.85 : 1.55); swingGates.push(rig.root); }
+          else if (hz.propId === 'barrier') { rig.root.scale.setScalar(1.2); }
+          else if (hz.propId === 'trampoline') { rig.root.scale.setScalar(1.1); }
+          trackGroup.add(rig.root);
+          hazardMeshes.set(hz.id, rig.root);
+        }
       }
     }
   }
@@ -185,17 +210,12 @@ export function buildCrashRaceTrack(
     post.position.set(side * (deckW * 0.5 - 1.2), baseY + 6, plan.finishZ);
     trackGroup.add(post);
   }
-  const finishBanner = new THREE.Mesh(
-    new THREE.BoxGeometry(deckW - 1.2, 2.5, 0.9),
-    new THREE.MeshStandardMaterial({ map: checkerTex, roughness: 0.3 }),
-  );
+  const finishBanner = new THREE.Mesh(new THREE.BoxGeometry(deckW - 1.2, 2.5, 0.9), new THREE.MeshStandardMaterial({ map: checkerTex, roughness: 0.3 }));
   finishBanner.position.set(0, baseY + 11.2, plan.finishZ);
   trackGroup.add(finishBanner);
 
   return {
-    hazardMeshes,
-    swingGates,
-    adRigs,
+    hazardMeshes, swingGates, adRigs,
     dispose: () => {
       for (const rig of adRigs) rig.dispose();
       asphaltTex.dispose(); curbTex.dispose(); checkerTex.dispose();
