@@ -2,6 +2,7 @@ import type { MapPresetId, QuizState, RecordResolution, RunSettings, SceneObject
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
+import type { GarageMatchTheme } from '../../sim/garageMatch/index.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -96,4 +97,15 @@ export interface RunPanelProps {
   onToggleColorModeAutoLoop?: () => void;
   onStartColorMode?: () => void;
   onStopColorMode?: () => void;
+  garageMatchActive?: boolean;
+  garageMatchTheme?: GarageMatchTheme;
+  garageMatchLang?: EpisodeLang;
+  garageMatchFormat?: EpisodeFormatPreset;
+  garageMatchAutoLoop?: boolean;
+  onGarageMatchTheme?: (theme: GarageMatchTheme) => void;
+  onGarageMatchLang?: (lang: EpisodeLang) => void;
+  onGarageMatchFormat?: (format: EpisodeFormatPreset) => void;
+  onToggleGarageMatchAutoLoop?: () => void;
+  onStartGarageMatch?: () => void;
+  onStopGarageMatch?: () => void;
 }

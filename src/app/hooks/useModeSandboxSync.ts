@@ -11,6 +11,7 @@ interface UseModeSandboxSyncParams {
   runActive: boolean;
   guessSoundActive: boolean;
   colorTunnelActive: boolean;
+  garageMatchActive: boolean;
   spellingActive: boolean;
   quizActive: boolean;
   countingDropActive: boolean;
@@ -27,6 +28,7 @@ export function useModeSandboxSync({
   runActive,
   guessSoundActive,
   colorTunnelActive,
+  garageMatchActive,
   spellingActive,
   quizActive,
   countingDropActive,
@@ -43,6 +45,7 @@ export function useModeSandboxSync({
       spellingActive,
       quizActive,
       colorTunnelActive,
+      garageMatchActive,
       countingDropActive,
       rescueActive,
       battleActive,
@@ -57,7 +60,8 @@ export function useModeSandboxSync({
           studioSubMode === 'shapes' ||
           studioSubMode === 'quiz' ||
           studioSubMode === 'guess_sound' ||
-          studioSubMode === 'colors'));
+          studioSubMode === 'colors' ||
+          studioSubMode === 'garage_match'));
     audioEngine.setVocalReactionsSuppressed(isEduFocus || !profile.audio.vocalReaction);
     audioEngine.setEduCleanAudioMode(false);
   }, [
@@ -67,6 +71,7 @@ export function useModeSandboxSync({
     runActive,
     guessSoundActive,
     colorTunnelActive,
+    garageMatchActive,
     spellingActive,
     quizActive,
     countingDropActive,

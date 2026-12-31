@@ -133,9 +133,9 @@ export function applyTerrainSync(
   }
 
   const biomeCfg = getBiomeVisualConfig(preset.id);
-  state.activeBiomeWaveAmp = biomeCfg.waterWaveAmp;
-  waterMat.color.set(biomeCfg.waterColor);
-  waterMat.opacity = biomeCfg.waterOpacity;
+  state.activeBiomeWaveAmp = Number.isFinite(biomeCfg.waterWaveAmp) ? biomeCfg.waterWaveAmp! : 0.08;
+  if (biomeCfg.waterColor) waterMat.color.set(biomeCfg.waterColor);
+  if (biomeCfg.waterOpacity !== undefined) waterMat.opacity = biomeCfg.waterOpacity;
   if (biomeCfg.waterEmissive) {
     waterMat.emissive.set(biomeCfg.waterEmissive);
     waterMat.emissiveIntensity = biomeCfg.waterEmissiveIntensity ?? 0.65;
@@ -144,7 +144,8 @@ export function applyTerrainSync(
     waterMat.emissiveIntensity = 0;
   }
 
-  cloudDeckGroup.visible = biomeCfg.hasFloatingClouds;
+  // Three.js checks `object.visible === false` strictly, so `undefined` leaves clouds visible!
+  cloudDeckGroup.visible = Boolean(biomeCfg.hasFloatingClouds);
   auroraGroup.visible = t.presetId === 'teluk_aurora';
   if (t.presetId === 'festival_lampion') {
     fireflyPoints.visible = true;
@@ -167,13 +168,19 @@ export function applyTerrainSync(
     waterMesh.visible = false;
   }
 
-  (horizonApron.material as THREE.MeshStandardMaterial).color.set(biomeCfg.apronColor);
+  if (biomeCfg.apronColor) {
+    (horizonApron.material as THREE.MeshStandardMaterial).color.set(biomeCfg.apronColor);
+  }
   if (!desiredMapKey) {
     const showTrees = !biomeCfg.hideBorderTrees;
     borderTrunks.visible = showTrees;
     borderCrowns.visible = showTrees;
-    (borderTrunks.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderTrunkColor);
-    (borderCrowns.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderCrownColor);
+    if (biomeCfg.borderTrunkColor) {
+      (borderTrunks.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderTrunkColor);
+    }
+    if (biomeCfg.borderCrownColor) {
+      (borderCrowns.material as THREE.MeshStandardMaterial).color.set(biomeCfg.borderCrownColor);
+    }
   }
 
   const nextPresetKey = `${t.presetId}:${t.size}:${t.res}`;

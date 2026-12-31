@@ -68,6 +68,9 @@ export function runTickPostAndPresent(
   if (!eduRes.colorModeActiveNow && s.colorTunnelStage.root.visible) {
     s.colorTunnelStage.root.visible = false;
   }
+  if (!eduRes.garageMatchActiveNow && s.garageMatchStage.root.visible) {
+    s.garageMatchStage.root.visible = false;
+  }
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
@@ -76,6 +79,8 @@ export function runTickPostAndPresent(
     guessSoundHost: eduRes.guessSoundHostCandidate,
     colorTunnelActive: eduRes.colorModeActiveNow,
     colorTunnelHost: eduRes.colorModeHostCandidate,
+    garageMatchActive: eduRes.garageMatchActiveNow,
+    garageMatchHost: eduRes.garageMatchHostCandidate,
     spellingActive: spellingActiveNow,
     spellingRunner: spellingEngineCandidate,
     rescueActive: wantRescue,

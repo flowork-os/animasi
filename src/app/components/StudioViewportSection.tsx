@@ -1,6 +1,7 @@
 import { SimulatorViewport } from '../../engine/SimulatorViewport.tsx';
 import { QuizHUD, WordBuilderHUD } from '../../components/SpellingPanel.tsx';
 import { ColorModeHUD } from '../../components/ColorModeHUD.tsx';
+import { GarageMatchHUD } from '../../components/GarageMatchHUD.tsx';
 import { GuessSoundHUD } from '../../components/GuessSoundHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
@@ -20,11 +21,13 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
               p.studioSubMode !== 'shapes' &&
               p.studioSubMode !== 'quiz' &&
               p.studioSubMode !== 'guess_sound' &&
-              p.studioSubMode !== 'colors')
+              p.studioSubMode !== 'colors' &&
+              p.studioSubMode !== 'garage_match')
           ? 'free'
           : undefined;
   const guessSoundActive = Boolean(p.guessSoundPlan && p.mode === 'play');
   const colorModeActive = Boolean(p.colorModePlan && p.mode === 'play');
+  const garageMatchActive = Boolean(p.garageMatchPlan && p.mode === 'play');
 
   return (
     <>
@@ -96,8 +99,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         birthdayFinale={p.birthdayFinale}
         driverCtaMsg={p.driverCtaMsg}
         rescueSubtitle={p.rescueSubtitle}
-        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !colorModeActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
-        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !colorModeActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !colorModeActive && !garageMatchActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !colorModeActive && !garageMatchActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
         battleSettings={p.battleSettings}
         onBattleHud={p.setBattleHud}
         onHeroHitMarker={p.triggerHeroHitMarker}
@@ -114,6 +117,10 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         colorModeRunSeq={p.colorModeRunSeq}
         onColorModeHud={p.setColorModeHud}
         onColorModeLoopNext={p.handleColorModeLoopNext}
+        garageMatchPlan={p.garageMatchPlan}
+        garageMatchRunSeq={p.garageMatchRunSeq}
+        onGarageMatchHud={p.setGarageMatchHud}
+        onGarageMatchLoopNext={p.handleGarageMatchLoopNext}
       />
 
       {p.visual.tiltShift && (
@@ -123,8 +130,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         />
       )}
 
-      {p.spelling.active && p.spellingHud && !guessSoundActive && !colorModeActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && !guessSoundActive && !colorModeActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {p.spelling.active && p.spellingHud && !guessSoundActive && !colorModeActive && !garageMatchActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && !guessSoundActive && !colorModeActive && !garageMatchActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
       {guessSoundActive && p.guessSoundHud && (
         <GuessSoundHUD
           hud={p.guessSoundHud}
@@ -139,6 +146,14 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           shortMode={p.recordAspect === '9:16'}
           compactTop={p.hideAllUiForLive || p.isRecordingVideo}
           onStop={p.hideAllUiForLive || p.isRecordingVideo ? undefined : p.handleStopColorMode}
+        />
+      )}
+      {garageMatchActive && p.garageMatchHud && (
+        <GarageMatchHUD
+          hud={p.garageMatchHud}
+          shortMode={p.recordAspect === '9:16'}
+          compactTop={p.hideAllUiForLive || p.isRecordingVideo}
+          onStop={p.hideAllUiForLive || p.isRecordingVideo ? undefined : p.handleStopGarageMatch}
         />
       )}
 

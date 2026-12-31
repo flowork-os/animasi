@@ -11,6 +11,7 @@ import type { ColorTunnelSettings, PaintTunnelSpec } from '../../sim/colorTunnel
 import type { StudioAudioEngine } from '../audio.ts';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
+import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -133,6 +134,10 @@ export interface SimulatorViewportProps {
   colorModeRunSeq?: number;
   onColorModeHud?: (hud: ColorModeHudSnapshot | null) => void;
   onColorModeLoopNext?: () => void;
+  garageMatchPlan?: GarageMatchEpisodePlan | null;
+  garageMatchRunSeq?: number;
+  onGarageMatchHud?: (hud: GarageMatchHudSnapshot | null) => void;
+  onGarageMatchLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

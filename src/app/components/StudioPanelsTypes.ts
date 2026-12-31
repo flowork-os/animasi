@@ -5,6 +5,7 @@ import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
+import type { GarageMatchTheme } from '../../sim/garageMatch/index.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -103,4 +104,15 @@ export interface StudioPanelsHostProps {
   onToggleColorModeAutoLoop: () => void;
   onStartColorMode: () => void;
   onStopColorMode: () => void;
+  garageMatchActive: boolean;
+  garageMatchTheme: GarageMatchTheme;
+  garageMatchLang: EpisodeLang;
+  garageMatchFormat: EpisodeFormatPreset;
+  garageMatchAutoLoop: boolean;
+  onGarageMatchTheme: (theme: GarageMatchTheme) => void;
+  onGarageMatchLang: (lang: EpisodeLang) => void;
+  onGarageMatchFormat: (format: EpisodeFormatPreset) => void;
+  onToggleGarageMatchAutoLoop: () => void;
+  onStartGarageMatch: () => void;
+  onStopGarageMatch: () => void;
 }

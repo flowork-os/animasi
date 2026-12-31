@@ -215,14 +215,18 @@ export function buildPaintArch(
 }
 
 export function disposeColorObjectTree(obj: THREE.Object3D): void {
+  const geos = new Set<THREE.BufferGeometry>();
+  const mats = new Set<THREE.Material>();
   obj.traverse((child) => {
     const mesh = child as THREE.Mesh;
-    if (mesh.geometry) mesh.geometry.dispose();
+    if (mesh.geometry) geos.add(mesh.geometry);
     const mat = mesh.material;
     if (Array.isArray(mat)) {
-      mat.forEach((m) => m.dispose());
+      mat.forEach((m) => { if (m) mats.add(m); });
     } else if (mat) {
-      mat.dispose();
+      mats.add(mat);
     }
   });
+  geos.forEach((g) => g.dispose());
+  mats.forEach((m) => m.dispose());
 }

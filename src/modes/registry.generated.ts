@@ -14,19 +14,20 @@ import modePlugin_9_edu_birthday from './edu_birthday/index.ts';
 import modePlugin_10_edu_colors from './edu_colors/index.ts';
 import modePlugin_11_edu_compare_race from './edu_compare_race/index.ts';
 import modePlugin_12_edu_counting_drop from './edu_counting_drop/index.ts';
-import modePlugin_13_edu_guess_sound from './edu_guess_sound/index.ts';
-import modePlugin_14_edu_habitat_sort from './edu_habitat_sort/index.ts';
-import modePlugin_15_edu_math_race from './edu_math_race/index.ts';
-import modePlugin_16_edu_quiz from './edu_quiz/index.ts';
-import modePlugin_17_edu_rescue from './edu_rescue/index.ts';
-import modePlugin_18_edu_shapes from './edu_shapes/index.ts';
-import modePlugin_19_edu_spell from './edu_spell/index.ts';
-import modePlugin_20_edu_traffic_light from './edu_traffic_light/index.ts';
-import modePlugin_21_paused from './paused/index.ts';
-import modePlugin_22_play_auto_run from './play_auto_run/index.ts';
-import modePlugin_23_play_free from './play_free/index.ts';
+import modePlugin_13_edu_garage_match from './edu_garage_match/index.ts';
+import modePlugin_14_edu_guess_sound from './edu_guess_sound/index.ts';
+import modePlugin_15_edu_habitat_sort from './edu_habitat_sort/index.ts';
+import modePlugin_16_edu_math_race from './edu_math_race/index.ts';
+import modePlugin_17_edu_quiz from './edu_quiz/index.ts';
+import modePlugin_18_edu_rescue from './edu_rescue/index.ts';
+import modePlugin_19_edu_shapes from './edu_shapes/index.ts';
+import modePlugin_20_edu_spell from './edu_spell/index.ts';
+import modePlugin_21_edu_traffic_light from './edu_traffic_light/index.ts';
+import modePlugin_22_paused from './paused/index.ts';
+import modePlugin_23_play_auto_run from './play_auto_run/index.ts';
+import modePlugin_24_play_free from './play_free/index.ts';
 
-export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_counting_drop", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
+export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
 
 export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>> = {
   "battle_auto": {
@@ -501,6 +502,50 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "showEduBanner": true
     }
   },
+  "edu_garage_match": {
+    "schemaVersion": 1,
+    "id": "edu_garage_match",
+    "label": "Parkir Garasi (Warna / Ukuran / Fungsi)",
+    "category": "edu",
+    "status": "active",
+    "description": "Kendaraan otomatis memilih & parkir di bay garasi yang tepat sesuai fungsi, warna, atau ukuran dengan animasi pintu, mental lucu jika salah, dan pujian spesifik.",
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "hide",
+      "staticDecor": "keep",
+      "weatherParticles": false,
+      "destructibles": false,
+      "fireAndDamage": false,
+      "carWashTriggers": false
+    },
+    "audio": {
+      "engine": true,
+      "siren": true,
+      "movementStep": true,
+      "worldSfx": true,
+      "eduQuiz": true,
+      "music": true,
+      "ui": true,
+      "allowTtsFallback": true
+    },
+    "camera": {
+      "director": "stage_auto",
+      "allowUserOrbit": false
+    },
+    "hud": {
+      "showEduBanner": true
+    },
+    "recording": {
+      "autoStartStop": true,
+      "noTtsSafe": false,
+      "defaultAspect": "9:16"
+    },
+    "ads": {
+      "enabled": true,
+      "protectedMode": true,
+      "policyKey": "garage_match"
+    }
+  },
   "edu_guess_sound": {
     "schemaVersion": 1,
     "id": "edu_guess_sound",
@@ -897,15 +942,16 @@ export const MODE_FOLDER_PLUGINS: readonly ModePlugin[] = [
   modePlugin_10_edu_colors,
   modePlugin_11_edu_compare_race,
   modePlugin_12_edu_counting_drop,
-  modePlugin_13_edu_guess_sound,
-  modePlugin_14_edu_habitat_sort,
-  modePlugin_15_edu_math_race,
-  modePlugin_16_edu_quiz,
-  modePlugin_17_edu_rescue,
-  modePlugin_18_edu_shapes,
-  modePlugin_19_edu_spell,
-  modePlugin_20_edu_traffic_light,
-  modePlugin_21_paused,
-  modePlugin_22_play_auto_run,
-  modePlugin_23_play_free,
+  modePlugin_13_edu_garage_match,
+  modePlugin_14_edu_guess_sound,
+  modePlugin_15_edu_habitat_sort,
+  modePlugin_16_edu_math_race,
+  modePlugin_17_edu_quiz,
+  modePlugin_18_edu_rescue,
+  modePlugin_19_edu_shapes,
+  modePlugin_20_edu_spell,
+  modePlugin_21_edu_traffic_light,
+  modePlugin_22_paused,
+  modePlugin_23_play_auto_run,
+  modePlugin_24_play_free,
 ];

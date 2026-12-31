@@ -20,9 +20,18 @@ export interface MountViewportParams {
   getProps: () => SimulatorViewportProps;
   setApi: (api: SimulatorViewportHandle | null) => void;
   syncRefs: ViewportSyncRefs & { quality: { dirty: boolean } };
+  onFirstFrame?: () => void;
+  onContextLostChange?: (lost: boolean) => void;
 }
 
-export function mountViewportEngine({ container, getProps, setApi, syncRefs }: MountViewportParams): () => void {
+export function mountViewportEngine({
+  container,
+  getProps,
+  setApi,
+  syncRefs,
+  onFirstFrame,
+  onContextLostChange,
+}: MountViewportParams): () => void {
   let recordingController: RecordingControllerHandle | null = null;
   let apiRef: SimulatorViewportHandle | null = null;
   const s = createViewportScene(container, getProps, () => recordingController);
@@ -63,20 +72,59 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
   h.syncTerrain(initProps.terrain);
   h.syncVisual(initProps.visual, initProps.terrain.presetId);
   h.syncObjects(initProps.objects, initProps.selectedId);
-  if (!s.isSoftwareGl) s.renderer.compile(s.scene, s.camera);
 
-  const gl = s.renderer.getContext() as WebGL2RenderingContext;
+  const gl = s.renderer.getContext() as WebGL2RenderingContext | null;
+  let firstFrameSent = false;
+  let contextLost = false;
+  const notifyFirstFrame = () => {
+    if (firstFrameSent || st.disposed) return;
+    firstFrameSent = true;
+    onFirstFrame?.();
+  };
+
+  try {
+    s.renderer.render(s.scene, s.camera);
+    notifyFirstFrame();
+  } catch (err) {
+    console.error('[Viewport initial render error]', err);
+  }
+
   const afterDraw = (next: () => void) => {
+    if (st.disposed) return;
     if (!s.isSoftwareGl) {
       st.rafId = requestAnimationFrame(next);
       return;
     }
-    const sync = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    gl.flush();
+    if (!gl || typeof gl.fenceSync !== 'function' || contextLost || gl.isContextLost?.()) {
+      st.timerId = window.setTimeout(next, 120);
+      return;
+    }
+    let sync: WebGLSync | null = null;
+    try {
+      sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+    } catch {
+      st.timerId = window.setTimeout(next, 120);
+      return;
+    }
+    let polls = 0;
+    const MAX_POLLS = 30;
     const poll = () => {
-      if (st.disposed) return;
-      if (!sync || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) {
-        if (sync) gl.deleteSync(sync);
+      if (st.disposed) {
+        if (sync) { try { gl.deleteSync(sync); } catch { /* ignore */ } }
+        return;
+      }
+      polls++;
+      let signaled = !sync || polls >= MAX_POLLS || contextLost || Boolean(gl.isContextLost?.());
+      if (!signaled && sync) {
+        try {
+          signaled = gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
+        } catch {
+          signaled = true;
+        }
+      }
+      if (signaled) {
+        if (sync) { try { gl.deleteSync(sync); } catch { /* ignore */ } }
         st.timerId = window.setTimeout(next, 80);
       } else {
         st.timerId = window.setTimeout(poll, 8);
@@ -101,6 +149,10 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
       st.frameCount = 0;
       st.fpsTimer = 0;
     }
+    if (contextLost || gl?.isContextLost?.()) {
+      st.timerId = window.setTimeout(tick, 250);
+      return;
+    }
     try {
       const cur = getProps();
       const modeRes = runTickModeAndSync(s, st, h, syncRefs, keyboardCtrl.clearInputs, cur, getProps, dt, st.clockElapsed);
@@ -109,14 +161,25 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
       const playerRes = runTickPlayerControl(s, st, h, keyboardCtrl, cur, modeRes, eduRes, battleRes, dt, st.clockElapsed);
       runTickCameraAndWorld(s, st, h, () => pointerCtrl.isDraggingObject() || pointerCtrl.isBrushingTerrain(), cur, modeRes, eduRes, battleRes, playerRes, dt, st.clockElapsed);
       runTickPostAndPresent(s, st, h, recordingController, drawAllRecordOverlays, cur, modeRes, eduRes, playerRes, dt, st.clockElapsed, now);
+      notifyFirstFrame();
     } catch (err) {
       console.error('[Viewport tick error]', err);
+      if (!firstFrameSent) {
+        try {
+          s.renderer.render(s.scene, s.camera);
+          notifyFirstFrame();
+        } catch { /* ignore fallback render error */ }
+      }
     } finally {
       afterDraw(tick);
     }
   };
 
-  afterDraw(tick);
+  if (s.isSoftwareGl) {
+    st.timerId = window.setTimeout(tick, 16);
+  } else {
+    st.rafId = requestAnimationFrame(tick);
+  }
 
   const ro = new ResizeObserver((entries) => {
     for (const entry of entries) {
@@ -129,8 +192,21 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
   });
   ro.observe(container);
 
-  const onContextLost = (e: Event) => { e.preventDefault(); };
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+    contextLost = true;
+    onContextLostChange?.(true);
+    console.warn('[Viewport] WebGL context lost — waiting for restore');
+  };
+  const onContextRestored = () => {
+    contextLost = false;
+    onContextLostChange?.(false);
+    syncRefs.terrain.dirty = true;
+    syncRefs.visual.dirty = true;
+    syncRefs.objects.dirty = true;
+  };
   s.canvas.addEventListener('webglcontextlost', onContextLost);
+  s.canvas.addEventListener('webglcontextrestored', onContextRestored);
 
   return () => {
     st.disposed = true;
@@ -139,6 +215,7 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
     ro.disconnect();
     pointerCtrl.dispose();
     s.canvas.removeEventListener('webglcontextlost', onContextLost);
+    s.canvas.removeEventListener('webglcontextrestored', onContextRestored);
     keyboardCtrl.dispose();
     s.controls.dispose();
     s.terrainGeo.dispose();
@@ -158,6 +235,7 @@ export function mountViewportEngine({ container, getProps, setApi, syncRefs }: M
     s.vfxPools.softSnowTex.dispose();
     s.weatherNeon.neonPlanks.dispose();
     s.colorTunnelStage.dispose();
+    s.garageMatchStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_garage_match",
+  "label": "Parkir Garasi (Warna / Ukuran / Fungsi)",
+  "category": "edu",
+  "status": "active",
+  "description": "Kendaraan otomatis memilih & parkir di bay garasi yang tepat sesuai fungsi, warna, atau ukuran dengan animasi pintu, mental lucu jika salah, dan pujian spesifik.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep",
+    "weatherParticles": false,
+    "destructibles": false,
+    "fireAndDamage": false,
+    "carWashTriggers": false
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "movementStep": true,
+    "worldSfx": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": false,
+    "defaultAspect": "9:16"
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "garage_match"
+  }
+}

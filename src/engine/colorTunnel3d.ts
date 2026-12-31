@@ -149,9 +149,11 @@ export function createColorTunnelStage(): ColorTunnelStageHandle {
       disposeColorObjectTree(c);
     }
     if (actorRig) {
-      disposeColorObjectTree(actorRig.root);
       actorGroup.remove(actorRig.root);
       actorRig = null;
+    }
+    for (let i = 0; i < paintableMats.length; i++) {
+      paintableMats[i].dispose();
     }
     paintableMats = [];
     droplets.forEach((d) => {
@@ -178,7 +180,12 @@ export function createColorTunnelStage(): ColorTunnelStageHandle {
       archesGroup.add(arch.group);
     }
 
-    const rig = buildSceneObjectRig(makeHostSceneObject(plan.vehicle.assetId, plan.initialColor.hex));
+    let rig: ModelRig;
+    try {
+      rig = buildSceneObjectRig(makeHostSceneObject(plan.vehicle.assetId, plan.initialColor.hex));
+    } catch {
+      rig = buildSceneObjectRig(makeHostSceneObject('suv_offroad', plan.initialColor.hex));
+    }
     actorRig = rig;
     paintableMats = collectPaintableMaterials(rig.bodyGroup);
     actorGroup.add(rig.root);

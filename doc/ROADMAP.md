@@ -15,7 +15,7 @@
 |---|---|---|---|
 | **E1** | **Tebak Suara! (`edu_guess_sound`)** | Rebuild dari awal | `[x]` Selesai |
 | **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[x]` Selesai |
-| **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[ ]` Belum mulai |
+| **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[x]` Selesai |
 | **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[ ]` Belum mulai |
 | **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[ ]` Belum mulai |
 | **E6** | **Hitung & Bangun Jembatan (`edu_bridge_count`)** | Mode baru | `[ ]` Belum mulai |
@@ -51,10 +51,10 @@
 ### E3 — Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)
 - **Konsep:** Kendaraan otomatis diarahkan ke beberapa bay/garasi bernomor, berwarna, atau berikon fungsi (Polisi → Kantor Polisi, Ambulans → Rumah Sakit, Truk → Gudang). Salah masuk → mental ringan + klakson; benar → parkir mulus, konfeti, dan pujian spesifik.
 - **Komponen Utama:**
-  - [ ] Pure matcher & ronde (`src/sim/garageMatch/`) untuk 3 sub-tema: Warna, Ukuran/Bentuk, Fungsi Kendaraan.
-  - [ ] Stage 3D deretan bay/garasi dengan pintu & papan ikon jelas (terbaca di frame 16:9 & 9:16).
-  - [ ] Audio mesin/sirine sesuai kendaraan + pujian spesifik (*"Hebat! Ambulans parkir di Rumah Sakit!"*).
-  - [ ] Unit test `node:test`.
+  - [x] Pure matcher & ronde (`src/sim/garageMatch/`) untuk 3 sub-tema: Warna, Ukuran/Bentuk, Fungsi Kendaraan (+ Campur), state machine `INTRO → APPROACH_WRONG → BOUNCE → APPROACH_RIGHT → PARK → DONE`.
+  - [x] Stage 3D deretan 3 bay/garasi (`src/engine/garageMatch/bayBuilder.ts`, `src/engine/garageMatch3d.ts`) dengan pintu otomatis, papan ikon jelas tanpa Z-fighting, reklame billboard double-sided di atas garasi, dan framing kamera aman 16:9 & 9:16.
+  - [x] Audio mesin/sirine sesuai kendaraan, boing + klakson saat mental salah, chime + konfeti + pujian spesifik (*"Hebat! Ambulans parkir di Rumah Sakit!"*) dalam ID/EN.
+  - [x] Unit test `node:test` (`garageMatch.test.ts`, 25/25 lulus bersama suite regresi), `compile_applet` sukses, dan verifikasi visual browser 16:9 & 9:16 tanpa console error.
 
 ### E4 — Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)
 - **Konsep:** Objek utama menyusuri peta mengumpulkan balok berurutan (`1→2→3…` atau `A→B→C…`). Setiap balok yang berhasil diambil langsung menempel di belakang menjadi rangkaian gerbong/trailer yang makin panjang mengikuti jejak.

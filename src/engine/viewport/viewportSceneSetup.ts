@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createColorTunnelStage } from '../colorTunnel3d.ts';
+import { createGarageMatchStage } from '../garageMatch3d.ts';
 import { createGuessSoundStage } from '../guessSound3d.ts';
 import { createTerrainDetailTexture } from '../proceduralTextures.ts';
 import { createRealisticVfxSystem } from '../realisticFx.ts';
@@ -28,11 +29,26 @@ export function createViewportScene(
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: 'high-performance',
-    preserveDrawingBuffer: true,
-  });
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true,
+    });
+  } catch {
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        powerPreference: 'default',
+        preserveDrawingBuffer: true,
+      });
+    } catch (err) {
+      throw new Error(
+        `Browser atau GPU tidak mendukung WebGL (${err instanceof Error ? err.message : 'context gagal dibuat'}).`,
+      );
+    }
+  }
   const isSoftwareGl = detectSoftwareWebGL(renderer);
   renderer.setPixelRatio(
     isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, initProps.quality === 'high' ? 2 : 1.5),
@@ -56,12 +72,16 @@ export function createViewportScene(
   scene.background = new THREE.Color('#9ec9ea');
   scene.fog = new THREE.FogExp2('#c5e0f4', 0.0052);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const roomEnv = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-  scene.environmentIntensity = 0.72;
-  roomEnv.dispose();
-  pmrem.dispose();
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+    scene.environmentIntensity = 0.72;
+    roomEnv.dispose();
+    pmrem.dispose();
+  } catch (err) {
+    console.warn('[Viewport] PMREM environment skipped:', err);
+  }
 
   const camera = new THREE.PerspectiveCamera(52, width / height, 0.25, 2200);
   camera.position.set(18, 13, 28);
@@ -155,6 +175,9 @@ export function createViewportScene(
   const colorTunnelStage = createColorTunnelStage();
   scene.add(colorTunnelStage.root);
 
+  const garageMatchStage = createGarageMatchStage();
+  scene.add(garageMatchStage.root);
+
   const weatherNeon = createWeatherAndNeonSetup(scene, initProps.brandingSettings);
 
   const adBillboardsGroup = new THREE.Group();
@@ -192,7 +215,7 @@ export function createViewportScene(
     renderer, isSoftwareGl, canvas, scene, camera, controls, hemi, sun, fillLight,
     terrainTex, terrainGeo, terrainMat, terrainMesh, horizonApron, waterMat, waterMesh,
     perimeterTrees, selectionRings, sky, realisticVfx, weaponFx, vfxPools, eduStage,
-    birthday, guessSoundStage, colorTunnelStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
+    birthday, guessSoundStage, colorTunnelStage, garageMatchStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
     spellingGroup, battleArena, sniperSightGeo, sniperSightMat, sniperSightLine,
   };
 }

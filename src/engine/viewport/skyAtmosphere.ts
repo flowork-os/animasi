@@ -27,8 +27,8 @@ export function createSkyAtmosphere(scene: THREE.Scene) {
   for (let i = 0; i < 24; i++) {
     const cluster = new THREE.Group();
     const ang = (i / 24) * Math.PI * 2;
-    const rad = 52 + (i % 4) * 26;
-    cluster.position.set(Math.cos(ang) * rad, -2.5 + (i % 5) * 4.5, Math.sin(ang) * rad);
+    const rad = 68 + (i % 4) * 28;
+    cluster.position.set(Math.cos(ang) * rad, 26 + (i % 4) * 5.5, Math.sin(ang) * rad);
     cluster.userData.baseX = cluster.position.x;
     cluster.userData.baseZ = cluster.position.z;
     cluster.userData.speed = 0.8 + (i % 3) * 0.5;

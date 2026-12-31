@@ -98,6 +98,7 @@ export function resolveActiveModeProfile(flags: {
   spellingActive?: boolean;
   quizActive?: boolean;
   colorTunnelActive?: boolean;
+  garageMatchActive?: boolean;
   countingDropActive?: boolean;
   rescueActive?: boolean;
   runActive?: boolean;
@@ -109,6 +110,7 @@ export function resolveActiveModeProfile(flags: {
   if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
   if (flags.quizActive) return getModeProfile('edu_quiz');
   if (flags.colorTunnelActive) return getModeProfile('edu_colors');
+  if (flags.garageMatchActive) return getModeProfile('edu_garage_match');
   if (flags.countingDropActive) return getModeProfile('edu_counting_drop');
   if (flags.rescueActive) return getModeProfile('edu_rescue');
   if (flags.spellingActive) return getModeProfile('edu_spell');

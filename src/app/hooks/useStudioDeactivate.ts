@@ -7,6 +7,7 @@ import type { BrushSettings, QuizState, RunSettings, SpellingSettings } from '..
 import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
+import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -28,6 +29,8 @@ interface UseStudioDeactivateParams {
   setGuessSoundHud: Dispatch<SetStateAction<GuessSoundHudSnapshot | null>>;
   setColorModePlan: Dispatch<SetStateAction<ColorEpisodePlan | null>>;
   setColorModeHud: Dispatch<SetStateAction<ColorModeHudSnapshot | null>>;
+  setGarageMatchPlan: Dispatch<SetStateAction<GarageMatchEpisodePlan | null>>;
+  setGarageMatchHud: Dispatch<SetStateAction<GarageMatchHudSnapshot | null>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -45,6 +48,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'edu_rescue') { p.setRescueModeActive(false); p.setRescueSubtitle(null); }
       if (keep !== 'edu_guess_sound') { p.audioEngine.stopGuessSoundAudio(); p.setGuessSoundPlan(null); p.setGuessSoundHud(null); }
       if (keep !== 'edu_colors') { p.setColorModePlan(null); p.setColorModeHud(null); }
+      if (keep !== 'edu_garage_match') { p.setGarageMatchPlan(null); p.setGarageMatchHud(null); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

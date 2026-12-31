@@ -162,6 +162,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleColorModeAutoLoop={p.onToggleColorModeAutoLoop}
           onStartColorMode={p.onStartColorMode}
           onStopColorMode={p.onStopColorMode}
+          garageMatchActive={p.garageMatchActive}
+          garageMatchTheme={p.garageMatchTheme}
+          garageMatchLang={p.garageMatchLang}
+          garageMatchFormat={p.garageMatchFormat}
+          garageMatchAutoLoop={p.garageMatchAutoLoop}
+          onGarageMatchTheme={p.onGarageMatchTheme}
+          onGarageMatchLang={p.onGarageMatchLang}
+          onGarageMatchFormat={p.onGarageMatchFormat}
+          onToggleGarageMatchAutoLoop={p.onToggleGarageMatchAutoLoop}
+          onStartGarageMatch={p.onStartGarageMatch}
+          onStopGarageMatch={p.onStopGarageMatch}
         />
       )}
 
@@ -178,7 +189,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && !p.garageMatchActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

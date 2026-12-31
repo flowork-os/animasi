@@ -27,7 +27,8 @@ export function stepAmbientSkyAndRoles(
   clockElapsed: number,
 ): void {
   if (deps.waterMesh.visible) {
-    deps.waterMesh.position.y = activeBiomeWaterBaseY + Math.sin(clockElapsed * 1.45) * activeBiomeWaveAmp;
+    const safeWaveAmp = Number.isFinite(activeBiomeWaveAmp) ? activeBiomeWaveAmp : 0.08;
+    deps.waterMesh.position.y = activeBiomeWaterBaseY + Math.sin(clockElapsed * 1.45) * safeWaveAmp;
   }
   if (deps.cloudDeckGroup.visible) {
     for (const cluster of deps.cloudDeckGroup.children) {

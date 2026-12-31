@@ -146,6 +146,8 @@ export function resolveActiveEngineAudio(input: {
   guessSoundHost?: EngineAudioCandidate | null;
   colorTunnelActive?: boolean;
   colorTunnelHost?: EngineAudioCandidate | null;
+  garageMatchActive?: boolean;
+  garageMatchHost?: EngineAudioCandidate | null;
   spellingActive: boolean;
   spellingRunner?: EngineAudioCandidate | null;
   rescueActive: boolean;
@@ -183,6 +185,20 @@ export function resolveActiveEngineAudio(input: {
         maxSpeed: Math.max(5, input.colorTunnelHost.maxSpeed),
         distanceScale: input.colorTunnelHost.distanceScale,
         worldPos: input.colorTunnelHost.worldPos,
+      };
+    }
+    return { active: false, soundClass: 'sedan', speedAbs: 0, maxSpeed: 20 };
+  }
+  if (input.garageMatchActive) {
+    if (input.garageMatchHost && !input.garageMatchHost.isCharacter && Math.abs(input.garageMatchHost.speedAbs) >= MIN_MOVE_SPEED) {
+      return {
+        active: true,
+        assetId: input.garageMatchHost.assetId,
+        soundClass: input.garageMatchHost.soundClass,
+        speedAbs: Math.abs(input.garageMatchHost.speedAbs),
+        maxSpeed: Math.max(5, input.garageMatchHost.maxSpeed),
+        distanceScale: input.garageMatchHost.distanceScale,
+        worldPos: input.garageMatchHost.worldPos,
       };
     }
     return { active: false, soundClass: 'sedan', speedAbs: 0, maxSpeed: 20 };

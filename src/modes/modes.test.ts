@@ -12,13 +12,13 @@ import { createModeManager } from './manager.ts';
 import type { ModePlugin } from './types.ts';
 import { getModeProfile } from '../sim/modeSandbox.ts';
 
-describe('All 24 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
-  it('registers 24 active + 0 planned = 24 isolated mode folders', () => {
+describe('All 25 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
+  it('registers 25 active + 0 planned = 25 isolated mode folders', () => {
     const all = listModeFolderIds();
     const active = listActiveModeIds();
     const planned = listPlannedModeIds();
-    assert.equal(all.length, 24);
-    assert.equal(active.length, 24);
+    assert.equal(all.length, 25);
+    assert.equal(active.length, 25);
     assert.equal(planned.length, 0);
 
     for (const id of all) {

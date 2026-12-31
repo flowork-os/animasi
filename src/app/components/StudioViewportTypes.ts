@@ -10,6 +10,7 @@ import type { StudioMainMode, StudioSubMode } from '../../components/RunPanel.ts
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
+import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -111,5 +112,11 @@ export interface StudioViewportSectionProps {
   setColorModeHud: Dispatch<SetStateAction<ColorModeHudSnapshot | null>>;
   handleColorModeLoopNext: () => void;
   handleStopColorMode: () => void;
+  garageMatchPlan: GarageMatchEpisodePlan | null;
+  garageMatchRunSeq: number;
+  garageMatchHud: GarageMatchHudSnapshot | null;
+  setGarageMatchHud: Dispatch<SetStateAction<GarageMatchHudSnapshot | null>>;
+  handleGarageMatchLoopNext: () => void;
+  handleStopGarageMatch: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

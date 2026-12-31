@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
 import { ColorModePanel } from './ColorModePanel.tsx';
+import { GarageMatchPanel } from './GarageMatchPanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import {
   AUTO_SUB_TABS,
@@ -47,6 +48,10 @@ export function RunPanel(props: RunPanelProps) {
     colorModeVehicle = 'random', colorModeAutoLoop = true,
     onColorModeLang, onColorModeFormat, onColorModeVehicle, onToggleColorModeAutoLoop,
     onStartColorMode, onStopColorMode,
+    garageMatchActive = false, garageMatchTheme = 'role', garageMatchLang = 'id',
+    garageMatchFormat = 'short_9_16', garageMatchAutoLoop = true,
+    onGarageMatchTheme, onGarageMatchLang, onGarageMatchFormat,
+    onToggleGarageMatchAutoLoop, onStartGarageMatch, onStopGarageMatch,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -133,7 +138,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && activeTab !== 'garage_match' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -201,6 +206,21 @@ export function RunPanel(props: RunPanelProps) {
               onToggleAutoLoop={onToggleColorModeAutoLoop}
               onStart={onStartColorMode}
               onStop={onStopColorMode}
+            />
+          )}
+          {activeTab === 'garage_match' && onGarageMatchTheme && onGarageMatchLang && onGarageMatchFormat && onToggleGarageMatchAutoLoop && onStartGarageMatch && onStopGarageMatch && (
+            <GarageMatchPanel
+              active={garageMatchActive}
+              theme={garageMatchTheme}
+              lang={garageMatchLang}
+              format={garageMatchFormat}
+              autoLoop={garageMatchAutoLoop}
+              onChangeTheme={onGarageMatchTheme}
+              onChangeLang={onGarageMatchLang}
+              onChangeFormat={onGarageMatchFormat}
+              onToggleAutoLoop={onToggleGarageMatchAutoLoop}
+              onStart={onStartGarageMatch}
+              onStop={onStopGarageMatch}
             />
           )}
           {activeTab === 'track' && (

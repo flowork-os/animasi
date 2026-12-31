@@ -40,7 +40,8 @@ export function useColorMode(p: UseColorModeParams) {
   const launchEpisode = useCallback(
     (opts: { nextLang: EpisodeLang; nextFormat: EpisodeFormatPreset; nextVehicle: 'random' | string; shuffleMap: boolean }) => {
       p.audioEngine.unlock();
-      if (opts.shuffleMap) p.prepareRandomMapAndActor('quiz');
+      const mapPrep = opts.shuffleMap ? p.prepareRandomMapAndActor('quiz') : null;
+      const targetTerrain = mapPrep ? mapPrep.nextTerrain : p.terrain;
       p.deactivateAllModesExcept('edu_colors');
       p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_colors').audio);
       const nextPlan = buildColorEpisodePlan({
@@ -49,7 +50,7 @@ export function useColorMode(p: UseColorModeParams) {
         format: opts.nextFormat,
         stationCount: opts.nextFormat === 'short_9_16' ? 4 : 8,
         actorAssetId: opts.nextVehicle,
-        terrainSize: p.terrain.size,
+        terrainSize: targetTerrain.size,
       });
       seqRef.current += 1;
       setRunSeq(seqRef.current);

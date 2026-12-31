@@ -7,11 +7,12 @@ import {
   Swords,
   Type,
   Volume2,
+  Warehouse,
 } from 'lucide-react';
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors' | 'garage_match';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -131,6 +132,14 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: Palette,
     activeClass: 'bg-fuchsia-500/25 text-fuchsia-100 border-fuchsia-400/80',
     hint: 'Kendaraan melewati terowongan cat 3D modern, berubah warna mulus lalu menyebut warna & namanya!',
+  },
+  {
+    id: 'garage_match',
+    label: 'Parkir Garasi',
+    title: 'Parkir Garasi — Fungsi / Warna / Ukuran',
+    icon: Warehouse,
+    activeClass: 'bg-sky-500/25 text-sky-100 border-sky-400/80',
+    hint: 'Kendaraan memilih bay garasi sesuai fungsi, warna, atau ukuran dengan pintu otomatis & pujian spesifik!',
   },
 ];
 

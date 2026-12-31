@@ -24,6 +24,7 @@ import { useVideoClipsAndRecording } from './app/hooks/useVideoClipsAndRecording
 import { useModeSandboxSync } from './app/hooks/useModeSandboxSync.ts';
 import { useGuessSoundMode } from './app/hooks/useGuessSoundMode.ts';
 import { useColorMode } from './app/hooks/useColorMode.ts';
+import { useGarageMatch } from './app/hooks/useGarageMatch.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -83,9 +84,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const guessSoundActive = Boolean(guessSound.plan && st.mode === 'play');
   const colorMode = useColorMode({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
   const colorModeActive = Boolean(colorMode.plan && st.mode === 'play');
+  const garageMatch = useGarageMatch({ audioEngine, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
+  const garageMatchActive = Boolean(garageMatch.plan && st.mode === 'play');
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, colorTunnelActive: colorModeActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, colorTunnelActive: colorModeActive, garageMatchActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -140,6 +143,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         colorModePlan={colorMode.plan} colorModeRunSeq={colorMode.runSeq}
         colorModeHud={colorMode.hud} setColorModeHud={colorMode.setHud}
         handleColorModeLoopNext={colorMode.handleColorModeLoopNext} handleStopColorMode={colorMode.handleStopColorMode}
+        garageMatchPlan={garageMatch.plan} garageMatchRunSeq={garageMatch.runSeq}
+        garageMatchHud={garageMatch.hud} setGarageMatchHud={garageMatch.setHud}
+        handleGarageMatchLoopNext={garageMatch.handleGarageMatchLoopNext} handleStopGarageMatch={garageMatch.handleStopGarageMatch}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -197,6 +203,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onColorModeLang={colorMode.setLang} onColorModeFormat={colorMode.setFormat}
         onColorModeVehicle={colorMode.setVehicleChoice} onToggleColorModeAutoLoop={() => colorMode.setAutoLoop((v) => !v)}
         onStartColorMode={colorMode.handleStartColorMode} onStopColorMode={colorMode.handleStopColorMode}
+        garageMatchActive={garageMatchActive} garageMatchTheme={garageMatch.theme} garageMatchLang={garageMatch.lang}
+        garageMatchFormat={garageMatch.format} garageMatchAutoLoop={garageMatch.autoLoop}
+        onGarageMatchTheme={garageMatch.setTheme} onGarageMatchLang={garageMatch.setLang}
+        onGarageMatchFormat={garageMatch.setFormat} onToggleGarageMatchAutoLoop={() => garageMatch.setAutoLoop((v) => !v)}
+        onStartGarageMatch={garageMatch.handleStartGarageMatch} onStopGarageMatch={garageMatch.handleStopGarageMatch}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}
