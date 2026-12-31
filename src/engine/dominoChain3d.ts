@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem } from '../sim/adBillboards.ts';
 import { createSceneObjectFromCatalog } from '../sim/catalog.ts';
 import type { DominoEvent, DominoPlan, DominoState } from '../sim/dominoChain/index.ts';
+import { computeDominoGantryPlacement } from '../sim/dominoChain/gantryPlacement.ts';
 import { sampleTerrainHeight } from '../sim/physics.ts';
 import type { SceneObject, TerrainState } from '../sim/types.ts';
-import { createAdBillboardRig, type AdBillboardRig } from './adBillboards3d.ts';
+import { createOverheadGantryRig } from './adBillboards/overheadGantry.ts';
+import type { AdBillboardRig } from './adBillboards3d.ts';
 import { createCrashRaceFxPool } from './crashRaceFx.ts';
 import { buildSceneObjectRig, type ModelRig } from './models.ts';
 
@@ -139,29 +141,26 @@ export function createDominoChainStage() {
       debrisMeshes.push(mesh);
     }
 
-    // Mandatory textured sponsor billboards placed right in the map along launch, wave, and finale
+    // Single centered overhead sponsor gantry spanning above the domino wave with legs strictly outside the path
     const activeAds = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
-    const blocks = plan.blocks;
-    const first = blocks[0];
-    const last = blocks[blocks.length - 1];
-    const mid1 = blocks[Math.floor(blocks.length * 0.34)];
-    const mid2 = blocks[Math.floor(blocks.length * 0.68)];
-
-    const adPlacements = [
-      { x: first.x + Math.sin(first.yawRad) * 9 - Math.cos(first.yawRad) * 8.8, z: first.z + Math.cos(first.yawRad) * 9 + Math.sin(first.yawRad) * 8.8, lookX: plan.startX, lookZ: plan.startZ, scale: 0.92 },
-      { x: mid1.x - Math.cos(mid1.yawRad) * 10.5, z: mid1.z + Math.sin(mid1.yawRad) * 10.5, lookX: mid1.x + Math.cos(mid1.yawRad) * 14, lookZ: mid1.z - Math.sin(mid1.yawRad) * 14, scale: 0.95 },
-      { x: mid2.x - Math.cos(mid2.yawRad) * 10.5, z: mid2.z + Math.sin(mid2.yawRad) * 10.5, lookX: mid2.x + Math.cos(mid2.yawRad) * 14, lookZ: mid2.z - Math.sin(mid2.yawRad) * 14, scale: 0.95 },
-      { x: plan.finaleCenterX + Math.sin(last.yawRad) * 10.5, z: plan.finaleCenterZ + Math.cos(last.yawRad) * 10.5, lookX: last.x, lookZ: last.z, scale: 1.0 },
-    ];
-
-    adPlacements.forEach((slot, idx) => {
-      const item = { ...activeAds[idx % activeAds.length], style: 'billboard' as const, scale: slot.scale };
-      const rig = createAdBillboardRig(item, true, false, 'side');
-      rig.group.position.set(slot.x, sampleY(slot.x, slot.z) - 0.15, slot.z);
-      rig.group.rotation.y = Math.atan2(slot.lookX - slot.x, slot.lookZ - slot.z);
-      propsGroup.add(rig.group);
-      adRigs.push(rig);
+    const gantry = computeDominoGantryPlacement(plan);
+    const centerY = sampleY(gantry.x, gantry.z);
+    const leftY = sampleY(gantry.leftX, gantry.leftZ);
+    const rightY = sampleY(gantry.rightX, gantry.rightZ);
+    const gantryItem = { ...activeAds[0], style: 'billboard' as const, scale: 1.0 };
+    const gantryRig = createOverheadGantryRig(gantryItem, {
+      poleHalfSpan: gantry.poleHalfSpan,
+      clearanceY: gantry.clearanceY,
+      boardW: gantry.boardW,
+      boardH: gantry.boardH,
+      leftFootYOffset: leftY - centerY,
+      rightFootYOffset: rightY - centerY,
+      doubleSided: true,
     });
+    gantryRig.group.position.set(gantry.x, centerY, gantry.z);
+    gantryRig.group.rotation.y = gantry.yawRad;
+    propsGroup.add(gantryRig.group);
+    adRigs.push(gantryRig);
 
     // Trigger hero vehicle
     const obj = createSceneObjectFromCatalog(plan.heroAssetId, { x: 0, y: 0, z: 0 }, { visible: true });

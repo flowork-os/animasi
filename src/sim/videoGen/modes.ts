@@ -135,6 +135,22 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     needsWords: false,
   },
   {
+    id: 'squeeze_gate',
+    group: 'action',
+    labelId: 'Bisa Lewat Nggak? (Celah Sempit)',
+    labelEn: 'Will It Fit? (Squeeze Gate)',
+    fileSlug: 'bisa-lewat',
+    needsWords: false,
+  },
+  {
+    id: 'fragile_bridge',
+    group: 'action',
+    labelId: 'Jembatan Rapuh (Uji Air & Lumpur)',
+    labelEn: 'Fragile Bridge (Water & Mud Test)',
+    fileSlug: 'jembatan-rapuh',
+    needsWords: false,
+  },
+  {
     id: 'track',
     group: 'action',
     labelId: 'Jalur / Tur Panorama',

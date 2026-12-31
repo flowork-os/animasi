@@ -31,6 +31,8 @@ import { useCrashRace } from './app/hooks/useCrashRace.ts';
 import { useEscapeRun } from './app/hooks/useEscapeRun.ts';
 import { useTugOfWar } from './app/hooks/useTugOfWar.ts';
 import { useDominoChain } from './app/hooks/useDominoChain.ts';
+import { useSqueezeGate } from './app/hooks/useSqueezeGate.ts';
+import { useFragileBridge } from './app/hooks/useFragileBridge.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -107,10 +109,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const tugOfWarActive = Boolean(tugOfWar.plan && st.mode === 'play');
   const dominoChain = useDominoChain({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const dominoChainActive = Boolean(dominoChain.plan && st.mode === 'play');
+  const squeezeGate = useSqueezeGate({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
+  const squeezeGateActive = Boolean(squeezeGate.plan && st.mode === 'play');
+  const fragileBridge = useFragileBridge({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
+  const fragileBridgeActive = Boolean(fragileBridge.plan && st.mode === 'play');
   const videoGen = useVideoGenController(showToast);
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused, setSqueezeGatePlan: squeezeGate.setPlan, setSqueezeGateHud: squeezeGate.setHud, setSqueezeGatePaused: squeezeGate.setPaused, setFragileBridgePlan: fragileBridge.setPlan, setFragileBridgeHud: fragileBridge.setHud, setFragileBridgePaused: fragileBridge.setPaused });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, squeezeGateActive, fragileBridgeActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -212,6 +218,26 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleRestartDominoChain={dominoChain.handleRestartDominoChain}
         handleStopDominoChain={dominoChain.handleStopDominoChain}
         handleDominoChainLoopNext={dominoChain.handleDominoChainLoopNext}
+        squeezeGatePlan={squeezeGate.plan} squeezeGateRunSeq={squeezeGate.runSeq}
+        squeezeGatePaused={squeezeGate.paused} squeezeGateMuted={squeezeGate.muted}
+        squeezeGateAutoLoop={squeezeGate.autoLoop}
+        squeezeGateHud={squeezeGate.hud} setSqueezeGateHud={squeezeGate.setHud}
+        onToggleSqueezeGateAutoLoop={() => squeezeGate.setAutoLoop((v) => !v)}
+        onToggleSqueezeGatePaused={() => squeezeGate.setPaused((v) => !v)}
+        onToggleSqueezeGateMuted={() => squeezeGate.setMuted((v) => !v)}
+        handleRestartSqueezeGate={squeezeGate.handleRestartSqueezeGate}
+        handleStopSqueezeGate={squeezeGate.handleStopSqueezeGate}
+        handleSqueezeGateLoopNext={squeezeGate.handleSqueezeGateLoopNext}
+        fragileBridgePlan={fragileBridge.plan} fragileBridgeRunSeq={fragileBridge.runSeq}
+        fragileBridgePaused={fragileBridge.paused} fragileBridgeMuted={fragileBridge.muted}
+        fragileBridgeAutoLoop={fragileBridge.autoLoop}
+        fragileBridgeHud={fragileBridge.hud} setFragileBridgeHud={fragileBridge.setHud}
+        onToggleFragileBridgeAutoLoop={() => fragileBridge.setAutoLoop((v) => !v)}
+        onToggleFragileBridgePaused={() => fragileBridge.setPaused((v) => !v)}
+        onToggleFragileBridgeMuted={() => fragileBridge.setMuted((v) => !v)}
+        handleRestartFragileBridge={fragileBridge.handleRestartFragileBridge}
+        handleStopFragileBridge={fragileBridge.handleStopFragileBridge}
+        handleFragileBridgeLoopNext={fragileBridge.handleFragileBridgeLoopNext}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -318,6 +344,22 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onDominoChainAspect={dominoChain.setAspect} onDominoChainLang={dominoChain.setLang}
         onToggleDominoChainAutoLoop={() => dominoChain.setAutoLoop((v) => !v)}
         onStartDominoChain={dominoChain.handleStartDominoChain} onStopDominoChain={dominoChain.handleStopDominoChain}
+        squeezeGateActive={squeezeGateActive} squeezeGateStyle={squeezeGate.style}
+        squeezeGateVehicleCount={squeezeGate.vehicleCount} squeezeGateMapId={squeezeGate.mapId}
+        squeezeGateAspect={squeezeGate.aspect} squeezeGateLang={squeezeGate.lang}
+        squeezeGateAutoLoop={squeezeGate.autoLoop}
+        onSqueezeGateStyle={squeezeGate.setStyle} onSqueezeGateVehicleCount={squeezeGate.setVehicleCount}
+        onSqueezeGateMap={squeezeGate.setMapId} onSqueezeGateAspect={squeezeGate.setAspect}
+        onSqueezeGateLang={squeezeGate.setLang}
+        onToggleSqueezeGateAutoLoop={() => squeezeGate.setAutoLoop((v) => !v)}
+        onStartSqueezeGate={squeezeGate.handleStartSqueezeGate} onStopSqueezeGate={squeezeGate.handleStopSqueezeGate}
+        fragileBridgeActive={fragileBridgeActive} fragileBridgeSurface={fragileBridge.surfaceKind}
+        fragileBridgeMapId={fragileBridge.mapId} fragileBridgeAspect={fragileBridge.aspect}
+        fragileBridgeLang={fragileBridge.lang} fragileBridgeAutoLoop={fragileBridge.autoLoop}
+        onFragileBridgeSurface={fragileBridge.setSurfaceKind} onFragileBridgeMap={fragileBridge.setMapId}
+        onFragileBridgeAspect={fragileBridge.setAspect} onFragileBridgeLang={fragileBridge.setLang}
+        onToggleFragileBridgeAutoLoop={() => fragileBridge.setAutoLoop((v) => !v)}
+        onStartFragileBridge={fragileBridge.handleStartFragileBridge} onStopFragileBridge={fragileBridge.handleStopFragileBridge}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}

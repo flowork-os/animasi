@@ -21,6 +21,8 @@ export type VideoGenMode =
   | 'escape_run'
   | 'tug_of_war'
   | 'domino_chain'
+  | 'squeeze_gate'
+  | 'fragile_bridge'
   | 'track';
 
 export interface VideoGenConfig {

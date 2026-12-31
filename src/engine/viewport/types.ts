@@ -19,6 +19,8 @@ import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/in
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
+import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -183,6 +185,18 @@ export interface SimulatorViewportProps {
   dominoChainMuted?: boolean;
   onDominoChainHud?: (hud: DominoHudSnapshot | null) => void;
   onDominoChainLoopNext?: () => void;
+  squeezeGatePlan?: SqueezeGatePlan | null;
+  squeezeGateRunSeq?: number;
+  squeezeGatePaused?: boolean;
+  squeezeGateMuted?: boolean;
+  onSqueezeGateHud?: (hud: SqueezeGateHudSnapshot | null) => void;
+  onSqueezeGateLoopNext?: () => void;
+  fragileBridgePlan?: FragileBridgePlan | null;
+  fragileBridgeRunSeq?: number;
+  fragileBridgePaused?: boolean;
+  fragileBridgeMuted?: boolean;
+  onFragileBridgeHud?: (hud: FragileBridgeHudSnapshot | null) => void;
+  onFragileBridgeLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

@@ -79,4 +79,13 @@ export type TourMomentEvent =
   | { type: 'delivery_arrive'; moment: TourMomentSpec }
   | { type: 'delivery_done'; moment: TourMomentSpec }
   | { type: 'billboard_enter'; moment: TourMomentSpec }
-  | { type: 'billboard_exit'; moment: TourMomentSpec };
+  | { type: 'billboard_exit'; moment: TourMomentSpec }
+  | { type: 'squeeze_start'; moment: TourMomentSpec }
+  | { type: 'squeeze_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'squeeze_pass'; moment: TourMomentSpec }
+  | { type: 'domino_start'; moment: TourMomentSpec }
+  | { type: 'domino_topple'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'domino_finale'; moment: TourMomentSpec }
+  | { type: 'fragile_start'; moment: TourMomentSpec }
+  | { type: 'fragile_plank_drop'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'fragile_done'; moment: TourMomentSpec };

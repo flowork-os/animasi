@@ -19,6 +19,10 @@ import type { TugHudSnapshot, TugState } from '../../sim/tugOfWar/index.ts';
 import type { TugAudioController } from '../tugOfWarAudio.ts';
 import type { DominoHudSnapshot, DominoState } from '../../sim/dominoChain/index.ts';
 import type { DominoAudioController } from '../dominoChainAudio.ts';
+import type { SqueezeGateHudSnapshot, SqueezeGateState } from '../../sim/squeezeGate/index.ts';
+import type { SqueezeGateAudioController } from '../squeezeGateAudio.ts';
+import type { FragileBridgeHudSnapshot, FragileBridgeState } from '../../sim/fragileBridge/index.ts';
+import type { FragileBridgeAudioController } from '../fragileBridgeAudio.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
@@ -165,6 +169,22 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     dominoChainSmoothLook: new THREE.Vector3(),
     dominoChainDoneHoldSec: 0,
     dominoChainLoopFiredForSeq: -1,
+    squeezeGateCurrState: null as SqueezeGateState | null,
+    squeezeGateAccum: 0,
+    squeezeGateBoundSeq: -1,
+    squeezeGateLastHudPushAt: 0,
+    squeezeGateAudio: null as SqueezeGateAudioController | null,
+    squeezeGateSmoothLook: new THREE.Vector3(),
+    squeezeGateDoneHoldSec: 0,
+    squeezeGateLoopFiredForSeq: -1,
+    fragileBridgeCurrState: null as FragileBridgeState | null,
+    fragileBridgeAccum: 0,
+    fragileBridgeBoundSeq: -1,
+    fragileBridgeLastHudPushAt: 0,
+    fragileBridgeAudio: null as FragileBridgeAudioController | null,
+    fragileBridgeSmoothLook: new THREE.Vector3(),
+    fragileBridgeDoneHoldSec: 0,
+    fragileBridgeLoopFiredForSeq: -1,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',
@@ -313,6 +333,8 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     latestEscapeRunOverlayHud: null as EscapeRunHudSnapshot | null,
     latestTugOfWarOverlayHud: null as TugHudSnapshot | null,
     latestDominoChainOverlayHud: null as DominoHudSnapshot | null,
+    latestSqueezeGateOverlayHud: null as SqueezeGateHudSnapshot | null,
+    latestFragileBridgeOverlayHud: null as FragileBridgeHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,

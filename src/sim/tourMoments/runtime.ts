@@ -5,6 +5,7 @@ import { stepBatch3aMoment } from './batch3aRuntime.ts';
 import { stepBatch3bMoment } from './batch3bRuntime.ts';
 import { stepBatch3cMoment } from './batch3cRuntime.ts';
 import { stepBatch3dMoment } from './batch3dRuntime.ts';
+import { stepBatch3eMoment } from './batch3eRuntime.ts';
 import { willTourLoopWrap } from './variety.ts';
 import {
   BRIDGE_PLANK_COUNT,
@@ -205,7 +206,8 @@ export function stepTourMoments(
       const b3b = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled ? stepBatch3bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
       const b3c = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled && !b3b?.handled ? stepBatch3cMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
       const b3d = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled && !b3b?.handled && !b3c?.handled ? stepBatch3dMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
-      const hit = b1.handled ? b1 : b2?.handled ? b2 : b2b?.handled ? b2b : b3a?.handled ? b3a : b3b?.handled ? b3b : b3c?.handled ? b3c : b3d;
+      const b3e = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled && !b3b?.handled && !b3c?.handled && !b3d?.handled ? stepBatch3eMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const hit = b1.handled ? b1 : b2?.handled ? b2 : b2b?.handled ? b2b : b3a?.handled ? b3a : b3b?.handled ? b3b : b3c?.handled ? b3c : b3d?.handled ? b3d : b3e;
       if (hit?.active) {
         activeMomentId = m.id;
         hud = hit.hud;

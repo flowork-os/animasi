@@ -18,6 +18,8 @@ import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/in
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
+import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -189,5 +191,31 @@ export interface StudioViewportSectionProps {
   handleRestartDominoChain: () => void;
   handleStopDominoChain: () => void;
   handleDominoChainLoopNext: () => void;
+  squeezeGatePlan: SqueezeGatePlan | null;
+  squeezeGateRunSeq: number;
+  squeezeGatePaused: boolean;
+  squeezeGateMuted: boolean;
+  squeezeGateAutoLoop: boolean;
+  squeezeGateHud: SqueezeGateHudSnapshot | null;
+  setSqueezeGateHud: Dispatch<SetStateAction<SqueezeGateHudSnapshot | null>>;
+  onToggleSqueezeGateAutoLoop: () => void;
+  onToggleSqueezeGatePaused: () => void;
+  onToggleSqueezeGateMuted: () => void;
+  handleRestartSqueezeGate: () => void;
+  handleStopSqueezeGate: () => void;
+  handleSqueezeGateLoopNext: () => void;
+  fragileBridgePlan: FragileBridgePlan | null;
+  fragileBridgeRunSeq: number;
+  fragileBridgePaused: boolean;
+  fragileBridgeMuted: boolean;
+  fragileBridgeAutoLoop: boolean;
+  fragileBridgeHud: FragileBridgeHudSnapshot | null;
+  setFragileBridgeHud: Dispatch<SetStateAction<FragileBridgeHudSnapshot | null>>;
+  onToggleFragileBridgeAutoLoop: () => void;
+  onToggleFragileBridgePaused: () => void;
+  onToggleFragileBridgeMuted: () => void;
+  handleRestartFragileBridge: () => void;
+  handleStopFragileBridge: () => void;
+  handleFragileBridgeLoopNext: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

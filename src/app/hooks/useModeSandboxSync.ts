@@ -18,6 +18,8 @@ interface UseModeSandboxSyncParams {
   escapeRunActive: boolean;
   tugOfWarActive: boolean;
   dominoChainActive: boolean;
+  squeezeGateActive: boolean;
+  fragileBridgeActive: boolean;
   spellingActive: boolean;
   quizActive: boolean;
   countingDropActive: boolean;
@@ -41,6 +43,8 @@ export function useModeSandboxSync({
   escapeRunActive,
   tugOfWarActive,
   dominoChainActive,
+  squeezeGateActive,
+  fragileBridgeActive,
   spellingActive,
   quizActive,
   countingDropActive,
@@ -64,6 +68,8 @@ export function useModeSandboxSync({
       escapeRunActive,
       tugOfWarActive,
       dominoChainActive,
+      squeezeGateActive,
+      fragileBridgeActive,
       countingDropActive,
       rescueActive,
       battleActive,
@@ -98,6 +104,8 @@ export function useModeSandboxSync({
     escapeRunActive,
     tugOfWarActive,
     dominoChainActive,
+    squeezeGateActive,
+    fragileBridgeActive,
     spellingActive,
     quizActive,
     countingDropActive,

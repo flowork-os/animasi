@@ -1,4 +1,5 @@
 import type { EndCtaText, EngageAction, ShowGuessPrompt } from '../../sim/showEngagement.ts';
+import { drawVehicleSilhouetteOnCanvas } from './vehicleSilhouette.ts';
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
@@ -39,16 +40,17 @@ export function drawGuessPromptOverlay(
   const cardW = Math.min(w * 0.92, (isPortrait ? 500 : 600) * s);
   const choiceCount = Math.max(1, prompt.choices.length);
   const stackVertical = isPortrait && choiceCount >= 3;
-  const chipH = (stackVertical ? 44 : 56) * s;
+  const hasPics = prompt.choices.some((c) => Boolean(c.assetId));
+  const chipH = (stackVertical ? (hasPics ? 56 : 44) : hasPics ? 104 : 56) * s;
   const headerH = (isPortrait ? 72 : 76) * s;
   const pad = 14 * s;
   const gap = 10 * s;
   const bodyH = stackVertical ? choiceCount * chipH + (choiceCount - 1) * gap : chipH;
   const cardH = headerH + bodyH + pad * 2;
   const cardX = (w - cardW) * 0.5;
-  const cardY = h * (isPortrait ? 0.12 : 0.11);
+  const cardY = hasPics ? (h - cardH) * 0.44 : h * (isPortrait ? 0.12 : 0.11);
 
-  ctx.fillStyle = 'rgba(10, 14, 24, 0.9)';
+  ctx.fillStyle = 'rgba(10, 14, 24, 0.86)';
   roundRect(ctx, cardX, cardY, cardW, cardH, 18 * s);
   ctx.fill();
   ctx.strokeStyle = '#facc15';
@@ -81,10 +83,14 @@ export function drawGuessPromptOverlay(
       ctx.font = `900 ${Math.round(15 * s)}px system-ui, sans-serif`;
       ctx.fillText(`${ACTION_ICON[choice.action]} ${choice.badgeText}`, cardX + pad + 14 * s, cy + chipH * 0.5);
 
+      if (choice.assetId) {
+        drawVehicleSilhouetteOnCanvas(ctx, choice.assetId, choice.colorHex, cardX + cardW * 0.43, cy + 6 * s, 88 * s, chipH - 12 * s);
+      }
+
       ctx.textAlign = 'right';
       ctx.fillStyle = '#fef9c3';
-      ctx.font = `800 ${Math.round(15 * s)}px system-ui, sans-serif`;
-      ctx.fillText(shortLabel(choice.vehicleLabel, 18), cardX + cardW - pad - 14 * s, cy + chipH * 0.5);
+      ctx.font = `800 ${Math.round(14 * s)}px system-ui, sans-serif`;
+      ctx.fillText(shortLabel(choice.vehicleLabel, 15), cardX + cardW - pad - 14 * s, cy + chipH * 0.5);
     });
   } else {
     const chipW = (cardW - pad * 2 - gap * (choiceCount - 1)) / choiceCount;
@@ -100,11 +106,17 @@ export function drawGuessPromptOverlay(
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.font = `900 ${Math.round((choiceCount >= 3 ? 13.5 : 16) * s)}px system-ui, sans-serif`;
-      ctx.fillText(`${ACTION_ICON[choice.action]} ${choice.badgeText}`, cx + chipW * 0.5, rowTop + 21 * s, chipW - 14 * s);
+      ctx.fillText(`${ACTION_ICON[choice.action]} ${choice.badgeText}`, cx + chipW * 0.5, rowTop + (hasPics ? 18 : 21) * s, chipW - 14 * s);
+
+      if (choice.assetId) {
+        const picW = Math.min(chipW - 22 * s, 112 * s);
+        const picH = 48 * s;
+        drawVehicleSilhouetteOnCanvas(ctx, choice.assetId, choice.colorHex, cx + (chipW - picW) * 0.5, rowTop + 30 * s, picW, picH);
+      }
 
       ctx.fillStyle = '#fef9c3';
-      ctx.font = `800 ${Math.round((choiceCount >= 3 ? 14 : 17) * s)}px system-ui, sans-serif`;
-      ctx.fillText(shortLabel(choice.vehicleLabel, choiceCount >= 3 ? 16 : 22), cx + chipW * 0.5, rowTop + 46 * s, chipW - 14 * s);
+      ctx.font = `800 ${Math.round((choiceCount >= 3 ? 13.5 : 17) * s)}px system-ui, sans-serif`;
+      ctx.fillText(shortLabel(choice.vehicleLabel, choiceCount >= 3 ? 16 : 22), cx + chipW * 0.5, rowTop + (hasPics ? 88 : 46) * s, chipW - 14 * s);
     });
   }
 

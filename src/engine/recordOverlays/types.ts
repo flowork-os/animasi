@@ -14,6 +14,8 @@ import type { CrashRaceHudSnapshot } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateHudSnapshot } from '../../sim/squeezeGate/index.ts';
+import type { FragileBridgeHudSnapshot } from '../../sim/fragileBridge/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -77,6 +79,8 @@ export interface RecordOverlayState {
   escapeRunHud?: EscapeRunHudSnapshot | null;
   tugOfWarHud?: TugHudSnapshot | null;
   dominoChainHud?: DominoHudSnapshot | null;
+  squeezeGateHud?: SqueezeGateHudSnapshot | null;
+  fragileBridgeHud?: FragileBridgeHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

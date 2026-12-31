@@ -32,7 +32,10 @@ export type TourMomentKind =
   | 'falling_boulder_dodge'
   | 'rocket_countdown'
   | 'delivery_dropoff'
-  | 'billboard_flythrough';
+  | 'billboard_flythrough'
+  | 'squeeze_gate'
+  | 'domino_chain'
+  | 'fragile_bridge';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -93,7 +96,13 @@ export type TourMomentPhase =
   | 'rocket_launched'
   | 'delivery_dropping'
   | 'delivery_done'
-  | 'billboard_flying';
+  | 'billboard_flying'
+  | 'squeeze_countdown'
+  | 'squeeze_pass'
+  | 'domino_cascading'
+  | 'domino_done'
+  | 'fragile_crossing'
+  | 'fragile_done';
 
 export interface TourPatternToken {
   id: string;

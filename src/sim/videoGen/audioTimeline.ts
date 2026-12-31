@@ -18,11 +18,11 @@ export function resolveTourEventAudioUrl(ev: TourMomentEvent, lang: EpisodeLang)
     if (!ch) return null;
     return `/sfx/edu/huruf_${prefix}/${ch}/huruf_${prefix}_${ch}.mp3`;
   }
-  if (ev.type === 'bridge_plank_drop' || ev.type === 'toll_coin_count' || ev.type === 'animal_cross_count' || ev.type === 'rail_wagon_count' || ev.type === 'bump_hop' || ev.type === 'magnet_pull' || ev.type === 'pit_stop_step' || ev.type === 'drive_thru_item') {
+  if (ev.type === 'bridge_plank_drop' || ev.type === 'toll_coin_count' || ev.type === 'animal_cross_count' || ev.type === 'rail_wagon_count' || ev.type === 'bump_hop' || ev.type === 'magnet_pull' || ev.type === 'pit_stop_step' || ev.type === 'drive_thru_item' || ev.type === 'domino_topple' || ev.type === 'fragile_plank_drop') {
     const n = Math.max(1, Math.min(20, Math.round(ev.count)));
     return `/sfx/edu/angka_${prefix}/${n}/angka_${prefix}_${n}.mp3`;
   }
-  if (ev.type === 'shadow_tick' || ev.type === 'sound_tick' || ev.type === 'light_tick' || ev.type === 'crane_drop_tick' || ev.type === 'impostor_tick' || ev.type === 'peek_tick' || ev.type === 'rocket_tick') {
+  if (ev.type === 'shadow_tick' || ev.type === 'sound_tick' || ev.type === 'light_tick' || ev.type === 'crane_drop_tick' || ev.type === 'impostor_tick' || ev.type === 'peek_tick' || ev.type === 'rocket_tick' || ev.type === 'squeeze_tick') {
     const n = Math.max(1, Math.min(20, Math.round(ev.value)));
     return `/sfx/edu/angka_${prefix}/${n}/angka_${prefix}_${n}.mp3`;
   }
@@ -36,7 +36,7 @@ export function resolveTourEventAudioUrl(ev: TourMomentEvent, lang: EpisodeLang)
       return `/sfx/edu/hewan/${animal}/hewan_${prefix}_${animal}.mp3`;
     }
   }
-  if (ev.type === 'garage_match_done' || ev.type === 'mystery_box_smash' || ev.type === 'jump_ring_pass' || ev.type === 'rocket_launch' || ev.type === 'word_complete' || ev.type === 'ice_exit' || ev.type === 'ball_pit_exit') {
+  if (ev.type === 'garage_match_done' || ev.type === 'mystery_box_smash' || ev.type === 'jump_ring_pass' || ev.type === 'rocket_launch' || ev.type === 'word_complete' || ev.type === 'ice_exit' || ev.type === 'ball_pit_exit' || ev.type === 'squeeze_pass' || ev.type === 'domino_finale' || ev.type === 'fragile_done') {
     return '/sfx/aksi/sorak/cheer_01.wav';
   }
   if (ev.type === 'shadow_start' || ev.type === 'sound_start' || ev.type === 'impostor_start' || ev.type === 'peek_start') {

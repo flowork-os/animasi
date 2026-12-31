@@ -5,7 +5,7 @@
 > **Prinsip Arsitektur (`doc/goldenrules.md`):**
 > - Nano-modular (`<= 150` baris soft cap / `<= 250` baris hard ceiling per file).
 > - Simulasi fisika & timeline murni di `src/sim/` (nol import `three`/DOM/React, wajib unit test `node:test`).
-> - Maksimalkan aset yang sudah tersedia (51 entitas + `engine.mp3`/`siren.mp3`, 32 prop plugin, 30 scene plugin, 25 peta, Reklame tepi jalan, dan Generator MP4 offline).
+> - Maksimalkan aset yang sudah tersedia (51 entitas + `engine.mp3`/`siren.mp3`, 32 prop plugin, 33 scene plugin, 25 peta, Reklame tepi jalan, dan Generator MP4 offline).
 > - Aman untuk anak & YouTube Kids: fokus pada aksi mesin, fisika rintangan, penyelamatan, dan edukasi.
 >
 > **Standar Wajib Semua Mode (Monetisasi & Retensi):**
@@ -27,8 +27,8 @@
 | **CT-1** | **Escape Run — Dikejar Bola / Batu Raksasa** | Aksi & Shorts | Tinggi | `[x]` Selesai *(upgrade CTA & iklan aktif)* |
 | **CT-2** | **Adu Kuat & Tarik Tambang (VS / Turnamen)** | Aksi & Seri | Tinggi | `[x]` Selesai *(upgrade CTA & iklan aktif)* |
 | **CT-3** | **Domino Chain Reaction Ekstrem** | Aksi & ASMR Fisika | Tinggi | `[x]` Selesai |
-| **CT-4** | **Tantangan "Bisa Lewat Nggak?" (Ukuran & Celah Sempit)** | Aksi & Tebak-Tebakan | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
-| **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
+| **CT-4** | **Tantangan "Bisa Lewat Nggak?" (Ukuran & Celah Sempit)** | Aksi & Tebak-Tebakan | Sedang | `[x]` Selesai |
+| **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[x]` Selesai |
 | **CT-6** | **Seri "Tim Penyelamat" (Storytelling 3–6 Menit)** | Cerita Anak | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
 | **CT-7** | **Crash Race Edukasi (Tebak Angka / Huruf / Warna)** | Hybrid Aksi + Edu | Tinggi | `[ ]` Rencana *(Wajib Iklan + CTA)* |
 | **CT-8** | **Factory Konten Otomatis (Hook 2 dtk + Batch MP4)** | Produksi & Skala | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |

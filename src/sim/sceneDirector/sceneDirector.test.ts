@@ -26,7 +26,7 @@ function makeSegments(count: number, len = 34): SceneSegmentContextInput[] {
   });
 }
 
-test('scene plugin registry contains all 30 roadmap scene plugin manifests with valid adExclusionRadiusM', () => {
+test('scene plugin registry contains all 33 roadmap scene plugin manifests with valid adExclusionRadiusM', () => {
   const expected = [
     'animal_crossing',
     'ball_pit_drop',
@@ -36,9 +36,11 @@ test('scene plugin registry contains all 30 roadmap scene plugin manifests with 
     'color_splash',
     'crane_drop',
     'delivery_dropoff',
+    'domino_chain',
     'drawbridge_boat',
     'drive_thru_order',
     'falling_boulder_dodge',
+    'fragile_bridge',
     'garage_match',
     'hide_and_seek_peek',
     'ice_slide_drift',
@@ -55,6 +57,7 @@ test('scene plugin registry contains all 30 roadmap scene plugin manifests with 
     'sound_mystery',
     'speed_bump_bounce',
     'spot_the_impostor',
+    'squeeze_gate',
     'toll_gate_count',
     'traffic_light',
     'tunnel_surprise',

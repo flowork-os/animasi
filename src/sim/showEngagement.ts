@@ -5,6 +5,7 @@ export interface GuessChoice {
   badgeText: string;
   vehicleLabel: string;
   colorHex: string;
+  assetId?: string;
 }
 
 export interface ShowGuessPrompt {
@@ -21,6 +22,7 @@ export interface EndCtaText {
 export interface ContenderSummary {
   label: string;
   colorHex: string;
+  assetId?: string;
 }
 
 export const SHOW_INTRO_GUESS_SEC = 3.5;
@@ -58,12 +60,14 @@ export function buildGuessPrompt(
           badgeText: isId ? 'KOMEN · KIRI' : 'COMMENT · LEFT',
           vehicleLabel: left.label,
           colorHex: left.colorHex,
+          assetId: left.assetId,
         },
         {
           action: 'like',
           badgeText: isId ? 'LIKE · KANAN' : 'LIKE · RIGHT',
           vehicleLabel: right.label,
           colorHex: right.colorHex,
+          assetId: right.assetId,
         },
       ],
     };
@@ -92,6 +96,7 @@ export function buildGuessPrompt(
         badgeText: actionLabel(action, lang),
         vehicleLabel: item.label,
         colorHex: item.colorHex,
+        assetId: item.assetId,
       };
     }),
   };

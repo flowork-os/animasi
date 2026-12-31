@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "domino_chain",
+  "labelId": "Rantai Domino",
+  "labelEn": "Domino Chain",
+  "tags": ["action", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.8,
+  "cooldownSec": 26,
+  "maxPerEpisode": 1,
+  "weight": 1.35,
+  "requiresContext": ["long_straight", "wide_flat"],
+  "chainRules": [
+    { "afterSceneId": "squeeze_gate", "weightBoost": 2.0 },
+    { "afterSceneId": "mystery_box_smash", "weightBoost": 1.75 }
+  ],
+  "adExclusionRadiusM": 12.0,
+  "accentColor": "#f59e0b",
+  "hasCenterOverlay": false
+}

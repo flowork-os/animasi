@@ -2,7 +2,7 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "billboard_flythrough", "bridge_count", "car_wash", "color_splash", "crane_drop", "delivery_dropoff", "drawbridge_boat", "drive_thru_order", "falling_boulder_dodge", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "magnet_collect", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "rocket_countdown", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "billboard_flythrough", "bridge_count", "car_wash", "color_splash", "crane_drop", "delivery_dropoff", "domino_chain", "drawbridge_boat", "drive_thru_order", "falling_boulder_dodge", "fragile_bridge", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "magnet_collect", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "rocket_countdown", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "squeeze_gate", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
   "animal_crossing": {
@@ -255,6 +255,42 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#14b8a6",
     "hasCenterOverlay": false
   },
+  "domino_chain": {
+    "schemaVersion": 1,
+    "id": "domino_chain",
+    "labelId": "Rantai Domino",
+    "labelEn": "Domino Chain",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "squeeze_gate",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "mystery_box_smash",
+        "weightBoost": 1.75
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
   "drawbridge_boat": {
     "schemaVersion": 1,
     "id": "drawbridge_boat",
@@ -351,6 +387,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [],
     "adExclusionRadiusM": 10.5,
     "accentColor": "#78716c",
+    "hasCenterOverlay": false
+  },
+  "fragile_bridge": {
+    "schemaVersion": 1,
+    "id": "fragile_bridge",
+    "labelId": "Jembatan Rapuh",
+    "labelEn": "Fragile Bridge",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.3,
+    "requiresContext": [
+      "water_gap",
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 1.9
+      },
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 1.6
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#0ea5e9",
     "hasCenterOverlay": false
   },
   "garage_match": {
@@ -864,6 +937,42 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
       }
     ],
     "adExclusionRadiusM": 11,
+    "accentColor": "#06b6d4",
+    "hasCenterOverlay": true
+  },
+  "squeeze_gate": {
+    "schemaVersion": 1,
+    "id": "squeeze_gate",
+    "labelId": "Bisa Lewat?",
+    "labelEn": "Will It Fit?",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "size_gate",
+        "weightBoost": 1.9
+      },
+      {
+        "afterSceneId": "speed_bump_bounce",
+        "weightBoost": 1.7
+      }
+    ],
+    "adExclusionRadiusM": 12,
     "accentColor": "#06b6d4",
     "hasCenterOverlay": true
   },

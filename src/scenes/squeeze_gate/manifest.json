@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "squeeze_gate",
+  "labelId": "Bisa Lewat?",
+  "labelEn": "Will It Fit?",
+  "tags": ["action", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.2,
+  "cooldownSec": 26,
+  "maxPerEpisode": 1,
+  "weight": 1.35,
+  "requiresContext": ["long_straight", "wide_flat"],
+  "chainRules": [
+    { "afterSceneId": "size_gate", "weightBoost": 1.9 },
+    { "afterSceneId": "speed_bump_bounce", "weightBoost": 1.7 }
+  ],
+  "adExclusionRadiusM": 12.0,
+  "accentColor": "#06b6d4",
+  "hasCenterOverlay": true
+}

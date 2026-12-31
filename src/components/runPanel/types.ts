@@ -8,6 +8,8 @@ import type { ShadowQuizLang, ShadowQuizTheme } from '../../sim/shadowQuiz/index
 import type { EscapeChaserKind } from '../../sim/escapeRun/index.ts';
 import type { TugClashStyle, TugMatchFormat } from '../../sim/tugOfWar/index.ts';
 import type { DominoPattern } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateStyle } from '../../sim/squeezeGate/index.ts';
+import type { BridgeSurfaceKind } from '../../sim/fragileBridge/index.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -199,4 +201,32 @@ export interface RunPanelProps {
   onToggleDominoChainAutoLoop?: () => void;
   onStartDominoChain?: () => void;
   onStopDominoChain?: () => void;
+  squeezeGateActive?: boolean;
+  squeezeGateStyle?: SqueezeGateStyle | 'random';
+  squeezeGateVehicleCount?: number;
+  squeezeGateMapId?: string;
+  squeezeGateAspect?: '16:9' | '9:16';
+  squeezeGateLang?: 'id' | 'en';
+  squeezeGateAutoLoop?: boolean;
+  onSqueezeGateStyle?: (style: SqueezeGateStyle | 'random') => void;
+  onSqueezeGateVehicleCount?: (count: number) => void;
+  onSqueezeGateMap?: (mapId: string) => void;
+  onSqueezeGateAspect?: (aspect: '16:9' | '9:16') => void;
+  onSqueezeGateLang?: (lang: 'id' | 'en') => void;
+  onToggleSqueezeGateAutoLoop?: () => void;
+  onStartSqueezeGate?: () => void;
+  onStopSqueezeGate?: () => void;
+  fragileBridgeActive?: boolean;
+  fragileBridgeSurface?: BridgeSurfaceKind | 'random';
+  fragileBridgeMapId?: string;
+  fragileBridgeAspect?: '16:9' | '9:16';
+  fragileBridgeLang?: 'id' | 'en';
+  fragileBridgeAutoLoop?: boolean;
+  onFragileBridgeSurface?: (surface: BridgeSurfaceKind | 'random') => void;
+  onFragileBridgeMap?: (mapId: string) => void;
+  onFragileBridgeAspect?: (aspect: '16:9' | '9:16') => void;
+  onFragileBridgeLang?: (lang: 'id' | 'en') => void;
+  onToggleFragileBridgeAutoLoop?: () => void;
+  onStartFragileBridge?: () => void;
+  onStopFragileBridge?: () => void;
 }

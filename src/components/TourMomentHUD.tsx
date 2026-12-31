@@ -27,8 +27,8 @@ export function TourMomentHUD({ hud, shortMode = false }: TourMomentHUDProps) {
     );
   }
 
-  if (hud.kind === 'shadow_stop' || hud.kind === 'sound_mystery' || hud.kind === 'traffic_light') {
-    const isReveal = hud.phase === 'shadow_reveal' || hud.phase === 'sound_reveal' || hud.phase === 'light_green';
+  if (hud.kind === 'shadow_stop' || hud.kind === 'sound_mystery' || hud.kind === 'traffic_light' || hud.kind === 'squeeze_gate') {
+    const isReveal = hud.phase === 'shadow_reveal' || hud.phase === 'sound_reveal' || hud.phase === 'light_green' || hud.phase === 'squeeze_pass';
     const accent = isReveal ? '#34d399' : (hud.accentColor ?? '#fbbf24');
     return (
       <div className="fixed inset-0 z-30 pointer-events-none flex flex-col items-center justify-between py-[12vh] px-4">
@@ -119,7 +119,7 @@ export function TourMomentHUD({ hud, shortMode = false }: TourMomentHUDProps) {
             ))}
           </div>
         )}
-        {(hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count') && (
+        {(hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count' || hud.kind === 'domino_chain' || hud.kind === 'fragile_bridge') && (
           <div className="mt-2 flex items-center justify-center gap-1.5">
             {Array.from({ length: plankTotal }, (_, idx) => (
               <div

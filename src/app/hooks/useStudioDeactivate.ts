@@ -15,6 +15,8 @@ import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/in
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
+import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -56,6 +58,12 @@ interface UseStudioDeactivateParams {
   setDominoChainPlan: Dispatch<SetStateAction<DominoPlan | null>>;
   setDominoChainHud: Dispatch<SetStateAction<DominoHudSnapshot | null>>;
   setDominoChainPaused: Dispatch<SetStateAction<boolean>>;
+  setSqueezeGatePlan: Dispatch<SetStateAction<SqueezeGatePlan | null>>;
+  setSqueezeGateHud: Dispatch<SetStateAction<SqueezeGateHudSnapshot | null>>;
+  setSqueezeGatePaused: Dispatch<SetStateAction<boolean>>;
+  setFragileBridgePlan: Dispatch<SetStateAction<FragileBridgePlan | null>>;
+  setFragileBridgeHud: Dispatch<SetStateAction<FragileBridgeHudSnapshot | null>>;
+  setFragileBridgePaused: Dispatch<SetStateAction<boolean>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -80,6 +88,8 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'challenge_escape_run') { p.setEscapeRunPlan(null); p.setEscapeRunHud(null); p.setEscapeRunPaused(false); }
       if (keep !== 'challenge_tug_of_war') { p.setTugOfWarPlan(null); p.setTugOfWarHud(null); p.setTugOfWarPaused(false); }
       if (keep !== 'challenge_domino_chain') { p.setDominoChainPlan(null); p.setDominoChainHud(null); p.setDominoChainPaused(false); }
+      if (keep !== 'challenge_squeeze_gate') { p.setSqueezeGatePlan(null); p.setSqueezeGateHud(null); p.setSqueezeGatePaused(false); }
+      if (keep !== 'challenge_fragile_bridge') { p.setFragileBridgePlan(null); p.setFragileBridgeHud(null); p.setFragileBridgePaused(false); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

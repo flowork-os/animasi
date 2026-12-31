@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_squeeze_gate",
+  "label": "Bisa Lewat Nggak? (Celah Sempit)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Tantangan kendaraan kecil hingga raksasa melewati gerbang celah menyempit dan palang tinggi — lolos sorak, nyangkut mental slow-mo.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true,
+    "siren": false
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

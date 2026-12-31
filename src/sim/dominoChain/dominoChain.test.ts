@@ -6,6 +6,7 @@ import {
   createDominoState,
   stepDominoState,
 } from './index.ts';
+import { computeDominoGantryPlacement } from './gantryPlacement.ts';
 
 test('buildDominoPlan generates deterministic S-curve, spiral, and zigzag layouts', () => {
   for (const pattern of ['curve_s', 'spiral', 'zigzag'] as const) {
@@ -43,4 +44,20 @@ test('stepDominoState runs countdown -> launch -> cascading -> finale_slowmo -> 
   const hud = buildDominoHudSnapshot(plan, state);
   assert.equal(hud.progress01, 1);
   assert.equal(hud.fallenCount, 40);
+});
+
+test('computeDominoGantryPlacement keeps both legs outside track on all 3 patterns', () => {
+  for (const pattern of ['curve_s', 'spiral', 'zigzag'] as const) {
+    const plan = buildDominoPlan({ seed: 2026, pattern, dominoCount: 64, heroAssetId: 'supercar_svj' });
+    const g = computeDominoGantryPlacement(plan);
+    assert.ok(g.poleHalfSpan >= 6.5, `${pattern}: span too narrow (${g.poleHalfSpan})`);
+    assert.ok(g.clearanceY >= 5.2, `${pattern}: clearance too low (${g.clearanceY})`);
+    assert.ok(g.minObstacleDist >= 4.0, `${pattern}: gantry leg too close (${g.minObstacleDist}m)`);
+    for (const b of plan.blocks) {
+      const dL = Math.hypot(g.leftX - b.x, g.leftZ - b.z);
+      const dR = Math.hypot(g.rightX - b.x, g.rightZ - b.z);
+      assert.ok(dL >= 4.0, `${pattern}: left leg hits block ${b.index} (${dL.toFixed(2)}m)`);
+      assert.ok(dR >= 4.0, `${pattern}: right leg hits block ${b.index} (${dR.toFixed(2)}m)`);
+    }
+  }
 });

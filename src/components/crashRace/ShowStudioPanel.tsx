@@ -2,12 +2,16 @@ import { useState } from 'react';
 import type { EscapeChaserKind } from '../../sim/escapeRun/index.ts';
 import type { TugClashStyle, TugMatchFormat } from '../../sim/tugOfWar/index.ts';
 import type { DominoPattern } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateStyle } from '../../sim/squeezeGate/index.ts';
+import type { BridgeSurfaceKind } from '../../sim/fragileBridge/index.ts';
 import { CrashRacePanel } from './CrashRacePanel.tsx';
 import { EscapeRunPanel } from './EscapeRunPanel.tsx';
 import { TugOfWarPanel } from './TugOfWarPanel.tsx';
 import { DominoChainPanel } from './DominoChainPanel.tsx';
+import { SqueezeGatePanel } from './SqueezeGatePanel.tsx';
+import { FragileBridgePanel } from './FragileBridgePanel.tsx';
 
-export type ShowStudioTab = 'crash_race' | 'escape_run' | 'tug_of_war' | 'domino_chain';
+export type ShowStudioTab = 'crash_race' | 'escape_run' | 'tug_of_war' | 'domino_chain' | 'squeeze_gate' | 'fragile_bridge';
 
 interface ShowStudioPanelProps {
   crashRaceActive: boolean;
@@ -72,19 +76,49 @@ interface ShowStudioPanelProps {
   onToggleDominoChainAutoLoop?: () => void;
   onStartDominoChain?: () => void;
   onStopDominoChain?: () => void;
+  squeezeGateActive?: boolean;
+  squeezeGateStyle?: SqueezeGateStyle | 'random';
+  squeezeGateVehicleCount?: number;
+  squeezeGateMapId?: string;
+  squeezeGateAspect?: '16:9' | '9:16';
+  squeezeGateLang?: 'id' | 'en';
+  squeezeGateAutoLoop?: boolean;
+  onSqueezeGateStyle?: (style: SqueezeGateStyle | 'random') => void;
+  onSqueezeGateVehicleCount?: (count: number) => void;
+  onSqueezeGateMap?: (mapId: string) => void;
+  onSqueezeGateAspect?: (aspect: '16:9' | '9:16') => void;
+  onSqueezeGateLang?: (lang: 'id' | 'en') => void;
+  onToggleSqueezeGateAutoLoop?: () => void;
+  onStartSqueezeGate?: () => void;
+  onStopSqueezeGate?: () => void;
+  fragileBridgeActive?: boolean;
+  fragileBridgeSurface?: BridgeSurfaceKind | 'random';
+  fragileBridgeMapId?: string;
+  fragileBridgeAspect?: '16:9' | '9:16';
+  fragileBridgeLang?: 'id' | 'en';
+  fragileBridgeAutoLoop?: boolean;
+  onFragileBridgeSurface?: (surface: BridgeSurfaceKind | 'random') => void;
+  onFragileBridgeMap?: (mapId: string) => void;
+  onFragileBridgeAspect?: (aspect: '16:9' | '9:16') => void;
+  onFragileBridgeLang?: (lang: 'id' | 'en') => void;
+  onToggleFragileBridgeAutoLoop?: () => void;
+  onStartFragileBridge?: () => void;
+  onStopFragileBridge?: () => void;
 }
 
 const SHOW_TAB_KEY = 'flow_show_studio_tab';
 
 export function ShowStudioPanel(p: ShowStudioPanelProps) {
   const [tab, setTab] = useState<ShowStudioTab>(() => {
+    if (p.fragileBridgeActive) return 'fragile_bridge';
+    if (p.squeezeGateActive) return 'squeeze_gate';
     if (p.dominoChainActive) return 'domino_chain';
     if (p.tugOfWarActive) return 'tug_of_war';
     if (p.escapeRunActive) return 'escape_run';
     if (p.crashRaceActive) return 'crash_race';
     try {
       const saved = window.sessionStorage.getItem(SHOW_TAB_KEY);
-      if (saved === 'domino_chain' || saved === 'tug_of_war' || saved === 'escape_run' || saved === 'crash_race') return saved;
+      if (saved === 'fragile_bridge' || saved === 'squeeze_gate' || saved === 'domino_chain' || saved === 'tug_of_war' || saved === 'escape_run' || saved === 'crash_race') return saved;
     } catch {
       // ignore storage errors
     }
@@ -146,6 +180,28 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
           }`}
         >
           Domino
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'squeeze_gate'}
+          onClick={() => selectTab('squeeze_gate')}
+          className={`rounded-md py-1.5 text-[10px] font-extrabold transition cursor-pointer leading-tight ${
+            tab === 'squeeze_gate' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-800'
+          }`}
+        >
+          Bisa Lewat?
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'fragile_bridge'}
+          onClick={() => selectTab('fragile_bridge')}
+          className={`rounded-md py-1.5 text-[10px] font-extrabold transition cursor-pointer leading-tight ${
+            tab === 'fragile_bridge' ? 'bg-teal-400 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-800'
+          }`}
+        >
+          Jembatan Rapuh
         </button>
       </div>
 
@@ -221,7 +277,7 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
             onStop={p.onStopTugOfWar}
           />
         )
-      ) : (
+      ) : tab === 'domino_chain' ? (
         p.onDominoChainHero &&
         p.onDominoChainPattern &&
         p.onDominoChainCount &&
@@ -248,6 +304,55 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
             onToggleAutoLoop={p.onToggleDominoChainAutoLoop ?? (() => {})}
             onStart={p.onStartDominoChain}
             onStop={p.onStopDominoChain}
+          />
+        )
+      ) : tab === 'squeeze_gate' ? (
+        p.onSqueezeGateStyle &&
+        p.onSqueezeGateVehicleCount &&
+        p.onSqueezeGateMap &&
+        p.onSqueezeGateAspect &&
+        p.onSqueezeGateLang &&
+        p.onStartSqueezeGate &&
+        p.onStopSqueezeGate && (
+          <SqueezeGatePanel
+            active={Boolean(p.squeezeGateActive)}
+            style={p.squeezeGateStyle ?? 'mixed'}
+            vehicleCount={p.squeezeGateVehicleCount ?? 6}
+            mapId={p.squeezeGateMapId ?? 'mega_ramp'}
+            aspect={p.squeezeGateAspect ?? '9:16'}
+            lang={p.squeezeGateLang ?? 'id'}
+            autoLoop={p.squeezeGateAutoLoop ?? true}
+            onChangeStyle={p.onSqueezeGateStyle}
+            onChangeVehicleCount={p.onSqueezeGateVehicleCount}
+            onChangeMap={p.onSqueezeGateMap}
+            onChangeAspect={p.onSqueezeGateAspect}
+            onChangeLang={p.onSqueezeGateLang}
+            onToggleAutoLoop={p.onToggleSqueezeGateAutoLoop ?? (() => {})}
+            onStart={p.onStartSqueezeGate}
+            onStop={p.onStopSqueezeGate}
+          />
+        )
+      ) : (
+        p.onFragileBridgeSurface &&
+        p.onFragileBridgeMap &&
+        p.onFragileBridgeAspect &&
+        p.onFragileBridgeLang &&
+        p.onStartFragileBridge &&
+        p.onStopFragileBridge && (
+          <FragileBridgePanel
+            active={Boolean(p.fragileBridgeActive)}
+            surfaceKind={p.fragileBridgeSurface ?? 'water'}
+            mapId={p.fragileBridgeMapId ?? 'mega_ramp'}
+            aspect={p.fragileBridgeAspect ?? '9:16'}
+            lang={p.fragileBridgeLang ?? 'id'}
+            autoLoop={p.fragileBridgeAutoLoop ?? true}
+            onChangeSurface={p.onFragileBridgeSurface}
+            onChangeMap={p.onFragileBridgeMap}
+            onChangeAspect={p.onFragileBridgeAspect}
+            onChangeLang={p.onFragileBridgeLang}
+            onToggleAutoLoop={p.onToggleFragileBridgeAutoLoop ?? (() => {})}
+            onStart={p.onStartFragileBridge}
+            onStop={p.onStopFragileBridge}
           />
         )
       )}

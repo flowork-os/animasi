@@ -14,6 +14,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       hide_and_seek_peek: 1.2, size_gate: 1.15, ball_pit_drop: 1.25,
       drawbridge_boat: 1.15, speed_bump_bounce: 1.2, ice_slide_drift: 1.2,
       magnet_collect: 1.2, falling_boulder_dodge: 1.1, rocket_countdown: 1.3, delivery_dropoff: 1.15, billboard_flythrough: 1.2,
+      squeeze_gate: 1.35, domino_chain: 1.35, fragile_bridge: 1.3,
     },
   },
   city_adventure: {
@@ -29,6 +30,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       hide_and_seek_peek: 0.95, size_gate: 1.75, ball_pit_drop: 1.2,
       drawbridge_boat: 1.55, speed_bump_bounce: 1.65, ice_slide_drift: 1.2,
       magnet_collect: 1.45, falling_boulder_dodge: 0.9, rocket_countdown: 1.25, delivery_dropoff: 1.85, billboard_flythrough: 1.8,
+      squeeze_gate: 1.7, domino_chain: 1.5, fragile_bridge: 1.0,
     },
   },
   safari_nature: {
@@ -44,6 +46,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       hide_and_seek_peek: 1.9, size_gate: 1.0, ball_pit_drop: 1.25,
       drawbridge_boat: 1.65, speed_bump_bounce: 1.15, ice_slide_drift: 1.05,
       magnet_collect: 1.1, falling_boulder_dodge: 1.9, rocket_countdown: 1.3, delivery_dropoff: 1.05, billboard_flythrough: 1.0,
+      squeeze_gate: 1.2, domino_chain: 1.25, fragile_bridge: 1.85,
     },
   },
   color_sound_party: {
@@ -59,6 +62,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       hide_and_seek_peek: 1.5, size_gate: 1.35, ball_pit_drop: 1.85,
       drawbridge_boat: 1.2, speed_bump_bounce: 1.55, ice_slide_drift: 1.85,
       magnet_collect: 1.6, falling_boulder_dodge: 1.2, rocket_countdown: 1.85, delivery_dropoff: 1.2, billboard_flythrough: 1.75,
+      squeeze_gate: 1.5, domino_chain: 1.7, fragile_bridge: 1.35,
     },
   },
 };

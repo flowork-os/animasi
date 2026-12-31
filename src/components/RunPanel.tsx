@@ -82,6 +82,14 @@ export function RunPanel(props: RunPanelProps) {
     dominoChainAutoLoop = true,
     onDominoChainHero, onDominoChainPattern, onDominoChainCount, onDominoChainMap,
     onDominoChainAspect, onDominoChainLang, onToggleDominoChainAutoLoop, onStartDominoChain, onStopDominoChain,
+    squeezeGateActive = false, squeezeGateStyle = 'mixed', squeezeGateVehicleCount = 6,
+    squeezeGateMapId, squeezeGateAspect = '9:16', squeezeGateLang = 'id', squeezeGateAutoLoop = true,
+    onSqueezeGateStyle, onSqueezeGateVehicleCount, onSqueezeGateMap, onSqueezeGateAspect,
+    onSqueezeGateLang, onToggleSqueezeGateAutoLoop, onStartSqueezeGate, onStopSqueezeGate,
+    fragileBridgeActive = false, fragileBridgeSurface = 'water', fragileBridgeMapId,
+    fragileBridgeAspect = '9:16', fragileBridgeLang = 'id', fragileBridgeAutoLoop = true,
+    onFragileBridgeSurface, onFragileBridgeMap, onFragileBridgeAspect, onFragileBridgeLang,
+    onToggleFragileBridgeAutoLoop, onStartFragileBridge, onStopFragileBridge,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -235,6 +243,34 @@ export function RunPanel(props: RunPanelProps) {
               onToggleDominoChainAutoLoop={onToggleDominoChainAutoLoop}
               onStartDominoChain={onStartDominoChain}
               onStopDominoChain={onStopDominoChain}
+              squeezeGateActive={squeezeGateActive}
+              squeezeGateStyle={squeezeGateStyle}
+              squeezeGateVehicleCount={squeezeGateVehicleCount}
+              squeezeGateMapId={squeezeGateMapId ?? (currentMapPresetId || 'mega_ramp')}
+              squeezeGateAspect={squeezeGateAspect}
+              squeezeGateLang={squeezeGateLang}
+              squeezeGateAutoLoop={squeezeGateAutoLoop}
+              onSqueezeGateStyle={onSqueezeGateStyle}
+              onSqueezeGateVehicleCount={onSqueezeGateVehicleCount}
+              onSqueezeGateMap={onSqueezeGateMap}
+              onSqueezeGateAspect={onSqueezeGateAspect}
+              onSqueezeGateLang={onSqueezeGateLang}
+              onToggleSqueezeGateAutoLoop={onToggleSqueezeGateAutoLoop}
+              onStartSqueezeGate={onStartSqueezeGate}
+              onStopSqueezeGate={onStopSqueezeGate}
+              fragileBridgeActive={fragileBridgeActive}
+              fragileBridgeSurface={fragileBridgeSurface}
+              fragileBridgeMapId={fragileBridgeMapId ?? (currentMapPresetId || 'mega_ramp')}
+              fragileBridgeAspect={fragileBridgeAspect}
+              fragileBridgeLang={fragileBridgeLang}
+              fragileBridgeAutoLoop={fragileBridgeAutoLoop}
+              onFragileBridgeSurface={onFragileBridgeSurface}
+              onFragileBridgeMap={onFragileBridgeMap}
+              onFragileBridgeAspect={onFragileBridgeAspect}
+              onFragileBridgeLang={onFragileBridgeLang}
+              onToggleFragileBridgeAutoLoop={onToggleFragileBridgeAutoLoop}
+              onStartFragileBridge={onStartFragileBridge}
+              onStopFragileBridge={onStopFragileBridge}
             />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (

@@ -5,6 +5,8 @@ import { createCrashRaceOfflineDriver } from './crashRaceDriver.ts';
 import { createEscapeRunOfflineDriver } from './escapeRunDriver.ts';
 import { createTugOfWarOfflineDriver } from './tugOfWarDriver.ts';
 import { createDominoChainOfflineDriver } from './dominoChainDriver.ts';
+import { createSqueezeGateOfflineDriver } from './squeezeGateDriver.ts';
+import { createFragileBridgeOfflineDriver } from './fragileBridgeDriver.ts';
 import { createConvoyOrderOfflineDriver, createGarageMatchOfflineDriver } from './garageConvoyDrivers.ts';
 import { createFindItQuizOfflineDriver } from './findItQuizDriver.ts';
 import { createSpellOfflineDriver } from './spellDriver.ts';
@@ -45,6 +47,10 @@ export function createOfflineFrameDriver(
       return createTugOfWarOfflineDriver(config, plan);
     case 'domino_chain':
       return createDominoChainOfflineDriver(config, plan);
+    case 'squeeze_gate':
+      return createSqueezeGateOfflineDriver(config, plan);
+    case 'fragile_bridge':
+      return createFragileBridgeOfflineDriver(config, plan);
     case 'az':
     case 'shapes':
     case 'custom_az':

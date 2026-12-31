@@ -259,6 +259,34 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleDominoChainAutoLoop={p.onToggleDominoChainAutoLoop}
           onStartDominoChain={p.onStartDominoChain}
           onStopDominoChain={p.onStopDominoChain}
+          squeezeGateActive={p.squeezeGateActive}
+          squeezeGateStyle={p.squeezeGateStyle}
+          squeezeGateVehicleCount={p.squeezeGateVehicleCount}
+          squeezeGateMapId={p.squeezeGateMapId}
+          squeezeGateAspect={p.squeezeGateAspect}
+          squeezeGateLang={p.squeezeGateLang}
+          squeezeGateAutoLoop={p.squeezeGateAutoLoop}
+          onSqueezeGateStyle={p.onSqueezeGateStyle}
+          onSqueezeGateVehicleCount={p.onSqueezeGateVehicleCount}
+          onSqueezeGateMap={p.onSqueezeGateMap}
+          onSqueezeGateAspect={p.onSqueezeGateAspect}
+          onSqueezeGateLang={p.onSqueezeGateLang}
+          onToggleSqueezeGateAutoLoop={p.onToggleSqueezeGateAutoLoop}
+          onStartSqueezeGate={p.onStartSqueezeGate}
+          onStopSqueezeGate={p.onStopSqueezeGate}
+          fragileBridgeActive={p.fragileBridgeActive}
+          fragileBridgeSurface={p.fragileBridgeSurface}
+          fragileBridgeMapId={p.fragileBridgeMapId}
+          fragileBridgeAspect={p.fragileBridgeAspect}
+          fragileBridgeLang={p.fragileBridgeLang}
+          fragileBridgeAutoLoop={p.fragileBridgeAutoLoop}
+          onFragileBridgeSurface={p.onFragileBridgeSurface}
+          onFragileBridgeMap={p.onFragileBridgeMap}
+          onFragileBridgeAspect={p.onFragileBridgeAspect}
+          onFragileBridgeLang={p.onFragileBridgeLang}
+          onToggleFragileBridgeAutoLoop={p.onToggleFragileBridgeAutoLoop}
+          onStartFragileBridge={p.onStartFragileBridge}
+          onStopFragileBridge={p.onStopFragileBridge}
         />
       )}
 
@@ -275,7 +303,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && !p.dominoChainActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && !p.dominoChainActive && !p.squeezeGateActive && !p.fragileBridgeActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

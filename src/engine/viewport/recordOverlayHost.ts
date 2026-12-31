@@ -10,6 +10,8 @@ import type { CrashRaceHudSnapshot } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
+import type { SqueezeGateHudSnapshot } from '../../sim/squeezeGate/index.ts';
+import type { FragileBridgeHudSnapshot } from '../../sim/fragileBridge/index.ts';
 import { drawStudioOverlaysOnCanvas, type BattleCanvasHudData } from '../recordOverlays.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -28,6 +30,8 @@ export function createRecordOverlayHost(
   getLatestEscapeRunHud?: () => EscapeRunHudSnapshot | null,
   getLatestTugOfWarHud?: () => TugHudSnapshot | null,
   getLatestDominoChainHud?: () => DominoHudSnapshot | null,
+  getLatestSqueezeGateHud?: () => SqueezeGateHudSnapshot | null,
+  getLatestFragileBridgeHud?: () => FragileBridgeHudSnapshot | null,
 ): RecordOverlayHostHandle {
   let brandingLogoImg: HTMLImageElement | null = null;
   let brandingLogoSrc = '';
@@ -137,6 +141,12 @@ export function createRecordOverlayHost(
         : null,
       dominoChainHud: curP.dominoChainPlan && curP.mode === 'play'
         ? (getLatestDominoChainHud?.() ?? null)
+        : null,
+      squeezeGateHud: curP.squeezeGatePlan && curP.mode === 'play'
+        ? (getLatestSqueezeGateHud?.() ?? null)
+        : null,
+      fragileBridgeHud: curP.fragileBridgePlan && curP.mode === 'play'
+        ? (getLatestFragileBridgeHud?.() ?? null)
         : null,
       battleHud:
         curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false

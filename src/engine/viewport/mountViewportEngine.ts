@@ -53,6 +53,8 @@ export function mountViewportEngine({
     () => st.latestEscapeRunOverlayHud,
     () => st.latestTugOfWarOverlayHud,
     () => st.latestDominoChainOverlayHud,
+    () => st.latestSqueezeGateOverlayHud,
+    () => st.latestFragileBridgeOverlayHud,
   );
   recordingController = createRecordingController({
     renderer: s.renderer, scene: s.scene, camera: s.camera, canvas: s.canvas,
@@ -259,6 +261,12 @@ export function mountViewportEngine({
     st.dominoChainAudio?.dispose();
     st.dominoChainAudio = null;
     s.dominoChainStage.dispose();
+    st.squeezeGateAudio?.dispose();
+    st.squeezeGateAudio = null;
+    s.squeezeGateStage.dispose();
+    st.fragileBridgeAudio?.dispose();
+    st.fragileBridgeAudio = null;
+    s.fragileBridgeStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

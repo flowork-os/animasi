@@ -9,6 +9,8 @@ import { disposeCrashRaceRuntime } from './crashRaceStageStep.ts';
 import { disposeEscapeRunRuntime } from './escapeRunStageStep.ts';
 import { disposeTugOfWarRuntime } from './tugOfWarStageStep.ts';
 import { disposeDominoChainRuntime } from './dominoChainStageStep.ts';
+import { disposeSqueezeGateRuntime } from './squeezeGateStageStep.ts';
+import { disposeFragileBridgeRuntime } from './fragileBridgeStageStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
 import { createPlaygroundTriggers } from './playgroundTriggers.ts';
 import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
@@ -42,6 +44,8 @@ export function runTickModeAndSync(
   const escapeRunActive = Boolean(cur.escapeRunPlan && cur.mode === 'play');
   const tugOfWarActive = Boolean(cur.tugOfWarPlan && cur.mode === 'play');
   const dominoChainActive = Boolean(cur.dominoChainPlan && cur.mode === 'play');
+  const squeezeGateActive = Boolean(cur.squeezeGatePlan && cur.mode === 'play');
+  const fragileBridgeActive = Boolean(cur.fragileBridgePlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
@@ -51,6 +55,8 @@ export function runTickModeAndSync(
     escapeRunActive,
     tugOfWarActive,
     dominoChainActive,
+    squeezeGateActive,
+    fragileBridgeActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -223,6 +229,50 @@ export function runTickModeAndSync(
       st.dominoChainDoneHoldSec = dcState.doneHoldSec;
       st.dominoChainLoopFiredForSeq = dcState.loopFiredForSeq;
     }
+    if (!squeezeGateActive && st.squeezeGateBoundSeq !== -1) {
+      const sgState = {
+        currState: st.squeezeGateCurrState,
+        accum: st.squeezeGateAccum,
+        boundSeq: st.squeezeGateBoundSeq,
+        lastHudPushAt: st.squeezeGateLastHudPushAt,
+        audio: st.squeezeGateAudio,
+        smoothLook: st.squeezeGateSmoothLook,
+        latestHud: st.latestSqueezeGateOverlayHud,
+        doneHoldSec: st.squeezeGateDoneHoldSec,
+        loopFiredForSeq: st.squeezeGateLoopFiredForSeq,
+      };
+      disposeSqueezeGateRuntime(s.squeezeGateStage, sgState, cur, h.syncAdBillboards);
+      st.squeezeGateCurrState = sgState.currState;
+      st.squeezeGateAccum = sgState.accum;
+      st.squeezeGateBoundSeq = sgState.boundSeq;
+      st.squeezeGateLastHudPushAt = sgState.lastHudPushAt;
+      st.squeezeGateAudio = sgState.audio;
+      st.latestSqueezeGateOverlayHud = sgState.latestHud;
+      st.squeezeGateDoneHoldSec = sgState.doneHoldSec;
+      st.squeezeGateLoopFiredForSeq = sgState.loopFiredForSeq;
+    }
+    if (!fragileBridgeActive && st.fragileBridgeBoundSeq !== -1) {
+      const fbState = {
+        currState: st.fragileBridgeCurrState,
+        accum: st.fragileBridgeAccum,
+        boundSeq: st.fragileBridgeBoundSeq,
+        lastHudPushAt: st.fragileBridgeLastHudPushAt,
+        audio: st.fragileBridgeAudio,
+        smoothLook: st.fragileBridgeSmoothLook,
+        latestHud: st.latestFragileBridgeOverlayHud,
+        doneHoldSec: st.fragileBridgeDoneHoldSec,
+        loopFiredForSeq: st.fragileBridgeLoopFiredForSeq,
+      };
+      disposeFragileBridgeRuntime(s.fragileBridgeStage, fbState, cur, h.syncAdBillboards);
+      st.fragileBridgeCurrState = fbState.currState;
+      st.fragileBridgeAccum = fbState.accum;
+      st.fragileBridgeBoundSeq = fbState.boundSeq;
+      st.fragileBridgeLastHudPushAt = fbState.lastHudPushAt;
+      st.fragileBridgeAudio = fbState.audio;
+      st.latestFragileBridgeOverlayHud = fbState.latestHud;
+      st.fragileBridgeDoneHoldSec = fbState.doneHoldSec;
+      st.fragileBridgeLoopFiredForSeq = fbState.loopFiredForSeq;
+    }
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
       st.tourMomentsRuntime = null;
@@ -251,6 +301,8 @@ export function runTickModeAndSync(
     const garageRound = garagePlan ? garagePlan.rounds[garageRoundIdx] : null;
     const garagePts = garagePlan ? sampleGarageAdventureCenterline(garagePlan, garageRoundIdx) : null;
     const convoyPlan = convoyOrderActive ? cur.convoyOrderPlan : null;
+    const sgPlan = squeezeGateActive ? cur.squeezeGatePlan : null;
+    const fbPlan = fragileBridgeActive ? cur.fragileBridgePlan : null;
     st.rigMap.forEach((entry, id) => {
       const p = entry.meta.position;
       const blocksColorStation =
@@ -263,7 +315,25 @@ export function runTickModeAndSync(
           garagePts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 7.8));
       const blocksConvoyPath =
         Boolean(convoyPlan) && doesObjectBlockConvoy(convoyPlan!, entry.meta.assetId, p.x, p.z);
-      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath) return;
+      const blocksSqueezeGate =
+        Boolean(sgPlan) &&
+        (entry.meta.assetId === 'hot_air_balloon' ||
+          entry.meta.assetId === 'ring_gate' ||
+          entry.meta.assetId === 'domino_block' ||
+          (Math.abs(p.x) < sgPlan!.corridorHalfWidth + 14 &&
+            p.z > sgPlan!.startZ - 26 &&
+            p.z < sgPlan!.finishZ + 20));
+      const blocksFragileBridge =
+        Boolean(fbPlan) &&
+        (entry.meta.assetId === 'hot_air_balloon' ||
+          entry.meta.assetId === 'ring_gate' ||
+          entry.meta.assetId === 'domino_block' ||
+          entry.meta.assetId === 'ad_billboard' ||
+          entry.meta.assetId === 'branding_sign' ||
+          (Math.abs(p.x) < fbPlan!.bridgeHalfWidth + 12 &&
+            p.z > fbPlan!.startZ - 24 &&
+            p.z < fbPlan!.finishZ + 24));
+      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath && !blocksSqueezeGate && !blocksFragileBridge) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {
           st.sandboxHiddenIds.delete(id);
@@ -328,7 +398,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);
