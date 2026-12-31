@@ -52,7 +52,7 @@ export function VideoGenTourFields(p: VideoGenTourFieldsProps) {
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-300">Mode Otomatis (13 Mode)</span>
+          <span className="text-[11px] font-bold text-slate-300">Mode Otomatis (20 Mode)</span>
           <select value={p.mode} onChange={(e) => p.setMode(e.target.value as VideoGenMode)} className={SELECT_CLS}>
             <optgroup label="Edukasi Otomatis">
               {eduModes.map((m) => (
@@ -153,9 +153,17 @@ export function VideoGenTourFields(p: VideoGenTourFieldsProps) {
         </label>
         <label className="space-y-1">
           <span className="text-[11px] font-bold text-slate-300">Resolusi</span>
-          <select value={p.resolution} onChange={(e) => p.setResolution(e.target.value as VideoGenResolution)} className={SELECT_CLS}>
+          <select
+            aria-label="Resolusi Export MP4"
+            value={p.resolution}
+            onChange={(e) => p.setResolution(e.target.value as VideoGenResolution)}
+            className={SELECT_CLS}
+          >
             <option value="720p">720p HD</option>
             <option value="1080p">1080p Full HD</option>
+            <option value="2k">2K QHD (1440p)</option>
+            <option value="4k">4K UHD (2160p)</option>
+            <option value="8k">8K UHD (4320p)</option>
           </select>
         </label>
         <label className="space-y-1">

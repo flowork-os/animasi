@@ -3,6 +3,7 @@ import { AlertTriangle, Clapperboard, Download, Smartphone, X } from 'lucide-rea
 import type { SceneMoodId } from '../../sim/sceneDirector/types.ts';
 import {
   buildVideoGenPlan,
+  type SeriesJobItem,
   type VideoGenAspect,
   type VideoGenCapabilities,
   type VideoGenConfig,
@@ -12,6 +13,7 @@ import {
 } from '../../sim/videoGen/index.ts';
 import { detectVideoGenCapabilities } from '../../engine/videoGen/capabilities.ts';
 import { VideoGenDurationAudioSection } from './VideoGenDurationAudioSection.tsx';
+import { VideoGenSeriesFactorySection } from './VideoGenSeriesFactorySection.tsx';
 import { VideoGenTourFields } from './VideoGenTourFields.tsx';
 
 interface VideoGeneratorModalProps {
@@ -20,6 +22,7 @@ interface VideoGeneratorModalProps {
   defaultLang: 'id' | 'en';
   isGenerating: boolean;
   onStart: (cfg: VideoGenConfig) => void;
+  onStartBatch?: (jobs: SeriesJobItem[]) => void;
   onClose: () => void;
 }
 
@@ -29,6 +32,7 @@ export function VideoGeneratorModal({
   defaultLang,
   isGenerating,
   onStart,
+  onStartBatch,
   onClose,
 }: VideoGeneratorModalProps) {
   const [mode, setMode] = useState<VideoGenMode>('az');
@@ -43,6 +47,8 @@ export function VideoGeneratorModal({
   const [durationSec, setDurationSec] = useState<number>(60);
   const [includeAudio, setIncludeAudio] = useState<boolean>(true);
   const [includeMusic, setIncludeMusic] = useState<boolean>(true);
+  const [includeHook, setIncludeHook] = useState<boolean>(true);
+  const [streamToDisk, setStreamToDisk] = useState<boolean>(true);
   const [caps, setCaps] = useState<VideoGenCapabilities | null>(null);
 
   useEffect(() => {
@@ -66,8 +72,10 @@ export function VideoGeneratorModal({
       durationSec,
       includeAudio,
       includeMusic,
+      includeHook,
+      streamToDisk,
     }),
-    [mode, mapId, actorId, lang, moodId, customWordInput, aspect, resolution, fps, durationSec, includeAudio, includeMusic],
+    [mode, mapId, actorId, lang, moodId, customWordInput, aspect, resolution, fps, durationSec, includeAudio, includeMusic, includeHook, streamToDisk],
   );
 
   const plan = useMemo(() => buildVideoGenPlan(config), [config]);
@@ -90,6 +98,7 @@ export function VideoGeneratorModal({
 
   return (
     <div
+      data-testid="video-gen-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -164,9 +173,20 @@ export function VideoGeneratorModal({
             setIncludeAudio={setIncludeAudio}
             includeMusic={includeMusic}
             setIncludeMusic={setIncludeMusic}
+            streamToDisk={streamToDisk}
+            setStreamToDisk={setStreamToDisk}
+            caps={caps}
             resolution={resolution}
             fps={fps}
             plan={plan}
+          />
+
+          <VideoGenSeriesFactorySection
+            baseConfig={config}
+            includeHook={includeHook}
+            setIncludeHook={setIncludeHook}
+            disabled={!canSubmit}
+            onStartBatch={onStartBatch}
           />
         </div>
 

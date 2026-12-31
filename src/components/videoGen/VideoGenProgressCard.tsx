@@ -47,9 +47,32 @@ export function VideoGenProgressCard({ progress, onCancel, onDismiss }: VideoGen
           ) : (
             <Clapperboard className="w-4 h-4 text-amber-400 shrink-0 animate-pulse" />
           )}
-          <span className="text-xs font-extrabold tracking-wide text-white">
-            {PHASE_LABEL[progress.phase]} · {progress.percent}%
-          </span>
+          <div className="min-w-0">
+            <span className="text-xs font-extrabold tracking-wide text-white">
+              {PHASE_LABEL[progress.phase]} · {progress.percent}%
+            </span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1">
+              {progress.batchIndex && progress.batchTotal && (
+                <span className="inline-block rounded bg-cyan-500/20 border border-cyan-400/40 px-1.5 py-0.5 text-[9.5px] font-black text-cyan-300">
+                  Seri {progress.batchIndex}/{progress.batchTotal}
+                </span>
+              )}
+              {progress.storageMode && (
+                <span className={`inline-block rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                  progress.storageMode === 'stream'
+                    ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                    : 'bg-slate-800 border-slate-600/60 text-slate-300'
+                }`}>
+                  {progress.storageMode === 'stream' ? 'Stream Disk' : 'RAM'}
+                </span>
+              )}
+              {typeof progress.batchCompleted === 'number' && progress.batchTotal && progress.batchTotal > 1 && (
+                <span className="text-[9.5px] text-slate-400 font-semibold">
+                  ✓{progress.batchCompleted}{progress.batchFailed ? ` · ✕${progress.batchFailed}` : ''}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         {isTerminal ? (
           <button

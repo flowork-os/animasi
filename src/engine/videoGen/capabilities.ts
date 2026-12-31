@@ -1,10 +1,6 @@
-import type { VideoGenCapabilities } from '../../sim/videoGen/index.ts';
-
-const VIDEO_CODEC_CANDIDATES = [
-  'avc1.640028', // H.264 High Level 4.0 (1080p)
-  'avc1.4d0028', // H.264 Main Level 4.0
-  'avc1.42001f', // H.264 Baseline Level 3.1 (wide compatibility incl. Android)
-];
+import type { VideoGenCapabilities, VideoGenMuxCodec } from '../../sim/videoGen/index.ts';
+import { buildVideoCodecCandidates, type VideoCodecCandidate } from './codecCandidates.ts';
+import { supportsFileSystemStreaming } from './streamTarget.ts';
 
 export interface AudioCodecCandidate {
   codec: string;
@@ -28,6 +24,15 @@ export function pickFirstSupportedAudioCodec(
   return null;
 }
 
+function estimateProbeBitrate(width: number, height: number): number {
+  const longEdge = Math.max(width, height);
+  if (longEdge > 3840) return 65_000_000;
+  if (longEdge > 2560) return 28_000_000;
+  if (longEdge > 1920) return 14_000_000;
+  if (longEdge > 1280) return 6_500_000;
+  return 3_200_000;
+}
+
 export async function detectVideoGenCapabilities(
   width = 1280,
   height = 720,
@@ -39,6 +44,7 @@ export async function detectVideoGenCapabilities(
     typeof window.OfflineAudioContext === 'function' ||
     typeof (window as unknown as { webkitOfflineAudioContext?: unknown }).webkitOfflineAudioContext === 'function'
   );
+  const supportsFileStream = supportsFileSystemStreaming();
 
   if (!hasVideoEncoder) {
     return {
@@ -48,22 +54,25 @@ export async function detectVideoGenCapabilities(
       hasOfflineAudio,
       preferredVideoCodec: '',
       preferredAudioCodec: '',
+      supportsFileStream,
       reason: 'Browser ini belum mendukung WebCodecs VideoEncoder. Gunakan Chrome, Edge, atau Brave versi terbaru untuk export MP4.',
     };
   }
 
-  let preferredVideoCodec = '';
-  for (const codec of VIDEO_CODEC_CANDIDATES) {
+  const probeBitrate = estimateProbeBitrate(width, height);
+  const candidates = buildVideoCodecCandidates(width, height);
+  let chosenVideo: VideoCodecCandidate | null = null;
+  for (const cand of candidates) {
     try {
       const check = await VideoEncoder.isConfigSupported({
-        codec,
+        codec: cand.codec,
         width,
         height,
-        bitrate: 3_500_000,
+        bitrate: probeBitrate,
         framerate: fps,
       });
       if (check.supported) {
-        preferredVideoCodec = codec;
+        chosenVideo = cand;
         break;
       }
     } catch {
@@ -71,7 +80,15 @@ export async function detectVideoGenCapabilities(
     }
   }
 
-  if (!preferredVideoCodec) {
+  if (!chosenVideo) {
+    const longEdge = Math.max(width, height);
+    const hint = longEdge > 3840
+      ? 'Encoder perangkat ini belum mendukung 8K (butuh GPU AV1/HEVC/H.264 L6). Coba 4K atau 2K.'
+      : longEdge > 2560
+        ? 'Encoder perangkat ini belum mendukung 4K. Coba turunkan ke 2K atau 1080p.'
+        : longEdge > 1920
+          ? 'Encoder perangkat ini belum mendukung 2K. Coba turunkan ke 1080p atau 720p.'
+          : 'Coba turunkan resolusi ke 720p atau gunakan Chrome/Edge desktop.';
     return {
       supported: false,
       hasVideoEncoder: true,
@@ -79,7 +96,8 @@ export async function detectVideoGenCapabilities(
       hasOfflineAudio,
       preferredVideoCodec: '',
       preferredAudioCodec: '',
-      reason: `Perangkat/browser ini tidak mendukung encoding H.264 ${width}×${height}. Coba turunkan resolusi ke 720p atau gunakan Chrome/Edge desktop.`,
+      supportsFileStream,
+      reason: `Perangkat/browser ini tidak mendukung encoding video ${width}×${height}. ${hint}`,
     };
   }
 
@@ -110,9 +128,11 @@ export async function detectVideoGenCapabilities(
     hasVideoEncoder: true,
     hasAudioEncoder: Boolean(chosenAudio),
     hasOfflineAudio,
-    preferredVideoCodec,
+    preferredVideoCodec: chosenVideo.codec,
+    preferredVideoMuxCodec: chosenVideo.muxCodec as VideoGenMuxCodec,
     preferredAudioCodec: chosenAudio?.codec ?? '',
     preferredAudioMuxCodec: chosenAudio?.muxCodec,
     preferredAudioSampleRate: chosenAudio?.sampleRate,
+    supportsFileStream,
   };
 }

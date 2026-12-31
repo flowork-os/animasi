@@ -1,31 +1,41 @@
-import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import type { VideoGenCapabilities, VideoGenPlan } from '../../sim/videoGen/index.ts';
+import { ArrayBufferTarget, FileSystemWritableFileStreamTarget, Muxer } from 'mp4-muxer';
+import type { VideoGenCapabilities, VideoGenMuxCodec, VideoGenPlan } from '../../sim/videoGen/index.ts';
 
 export interface Mp4EncoderSession {
+  storageMode: 'stream' | 'memory';
   addCanvasFrame: (canvas: HTMLCanvasElement, frameIndex: number) => Promise<void>;
   encodeAudioBuffer: (audioBuffer: AudioBuffer) => Promise<void>;
-  finalize: () => Promise<Blob>;
-  abort: () => void;
+  finalize: () => Promise<Blob | null>;
+  abort: () => Promise<void>;
 }
 
 /**
- * Encodes canvas frames (H.264) + optional stereo AudioBuffer (AAC) directly into
- * a downloadable MP4 Blob inside the browser using WebCodecs + mp4-muxer.
+ * Encodes canvas frames (H.264 / AV1 / VP9 / HEVC) + optional stereo AudioBuffer (AAC/Opus)
+ * directly to disk via `FileSystemWritableFileStreamTarget` (flat RAM for long 1080p/2K/4K/8K MP4s)
+ * or falls back cleanly to an in-memory `ArrayBufferTarget` Blob download.
  */
 export function createMp4EncoderSession(
   plan: VideoGenPlan,
   caps: VideoGenCapabilities,
   withAudio: boolean,
+  writableStream?: FileSystemWritableFileStream | null,
 ): Mp4EncoderSession {
-  const target = new ArrayBufferTarget();
+  const isStreaming = Boolean(writableStream);
+  const streamTarget = writableStream
+    ? new FileSystemWritableFileStreamTarget(writableStream, { chunkSize: 1024 * 1024 })
+    : null;
+  const memTarget = streamTarget ? null : new ArrayBufferTarget();
+  const target = streamTarget ?? memTarget!;
+
   const useAudio = withAudio && caps.hasAudioEncoder && Boolean(caps.preferredAudioCodec);
+  const videoMuxCodec: VideoGenMuxCodec = caps.preferredVideoMuxCodec ?? 'avc';
   const audioMuxCodec: 'aac' | 'opus' = caps.preferredAudioMuxCodec ?? (caps.preferredAudioCodec === 'opus' ? 'opus' : 'aac');
   const audioSampleRate = caps.preferredAudioSampleRate ?? 48_000;
 
   const muxer = new Muxer({
     target,
     video: {
-      codec: 'avc',
+      codec: videoMuxCodec,
       width: plan.width,
       height: plan.height,
     },
@@ -38,7 +48,7 @@ export function createMp4EncoderSession(
           },
         }
       : {}),
-    fastStart: 'in-memory',
+    fastStart: isStreaming ? 'fragmented' : 'in-memory',
   });
 
   let encoderError: Error | null = null;
@@ -71,7 +81,8 @@ export function createMp4EncoderSession(
   }
 
   const frameDurationUs = Math.round(1_000_000 / plan.fps);
-  const keyFrameInterval = plan.fps * 2; // keyframe every 2 seconds
+  const keyFrameInterval = plan.fps * 2;
+  const maxQueue = Math.max(plan.width, plan.height) >= 3840 ? 4 : 8;
 
   const addCanvasFrame = async (canvas: HTMLCanvasElement, frameIndex: number) => {
     if (encoderError) throw encoderError;
@@ -82,8 +93,7 @@ export function createMp4EncoderSession(
     } finally {
       frame.close();
     }
-    // Keep queue bounded so mobile/laptop RAM stays flat during long renders
-    while (videoEncoder.encodeQueueSize > 8) {
+    while (videoEncoder.encodeQueueSize > maxQueue) {
       await new Promise((r) => setTimeout(r, 4));
     }
   };
@@ -94,7 +104,6 @@ export function createMp4EncoderSession(
     const channels = Math.min(2, audioBuffer.numberOfChannels);
     const left = audioBuffer.getChannelData(0);
     const right = channels > 1 ? audioBuffer.getChannelData(1) : left;
-    // Opus prefers 20ms frames (960 @ 48kHz); AAC handles 4096 cleanly.
     const chunkSamples = audioMuxCodec === 'opus' ? 960 : 4096;
     const total = audioBuffer.length;
 
@@ -123,7 +132,7 @@ export function createMp4EncoderSession(
     }
   };
 
-  const finalize = async (): Promise<Blob> => {
+  const finalize = async (): Promise<Blob | null> => {
     if (encoderError) throw encoderError;
     await videoEncoder.flush();
     videoEncoder.close();
@@ -133,15 +142,28 @@ export function createMp4EncoderSession(
     }
     if (encoderError) throw encoderError;
     muxer.finalize();
-    return new Blob([target.buffer], { type: 'video/mp4' });
+    if (writableStream) {
+      await writableStream.close();
+      return null;
+    }
+    return new Blob([memTarget!.buffer], { type: 'video/mp4' });
   };
 
-  const abort = () => {
+  const abort = async () => {
     try { if (videoEncoder.state !== 'closed') videoEncoder.close(); } catch { /* noop */ }
     try { if (audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); } catch { /* noop */ }
+    if (writableStream) {
+      try { await writableStream.abort(); } catch { /* noop */ }
+    }
   };
 
-  return { addCanvasFrame, encodeAudioBuffer, finalize, abort };
+  return {
+    storageMode: isStreaming ? 'stream' : 'memory',
+    addCanvasFrame,
+    encodeAudioBuffer,
+    finalize,
+    abort,
+  };
 }
 
 export function triggerBlobDownload(blob: Blob, fileName: string): void {

@@ -17,6 +17,8 @@ import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot } from '../../sim/fragileBridge/index.ts';
 import type { RescueTeamHudSnapshot } from '../../sim/rescueTeam/index.ts';
+import type { EndCtaText } from '../../sim/showEngagement.ts';
+import type { FactoryHookOverlayState } from '../../sim/videoGen/seriesFactory.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -83,6 +85,8 @@ export interface RecordOverlayState {
   squeezeGateHud?: SqueezeGateHudSnapshot | null;
   fragileBridgeHud?: FragileBridgeHudSnapshot | null;
   rescueTeamHud?: RescueTeamHudSnapshot | null;
+  factoryHook?: FactoryHookOverlayState | null;
+  factoryEndCta?: EndCtaText | null;
 }
 
 export interface OverlayLayoutMetrics {

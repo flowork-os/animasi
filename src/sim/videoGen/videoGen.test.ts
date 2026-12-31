@@ -28,11 +28,17 @@ function dummyMoment(overrides: Partial<TourMomentSpec> = {}): TourMomentSpec {
   };
 }
 
-test('resolveVideoDimensions keeps strictly even desktop 16:9 and Shorts 9:16 resolutions', () => {
+test('resolveVideoDimensions keeps strictly even desktop 16:9 and Shorts 9:16 resolutions up to 8K', () => {
   assert.deepEqual(resolveVideoDimensions('16:9', '720p'), { width: 1280, height: 720 });
   assert.deepEqual(resolveVideoDimensions('16:9', '1080p'), { width: 1920, height: 1080 });
+  assert.deepEqual(resolveVideoDimensions('16:9', '2k'), { width: 2560, height: 1440 });
+  assert.deepEqual(resolveVideoDimensions('16:9', '4k'), { width: 3840, height: 2160 });
+  assert.deepEqual(resolveVideoDimensions('16:9', '8k'), { width: 7680, height: 4320 });
   assert.deepEqual(resolveVideoDimensions('9:16', '720p'), { width: 720, height: 1280 });
   assert.deepEqual(resolveVideoDimensions('9:16', '1080p'), { width: 1080, height: 1920 });
+  assert.deepEqual(resolveVideoDimensions('9:16', '2k'), { width: 1440, height: 2560 });
+  assert.deepEqual(resolveVideoDimensions('9:16', '4k'), { width: 2160, height: 3840 });
+  assert.deepEqual(resolveVideoDimensions('9:16', '8k'), { width: 4320, height: 7680 });
 });
 
 test('buildVideoGenPlan computes deterministic totalFrames, dt, bitrate, size, and mobile warning', () => {
@@ -54,8 +60,30 @@ test('buildVideoGenPlan computes deterministic totalFrames, dt, bitrate, size, a
   });
   assert.equal(longHd.totalFrames, 18000);
   assert.equal(longHd.mobileWarning, true);
-  assert.equal(longHd.fileName, 'shapes-random-map-shorts-9x16-300s-60fps.mp4');
+  assert.equal(longHd.recommendStreaming, true);
+  assert.equal(longHd.fileName, 'shapes-random-map-shorts-9x16-1080p-300s-60fps.mp4');
   assert.equal(computeEtaSec(9000, 18000, 30), 30);
+
+  const plan4k = buildVideoGenPlan({
+    mode: 'crash_race', mapId: 'mega_ramp', lang: 'id', aspect: '16:9',
+    resolution: '4k', fps: 30, durationSec: 60, includeAudio: true, includeMusic: true,
+  });
+  assert.equal(plan4k.width, 3840);
+  assert.equal(plan4k.height, 2160);
+  assert.equal(plan4k.highResWarning, true);
+  assert.equal(plan4k.recommendStreaming, true);
+  assert.ok(plan4k.fileName.includes('-4k-'));
+
+  const plan8k = buildVideoGenPlan({
+    mode: 'domino_chain', mapId: 'sirkuit', lang: 'id', aspect: '16:9',
+    resolution: '8k', fps: 30, durationSec: 30, includeAudio: true, includeMusic: false,
+  });
+  assert.equal(plan8k.width, 7680);
+  assert.equal(plan8k.height, 4320);
+  assert.ok(plan8k.videoBitrateBps > plan4k.videoBitrateBps);
+  assert.equal(plan8k.highResWarning, true);
+  assert.equal(plan8k.recommendStreaming, true);
+  assert.ok(plan8k.fileName.includes('-8k-'));
 });
 
 test('audioTimeline maps real TourMomentEvents to public/sfx/edu URLs and merges ducking windows', () => {

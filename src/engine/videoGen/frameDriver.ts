@@ -13,6 +13,7 @@ import { createFindItQuizOfflineDriver } from './findItQuizDriver.ts';
 import { createSpellOfflineDriver } from './spellDriver.ts';
 import { createGuessSoundOfflineDriver, createShadowQuizOfflineDriver } from './stageQuizDrivers.ts';
 import { createTourOfflineDriver, type OfflineModeDriver } from './tourDriver.ts';
+import { wrapDriverWithFactoryHook } from './hookWrapper.ts';
 
 export type OfflineFrameDriver = OfflineModeDriver;
 
@@ -23,43 +24,45 @@ export function createOfflineFrameDriver(
   config: VideoGenConfig,
   plan: VideoGenPlan,
 ): OfflineFrameDriver {
+  let inner: OfflineFrameDriver;
   switch (config.mode) {
     case 'shadow_quiz':
-      return createShadowQuizOfflineDriver(config, plan);
+      inner = createShadowQuizOfflineDriver(config, plan); break;
     case 'guess_sound':
-      return createGuessSoundOfflineDriver(config, plan);
+      inner = createGuessSoundOfflineDriver(config, plan); break;
     case 'colors':
-      return createColorModeOfflineDriver(config, plan);
+      inner = createColorModeOfflineDriver(config, plan); break;
     case 'garage_match':
-      return createGarageMatchOfflineDriver(config, plan);
+      inner = createGarageMatchOfflineDriver(config, plan); break;
     case 'convoy_order':
-      return createConvoyOrderOfflineDriver(config, plan);
+      inner = createConvoyOrderOfflineDriver(config, plan); break;
     case 'spell':
-      return createSpellOfflineDriver(config, plan);
+      inner = createSpellOfflineDriver(config, plan); break;
     case 'quiz':
-      return createFindItQuizOfflineDriver(config, plan);
+      inner = createFindItQuizOfflineDriver(config, plan); break;
     case 'battle':
-      return createBattleOfflineDriver(config, plan);
+      inner = createBattleOfflineDriver(config, plan); break;
     case 'crash_race':
     case 'crash_edu_race':
-      return createCrashRaceOfflineDriver(config, plan);
+      inner = createCrashRaceOfflineDriver(config, plan); break;
     case 'escape_run':
-      return createEscapeRunOfflineDriver(config, plan);
+      inner = createEscapeRunOfflineDriver(config, plan); break;
     case 'tug_of_war':
-      return createTugOfWarOfflineDriver(config, plan);
+      inner = createTugOfWarOfflineDriver(config, plan); break;
     case 'domino_chain':
-      return createDominoChainOfflineDriver(config, plan);
+      inner = createDominoChainOfflineDriver(config, plan); break;
     case 'squeeze_gate':
-      return createSqueezeGateOfflineDriver(config, plan);
+      inner = createSqueezeGateOfflineDriver(config, plan); break;
     case 'fragile_bridge':
-      return createFragileBridgeOfflineDriver(config, plan);
+      inner = createFragileBridgeOfflineDriver(config, plan); break;
     case 'rescue_team':
-      return createRescueTeamOfflineDriver(config, plan);
+      inner = createRescueTeamOfflineDriver(config, plan); break;
     case 'az':
     case 'shapes':
     case 'custom_az':
     case 'track':
     default:
-      return createTourOfflineDriver(config, plan);
+      inner = createTourOfflineDriver(config, plan); break;
   }
+  return wrapDriverWithFactoryHook(inner, config, plan);
 }

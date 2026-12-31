@@ -58,12 +58,26 @@ export function createOfflineWorld(
   glCanvas.width = width;
   glCanvas.height = height;
 
+  const isUltraRes = Math.max(width, height) > 3840;
   const renderer = new THREE.WebGLRenderer({
     canvas: glCanvas,
-    antialias: true,
+    antialias: !isUltraRes,
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   });
+  const gl = renderer.getContext();
+  const maxRenderbuffer = Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 4096;
+  const maxViewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | number[] | null;
+  const maxDim = maxViewport
+    ? Math.min(maxRenderbuffer, Number(maxViewport[0]) || maxRenderbuffer, Number(maxViewport[1]) || maxRenderbuffer)
+    : maxRenderbuffer;
+  if (width > maxDim || height > maxDim) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error(
+      `GPU perangkat ini mendukung kanvas maks ${maxDim}px, sehingga tidak cukup untuk render ${width}×${height}. Coba turunkan resolusi ke 4K atau 2K.`,
+    );
+  }
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;

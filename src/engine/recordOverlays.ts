@@ -21,6 +21,8 @@ import { drawDominoChainOverlay } from './recordOverlays/dominoChainOverlay.ts';
 import { drawSqueezeGateOverlay } from './recordOverlays/squeezeGateOverlay.ts';
 import { drawFragileBridgeOverlay } from './recordOverlays/fragileBridgeOverlay.ts';
 import { drawRescueTeamOverlay } from './recordOverlays/rescueTeamOverlay.ts';
+import { drawVideoGenHookOverlay } from './recordOverlays/hookBannerOverlay.ts';
+import { drawEndCtaOverlay } from './recordOverlays/engagementOverlay.ts';
 import type { RecordOverlayState } from './recordOverlays/types.ts';
 
 export type {
@@ -90,5 +92,10 @@ export function drawStudioOverlaysOnCanvas(
   }
   if (state.rescueTeamHud) {
     drawRescueTeamOverlay(ctx, w, h, state.rescueTeamHud, state.isPortrait);
+  }
+  if (state.factoryHook) {
+    drawVideoGenHookOverlay(ctx, w, h, state.factoryHook, state.isPortrait);
+  } else if (state.factoryEndCta) {
+    drawEndCtaOverlay(ctx, w, h, state.factoryEndCta, state.isPortrait);
   }
 }

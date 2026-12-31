@@ -31,8 +31,8 @@
 | **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[x]` Selesai |
 | **CT-6** | **Seri "Tim Penyelamat" (Storytelling 3–6 Menit)** | Cerita Anak | Sedang | `[x]` Selesai |
 | **CT-7** | **Crash Race Edukasi (Tebak Angka / Huruf / Warna)** | Hybrid Aksi + Edu | Tinggi | `[x]` Selesai |
-| **CT-8** | **Factory Konten Otomatis (Hook 2 dtk + Batch MP4)** | Produksi & Skala | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
-| **VG-5** | **Batch Queue & Streaming RAM Video 1080p Panjang** | Infrastruktur MP4 | Lanjutan | `[ ]` Rencana *(Wajib Bake CTA & Iklan)* |
+| **CT-8** | **Factory Konten Otomatis (Hook 2 dtk + Batch MP4)** | Produksi & Skala | Sedang | `[x]` Selesai |
+| **VG-5** | **Batch Queue & Streaming RAM Video 1080p–8K Panjang** | Infrastruktur MP4 | Lanjutan | `[x]` Selesai *(2K/4K/8K · H.264/AV1/VP9/HEVC + Disk Stream)* |
 
 ---
 

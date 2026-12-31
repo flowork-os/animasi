@@ -18,6 +18,11 @@ import {
   createConvoyOrderMachine,
 } from '../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot } from '../sim/tourMoments/index.ts';
+import {
+  buildFactoryEndCta,
+  buildHookBannerForConfig,
+  type VideoGenConfig,
+} from '../sim/videoGen/index.ts';
 
 function createMockCanvasCtx() {
   const texts: string[] = [];
@@ -226,5 +231,44 @@ test('drawStudioOverlaysOnCanvas renders word_complete centered subtitle (JERUK)
     const joined = r.texts.join(' ').toUpperCase();
     assert.ok(joined.includes('KATA SELESAI'), `word_complete title missing in ${w}x${h}: ${joined}`);
     assert.ok(r.texts.includes('JERUK'), `JERUK word subtitle missing in ${w}x${h}`);
+  }
+});
+
+test('drawStudioOverlaysOnCanvas renders CT-8 factoryHook banner and factoryEndCta in 9:16 & 16:9', () => {
+  const cfg: VideoGenConfig = {
+    mode: 'crash_edu_race',
+    mapId: 'mega_ramp',
+    actorId: 'pickup_raptor',
+    lang: 'id',
+    aspect: '9:16',
+    resolution: '1080p',
+    fps: 30,
+    durationSec: 45,
+    includeAudio: true,
+    includeMusic: false,
+    includeHook: true,
+  };
+  const factoryHook = buildHookBannerForConfig(cfg, 0.4, 'Raptor');
+  const factoryEndCta = buildFactoryEndCta(cfg);
+
+  for (const [w, h, isPortrait] of [[1080, 1920, true], [1920, 1080, false]] as const) {
+    const hookRun = createMockCanvasCtx();
+    drawStudioOverlaysOnCanvas(hookRun.ctx, w, h, {
+      ...emptyOverlayState(isPortrait),
+      factoryHook,
+    });
+    const hookJoined = hookRun.texts.join(' ').toUpperCase();
+    assert.ok(hookJoined.includes('KLIMAKS'), `hook badge missing in ${w}x${h}: ${hookJoined}`);
+    assert.ok(hookJoined.includes('TEBAK'), `hook title missing in ${w}x${h}: ${hookJoined}`);
+    assert.ok(hookJoined.includes('LIKE') && hookJoined.includes('KOMEN'), `hook CTA actions missing in ${w}x${h}: ${hookJoined}`);
+
+    const ctaRun = createMockCanvasCtx();
+    drawStudioOverlaysOnCanvas(ctaRun.ctx, w, h, {
+      ...emptyOverlayState(isPortrait),
+      factoryEndCta,
+    });
+    const ctaJoined = ctaRun.texts.join(' ').toUpperCase();
+    assert.ok(ctaJoined.includes('HEBAT'), `end CTA headline missing in ${w}x${h}: ${ctaJoined}`);
+    assert.ok(ctaJoined.includes('SUBSCRIBE') || ctaJoined.includes('FOLLOW'), `end CTA action missing in ${w}x${h}: ${ctaJoined}`);
   }
 });

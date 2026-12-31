@@ -2,8 +2,9 @@ import type { EpisodeLang } from '../eduAutoDirector.ts';
 import type { SceneMoodId } from '../sceneDirector/types.ts';
 
 export type VideoGenAspect = '16:9' | '9:16';
-export type VideoGenResolution = '720p' | '1080p';
+export type VideoGenResolution = '720p' | '1080p' | '2k' | '4k' | '8k';
 export type VideoGenFps = 30 | 60;
+export type VideoGenMuxCodec = 'avc' | 'hevc' | 'vp9' | 'av1';
 
 export type VideoGenMode =
   | 'az'
@@ -41,6 +42,8 @@ export interface VideoGenConfig {
   durationSec: number;
   includeAudio: boolean;
   includeMusic: boolean;
+  includeHook?: boolean;
+  streamToDisk?: boolean;
   musicUrl?: string;
   seed?: number;
   outputName?: string;
@@ -58,6 +61,9 @@ export interface VideoGenPlan {
   estimatedSizeMb: number;
   fileName: string;
   mobileWarning: boolean;
+  highResWarning: boolean;
+  recommendStreaming: boolean;
+  resolutionLabel: string;
 }
 
 export type VideoGenPhase =
@@ -79,6 +85,12 @@ export interface VideoGenProgress {
   etaSec: number;
   percent: number;
   message: string;
+  storageMode?: 'stream' | 'memory';
+  batchIndex?: number;
+  batchTotal?: number;
+  batchTitle?: string;
+  batchCompleted?: number;
+  batchFailed?: number;
 }
 
 export interface AudioCueEvent {
@@ -102,8 +114,10 @@ export interface VideoGenCapabilities {
   hasAudioEncoder: boolean;
   hasOfflineAudio: boolean;
   preferredVideoCodec: string;
+  preferredVideoMuxCodec?: VideoGenMuxCodec;
   preferredAudioCodec: string;
   preferredAudioMuxCodec?: 'aac' | 'opus';
   preferredAudioSampleRate?: number;
+  supportsFileStream?: boolean;
   reason?: string;
 }

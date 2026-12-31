@@ -427,6 +427,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         defaultLang={extras.globalLang === 'id' ? 'id' : 'en'}
         isGenerating={videoGen.running}
         onStart={(cfg) => void videoGen.start(cfg)}
+        onStartBatch={(jobs) => void videoGen.startBatch(jobs)}
         onClose={() => videoGen.setOpen(false)}
       />
       <VideoGenProgressCard progress={videoGen.progress} onCancel={videoGen.cancel} onDismiss={videoGen.dismiss} />
