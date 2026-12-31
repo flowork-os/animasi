@@ -1,15 +1,16 @@
-import { BadgeDollarSign, Film, Music, Palette, Sparkles } from 'lucide-react';
+import { BadgeDollarSign, Film, Music, Palette, Sparkles, Wand2 } from 'lucide-react';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
-import type { VClipCastMode, VClipMoodPresetId, VClipProjectConfig, VClipSegment, VClipSponsorSettings } from '../../sim/vclip/index.ts';
+import type { VClipCastMode, VClipDirectorSettings, VClipMoodPresetId, VClipProjectConfig, VClipSegment, VClipSponsorSettings } from '../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import type { BuiltInMusicTrack, VClipExportResult } from '../../engine/vclip/index.ts';
 import { VClipAudioTab } from './tabs/VClipAudioTab.tsx';
 import { VClipCastTab } from './tabs/VClipCastTab.tsx';
+import { VClipDirectorTab } from './tabs/VClipDirectorTab.tsx';
 import { VClipLyricsExportTab } from './tabs/VClipLyricsExportTab.tsx';
 import { VClipSponsorTab } from './tabs/VClipSponsorTab.tsx';
 import { VClipStoryboardTab } from './tabs/VClipStoryboardTab.tsx';
 
-export type VClipDockTab = 'audio' | 'cast' | 'storyboard' | 'sponsor' | 'lyrics';
+export type VClipDockTab = 'audio' | 'cast' | 'storyboard' | 'director' | 'sponsor' | 'lyrics';
 
 interface VClipDockTabsProps {
   tab: VClipDockTab;
@@ -45,6 +46,8 @@ interface VClipDockTabsProps {
   adConfig: AdBillboardsConfig;
   lastExport: VClipExportResult | null;
   onUpdateSponsor: (patch: Partial<VClipSponsorSettings>) => void;
+  onUpdateDirector: (patch: Partial<VClipDirectorSettings>) => void;
+  onReplaceDirector: (next: VClipDirectorSettings) => void;
   onRefreshAds: () => void;
 }
 
@@ -59,6 +62,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
     { id: 'audio', label: 'Lagu & Mood', icon: Music },
     { id: 'cast', label: 'Cast & Kustom', icon: Sparkles },
     { id: 'storyboard', label: 'Storyboard', icon: Film },
+    { id: 'director', label: 'Direktur', icon: Wand2 },
     { id: 'sponsor', label: 'Sponsor', icon: BadgeDollarSign },
     { id: 'lyrics', label: 'Lirik & Export', icon: Palette },
   ];
@@ -116,6 +120,13 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             activeSegmentIndex={p.activeSegmentIndex}
             onSeekToSegment={p.onSeekToSegment}
             onUpdateSegment={p.onUpdateSegment}
+          />
+        )}
+        {p.tab === 'director' && (
+          <VClipDirectorTab
+            config={p.config}
+            onUpdateDirector={p.onUpdateDirector}
+            onReplaceDirector={p.onReplaceDirector}
           />
         )}
         {p.tab === 'sponsor' && (

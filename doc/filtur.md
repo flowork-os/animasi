@@ -235,21 +235,9 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 
 ---
 
-## 10. Area Pengembangan Berikutnya (Terverifikasi Belum Ada)
+## 10. Daftar Roadmap Belum Dieksekusi
 
-1. **Ekstraksi 4 Grup Prop Hardcoded Tersisa ke `src/props/`:** `ad_billboard`, `branding_sign`, `mystery_garage`, dan `perimeter_tree` masih dibangun di luar registry `src/props/`.
-2. **Deployment Static ke Cloudflare Pages:** konfigurasi deploy (`_redirects`, `_headers`, CI/CD) untuk publikasi `dist/`.
-3. **Integrasi AI Server-Side (`@google/genai` + `server.ts`):** dependensi sudah terpasang, belum ada route API Express maupun fitur AI.
-4. **Relay YouTube Live Chat Real-Time:** saat ini baru *quick-paste* manual & `#operator` berbasis `BroadcastChannel`.
-5. **Cloud Sync / Database / Akun (Firebase / SQL):** seluruh data masih tersimpan lokal di browser.
-6. **Visual Timeline Editor untuk `DirectorScript`:** UI drag-and-drop kamera/cuaca/event belum tersedia.
-7. **Isi Paket Runtime `public/plugins/`:** auto-indexer aktif, tetapi folder belum berisi paket bawaan.
-8. **Refactor Modular Lanjutan:** memecah `SimulatorViewport.tsx` dan `App.tsx` ke sub-modul yang lebih ringkas.
-9. **Ekspor `.MP4` Universal Lintas Browser:** belum ada transcoder fallback (mis. FFmpeg.wasm) saat browser tidak mendukung H.264 `MediaRecorder`.
-10. **Persistensi Upload Musik Lokal ke IndexedDB:** file upload manual masih memakai `URL.createObjectURL` di memori tab.
-11. **Preview Wireframe Slot Reklame Kosong & Cloud Kampanye.**
-12. **(Opsional) Bahasa SFX Tambahan:** `es`, `de`, `fr`, `pt` pada `public/sfx/edu/`.
-13. **(QA Manual) Uji Rekam `9:16` & `16:9`:** keseimbangan volume & jeda *audio stitching* di studio.
+Seluruh item yang belum dieksekusi telah dipindahkan ke **`/doc/roadmap.md`**. Dokumen `/doc/filtur.md` ini hanya mencatat fitur yang **sudah dieksekusi dan aktif**.
 
 ---
 
@@ -309,11 +297,11 @@ Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vcli
 
 ---
 
-## 12. Roadmap Pengembangan VClip Studio — Fase 2 (Terencana)
+## 12. VClip Studio — Fase 2 (Fitur Selesai Dieksekusi)
 
-Fokus fase ini adalah memisahkan seluruh elemen VClip menjadi plugin sejati (**`VC-0`**), lalu menyambungkan **VClip (`VC-1`–`VC-8`)** ke sistem SSOT yang sudah matang di repo (Reklame, Proof-of-Play, 25 map, 51 entitas, `VG-5`) tanpa membangun ulang fitur yang sudah ada.
+Item yang belum dieksekusi (`VC-11`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
 
-> **Kepatuhan Golden Rules:** `VClipStudioView.tsx` (578 baris), `vclipStage.ts` (282 baris), dan `characterRig.ts` (269 baris) sudah melewati *hard ceiling* 250 baris. Seluruh item `VC-0` & `VC-9`–`VC-15` wajib dibangun sebagai **plugin nano-modular** (`<= 150` soft cap / `<= 250` hard ceiling) tanpa menggendutkan file monolit; logika murni ditaruh di `src/sim/vclip/` dengan unit test `node:test`.
+> **Arsitektur:** Seluruh fitur di bawah dibangun sebagai plugin nano-modular dengan pemisahan `src/sim/vclip/` (murni + unit test `node:test`) ↔ `src/vclip/` ↔ `src/engine/vclip/` ↔ `src/components/vclip/`.
 
 ### VC-0 — Arsitektur "Everything is a Plugin" untuk VClip (**Selesai — 57 Plugin Tervalidasi**)
 Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`manifest.json` deny-by-default + `registry.generated.ts` otomatis, serupa `src/scenes/` + `scripts/sync-scenes.mjs`):
@@ -341,23 +329,14 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - Ganti mobil generik `mvProps.ts` dengan **21 kendaraan, pesawat, atau hewan asli** dari `src/entities/` sebagai properti utama maupun cameo latar.
 - Tambah **Hero Setpieces / Interior MV:** gerbong kereta senja, rooftop hujan, kafe malam, jendela kamar, dermaga, dan panggung akustik kecil.
 
-### VC-11 — Anti-Duplikat Fingerprint & Pre-Export QC (Aman Kebijakan YouTube)
-- Simpan riwayat *fingerprint* N lagu terakhir (kombinasi map + *color grade* + cuaca + kamera + outfit + *story arc*).
-- Hitung **Uniqueness Score** sebelum export; beri peringatan atau opsi auto-acak bila terlalu mirip dengan video sebelumnya.
+### VC-16 — Director Unik (7 Pilar Orisinalitas MV) (**Selesai**)
+Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan aman dari kesan konten repetitif:
+- **Seeded World Layout & Variasi Waktu Nyata** (`src/sim/vclip/director.ts` + `vclipStage.ts`): PRNG deterministik per lagu, rotasi sudut matahari (*time progression*), serta plat identitas kendaraan unik (`XX-0000`).
+- **6 Signature Visual Style / Shader Pack Baked** (`src/vclip/overlays/visualStyleOverlay.ts`): `cinematic_clean`, `film_35mm`, `vhs_90s`, `anime_soft`, `watercolor_pastel`, dan `noir_film`.
+- **4 Tipografi Editorial & 4 Transisi Antar Adegan** (`typography.ts` & `transitions.ts`): `cinema_serif`, `editorial_mag`, `jp_vertical`, `bold_chorus` + `dip_black`, `light_leak`, `shutter_flash`, `whip_blur`.
+- **Micro-Storyteller Dinamis** (`src/vclip/vehicles/microEventsHost.ts` + `director.ts`): kawanan burung melintas sekali per lagu, kedip lampu jalan tipis, dan *warm lens flare sweep*.
+- **Dual-Timeline Flashback (Memori Visual):** potongan singkat ke *setpiece* berbeda dengan veil sepia & bingkai `MEMORI`.
+- **Multi-Camera Cut Rhythm:** pemecahan segmen menjadi beberapa sudut kamera bergantian otomatis.
+- **Procedural Wardrobe Signature** (`src/vclip/characters/wardrobeTexture.ts`): 5 motif kain prosedural (`solid`, `pinstripe`, `gradient`, `colorblock`, `plaid`) + tab **Direktur** dengan tombol **Acak Unik Baru** & indikator **Skor Unik**.
 
-### VC-12 — Pabrik Batch VClip & Persistensi Lokal
-- **Batch VClip Adapter → `VG-5` `batchQueue.ts`:** impor banyak pasangan `.mp3`/`.wav` + `.LRC`/`.SRT` sekaligus untuk antre export otomatis `16:9` penuh + potongan Shorts `9:16` + CSV/PNG Proof-of-Play.
-- **Persistensi IndexedDB:** simpan upload lagu, lirik, dan konfigurasi storyboard agar tidak hilang saat refresh browser.
-
-### VC-13 — Multi-Band Audio Reactivity & Kinetic Lyric
-- Perluas `audioAnalysis.ts` dari energi 1Hz menjadi pemisahan pita frekuensi **bass / mid-vokal / treble**: bass untuk *micro-zoom* & denyut cahaya, treble untuk partikel/bokeh, mid-vokal untuk gestur bernyanyi.
-- Tambah **Kinetic Lyric Typography** (sorot kata-per-kata ala karaoke halus) dan opsi visualizer *waveform*/ring audio minimalis di `vclipOverlay.ts`.
-
-### VC-14 — Story Arc Templates, Sinematografi & Akting Karakter
-- **Story Arc Templates:** susun alur otomatis (`Intro` sepi → `Verse` flashback monokrom → `Chorus` dramatis / *split-screen* memori → `Outro` resolusi) lengkap dengan *cut-on-beat* & *speed ramp*.
-- **Detail Akting & Properti Karakter:** kedip mata, ekspresi wajah, lip-sync sederhana, rambut tertiup angin, variasi outfit (coat/hoodie/dress/seragam), dan properti naratif (payung, gitar, headphone, syal).
-
-### VC-15 — Smart Multi-Shorts Musik & AI Director (Opsional)
-- **Multi-Window Auto-Shorts:** adaptasi konsep Hook/CTA `seriesFactory.ts` khusus nuansa channel musik (2–3 potongan hook/chorus/bridge berbeda per lagu, *lyric teaser* 1,5 detik di awal, *outro bridge* halus ke full MV + badge sponsor).
-- **(Opsional) AI Lyric-to-Storyboard Director:** manfaatkan `@google/genai` + `server.ts` yang sudah tersedia di `package.json` untuk menyusun emosi, lokasi, dan pergantian scene otomatis dari isi lirik.
 

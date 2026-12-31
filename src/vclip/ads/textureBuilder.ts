@@ -81,34 +81,59 @@ export function renderDiegeticAdTexture(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, widthPx, heightPx);
 
-    const pad = Math.round(Math.min(widthPx, heightPx) * 0.11);
-    const maxW = widthPx - pad * 2;
     const isTall = heightPx > widthPx * 1.1;
+    const isWideBanner = widthPx >= heightPx * 2.5;
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    if (isWideBanner) {
+      const padX = Math.round(heightPx * 0.24);
+      const accentHex = item.frameColor || tint.borderHex;
+      const barW = Math.max(6, Math.round(heightPx * 0.045));
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(padX, Math.round(heightPx * 0.2), barW, Math.round(heightPx * 0.6));
 
-    // Subtle sponsor eyebrow badge
-    const eyebrowSize = Math.max(12, Math.round(Math.min(widthPx, heightPx) * 0.048));
-    ctx.font = `700 ${eyebrowSize}px "Inter", system-ui, sans-serif`;
-    ctx.fillStyle = item.frameColor || tint.borderHex;
-    ctx.fillText('PARTNER', widthPx * 0.5, isTall ? heightPx * 0.22 : heightPx * 0.2);
+      const textX = padX + barW + Math.round(heightPx * 0.14);
+      const maxTextW = Math.max(120, widthPx - textX - padX);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
 
-    const titleSize = Math.max(18, Math.round(Math.min(widthPx, heightPx) * (isTall ? 0.095 : 0.145)));
-    ctx.font = `800 ${titleSize}px "Inter", system-ui, sans-serif`;
-    ctx.fillStyle = item.textColor || '#ffffff';
-    const titleLines = wrapCentered(ctx, item.text || 'ADVERTISE HERE', maxW, 2);
-    const lineH = titleSize * 1.2;
-    const titleStartY = heightPx * 0.48 - ((titleLines.length - 1) * lineH) * 0.5;
-    titleLines.forEach((ln, idx) => ctx.fillText(ln, widthPx * 0.5, titleStartY + idx * lineH, maxW));
+      const eyebrowSize = Math.max(12, Math.round(heightPx * 0.125));
+      ctx.font = `700 ${eyebrowSize}px "Inter", system-ui, sans-serif`;
+      ctx.fillStyle = accentHex;
+      const eyebrow = item.subtext.trim() ? `SPONSOR  ·  ${item.subtext.trim().toUpperCase()}` : 'PARTNER';
+      ctx.fillText(eyebrow, textX, heightPx * 0.3, maxTextW);
 
-    if (item.subtext.trim()) {
-      const subSize = Math.max(12, Math.round(Math.min(widthPx, heightPx) * 0.052));
-      ctx.font = `500 ${subSize}px "Inter", system-ui, sans-serif`;
-      ctx.fillStyle = 'rgba(226,232,240,0.88)';
-      const subLines = wrapCentered(ctx, item.subtext, maxW, 2);
-      const subStartY = heightPx * 0.74;
-      subLines.forEach((ln, idx) => ctx.fillText(ln, widthPx * 0.5, subStartY + idx * subSize * 1.24, maxW));
+      const titleSize = Math.max(22, Math.round(heightPx * 0.34));
+      ctx.font = `800 ${titleSize}px "Inter", system-ui, sans-serif`;
+      ctx.fillStyle = item.textColor || '#ffffff';
+      ctx.fillText(item.text || 'ADVERTISE HERE', textX, heightPx * 0.64, maxTextW);
+    } else {
+      const pad = Math.round(Math.min(widthPx, heightPx) * 0.11);
+      const maxW = widthPx - pad * 2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Subtle sponsor eyebrow badge
+      const eyebrowSize = Math.max(12, Math.round(Math.min(widthPx, heightPx) * 0.048));
+      ctx.font = `700 ${eyebrowSize}px "Inter", system-ui, sans-serif`;
+      ctx.fillStyle = item.frameColor || tint.borderHex;
+      ctx.fillText('PARTNER', widthPx * 0.5, isTall ? heightPx * 0.22 : heightPx * 0.2);
+
+      const titleSize = Math.max(18, Math.round(Math.min(widthPx, heightPx) * (isTall ? 0.095 : 0.145)));
+      ctx.font = `800 ${titleSize}px "Inter", system-ui, sans-serif`;
+      ctx.fillStyle = item.textColor || '#ffffff';
+      const titleLines = wrapCentered(ctx, item.text || 'ADVERTISE HERE', maxW, 2);
+      const lineH = titleSize * 1.2;
+      const titleStartY = heightPx * 0.48 - ((titleLines.length - 1) * lineH) * 0.5;
+      titleLines.forEach((ln, idx) => ctx.fillText(ln, widthPx * 0.5, titleStartY + idx * lineH, maxW));
+
+      if (item.subtext.trim()) {
+        const subSize = Math.max(12, Math.round(Math.min(widthPx, heightPx) * 0.052));
+        ctx.font = `500 ${subSize}px "Inter", system-ui, sans-serif`;
+        ctx.fillStyle = 'rgba(226,232,240,0.88)';
+        const subLines = wrapCentered(ctx, item.subtext, maxW, 2);
+        const subStartY = heightPx * 0.74;
+        subLines.forEach((ln, idx) => ctx.fillText(ln, widthPx * 0.5, subStartY + idx * subSize * 1.24, maxW));
+      }
     }
   }
 

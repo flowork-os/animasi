@@ -144,6 +144,7 @@ import {
   evaluateSponsorLowerThirdAlpha,
   getVClipDiegeticAdTint,
   pickBestSponsorDeckCandidates,
+  pickVClipBannerForSession,
   resolveVClipEligibleCampaigns,
 } from './sponsor.ts';
 import { createDefaultAdItem, DEFAULT_AD_BILLBOARDS_CONFIG } from '../adBillboards.ts';
@@ -164,6 +165,13 @@ test('VClip sponsor resolution enforces exclusivity lock, vclip targeting, and d
   assert.equal(openRes.isFallback, false);
   assert.deepEqual(openRes.items.map((x) => x.id), ['a1', 'c1']);
 
+  // Single banner rotates per session (segmentIndex) and wraps smoothly
+  assert.equal(pickVClipBannerForSession(openRes.items, 1, 0).id, 'a1');
+  assert.equal(pickVClipBannerForSession(openRes.items, 2, 0).id, 'c1');
+  assert.equal(pickVClipBannerForSession(openRes.items, 3, 0).id, 'a1');
+  assert.equal(pickVClipBannerForSession(openRes.items, 1, 1).id, 'c1');
+  assert.equal(pickVClipBannerForSession([], 1, 0).id, 'flowork_default_ad_slot');
+
   const lockedRes = resolveVClipEligibleCampaigns(
     { enabled: true, items: [c1, c2, c3] },
     { enabled: true, exclusiveCampaignId: 'brand_c' },
@@ -171,6 +179,8 @@ test('VClip sponsor resolution enforces exclusivity lock, vclip targeting, and d
   assert.equal(lockedRes.isExclusive, true);
   assert.equal(lockedRes.items.length, 1);
   assert.equal(lockedRes.primary.campaignId, 'brand_c');
+  assert.equal(pickVClipBannerForSession(lockedRes.items, 1, 7).id, 'c1');
+  assert.equal(pickVClipBannerForSession(lockedRes.items, 4, 7).id, 'c1');
 
   assert.ok(getVClipDiegeticAdTint('cyber_neon').emissiveIntensity > getVClipDiegeticAdTint('clean_daylight').emissiveIntensity);
   assert.equal(evaluateSponsorLowerThirdAlpha(2.0, 120, true), 0); // clear of title card
@@ -243,3 +253,48 @@ test('VC-10 world catalog validates 25 real maps, real entities, setpieces, and 
   assert.equal(nearby.length, 1);
   assert.equal(nearby[0].id, 'near');
 });
+
+import {
+  buildUniqueDirectorSettings,
+  buildVClipFingerprint,
+  computeVClipUniquenessScore,
+  evaluateDirectorFrame,
+  hashSongSeed,
+} from './director.ts';
+
+test('VClip director produces deterministic seeded styles, multi-cam cuts, flashbacks, micro-events, and uniqueness score', () => {
+  const s1 = hashSongSeed('Lagu Pertama');
+  const s2 = hashSongSeed('Lagu Kedua');
+  assert.notEqual(s1, s2);
+  assert.deepEqual(buildUniqueDirectorSettings(s1), buildUniqueDirectorSettings(s1));
+
+  const segs = buildDefaultVClipStoryboard(100, 'galau_hujan', 'girl');
+  const cfg: VClipProjectConfig = {
+    title: 'Lagu Pertama', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: [], segments: segs, durationSec: 100, bpm: 90, beatTimesSec: buildSyntheticBeatGrid(100, 90),
+    director: { ...buildUniqueDirectorSettings(s1), flashbackEnabled: true, flashbackSetpieceId: 'night_cafe', multiCamCuts: true, microEventsEnabled: true },
+  };
+
+  const dIntro = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 2));
+  const dLate = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 88));
+  assert.ok(dLate.timeOfDayFactor01 > dIntro.timeOfDayFactor01);
+  assert.notEqual(dLate.sunAzimuthRad, dIntro.sunAzimuthRad);
+  assert.match(dIntro.licensePlateCode, /^[A-Z]{2}-\d{4}$/);
+
+  const dFb = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 62));
+  assert.equal(dFb.isFlashback, true);
+  assert.equal(dFb.effectiveSetpieceId, 'night_cafe');
+  assert.ok(dFb.flashbackAlpha > 0.5);
+
+  const dCut1 = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 1));
+  const dCut2 = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 7));
+  assert.notEqual(dCut1.activeCamera, dCut2.activeCamera);
+
+  const fp = buildVClipFingerprint(cfg);
+  const dup = computeVClipUniquenessScore(cfg, [fp]);
+  const fresh = computeVClipUniquenessScore(cfg, ['kota_cyberpunk|train_sunset|cyber_neon|supercar_svj|hoodie|vhs_90s|jp_vertical|shutter_flash|plaid|wooden_pier']);
+  assert.ok(fresh.percent > dup.percent);
+});
+

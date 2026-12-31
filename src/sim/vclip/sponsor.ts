@@ -108,6 +108,24 @@ export function resolveVClipEligibleCampaigns(
 }
 
 /**
+ * Deterministically selects the single active banner campaign for a VClip session (segment).
+ * Rotates through eligible campaigns as segmentIndex advances, and honors single-item
+ * exclusive locks or fallback items without mutating the source array.
+ */
+export function pickVClipBannerForSession(
+  items: readonly AdBillboardItem[],
+  segmentIndex: number,
+  seed = 0,
+): AdBillboardItem {
+  if (!items.length) return DEFAULT_EMPTY_WASH_AD_ITEM;
+  if (items.length === 1) return items[0];
+  const zeroBasedSeg = Math.max(0, Math.floor(segmentIndex) - 1);
+  const seedOffset = Math.abs(Math.trunc(seed)) % items.length;
+  const idx = (zeroBasedSeg + seedOffset) % items.length;
+  return items[idx] ?? items[0];
+}
+
+/**
  * Thin lower-third sponsor cue appearing briefly after the opening title card
  * (and once again near the middle chorus), staying strictly clear of the title card.
  */

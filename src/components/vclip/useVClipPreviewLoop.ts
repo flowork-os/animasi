@@ -68,6 +68,7 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
       if (ovCanvas.width !== Math.round(w) || ovCanvas.height !== Math.round(h)) { ovCanvas.width = Math.round(w); ovCanvas.height = Math.round(h); }
       const frame = evaluateVClipFrameState(cfg, t);
       stage.renderAt(cfg, frame);
+      glCanvas.style.filter = cfg.director?.visualStyle === 'noir_film' ? 'grayscale(1) contrast(1.24)' : 'none';
       const ovCtx = ovCanvas.getContext('2d');
       if (ovCtx) drawVClipOverlay(ovCtx, ovCanvas.width, ovCanvas.height, cfg, frame, stage.getActiveSponsorInfo());
     };

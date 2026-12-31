@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
-import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, getColorGradeSpec, getVClipSetpieceMeta } from '../../sim/vclip/index.ts';
+import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateDirectorFrame, getColorGradeSpec, getVClipSetpieceMeta } from '../../sim/vclip/index.ts';
 import { applyVClipCharacterPose } from '../../vclip/actions/index.ts';
 import { updateVClipCamera } from '../../vclip/cameras/index.ts';
 import { createVClipCharacterRig } from '../../vclip/characters/index.ts';
@@ -10,6 +10,7 @@ import { createVClipBackdrop } from '../../vclip/stages/index.ts';
 import { createVClipRealMapHost } from '../../vclip/stages/realMapHost.ts';
 import { createVClipSetpiecesHost } from '../../vclip/setpieces/index.ts';
 import { createVClipCameoHost } from '../../vclip/vehicles/cameoHost.ts';
+import { createVClipMicroEventsHost } from '../../vclip/vehicles/microEventsHost.ts';
 import { createVClipVehicleSwapHost } from '../../vclip/vehicles/swapHost.ts';
 import { createVClipWeatherSystem } from '../../vclip/weather/index.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
@@ -34,20 +35,15 @@ export function detectSoftwareWebGL(gl: WebGLRenderingContext | WebGL2RenderingC
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const info = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
     return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(info);
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
 /**
  * Thin "Dumb Host" Three.js MV stage uniting procedural stages, 25 real maps,
- * 6 hero interior/terrace setpieces, real entities, cameos, weather, and diegetic ads.
+ * 6 hero setpieces, real entities, cameos, micro-events, director cuts, weather, and ads.
  */
 export function createVClipStage(
-  canvas: HTMLCanvasElement,
-  initialWidth: number,
-  initialHeight: number,
-  preserveDrawingBuffer = false,
+  canvas: HTMLCanvasElement, initialWidth: number, initialHeight: number, preserveDrawingBuffer = false,
 ): VClipStageHandle {
   const isUltraRes = Math.max(initialWidth, initialHeight) > 2560;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isUltraRes, powerPreference: 'high-performance', preserveDrawingBuffer });
@@ -89,6 +85,7 @@ export function createVClipStage(
   const realMapHost = createVClipRealMapHost(scene);
   const setpiecesHost = createVClipSetpiecesHost(scene);
   const cameoHost = createVClipCameoHost(scene);
+  const microEventsHost = createVClipMicroEventsHost(scene);
 
   const bench = createParkBench();
   bench.position.set(anchors.benchPosition.x, anchors.benchPosition.y, anchors.benchPosition.z);
@@ -116,7 +113,6 @@ export function createVClipStage(
   const adsHost = createVClipDiegeticAdsHost(scene, busStop);
   adsHost.setAdConfig(loadAdBillboardsConfig());
   let latestAdSamples: VClipAdVisibilitySample[] = [];
-
   let appliedMap: VClipMapId | null = null;
   let appliedGrade: VClipColorGrade | null = null;
 
@@ -124,16 +120,19 @@ export function createVClipStage(
     const safeW = Math.max(2, Math.round(width)), safeH = Math.max(2, Math.round(height));
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(2, dpr));
     renderer.setSize(safeW, safeH, false);
-    camera.aspect = safeW / safeH;
-    camera.updateProjectionMatrix();
+    camera.aspect = safeW / safeH; camera.updateProjectionMatrix();
   };
 
   const renderAt = (config: VClipProjectConfig, frame: VClipActiveFrameState) => {
     const seg = frame.segment;
-    const setpieceActive = setpiecesHost.update(seg.setpieceId, frame.timeSec, frame.beatPulse01, seg.colorGrade);
-    const setpieceMeta = getVClipSetpieceMeta(seg.setpieceId);
+    const dir = evaluateDirectorFrame(config, frame);
+    const effSetpiece = dir.effectiveSetpieceId;
+    const setpieceActive = setpiecesHost.update(effSetpiece, frame.timeSec, frame.beatPulse01, seg.colorGrade);
+    const setpieceMeta = getVClipSetpieceMeta(effSetpiece);
     const realMapActive = !setpieceActive && Boolean(seg.worldMapId) && realMapHost.mount(seg.worldMapId!, seg.colorGrade).active;
     if (!realMapActive) realMapHost.clear();
+
+    keyLight.position.set(Math.cos(dir.sunAzimuthRad) * 10, dir.sunElevY, Math.sin(dir.sunAzimuthRad) * 10);
 
     if (appliedMap !== seg.mapId || appliedGrade !== seg.colorGrade) {
       appliedMap = seg.mapId; appliedGrade = seg.colorGrade;
@@ -150,14 +149,12 @@ export function createVClipStage(
     if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01);
 
     const vehicle = vehicleHost.ensureVehicle(
-      (config.vehicleId ?? 'sedan') as VClipVehicleId,
-      config.entityVehicleId,
-      config.carColor,
-      anchors.vehicleOrigin,
+      (config.vehicleId ?? 'sedan') as VClipVehicleId, config.entityVehicleId, config.carColor, anchors.vehicleOrigin,
       () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); },
     );
-    girlRig.updateStyle(config.girlStyle);
-    boyRig.updateStyle(config.boyStyle);
+    const pat = config.director?.wardrobePattern;
+    girlRig.updateStyle({ ...config.girlStyle, pattern: config.girlStyle.pattern ?? pat });
+    boyRig.updateStyle({ ...config.boyStyle, pattern: config.boyStyle.pattern ?? pat });
 
     const action = seg.action;
     const isCar = !setpieceActive && (action === 'drive_cruise' || action === 'car_window_view');
@@ -170,8 +167,8 @@ export function createVClipStage(
     for (const l of lamps) {
       l.group.visible = !setpieceActive && !realMapActive;
       l.group.position.z = (((l.baseZ - scrollZ) + 20) % 40 + 40) % 40 - 20;
-      l.bulbMat.emissiveIntensity = 1.9 + frame.beatPulse01 * 1.4;
-      if (l.light) l.light.intensity = 16 + frame.beatPulse01 * 12;
+      l.bulbMat.emissiveIntensity = (1.9 + frame.beatPulse01 * 1.4) * dir.microEvent.lampFlickerMul;
+      if (l.light) l.light.intensity = (16 + frame.beatPulse01 * 12) * dir.microEvent.lampFlickerMul;
     }
 
     bench.visible = !isCar && !setpieceActive;
@@ -181,13 +178,13 @@ export function createVClipStage(
     if (!isCar) { bench.position.z = anchors.benchPosition.z; busStop.position.z = anchors.busStopPosition.z; }
 
     cameoHost.update(config.cameoEntityId, frame.timeSec, !setpieceActive);
+    microEventsHost.update(dir.microEvent.birdFlock01, frame.timeSec, !setpieceActive);
 
     const attach = (rig: THREE.Group, parent: THREE.Object3D) => { if (rig.parent !== parent) parent.add(rig); };
     const showActors = !(isCar && vehicle.hideActorsInVehicle);
     girlRig.root.visible = showActors && (config.cast === 'girl' || config.cast === 'duo');
     boyRig.root.visible = showActors && (config.cast === 'boy' || config.cast === 'duo');
-    girlRig.setInVehicle(isCar);
-    boyRig.setInVehicle(isCar);
+    girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
 
     if (isCar) {
       if (config.cast === 'girl') { attach(girlRig.root, vehicle.seatAnchor); girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0); }
@@ -201,7 +198,7 @@ export function createVClipStage(
       applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 0.4);
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
-      const sitX = setpieceActive && seg.setpieceId === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
+      const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
       if (isSit) {
         girlRig.root.position.set(sitX, anchors.sidewalkY, config.cast === 'duo' ? 0.08 : -0.35);
         boyRig.root.position.set(sitX, anchors.sidewalkY, config.cast === 'duo' ? -0.78 : -0.35);
@@ -219,21 +216,20 @@ export function createVClipStage(
       }
       applyVClipCharacterPose(girlRig, action, frame.timeSec, frame.beatPulse01, 0);
       applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 1.35);
-      girlRig.updatePropOrientation();
-      boyRig.updatePropOrientation();
+      girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }
 
     const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather;
     weatherSys.group.visible = showWeather;
     if (showWeather) weatherSys.update(seg.weather, frame.timeSec);
-    updateVClipCamera(camera, seg.camera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors);
-    latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, seg.setpieceId);
+    updateVClipCamera(camera, dir.activeCamera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors);
+    latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece);
     renderer.render(scene, camera);
   };
 
   const dispose = () => {
     adsHost.dispose(); girlRig.dispose(); boyRig.dispose(); vehicleHost.dispose();
-    cameoHost.dispose(); setpiecesHost.dispose(); realMapHost.dispose();
+    cameoHost.dispose(); microEventsHost.dispose(); setpiecesHost.dispose(); realMapHost.dispose();
     disposeObject3D(bench); disposeObject3D(busStop);
     lamps.forEach((l) => disposeObject3D(l.group));
     weatherSys.dispose(); backdrop.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();

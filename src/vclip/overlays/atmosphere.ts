@@ -1,4 +1,5 @@
 import type { VClipActiveFrameState, VClipProjectConfig } from '../../sim/vclip/types.ts';
+import type { VClipDirectorFrameState } from '../../sim/vclip/director.ts';
 import { getColorGradeSpec } from '../../sim/vclip/presets.ts';
 
 export interface VClipOverlaySponsorInfo {
@@ -17,6 +18,7 @@ export interface VClipOverlayContext {
   config: VClipProjectConfig;
   frame: VClipActiveFrameState;
   sponsorInfo?: VClipOverlaySponsorInfo;
+  director?: VClipDirectorFrameState;
 }
 
 export function drawColorWash({ ctx, width, height, frame }: VClipOverlayContext): void {

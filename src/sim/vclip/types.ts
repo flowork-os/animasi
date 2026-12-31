@@ -1,4 +1,5 @@
 import type { VClipSetpieceId } from './worldCatalog.ts';
+import type { VClipDirectorSettings, VClipFabricPatternId } from './director.ts';
 
 export type VClipCastMode = 'girl' | 'boy' | 'duo';
 
@@ -78,6 +79,7 @@ export interface VClipCharacterStyle {
   shoeColor?: string;
   propId?: VClipPropId;
   propColor?: string;
+  pattern?: VClipFabricPatternId;
 }
 
 export interface VClipLyricLine {
@@ -138,6 +140,7 @@ export interface VClipProjectConfig {
     showLowerThird: boolean;
     showEndSlate: boolean;
   };
+  director?: VClipDirectorSettings;
 }
 
 export interface VClipActiveFrameState {

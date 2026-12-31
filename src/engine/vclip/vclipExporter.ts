@@ -156,7 +156,9 @@ export async function exportVClipToMp4(
       stage.renderAt(req.config, frameState);
       drawVClipOverlay(ovCtx, plan.width, plan.height, req.config, frameState, stage.getActiveSponsorInfo());
 
+      outCtx.filter = req.config.director?.visualStyle === 'noir_film' ? 'grayscale(1) contrast(1.24)' : 'none';
       outCtx.drawImage(glCanvas, 0, 0, plan.width, plan.height);
+      outCtx.filter = 'none';
       outCtx.drawImage(ovCanvas, 0, 0, plan.width, plan.height);
 
       // Record MRC Proof-of-Play for all visible diegetic ad surfaces under mode 'vclip'

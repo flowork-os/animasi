@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Clapperboard, Download, X } from 'lucide-react';
 import {
   buildDefaultVClipStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
-  DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_SPONSOR_SETTINGS, evaluateVClipFrameState, parseVClipLyrics, VCLIP_MOOD_PRESETS,
-  type VClipCastMode, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings,
+  DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS, evaluateVClipFrameState, parseVClipLyrics, VCLIP_MOOD_PRESETS,
+  type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings,
 } from '../../sim/vclip/index.ts';
 import type { VideoGenAspect, VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import { loadAdBillboardsConfig } from '../../engine/adMediaStore.ts';
@@ -32,6 +32,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
       durationSec: INITIAL_DURATION, bpm: mood.defaultBpm,
       beatTimesSec: buildSyntheticBeatGrid(INITIAL_DURATION, mood.defaultBpm),
       sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS },
+      director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS },
     };
   });
 
@@ -70,6 +71,10 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
 
   const handleUpdateSponsor = (patch: Partial<VClipSponsorSettings>) =>
     setConfig((prev) => ({ ...prev, sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS, ...(prev.sponsor ?? {}), ...patch } }));
+  const handleUpdateDirector = (patch: Partial<VClipDirectorSettings>) =>
+    setConfig((prev) => ({ ...prev, director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(prev.director ?? {}), ...patch } }));
+  const handleReplaceDirector = (next: VClipDirectorSettings) =>
+    setConfig((prev) => ({ ...prev, director: next }));
 
   useEffect(() => {
     void fetchBuiltInMusicTracks().then(setBuiltInTracks);
@@ -201,7 +206,9 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
           onChangeRawLyrics={handleChangeRawLyrics} onImportLyricFile={async (f) => handleChangeRawLyrics(await f.text())}
           onChangeExportClipMode={setExportClipMode} onChangeExportResolution={setExportResolution} onChangeExportFps={setExportFps}
           onToggleDiskStream={() => setUseDiskStream((v) => !v)} onStartExport={() => void handleStartExport()} exporting={exporting}
-          adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor} onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}
+          adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor}
+          onUpdateDirector={handleUpdateDirector} onReplaceDirector={handleReplaceDirector}
+          onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}
         />
       )}
     </div>

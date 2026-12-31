@@ -13,6 +13,7 @@ import { createShoePairPlugin, type VClipShoeMount } from '../shoes/index.ts';
 import { buildMvBoyCore } from './mv_boy/index.ts';
 import { buildMvGirlCore } from './mv_girl/index.ts';
 import type { VClipGender } from './buildCharacterCore.ts';
+import { getWardrobePatternTexture } from './wardrobeTexture.ts';
 
 const _tmpParentQ = new THREE.Quaternion();
 const _tmpInvQ = new THREE.Quaternion();
@@ -55,6 +56,7 @@ export function createVClipCharacterRig(
   let activeShoes: { left: VClipShoeMount; right: VClipShoeMount } | null = null;
   let activePropId: VClipPropId | null = null;
   let activeProp: VClipActiveProp | null = null;
+  let activePatternKey = '';
   let inVehicle = false;
 
   const rig: VClipCharacterRig = {
@@ -78,6 +80,13 @@ export function createVClipCharacterRig(
       core.hairMat.color.set(style.hairColor);
       core.outfitMat.color.set(style.outfitColor);
       core.accentMat.color.set(style.accentColor);
+      const nextPattern = style.pattern ?? 'solid';
+      const patKey = `${nextPattern}|${style.outfitColor}|${style.accentColor}`;
+      if (activePatternKey !== patKey) {
+        activePatternKey = patKey;
+        core.outfitMat.map = getWardrobePatternTexture(nextPattern, style.outfitColor, style.accentColor);
+        core.outfitMat.needsUpdate = true;
+      }
 
       const nextOutfit: VClipOutfitId = style.outfitId ?? (gender === 'girl' ? 'coat' : 'jacket');
       if (activeOutfitId !== nextOutfit) {

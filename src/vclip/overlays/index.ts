@@ -1,4 +1,4 @@
-import type { VClipActiveFrameState, VClipProjectConfig } from '../../sim/vclip/types.ts';
+import { evaluateDirectorFrame, type VClipActiveFrameState, type VClipProjectConfig } from '../../sim/vclip/index.ts';
 import {
   drawColorWash,
   drawLetterbox,
@@ -7,17 +7,20 @@ import {
   type VClipOverlaySponsorInfo,
 } from './atmosphere.ts';
 import { drawSponsorEndSlate, drawSponsorLowerThird } from './sponsorOverlay.ts';
-import { drawFadeBlack, drawLyrics, drawTitleCard } from './textAndFade.ts';
+import { drawTransitionFX } from './transitions.ts';
+import { drawEditorialLyrics, drawEditorialTitleCard } from './typography.ts';
+import { drawVisualStyleFX } from './visualStyleOverlay.ts';
 
 const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
   drawColorWash,
+  drawVisualStyleFX,
   drawVignette,
   drawLetterbox,
-  drawTitleCard,
+  drawEditorialTitleCard,
   drawSponsorLowerThird,
-  drawLyrics,
+  drawEditorialLyrics,
   drawSponsorEndSlate,
-  drawFadeBlack,
+  drawTransitionFX,
 ];
 
 export function drawVClipOverlay(
@@ -32,7 +35,8 @@ export function drawVClipOverlay(
   ctx.clearRect(0, 0, width, height);
   const isPortrait = height > width;
   const barH = config.letterbox && !isPortrait ? Math.round(height * 0.11) : 0;
-  const ovCtx: VClipOverlayContext = { ctx, width, height, barH, isPortrait, config, frame, sponsorInfo };
+  const director = evaluateDirectorFrame(config, frame);
+  const ovCtx: VClipOverlayContext = { ctx, width, height, barH, isPortrait, config, frame, sponsorInfo, director };
   for (const pass of OVERLAY_PIPELINE) pass(ovCtx);
   ctx.restore();
 }
