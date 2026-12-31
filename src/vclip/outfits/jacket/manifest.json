@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "jacket",
+  "label": "Jaket Bomber",
+  "defaultColor": "#2d3748",
+  "defaultAccentColor": "#cbd5e1",
+  "supportsGenders": ["girl", "boy"]
+}

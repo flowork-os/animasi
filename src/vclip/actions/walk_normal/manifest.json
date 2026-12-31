@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "walk_normal",
+  "label": "Jalan Santai",
+  "isMoving": true,
+  "moveSpeed": 1.55
+}

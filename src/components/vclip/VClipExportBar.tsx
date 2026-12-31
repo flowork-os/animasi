@@ -64,7 +64,7 @@ export function VClipExportBar({
           <span className="text-emerald-300 truncate">
             {lastResult.cancelled
               ? 'Export dibatalkan.'
-              : `Selesai · ${lastResult.fileName} (${lastResult.codecLabel}${lastResult.storageMode === 'stream' ? ' · Disk' : ''})`}
+              : `Selesai · ${lastResult.fileName} (${lastResult.codecLabel}${lastResult.storageMode === 'stream' ? ' · Disk' : ''}${lastResult.sponsorDeck.length > 0 ? ` · ${lastResult.sponsorDeck.length} PNG Deck` : ''})`}
           </span>
           <button type="button" onClick={onDismiss} className="text-slate-400 hover:text-white cursor-pointer" aria-label="Tutup pesan">
             <X className="w-3.5 h-3.5" />

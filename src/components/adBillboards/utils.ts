@@ -19,6 +19,7 @@ export const MODE_SHORT_LABEL: Record<AdModeKey, string> = {
   shapes: 'Shape',
   quiz: 'Quiz',
   manual: 'Manual',
+  vclip: 'VClip',
 };
 
 export function readMediaDimensions(

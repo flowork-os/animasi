@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "props",
+  "id": "guitar",
+  "label": "Gitar Akustik",
+  "socket": "spine",
+  "defaultColor": "#b46a3c"
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "sit_bench",
+  "label": "Duduk Bangku",
+  "isSitting": true
+}

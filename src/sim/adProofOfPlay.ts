@@ -245,7 +245,8 @@ export function loadProofOfPlayEntries(): Record<string, ProofOfPlayEntry> {
           e.mode === 'spell' ||
           e.mode === 'az' ||
           e.mode === 'shapes' ||
-          e.mode === 'quiz'
+          e.mode === 'quiz' ||
+          e.mode === 'vclip'
             ? e.mode
             : 'manual',
         mapId: e.mapId,

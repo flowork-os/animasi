@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "hoodie",
+  "label": "Hoodie Kasual",
+  "defaultColor": "#334155",
+  "defaultAccentColor": "#94a3b8",
+  "supportsGenders": ["girl", "boy"]
+}

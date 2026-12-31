@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "coupe",
+  "label": "Coupe Sport",
+  "defaultColor": "#9f3b32",
+  "lengthM": 4.35,
+  "wheelRadiusM": 0.33
+}

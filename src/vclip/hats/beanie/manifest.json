@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "hats",
+  "id": "beanie",
+  "label": "Kupluk Beanie",
+  "defaultColor": "#7f1d1d",
+  "hidesTopHair": false
+}

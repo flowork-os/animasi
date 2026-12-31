@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "coat",
+  "label": "Trench Coat",
+  "defaultColor": "#c9a68b",
+  "defaultAccentColor": "#3f2e30",
+  "supportsGenders": ["girl", "boy"]
+}

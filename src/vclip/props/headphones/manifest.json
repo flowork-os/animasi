@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "props",
+  "id": "headphones",
+  "label": "Headphones Studio",
+  "socket": "head",
+  "defaultColor": "#1e293b"
+}

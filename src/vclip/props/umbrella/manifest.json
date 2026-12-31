@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "props",
+  "id": "umbrella",
+  "label": "Payung Transparan",
+  "socket": "handR",
+  "defaultColor": "#bae6fd"
+}

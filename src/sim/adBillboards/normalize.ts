@@ -85,6 +85,7 @@ export function normalizeAdItem(raw: Partial<AdBillboardItem> & { id: string }):
     'shapes',
     'quiz',
     'manual',
+    'vclip',
   ]);
   const cleanDate = (v: unknown): string | undefined =>
     typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : undefined;

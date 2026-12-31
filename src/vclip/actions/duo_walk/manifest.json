@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_walk",
+  "label": "Duo Jalan Bareng",
+  "isMoving": true,
+  "moveSpeed": 1.55,
+  "duoOnly": true
+}

@@ -58,11 +58,24 @@ export type VClipMapId =
   | 'darat'
   | 'gunung';
 
+export type VClipOutfitId = 'coat' | 'hoodie' | 'jacket' | 'dress';
+export type VClipHatId = 'none' | 'cap' | 'beanie' | 'fedora' | 'bucket';
+export type VClipShoeId = 'sneakers' | 'boots' | 'loafers' | 'heels';
+export type VClipPropId = 'none' | 'umbrella' | 'guitar' | 'headphones' | 'scarf';
+export type VClipVehicleId = 'sedan' | 'coupe' | 'suv' | 'van';
+
 export interface VClipCharacterStyle {
   hairColor: string;
   outfitColor: string;
   accentColor: string;
   skinColor: string;
+  outfitId?: VClipOutfitId;
+  hatId?: VClipHatId;
+  hatColor?: string;
+  shoeId?: VClipShoeId;
+  shoeColor?: string;
+  propId?: VClipPropId;
+  propColor?: string;
 }
 
 export interface VClipLyricLine {
@@ -103,6 +116,7 @@ export interface VClipProjectConfig {
   cast: VClipCastMode;
   girlStyle: VClipCharacterStyle;
   boyStyle: VClipCharacterStyle;
+  vehicleId?: VClipVehicleId;
   carColor: string;
   letterbox: boolean;
   lyricPosition: VClipLyricPosition;
@@ -112,6 +126,12 @@ export interface VClipProjectConfig {
   durationSec: number;
   bpm: number;
   beatTimesSec: number[];
+  sponsor?: {
+    enabled: boolean;
+    exclusiveCampaignId: string;
+    showLowerThird: boolean;
+    showEndSlate: boolean;
+  };
 }
 
 export interface VClipActiveFrameState {
@@ -122,4 +142,6 @@ export interface VClipActiveFrameState {
   beatPulse01: number; // 0..1 exponential kick decay
   activeLyric: { text: string; alpha: number } | null;
   titleCardAlpha: number;
+  sponsorLowerThirdAlpha?: number;
+  sponsorEndSlateAlpha?: number;
 }

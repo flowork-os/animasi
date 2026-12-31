@@ -26,7 +26,8 @@ export type VideoGenMode =
   | 'squeeze_gate'
   | 'fragile_bridge'
   | 'rescue_team'
-  | 'track';
+  | 'track'
+  | 'vclip';
 
 export interface VideoGenConfig {
   mode: VideoGenMode;

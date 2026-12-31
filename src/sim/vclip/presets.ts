@@ -238,6 +238,13 @@ export const DEFAULT_GIRL_STYLE: VClipCharacterStyle = {
   outfitColor: '#c9a68b',
   accentColor: '#3f2e30',
   skinColor: '#e8c4aa',
+  outfitId: 'coat',
+  hatId: 'none',
+  hatColor: '#3b2f2f',
+  shoeId: 'boots',
+  shoeColor: '#241e20',
+  propId: 'none',
+  propColor: '#cbd5e1',
 };
 
 export const DEFAULT_BOY_STYLE: VClipCharacterStyle = {
@@ -245,6 +252,13 @@ export const DEFAULT_BOY_STYLE: VClipCharacterStyle = {
   outfitColor: '#2d3748',
   accentColor: '#cbd5e1',
   skinColor: '#dfb597',
+  outfitId: 'jacket',
+  hatId: 'none',
+  hatColor: '#1e293b',
+  shoeId: 'sneakers',
+  shoeColor: '#1e2430',
+  propId: 'none',
+  propColor: '#94a3b8',
 };
 
 export const DEFAULT_SAMPLE_LYRICS_ID = `Lampu jalan meredup di ujung malam

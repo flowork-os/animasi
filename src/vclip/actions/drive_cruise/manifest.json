@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "drive_cruise",
+  "label": "Nyetir Mobil",
+  "usesVehicle": true
+}

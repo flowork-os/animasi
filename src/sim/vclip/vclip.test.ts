@@ -93,3 +93,99 @@ test('buildDefaultVClipStoryboard adapts actions for solo vs duo and evaluateVCl
   assert.ok(evaluateBeatPulse([0, 0.5, 1.0], 0.52) > 0.8);
   assert.equal(introState.segment.index, 1);
 });
+
+import {
+  VCLIP_ACTIONS_PLUGINS,
+  VCLIP_CAMERAS_PLUGINS,
+  VCLIP_CHARACTERS_PLUGINS,
+  VCLIP_HATS_PLUGINS,
+  VCLIP_OUTFITS_PLUGINS,
+  VCLIP_PROPS_PLUGINS,
+  VCLIP_SHOES_PLUGINS,
+  VCLIP_STAGES_PLUGINS,
+  VCLIP_VEHICLES_PLUGINS,
+  VCLIP_WEATHER_PLUGINS,
+} from '../../vclip/registry.generated.ts';
+
+test('VClip plugin registry exposes all 10 categories with valid unique IDs and customization defaults', () => {
+  const groups = [
+    VCLIP_CHARACTERS_PLUGINS,
+    VCLIP_OUTFITS_PLUGINS,
+    VCLIP_HATS_PLUGINS,
+    VCLIP_SHOES_PLUGINS,
+    VCLIP_PROPS_PLUGINS,
+    VCLIP_VEHICLES_PLUGINS,
+    VCLIP_ACTIONS_PLUGINS,
+    VCLIP_STAGES_PLUGINS,
+    VCLIP_WEATHER_PLUGINS,
+    VCLIP_CAMERAS_PLUGINS,
+  ];
+  for (const list of groups) {
+    assert.ok(list.length >= 2, 'each plugin category must have >= 2 plugins');
+    const ids = new Set(list.map((p) => p.id));
+    assert.equal(ids.size, list.length, 'plugin ids must be unique within category');
+    for (const item of list) {
+      assert.equal(item.schemaVersion, 1);
+      assert.ok(item.label.trim().length > 0);
+    }
+  }
+  assert.equal(VCLIP_OUTFITS_PLUGINS.length, 4);
+  assert.equal(VCLIP_HATS_PLUGINS.length, 5);
+  assert.equal(VCLIP_SHOES_PLUGINS.length, 4);
+  assert.equal(VCLIP_VEHICLES_PLUGINS.length, 4);
+  assert.equal(VCLIP_STAGES_PLUGINS.length, 10);
+  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 11);
+  assert.ok(DEFAULT_GIRL_STYLE.outfitId && DEFAULT_GIRL_STYLE.hatId && DEFAULT_GIRL_STYLE.shoeId);
+  assert.ok(DEFAULT_BOY_STYLE.outfitId && DEFAULT_BOY_STYLE.hatId && DEFAULT_BOY_STYLE.shoeId);
+});
+
+import {
+  evaluateSponsorEndSlateAlpha,
+  evaluateSponsorLowerThirdAlpha,
+  getVClipDiegeticAdTint,
+  pickBestSponsorDeckCandidates,
+  resolveVClipEligibleCampaigns,
+} from './sponsor.ts';
+import { createDefaultAdItem, DEFAULT_AD_BILLBOARDS_CONFIG } from '../adBillboards.ts';
+
+test('VClip sponsor resolution enforces exclusivity lock, vclip targeting, and default fallback', () => {
+  const emptyRes = resolveVClipEligibleCampaigns(
+    { ...DEFAULT_AD_BILLBOARDS_CONFIG, items: [] },
+    { enabled: true, exclusiveCampaignId: '', showLowerThird: true, showEndSlate: true },
+  );
+  assert.equal(emptyRes.isFallback, true);
+  assert.equal(emptyRes.primary.id, 'flowork_default_ad_slot');
+
+  const c1 = createDefaultAdItem('text', { id: 'a1', campaignId: 'brand_a', text: 'Brand A', targetModes: ['vclip'] });
+  const c2 = createDefaultAdItem('text', { id: 'b1', campaignId: 'brand_b', text: 'Brand B', targetModes: ['colors'] });
+  const c3 = createDefaultAdItem('text', { id: 'c1', campaignId: 'brand_c', text: 'Brand C' });
+
+  const openRes = resolveVClipEligibleCampaigns({ enabled: true, items: [c1, c2, c3] }, { enabled: true });
+  assert.equal(openRes.isFallback, false);
+  assert.deepEqual(openRes.items.map((x) => x.id), ['a1', 'c1']);
+
+  const lockedRes = resolveVClipEligibleCampaigns(
+    { enabled: true, items: [c1, c2, c3] },
+    { enabled: true, exclusiveCampaignId: 'brand_c' },
+  );
+  assert.equal(lockedRes.isExclusive, true);
+  assert.equal(lockedRes.items.length, 1);
+  assert.equal(lockedRes.primary.campaignId, 'brand_c');
+
+  assert.ok(getVClipDiegeticAdTint('cyber_neon').emissiveIntensity > getVClipDiegeticAdTint('clean_daylight').emissiveIntensity);
+  assert.equal(evaluateSponsorLowerThirdAlpha(2.0, 120, true), 0); // clear of title card
+  assert.ok(evaluateSponsorLowerThirdAlpha(8.0, 120, true) > 0.9);
+  assert.ok(evaluateSponsorEndSlateAlpha(117.5, 120, true) > 0.9);
+  assert.equal(evaluateSponsorEndSlateAlpha(117.5, 120, false), 0);
+
+  const deck = pickBestSponsorDeckCandidates([
+    { timeSec: 4, coverageRatio: 0.4, surfaceId: 's1', campaignId: 'a', label: 'A' },
+    { timeSec: 10, coverageRatio: 0.85, surfaceId: 's1', campaignId: 'a', label: 'A' },
+    { timeSec: 11, coverageRatio: 0.8, surfaceId: 's2', campaignId: 'a', label: 'A' },
+    { timeSec: 20, coverageRatio: 0.78, surfaceId: 's3', campaignId: 'a', label: 'A' },
+    { timeSec: 32, coverageRatio: 0.92, surfaceId: 's4', campaignId: 'a', label: 'A' },
+  ], 3, 3.0);
+  assert.deepEqual(deck.map((d) => d.timeSec), [10, 20, 32]);
+});
+
+

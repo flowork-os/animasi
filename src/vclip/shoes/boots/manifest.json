@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "shoes",
+  "id": "boots",
+  "label": "Sepatu Boots",
+  "defaultColor": "#241e20",
+  "soleHeight": 0.035
+}

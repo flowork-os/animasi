@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "sedan",
+  "label": "Sedan Klasik",
+  "defaultColor": "#374151",
+  "lengthM": 4.2,
+  "wheelRadiusM": 0.34
+}

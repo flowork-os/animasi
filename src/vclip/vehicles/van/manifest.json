@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "van",
+  "label": "Van Retro",
+  "defaultColor": "#1f4e5f",
+  "lengthM": 4.5,
+  "wheelRadiusM": 0.36
+}

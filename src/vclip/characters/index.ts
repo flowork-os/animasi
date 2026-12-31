@@ -1,0 +1,165 @@
+import * as THREE from 'three';
+import type {
+  VClipCharacterStyle,
+  VClipHatId,
+  VClipOutfitId,
+  VClipPropId,
+  VClipShoeId,
+} from '../../sim/vclip/types.ts';
+import { createHatPlugin, type VClipHatMount } from '../hats/index.ts';
+import { mountOutfitPlugin, type VClipOutfitMount } from '../outfits/index.ts';
+import { mountPropPlugin, type VClipActiveProp } from '../props/index.ts';
+import { createShoePairPlugin, type VClipShoeMount } from '../shoes/index.ts';
+import { buildMvBoyCore } from './mv_boy/index.ts';
+import { buildMvGirlCore } from './mv_girl/index.ts';
+import type { VClipGender } from './buildCharacterCore.ts';
+
+const _tmpParentQ = new THREE.Quaternion();
+const _tmpInvQ = new THREE.Quaternion();
+
+export type { VClipGender };
+
+export interface VClipCharacterRig {
+  gender: VClipGender;
+  root: THREE.Group;
+  hips: THREE.Group;
+  spine: THREE.Group;
+  head: THREE.Group;
+  leftShoulder: THREE.Group;
+  leftElbow: THREE.Group;
+  rightShoulder: THREE.Group;
+  rightElbow: THREE.Group;
+  leftHip: THREE.Group;
+  leftKnee: THREE.Group;
+  rightHip: THREE.Group;
+  rightKnee: THREE.Group;
+  hairTail?: THREE.Mesh;
+  coatTail?: THREE.Mesh;
+  updateStyle: (style: VClipCharacterStyle) => void;
+  setInVehicle: (inVehicle: boolean) => void;
+  updatePropOrientation: () => void;
+  dispose: () => void;
+}
+
+export function createVClipCharacterRig(
+  gender: VClipGender,
+  initialStyle: VClipCharacterStyle,
+): VClipCharacterRig {
+  const core = gender === 'girl' ? buildMvGirlCore(initialStyle) : buildMvBoyCore(initialStyle);
+
+  let activeOutfitId: VClipOutfitId | null = null;
+  let activeOutfit: VClipOutfitMount | null = null;
+  let activeHatId: VClipHatId | null = null;
+  let activeHat: VClipHatMount | null = null;
+  let activeShoeId: VClipShoeId | null = null;
+  let activeShoes: { left: VClipShoeMount; right: VClipShoeMount } | null = null;
+  let activePropId: VClipPropId | null = null;
+  let activeProp: VClipActiveProp | null = null;
+  let inVehicle = false;
+
+  const rig: VClipCharacterRig = {
+    gender: core.gender,
+    root: core.root,
+    hips: core.hips,
+    spine: core.spine,
+    head: core.head,
+    leftShoulder: core.leftShoulder,
+    leftElbow: core.leftElbow,
+    rightShoulder: core.rightShoulder,
+    rightElbow: core.rightElbow,
+    leftHip: core.leftHip,
+    leftKnee: core.leftKnee,
+    rightHip: core.rightHip,
+    rightKnee: core.rightKnee,
+    hairTail: core.hairTail,
+    coatTail: undefined,
+    updateStyle: (style: VClipCharacterStyle) => {
+      core.skinMat.color.set(style.skinColor);
+      core.hairMat.color.set(style.hairColor);
+      core.outfitMat.color.set(style.outfitColor);
+      core.accentMat.color.set(style.accentColor);
+
+      const nextOutfit: VClipOutfitId = style.outfitId ?? (gender === 'girl' ? 'coat' : 'jacket');
+      if (activeOutfitId !== nextOutfit) {
+        activeOutfit?.dispose();
+        activeOutfit = mountOutfitPlugin(nextOutfit, core);
+        activeOutfitId = nextOutfit;
+        rig.coatTail = activeOutfit.coatTail;
+      }
+
+      const nextHat: VClipHatId = style.hatId ?? 'none';
+      const hatColor = style.hatColor ?? '#1e293b';
+      if (activeHatId !== nextHat) {
+        if (activeHat) {
+          activeHat.group.parent?.remove(activeHat.group);
+          activeHat.dispose();
+        }
+        activeHat = createHatPlugin(nextHat, hatColor);
+        if (activeHat) core.hatSocket.add(activeHat.group);
+        activeHatId = nextHat;
+      } else if (activeHat) {
+        activeHat.setColor(hatColor);
+      }
+
+      const nextShoe: VClipShoeId = style.shoeId ?? (gender === 'girl' ? 'boots' : 'sneakers');
+      const shoeColor = style.shoeColor ?? '#1e2430';
+      if (activeShoeId !== nextShoe) {
+        if (activeShoes) {
+          activeShoes.left.group.parent?.remove(activeShoes.left.group);
+          activeShoes.right.group.parent?.remove(activeShoes.right.group);
+          activeShoes.left.dispose();
+          activeShoes.right.dispose();
+        }
+        activeShoes = createShoePairPlugin(nextShoe, shoeColor);
+        core.footLSocket.add(activeShoes.left.group);
+        core.footRSocket.add(activeShoes.right.group);
+        activeShoeId = nextShoe;
+      } else if (activeShoes) {
+        activeShoes.left.setColor(shoeColor);
+        activeShoes.right.setColor(shoeColor);
+      }
+
+      const nextProp: VClipPropId = style.propId ?? 'none';
+      const propColor = style.propColor ?? '#cbd5e1';
+      if (activePropId !== nextProp) {
+        if (activeProp) {
+          activeProp.mount.group.parent?.remove(activeProp.mount.group);
+          activeProp.mount.dispose();
+        }
+        activeProp = mountPropPlugin(nextProp, propColor, core);
+        activePropId = nextProp;
+      } else if (activeProp) {
+        activeProp.mount.setColor(propColor);
+      }
+      if (activeProp) {
+        activeProp.mount.group.visible = !(inVehicle && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
+      }
+    },
+    setInVehicle: (flag: boolean) => {
+      inVehicle = flag;
+      if (activeProp) {
+        activeProp.mount.group.visible = !(flag && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
+      }
+    },
+    updatePropOrientation: () => {
+      if (!activeProp || activeProp.id !== 'umbrella' || !activeProp.mount.group.visible) return;
+      core.root.updateMatrixWorld(true);
+      const parent = activeProp.mount.group.parent;
+      if (!parent) return;
+      parent.getWorldQuaternion(_tmpParentQ);
+      _tmpInvQ.copy(_tmpParentQ).invert();
+      activeProp.mount.group.quaternion.copy(_tmpInvQ);
+    },
+    dispose: () => {
+      activeOutfit?.dispose();
+      activeHat?.dispose();
+      activeShoes?.left.dispose();
+      activeShoes?.right.dispose();
+      activeProp?.mount.dispose();
+      core.dispose();
+    },
+  };
+
+  rig.updateStyle(initialStyle);
+  return rig;
+}

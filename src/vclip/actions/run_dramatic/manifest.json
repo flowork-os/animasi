@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "run_dramatic",
+  "label": "Lari Dramatis",
+  "isMoving": true,
+  "moveSpeed": 3.8
+}

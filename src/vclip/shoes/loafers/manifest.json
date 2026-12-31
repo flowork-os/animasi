@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "shoes",
+  "id": "loafers",
+  "label": "Loafers",
+  "defaultColor": "#3b2318",
+  "soleHeight": 0.025
+}

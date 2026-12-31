@@ -176,6 +176,16 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
   },
 ];
 
+const VCLIP_MODE_META: VideoGenModeMeta = {
+  id: 'vclip',
+  group: 'action',
+  labelId: 'VClip Studio (Video Klip Musik)',
+  labelEn: 'VClip Studio (Music Video)',
+  fileSlug: 'vclip-mv',
+  needsWords: false,
+};
+
 export function getVideoGenModeMeta(mode: VideoGenMode): VideoGenModeMeta {
+  if (mode === 'vclip') return VCLIP_MODE_META;
   return VIDEO_GEN_MODES.find((m) => m.id === mode) ?? VIDEO_GEN_MODES[0];
 }

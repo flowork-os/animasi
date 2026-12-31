@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "hats",
+  "id": "fedora",
+  "label": "Topi Fedora",
+  "defaultColor": "#3b2f2f",
+  "hidesTopHair": false
+}

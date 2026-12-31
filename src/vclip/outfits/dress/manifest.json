@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "dress",
+  "label": "Dress / Blazer",
+  "defaultColor": "#9e3f4e",
+  "defaultAccentColor": "#f3e5d8",
+  "supportsGenders": ["girl", "boy"]
+}

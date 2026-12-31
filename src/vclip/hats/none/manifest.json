@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "hats",
+  "id": "none",
+  "label": "Tanpa Topi",
+  "defaultColor": "#1e293b",
+  "hidesTopHair": false
+}

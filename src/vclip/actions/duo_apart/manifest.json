@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_apart",
+  "label": "Duo Berpisah",
+  "duoOnly": true
+}

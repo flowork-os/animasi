@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "hats",
+  "id": "bucket",
+  "label": "Bucket Hat",
+  "defaultColor": "#d6cbbd",
+  "hidesTopHair": false
+}

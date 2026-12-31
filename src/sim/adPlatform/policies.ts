@@ -1,4 +1,4 @@
-export type AdModeKey = 'colors' | 'spell' | 'az' | 'shapes' | 'quiz' | 'manual';
+export type AdModeKey = 'colors' | 'spell' | 'az' | 'shapes' | 'quiz' | 'manual' | 'vclip';
 
 export type AdAnchorKind = 'wash_station' | 'edu_target' | 'checkpoint' | 'roadside' | 'perimeter';
 export type AdSlotFormat = 'landscape_2_2' | 'landscape_2_1' | 'portrait_2_3';
@@ -101,9 +101,16 @@ export const AD_MODE_POLICY_TABLE: Record<AdModeKey, AdModePolicy> = {
     minTargetSpacingM: 0, minBillboardSpacingM: 90, maxBillboards: 24,
     respectPsychSpacing: true, protectByDefault: false, inwardTiltRad: STANDARD_INWARD_TILT_RAD,
   },
+  vclip: {
+    mode: 'vclip', label: 'VClip Studio',
+    description: 'Iklan diegetik MV (lightbox halte, fasad LED, decal mobil, layar kafe) dengan auto-tint mood',
+    primaryAnchorKinds: ['roadside', 'perimeter'], everyN: 1, cycleOffset: 0, alternateSides: true,
+    minTargetSpacingM: 0, minBillboardSpacingM: 0, maxBillboards: 4,
+    respectPsychSpacing: false, protectByDefault: true, inwardTiltRad: STANDARD_INWARD_TILT_RAD,
+  },
 };
 
-export const AD_MODE_ORDER: ReadonlyArray<AdModeKey> = ['colors', 'spell', 'az', 'shapes', 'quiz', 'manual'];
+export const AD_MODE_ORDER: ReadonlyArray<AdModeKey> = ['colors', 'spell', 'az', 'shapes', 'quiz', 'manual', 'vclip'];
 
 export function resolveEffectiveAdVideoFormat(
   pref: AdVideoFormat | undefined,
@@ -121,6 +128,7 @@ export function normalizeAdModeKey(modeTag?: string | null): AdModeKey {
     case 'az':
     case 'shapes':
     case 'quiz':
+    case 'vclip':
       return modeTag;
     default:
       return 'manual';

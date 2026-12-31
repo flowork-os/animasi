@@ -31,8 +31,8 @@ import {
   summarizeProofOfPlay,
 } from './adProofOfPlay.ts';
 
-test('AD_MODE_POLICY_TABLE defines deterministic SSOT rules for all 6 modes', () => {
-  assert.deepEqual(AD_MODE_ORDER, ['colors', 'spell', 'az', 'shapes', 'quiz', 'manual']);
+test('AD_MODE_POLICY_TABLE defines deterministic SSOT rules for all 7 modes', () => {
+  assert.deepEqual(AD_MODE_ORDER, ['colors', 'spell', 'az', 'shapes', 'quiz', 'manual', 'vclip']);
   assert.equal(AD_MODE_POLICY_TABLE.colors.everyN, 1);
   assert.equal(AD_MODE_POLICY_TABLE.spell.everyN, 1);
   assert.equal(AD_MODE_POLICY_TABLE.spell.alternateSides, true);
@@ -44,6 +44,8 @@ test('AD_MODE_POLICY_TABLE defines deterministic SSOT rules for all 6 modes', ()
   assert.equal(AD_MODE_POLICY_TABLE.quiz.maxBillboards, 12);
   assert.equal(AD_MODE_POLICY_TABLE.manual.respectPsychSpacing, true);
   assert.equal(AD_MODE_POLICY_TABLE.manual.protectByDefault, false);
+  assert.equal(AD_MODE_POLICY_TABLE.vclip.protectByDefault, true);
+  assert.equal(AD_MODE_POLICY_TABLE.vclip.maxBillboards, 4);
   for (const mk of AD_MODE_ORDER) {
     assert.ok(AD_MODE_POLICY_TABLE[mk].maxBillboards >= 1);
   }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "hats",
+  "id": "cap",
+  "label": "Topi Baseball",
+  "defaultColor": "#1f2937",
+  "hidesTopHair": false
+}

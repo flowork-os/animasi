@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "walk_sad",
+  "label": "Jalan Sedih",
+  "isMoving": true,
+  "moveSpeed": 0.95
+}

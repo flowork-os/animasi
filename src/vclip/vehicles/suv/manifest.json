@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "suv",
+  "label": "SUV Modern",
+  "defaultColor": "#1e293b",
+  "lengthM": 4.45,
+  "wheelRadiusM": 0.4
+}

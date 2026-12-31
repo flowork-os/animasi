@@ -1,5 +1,10 @@
 import { findActiveLyricLine } from './lyrics.ts';
 import { VCLIP_MOOD_PRESETS } from './presets.ts';
+import {
+  evaluateSponsorEndSlateAlpha,
+  evaluateSponsorLowerThirdAlpha,
+  normalizeVClipSponsorSettings,
+} from './sponsor.ts';
 import type {
   VClipAction,
   VClipActiveFrameState,
@@ -154,6 +159,7 @@ export function evaluateVClipFrameState(
     else titleCardAlpha = 1;
   }
 
+  const sponsorCfg = normalizeVClipSponsorSettings(config.sponsor);
   return {
     timeSec,
     segment,
@@ -162,5 +168,7 @@ export function evaluateVClipFrameState(
     beatPulse01: evaluateBeatPulse(config.beatTimesSec, timeSec),
     activeLyric: findActiveLyricLine(config.lyrics, timeSec),
     titleCardAlpha: Math.max(0, Math.min(1, titleCardAlpha)),
+    sponsorLowerThirdAlpha: evaluateSponsorLowerThirdAlpha(timeSec, safeDur, sponsorCfg.enabled && sponsorCfg.showLowerThird),
+    sponsorEndSlateAlpha: evaluateSponsorEndSlateAlpha(timeSec, safeDur, sponsorCfg.enabled && sponsorCfg.showEndSlate),
   };
 }

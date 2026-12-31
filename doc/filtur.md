@@ -294,3 +294,70 @@ Seluruh 9 item roadmap konten & infrastruktur MP4 telah selesai, diuji unit test
   - Pemilihan codec otomatis berbasis GPU/WebCodecs: **H.264 / AV1 / VP9 / HEVC** (+ guard `MAX_RENDERBUFFER_SIZE`).
   - Penulisan **streaming langsung ke file/folder disk** (`FileSystemWritableFileStreamTarget`, `fastStart: 'fragmented'`) untuk menjaga RAM tetap datar pada video panjang 1080p–8K, dengan fallback unduh Blob otomatis jika browser belum mendukung File System Access API.
   - Antrean batch menegakkan `hasHook`, `hasAdFallback`, dan `hasEndCta` permanen di setiap frame MP4.
+
+### E. VClip Studio (Pabrik Video Klip 3D Sinematik) — **VC-1 s/d VC-8 Selesai (MVP)**
+Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vclip/`, `src/engine/vclip/`, dan `src/components/vclip/` (terpisah dari mode game/edukasi/anak) serta memakai ulang export MP4 `1080p–8K` + Disk Streaming (`VG-5`):
+- **VC-1 — Jalur Terpisah `VClip Studio` & Panggung MV:** tombol/overlay VClip mandiri dengan 10 pilihan map estetik (`lembah_sakura`, `teluk_aurora`, `festival_lampion`, `kota_cyberpunk`, `pesisir`, `salju`, `hutan_kunang`, `kota_terbengkalai`, `darat`, `gunung`) dan prop panggung khusus (bangku taman, halte bus, lampu jalan, mobil cruising).
+- **VC-2 — Karakter MV Cewek & Cowok:** rig prosedural proporsional (`mv_girl`, `mv_boy`) dengan mode cast `girl` / `boy` / `duo` serta kustomisasi warna rambut, kulit, outfit, dan aksen.
+- **VC-3 — Library 11 Aksi Emosi & Kendaraan:** `walk_normal`, `walk_sad`, `sit_bench`, `sit_think`, `look_sky`, `run_dramatic`, `sway_sing`, `drive_cruise`, `car_window_view`, `duo_walk`, `duo_apart`.
+- **VC-4 — Analisis Audio Offline (`audioAnalysis.ts`):** decode `.mp3`/`.wav`/`.m4a` langsung di browser (`AudioContext.decodeAudioData`), estimasi BPM, timestamp beat/bass peak, kurva energi 1Hz, dan deteksi otomatis jendela puncak chorus (`peakChorusStartSec`–`peakChorusEndSec`).
+- **VC-5 — Atmosfer, Cuaca & Color Grading:** 6 cuaca (`none`, `rain_soft`, `sakura_petals`, `snow_drift`, `dust_golden`, `lantern_rise`), 5 color grade (`sad_rain_blue`, `warm_sunset`, `cyber_neon`, `monochrome_film`, `clean_daylight`), 6 gaya kamera (`wide_establishing`, `side_track`, `over_shoulder`, `low_hero`, `orbit_chorus`, `car_side_rig`), letterbox `21:9`, serta dip-to-black crossfade antar segmen.
+- **VC-6 — Lirik Sinematik Baked ke MP4:** impor `.LRC`/`.SRT`/paste manual (auto-bagi merata), 3 posisi (`bottom_center`, `left_editorial`, `center_lyric_video`), serta *opening title card* judul lagu & artis.
+- **VC-7 — Storyboard Editor per Segmen:** daftar segmen hasil deteksi energi (`Intro → Verse → Pre-Chorus → Chorus → Bridge → Outro`), edit map/aksi/cuaca/color grade/kamera per segmen, dan 4 preset mood (`galau_hujan`, `senja_nostalgia`, `night_drive_neon`, `ceria_musim_semi`).
+- **VC-8 — Export MP4 Full `16:9` (`1080p–8K`) & Auto-Clip Chorus `9:16` Shorts:** re-use pipeline `VG-5` dengan disk streaming, muxing audio lagu asli, dan pilihan clip penuh atau potongan puncak chorus vertikal `9:16`.
+- **Catatan Gap VClip Saat Ini (Siap Dikembangkan):** belum tersambung ke sistem Reklame SSOT yang sudah ada (`adBillboards`/`adProofOfPlay`/`adMediaStore`), baru memakai rig panggung/backdrop generik & 1 mobil (belum memakai 25 map/51 entitas asli & `mv_hair`/variasi outfit), belum punya riwayat anti-duplikat antar lagu, belum ada animasi *beat-reactive* lirik/karaoke per kata, belum mendukung lip-sync/ekspresi wajah, dan belum terhubung ke `batchQueue` (`VG-5`).
+
+---
+
+## 12. Roadmap Pengembangan VClip Studio — Fase 2 (Terencana)
+
+Fokus fase ini adalah memisahkan seluruh elemen VClip menjadi plugin sejati (**`VC-0`**), lalu menyambungkan **VClip (`VC-1`–`VC-8`)** ke sistem SSOT yang sudah matang di repo (Reklame, Proof-of-Play, 25 map, 51 entitas, `VG-5`) tanpa membangun ulang fitur yang sudah ada.
+
+> **Kepatuhan Golden Rules:** `VClipStudioView.tsx` (578 baris), `vclipStage.ts` (282 baris), dan `characterRig.ts` (269 baris) sudah melewati *hard ceiling* 250 baris. Seluruh item `VC-0` & `VC-9`–`VC-15` wajib dibangun sebagai **plugin nano-modular** (`<= 150` soft cap / `<= 250` hard ceiling) tanpa menggendutkan file monolit; logika murni ditaruh di `src/sim/vclip/` dengan unit test `node:test`.
+
+### VC-0 — Arsitektur "Everything is a Plugin" untuk VClip (**Selesai — 57 Plugin Tervalidasi**)
+Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`manifest.json` deny-by-default + `registry.generated.ts` otomatis, serupa `src/scenes/` + `scripts/sync-scenes.mjs`):
+- **Kontrak & Registry (`scripts/sync-vclip.mjs`):** validasi schema `manifest.json` seluruh plugin VClip di `src/vclip/<kategori>/<id>/` dan generate `registry.generated.ts` agar UI dropdown & stage *zero hardcode*. Setiap plugin wajib **deterministik terhadap `timeSec`** (*scrubbing* = MP4 1:1) dan wajib memiliki `dispose()` agar RAM datar saat batch 4K/8K.
+- **7 Kategori Plugin Terpisah:**
+  1. **Character Plugin (`characters/<id>/`)** — pecah `mv_girl` & `mv_boy` (+ adapter ke `src/entities/`) dengan **Bone/Socket Contract** baku (`hips`, `spine`, `head`, `handL`, `handR`, `feet`, `hair`, `back`).
+  2. **Action / Pose Plugin (`actions/<id>/`)** — pecah `switch (action)` di `characterPose.ts` menjadi 1 file per aksi (`(rig, timeSec, beatPulse, bands) => void`).
+  3. **Prop & Vehicle Plugin (`props/<id>/`)** — pecah `mvProps.ts` (bangku, halte, lampu, mobil) + attachment socket (payung, gitar, headphone, syal) & adapter ke 21 kendaraan/pesawat/hewan asli `src/entities/`.
+  4. **Stage / Map Plugin (`stages/<id>/`)** — pecah `mvBackdrop.ts` (10 map) + adapter ke **25 map asli (`lanes.json` + `adSlots.json`)** & interior setpiece baru; wajib ekspor **Stage Anchors** (`actorOrigin`, `seatAnchor`, `roadLine`, `cameraBounds`, `adSurfaces`).
+  5. **Weather / Atmosphere Plugin (`weather/<id>/`)** — pisahkan total dari `mvAtmosphere.ts` (1 plugin = 1 cuaca).
+  6. **Camera Rig Plugin (`cameras/<id>/`)** — pisahkan total dari `mvAtmosphere.ts` (1 plugin = 1 gaya kamera berbasis `StageAnchors` + `beatPulse`).
+  7. **Overlay Plugin (`overlays/<id>/`)** — pecah `vclipOverlay.ts` (*title card*, *lyric renderer*, *color wash*, *transition*, *sponsor lower-third/end-slate*).
+- **`vclipStage.ts` Jadi "Dumb Host" (~100–130 baris):** hanya *mount/dispose* plugin aktif dari registry dan mengoper konteks frame.
+- **Urutan Refactor Aman:** (1) Kontrak & `sync-vclip.mjs` + unit test → (2) Character + Action Plugin → (3) Weather + Camera + Prop Plugin → (4) Stage / Map Plugin (+ `StageAnchors` untuk `VC-9`) → (5) Overlay & pecah `VClipStudioView.tsx` agar membaca registry langsung.
+
+### VC-9 — Integrasi Reklame SSOT & Proof-of-Play ke VClip (**Selesai**)
+- Tambah key mode `'vclip'` ke whitelist `src/sim/adProofOfPlay.ts`, `src/sim/adPlatform/policies.ts`, `src/sim/adBillboards/normalize.ts`, dan ganti hardcode `mode: 'track'` pada `vclipExporter.ts`.
+- Baca kampanye aktif dari `adMediaStore` langsung ke `vclipStage.ts` via plugin terpisah `src/vclip/ads/` (fallback default `ADVERTISE HERE` tetap aktif bila kosong).
+- **Mood-Matched Diegetic Ads:** tempel slot iklan di elemen realistis MV (lightbox halte bus, layar kafe/kios, fasad LED gedung kota, decal pintu mobil) dengan *auto-tint* warna & intensitas cahaya mengikuti *color grade* lagu (`sad_rain_blue`, `warm_sunset`, `cyber_neon`, `monochrome_film`, `clean_daylight`).
+- **Auto Frame-Grab Sponsor Deck:** selama render offline `vclipExporter.ts`, tangkap otomatis 2–3 PNG *best frame* saat visibilitas MRC iklan tertinggi, lalu paketkan bersama CSV `adProofOfPlay.ts` untuk bukti laporan invoice endorse.
+- **Sponsor Exclusivity Lock & Slate Halus:** opsi kunci 1 lagu penuh untuk 1 brand eksklusif + *lower-third* / *end-slate* tipis yang ter-bake di `src/vclip/overlays/sponsorOverlay.ts` & MP4.
+
+### VC-10 — Peta Asli, Entitas Asli & Setpiece MV
+- Hubungkan VClip ke **25 map asli + `lanes.json` + 150 `adSlots.json`** (menggantikan panggung jalan datar prosedural `mvBackdrop.ts` agar tiap lagu tidak kembar).
+- Ganti mobil generik `mvProps.ts` dengan **21 kendaraan, pesawat, atau hewan asli** dari `src/entities/` sebagai properti utama maupun cameo latar.
+- Tambah **Hero Setpieces / Interior MV:** gerbong kereta senja, rooftop hujan, kafe malam, jendela kamar, dermaga, dan panggung akustik kecil.
+
+### VC-11 — Anti-Duplikat Fingerprint & Pre-Export QC (Aman Kebijakan YouTube)
+- Simpan riwayat *fingerprint* N lagu terakhir (kombinasi map + *color grade* + cuaca + kamera + outfit + *story arc*).
+- Hitung **Uniqueness Score** sebelum export; beri peringatan atau opsi auto-acak bila terlalu mirip dengan video sebelumnya.
+
+### VC-12 — Pabrik Batch VClip & Persistensi Lokal
+- **Batch VClip Adapter → `VG-5` `batchQueue.ts`:** impor banyak pasangan `.mp3`/`.wav` + `.LRC`/`.SRT` sekaligus untuk antre export otomatis `16:9` penuh + potongan Shorts `9:16` + CSV/PNG Proof-of-Play.
+- **Persistensi IndexedDB:** simpan upload lagu, lirik, dan konfigurasi storyboard agar tidak hilang saat refresh browser.
+
+### VC-13 — Multi-Band Audio Reactivity & Kinetic Lyric
+- Perluas `audioAnalysis.ts` dari energi 1Hz menjadi pemisahan pita frekuensi **bass / mid-vokal / treble**: bass untuk *micro-zoom* & denyut cahaya, treble untuk partikel/bokeh, mid-vokal untuk gestur bernyanyi.
+- Tambah **Kinetic Lyric Typography** (sorot kata-per-kata ala karaoke halus) dan opsi visualizer *waveform*/ring audio minimalis di `vclipOverlay.ts`.
+
+### VC-14 — Story Arc Templates, Sinematografi & Akting Karakter
+- **Story Arc Templates:** susun alur otomatis (`Intro` sepi → `Verse` flashback monokrom → `Chorus` dramatis / *split-screen* memori → `Outro` resolusi) lengkap dengan *cut-on-beat* & *speed ramp*.
+- **Detail Akting & Properti Karakter:** kedip mata, ekspresi wajah, lip-sync sederhana, rambut tertiup angin, variasi outfit (coat/hoodie/dress/seragam), dan properti naratif (payung, gitar, headphone, syal).
+
+### VC-15 — Smart Multi-Shorts Musik & AI Director (Opsional)
+- **Multi-Window Auto-Shorts:** adaptasi konsep Hook/CTA `seriesFactory.ts` khusus nuansa channel musik (2–3 potongan hook/chorus/bridge berbeda per lagu, *lyric teaser* 1,5 detik di awal, *outro bridge* halus ke full MV + badge sponsor).
+- **(Opsional) AI Lyric-to-Storyboard Director:** manfaatkan `@google/genai` + `server.ts` yang sudah tersedia di `package.json` untuk menyusun emosi, lokasi, dan pergantian scene otomatis dari isi lirik.
+
