@@ -22,6 +22,7 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
       : hud.theme === 'color'
         ? (isId ? 'WARNA' : 'COLOR')
         : (isId ? 'UKURAN' : 'SIZE');
+  const showIntroTitle = hud.phase === 'INTRO';
   const showCountdown = hud.phase === 'COUNTDOWN' && hud.countdownValue > 0;
   const isReveal = hud.phase === 'PARK' || hud.phase === 'TRAVEL_PARK';
 
@@ -76,8 +77,28 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
         )}
       </div>
 
-      {/* Centered 3-2-1 countdown inside 9:16 Shorts safe zone */}
-      <div className="flex flex-1 items-center justify-center">
+      {/* Centered 3s intro title card OR 3-2-1 countdown inside 9:16 Shorts safe zone */}
+      <div className="flex flex-1 items-center justify-center px-3">
+        {showIntroTitle && (
+          <div
+            className={`flex w-full flex-col items-center gap-2 rounded-3xl border-4 border-amber-300 bg-[#0b1220]/94 px-5 py-5 text-center shadow-[0_0_55px_rgba(251,191,36,0.5)] ${
+              shortMode ? 'max-w-[330px]' : 'max-w-xl'
+            }`}
+          >
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white text-4xl shadow-lg"
+              style={{ backgroundColor: hud.accentHex }}
+            >
+              <span>{hud.vehicleEmoji}</span>
+            </div>
+            <span className="rounded-lg bg-amber-300 px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-slate-950">
+              {isId ? `${hud.vehicleLabel} · RONDE ${hud.roundIndex + 1}` : `${hud.vehicleLabel} · ROUND ${hud.roundIndex + 1}`}
+            </span>
+            <h2 className="text-2xl font-black uppercase leading-tight tracking-wide text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-4xl">
+              {hud.headline}
+            </h2>
+          </div>
+        )}
         {showCountdown && (
           <div
             className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-amber-300 bg-[#0d131c]/92 text-6xl font-black text-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.55)] sm:h-28 sm:w-28 sm:text-7xl"

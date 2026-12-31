@@ -7,6 +7,8 @@ import {
   buildCustomTokens,
   computeConvoyOrderPose,
   computeWagonChainPoses,
+  CONVOY_COOLDOWN_SEC,
+  CONVOY_INTRO_SEC,
   doesObjectBlockConvoy,
   parseCustomConvoyList,
   sanitizeCustomConvoyText,
@@ -93,22 +95,33 @@ test('free-roam convoy state machine steers across map, collects custom word in 
   let state = startConvoyOrderMachine(plan).state;
   const pickups: string[] = [];
   let celebrated = false;
+  let cooldownAt = -1;
+  let finishedAt = -1;
   let finished = false;
+  let seq = 0;
 
   for (let step = 0; step < 900; step++) {
     const res = stepConvoyOrderMachine(state, plan, 0.12);
     state = res.state;
     for (const ev of res.events) {
+      seq++;
       if (ev.type === 'item_pickup') pickups.push(ev.token);
       if (ev.type === 'celebrate') celebrated = true;
-      if (ev.type === 'episode_done') finished = true;
+      if (ev.type === 'cooldown_enter') cooldownAt = seq;
+      if (ev.type === 'episode_done') {
+        finishedAt = seq;
+        finished = true;
+      }
     }
     if (finished) break;
   }
 
+  assert.equal(CONVOY_INTRO_SEC, 3.0);
+  assert.ok(CONVOY_COOLDOWN_SEC >= 1.5);
   assert.deepEqual(pickups, ['K', 'U', 'C', 'I', 'N', 'G']);
   assert.equal(celebrated, true);
   assert.equal(finished, true);
+  assert.ok(cooldownAt > 0 && cooldownAt < finishedAt, 'cooldown_enter must fire before episode_done');
   assert.ok(state.trail.length > 10);
 
   const pose = computeConvoyOrderPose(state);

@@ -122,10 +122,12 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         onColorModeLoopNext={p.handleColorModeLoopNext}
         garageMatchPlan={p.garageMatchPlan}
         garageMatchRunSeq={p.garageMatchRunSeq}
+        garageMatchHud={p.garageMatchHud}
         onGarageMatchHud={p.setGarageMatchHud}
         onGarageMatchLoopNext={p.handleGarageMatchLoopNext}
         convoyOrderPlan={p.convoyOrderPlan}
         convoyOrderRunSeq={p.convoyOrderRunSeq}
+        convoyOrderHud={p.convoyOrderHud}
         onConvoyOrderHud={p.setConvoyOrderHud}
         onConvoyOrderLoopNext={p.handleConvoyOrderLoopNext}
       />

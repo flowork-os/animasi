@@ -65,6 +65,7 @@ export function stepGarageMatchStage(
 
       if (roundIdx !== state.builtRoundIndex) {
         state.builtRoundIndex = roundIdx;
+        state.lastHudPushAt = clockElapsed;
         snapCamera = true;
         deps.stage.populateRound(activeRound, plan.lang, sampleGround, cur.adBillboardsConfig?.items);
         cur.audioEngine.playPhraseVoice(
@@ -73,6 +74,8 @@ export function stepGarageMatchStage(
           'tts-only',
           { rate: 0.94, pitch: 1.05, minDuckMs: 2200, allowEvenIfNoTts: true },
         );
+        const initPose = computeGarageMatchPose(activeRound, state.machine);
+        cur.onGarageMatchHud?.(buildGarageMatchHudSnapshot(plan, state.machine, activeRound, initPose));
       }
 
       const stepped = stepGarageMatchMachine({ ...state.machine, paused: Boolean(cur.runSettings.paused) }, activeRound, dt);

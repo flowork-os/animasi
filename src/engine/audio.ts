@@ -189,6 +189,21 @@ export class StudioAudioEngine {
   ): void {
     if (!this.rt.muted && text.trim()) speakEdu(this.rt, text, lang, mode, opts);
   }
+  public isEduVoiceBusy(): boolean {
+    if (this.rt.muted) return false;
+    if (typeof performance !== 'undefined' && performance.now() < this.rt.speechDuckUntil) return true;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        return Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+  public stopEduVoice(): void {
+    stopEduVoice(this.rt);
+  }
   public playColoredVehicleVoice(assetId: string, colorHex: string, fallbackPhrase: string, lang: GlobalLangCode = 'en'): void {
     playColoredVehicleVoice(this.rt, this.ensureReady, assetId, colorHex, fallbackPhrase, lang);
   }

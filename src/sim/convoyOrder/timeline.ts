@@ -9,10 +9,11 @@ import {
   stepFreeRoamLeader,
 } from './freeRoam.ts';
 
-export type ConvoyOrderPhase = 'INTRO' | 'DRIVE' | 'CELEBRATE' | 'DONE';
+export type ConvoyOrderPhase = 'INTRO' | 'DRIVE' | 'CELEBRATE' | 'COOLDOWN' | 'DONE';
 
-export const CONVOY_INTRO_SEC = 2.6;
-export const CONVOY_CELEBRATE_SEC = 3.8;
+export const CONVOY_INTRO_SEC = 3.0;
+export const CONVOY_CELEBRATE_SEC = 4.2;
+export const CONVOY_COOLDOWN_SEC = 1.6;
 
 export interface ConvoyOrderMachineState {
   phase: ConvoyOrderPhase;
@@ -32,6 +33,7 @@ export type ConvoyOrderEvent =
   | { type: 'episode_enter' }
   | { type: 'item_pickup'; index: number; token: string; kind: 'number' | 'letter'; numericValue?: number }
   | { type: 'celebrate' }
+  | { type: 'cooldown_enter' }
   | { type: 'episode_done' };
 
 export interface ConvoyOrderPose {
@@ -161,6 +163,13 @@ export function stepConvoyOrderMachine(
   }
 
   if (next.phase === 'CELEBRATE' && next.phaseElapsed >= CONVOY_CELEBRATE_SEC) {
+    next.phase = 'COOLDOWN';
+    next.phaseElapsed = 0;
+    events.push({ type: 'cooldown_enter' });
+    return { state: next, events };
+  }
+
+  if (next.phase === 'COOLDOWN' && next.phaseElapsed >= CONVOY_COOLDOWN_SEC) {
     next.phase = 'DONE';
     next.phaseElapsed = 0;
     events.push({ type: 'episode_done' });
@@ -196,7 +205,7 @@ export function buildConvoyOrderHudSnapshot(
   const isId = plan.lang === 'id';
   const nextItem = state.attachedCount < plan.items.length ? plan.items[state.attachedCount] : null;
   let headline = isId ? plan.introPromptId : plan.introPromptEn;
-  if (state.phase === 'CELEBRATE' || state.phase === 'DONE') {
+  if (state.phase === 'CELEBRATE' || state.phase === 'COOLDOWN' || state.phase === 'DONE') {
     headline = isId ? plan.praiseId : plan.praiseEn;
   } else if (state.phase === 'DRIVE') {
     if (nextItem) {

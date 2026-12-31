@@ -137,10 +137,12 @@ export interface SimulatorViewportProps {
   onColorModeLoopNext?: () => void;
   garageMatchPlan?: GarageMatchEpisodePlan | null;
   garageMatchRunSeq?: number;
+  garageMatchHud?: GarageMatchHudSnapshot | null;
   onGarageMatchHud?: (hud: GarageMatchHudSnapshot | null) => void;
   onGarageMatchLoopNext?: () => void;
   convoyOrderPlan?: ConvoyOrderEpisodePlan | null;
   convoyOrderRunSeq?: number;
+  convoyOrderHud?: ConvoyOrderHudSnapshot | null;
   onConvoyOrderHud?: (hud: ConvoyOrderHudSnapshot | null) => void;
   onConvoyOrderLoopNext?: () => void;
 }

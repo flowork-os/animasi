@@ -17,7 +17,7 @@
 | **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[x]` Selesai |
 | **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[x]` Selesai |
 | **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[x]` Selesai |
-| **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[ ]` Belum mulai |
+| **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[-]` Dihapus |
 | **E6** | **Hitung & Bangun Jembatan (`edu_bridge_count`)** | Mode baru | `[ ]` Belum mulai |
 | **E7** | **Tebak Bayangan 3D (`edu_shadow_quiz`)** | Mode baru | `[ ]` Belum mulai |
 | **E8** | **Susun Pola / Pattern Train (`edu_pattern_train`)** | Mode baru | `[ ]` Belum mulai |
@@ -64,13 +64,8 @@
   - [x] Audio langkah/mesin/sirine sesuai objek utama + penyebutan angka/huruf saat tersambung (`'tts-only'` + `allowEvenIfNoTts: true` untuk narasi & pujian).
   - [x] Unit test `node:test` (`convoyOrder.test.ts`), `compile_applet` sukses, dan verifikasi visual browser 16:9 tanpa console error (bebas blok Edu acak, koridor bersih, gerbang Reklame terbaca jelas).
 
-### E5 — Cuci Mobil & Perawatan (`edu_car_wash_story`)
-- **Konsep:** Kendaraan memulai kondisi kotor/berlumpur atau berasap ringan, lalu otomatis melewati 3 pos: **Semprot Air → Sabun Busa → Bilas & Kinclong**, sambil mengenalkan pasangan kata sederhana (*kotor/bersih, basah/kering, rusak/sehat*).
-- **Komponen Utama:**
-  - [ ] Pure 3-stage state machine (`src/sim/carWashStory/`) dengan progres kotoran/busa/kilau (`0..1`).
-  - [ ] Rig 3 pos cuci 3D modular (semprotan air, busa gelembung, pengering/kilau).
-  - [ ] Audio semprotan air, busa, mesin/sirine kendaraan, dan narasi tiap pos (ID/EN).
-  - [ ] Unit test `node:test`.
+### E5 — Cuci Mobil & Perawatan (`edu_car_wash_story`) *(Dihapus)*
+- Dihapus atas permintaan pengguna (jarak antar-pos terlalu pendek dan adegan dinilai kurang kreatif). Fokus dialihkan ke penyempurnaan **E3 (`edu_garage_match`)** dan **E4 (`edu_convoy_order`)**.
 
 ### E6 — Hitung & Bangun Jembatan (`edu_bridge_count`)
 - **Konsep:** Di depan jurang/sungai, jembatan terputus dan butuh sejumlah balok (misal `5` balok). Tiap balok jatuh terpasang berbunyi *"Satu, Dua, Tiga…"*; begitu lengkap, palang terbuka dan kendaraan/karakter melaju menyeberang.

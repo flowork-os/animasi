@@ -7,7 +7,7 @@ export type GarageMatchPhase =
   | 'TRAVEL_2' | 'INSPECT_2' | 'COUNTDOWN' | 'TRAVEL_PARK' | 'PARK' | 'DONE';
 
 export const GARAGE_PHASE_DURATIONS: Record<Exclude<GarageMatchPhase, 'DONE'>, number> = {
-  INTRO: 2.8, TRAVEL_0: 2.6, INSPECT_0: 3.3, TRAVEL_1: 2.9, INSPECT_1: 3.3,
+  INTRO: 3.0, TRAVEL_0: 2.6, INSPECT_0: 3.3, TRAVEL_1: 2.9, INSPECT_1: 3.3,
   TRAVEL_2: 2.9, INSPECT_2: 3.3, COUNTDOWN: 3.0, TRAVEL_PARK: 2.5, PARK: 3.4,
 };
 

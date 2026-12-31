@@ -20,6 +20,11 @@ export interface ConvoyOrderStageState {
   boundSeq: number;
   loopTriggeredSeq: number;
   lastHudPushAt: number;
+  pendingPraise: boolean;
+  praiseWaitSec: number;
+  waitingLoopAfterDone: boolean;
+  quietGapSec: number;
+  quietWaitTotalSec: number;
 }
 
 export interface ConvoyOrderStageDeps {
@@ -49,19 +54,26 @@ export function stepConvoyOrderStage(
 
     if (seq !== state.boundSeq) {
       state.boundSeq = seq;
+      state.lastHudPushAt = clockElapsed;
+      state.pendingPraise = false;
+      state.praiseWaitSec = 0;
+      state.waitingLoopAfterDone = false;
+      state.quietGapSec = 0;
+      state.quietWaitTotalSec = 0;
       snapCamera = true;
       deps.controls.enabled = false;
       deps.stage.root.visible = true;
       state.machine = startConvoyOrderMachine(plan).state ?? createConvoyOrderMachine(plan);
       deps.stage.populate(plan, sampleGround, cur.adBillboardsConfig?.items);
       deps.syncAdBillboards(true);
+      cur.audioEngine.stopEduVoice();
       cur.audioEngine.playPhraseVoice(
         plan.lang === 'en' ? plan.introPromptEn : plan.introPromptId,
         plan.lang,
         'tts-only',
-        { rate: 0.94, pitch: 1.05, minDuckMs: 2200, allowEvenIfNoTts: true },
+        { rate: 0.94, pitch: 1.05, minDuckMs: 2400, allowEvenIfNoTts: true },
       );
-      cur.onConvoyOrderHud?.(null);
+      cur.onConvoyOrderHud?.(buildConvoyOrderHudSnapshot(plan, state.machine));
     }
 
     if (state.machine) {
@@ -87,19 +99,45 @@ export function stepConvoyOrderStage(
           }
         } else if (ev.type === 'celebrate') {
           cur.audioEngine.playGarageSuccessChime();
+          state.pendingPraise = true;
+          state.praiseWaitSec = 0;
+          const gy = sampleGround(plan.finishGate.x, plan.finishGate.z);
+          deps.triggerPartyEffects(new THREE.Vector3(plan.finishGate.x, gy + 4.0, plan.finishGate.z), true);
+        } else if (ev.type === 'episode_done') {
+          if (state.loopTriggeredSeq !== seq && !state.waitingLoopAfterDone) {
+            state.waitingLoopAfterDone = true;
+            state.quietGapSec = 0;
+            state.quietWaitTotalSec = 0;
+          }
+        }
+      }
+
+      // Queue praise narration cleanly so it never cuts off the last letter/number voice
+      if (state.pendingPraise && !cur.runSettings.paused) {
+        state.praiseWaitSec += dt;
+        if (!cur.audioEngine.isEduVoiceBusy() || state.praiseWaitSec >= 1.4) {
+          state.pendingPraise = false;
           cur.audioEngine.playPhraseVoice(
             plan.lang === 'en' ? plan.praiseEn : plan.praiseId,
             plan.lang,
             'tts-only',
-            { rate: 0.94, pitch: 1.08, minDuckMs: 2600, allowEvenIfNoTts: true },
+            { rate: 0.94, pitch: 1.08, minDuckMs: 2800, allowEvenIfNoTts: true },
           );
-          const gy = sampleGround(plan.finishGate.x, plan.finishGate.z);
-          deps.triggerPartyEffects(new THREE.Vector3(plan.finishGate.x, gy + 4.0, plan.finishGate.z), true);
-        } else if (ev.type === 'episode_done') {
-          if (state.loopTriggeredSeq !== seq && cur.onConvoyOrderLoopNext) {
-            state.loopTriggeredSeq = seq;
-            cur.onConvoyOrderLoopNext();
-          }
+        }
+      }
+
+      // Wait until praise audio finishes completely + quiet breath before switching to next word/session
+      if (state.waitingLoopAfterDone && !cur.runSettings.paused && state.loopTriggeredSeq !== seq) {
+        state.quietWaitTotalSec += dt;
+        if (cur.audioEngine.isEduVoiceBusy()) {
+          state.quietGapSec = 0;
+        } else {
+          state.quietGapSec += dt;
+        }
+        if ((state.quietGapSec >= 1.0 && !state.pendingPraise) || state.quietWaitTotalSec >= 4.5) {
+          state.waitingLoopAfterDone = false;
+          state.loopTriggeredSeq = seq;
+          cur.onConvoyOrderLoopNext?.();
         }
       }
 
@@ -130,7 +168,7 @@ export function stepConvoyOrderStage(
       const rightX = -fwd.z;
       const rightZ = fwd.x;
 
-      if (state.machine.phase === 'CELEBRATE') {
+      if (state.machine.phase === 'CELEBRATE' || state.machine.phase === 'COOLDOWN' || state.machine.phase === 'DONE') {
         const orbit = Math.sin(clockElapsed * 1.1) * (isPortrait ? 9.5 : 13.0);
         const dist = isPortrait ? 31.0 : 25.0;
         deps.camLookTarget.set(leaderPos.x - fwd.x * 5.0, leaderPos.y + 4.2, leaderPos.z - fwd.z * 5.0);
@@ -180,6 +218,11 @@ export function stepConvoyOrderStage(
   } else if (state.boundSeq !== -1) {
     state.boundSeq = -1;
     state.loopTriggeredSeq = -1;
+    state.pendingPraise = false;
+    state.praiseWaitSec = 0;
+    state.waitingLoopAfterDone = false;
+    state.quietGapSec = 0;
+    state.quietWaitTotalSec = 0;
     state.machine = null;
     deps.stage.root.visible = false;
     deps.stage.dispose();

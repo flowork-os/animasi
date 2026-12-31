@@ -5,6 +5,8 @@ import type {
   BattleMinimapBlip,
   BattleWeaponHudInfo,
 } from '../../sim/battleHud.ts';
+import type { GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
+import type { ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -59,6 +61,8 @@ export interface RecordOverlayState {
     score: number;
   } | null;
   battleHud?: BattleCanvasHudData | null;
+  garageMatchHud?: GarageMatchHudSnapshot | null;
+  convoyOrderHud?: ConvoyOrderHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

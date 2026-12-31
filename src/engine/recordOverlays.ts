@@ -5,6 +5,8 @@
 import { computeBattleGameHudLayout } from '../sim/battleHud.ts';
 import { computeOverlayLayout } from './recordOverlays/layout.ts';
 import { drawEduOverlays } from './recordOverlays/eduOverlays.ts';
+import { drawGarageMatchOverlay } from './recordOverlays/garageMatchOverlay.ts';
+import { drawConvoyOrderOverlay } from './recordOverlays/convoyOrderOverlay.ts';
 import { drawFinaleAndCtaOverlays } from './recordOverlays/finaleAndCta.ts';
 import { drawBattleTopAndCompass } from './recordOverlays/battleTopBar.ts';
 import { drawBattleRadarMinimap } from './recordOverlays/battleRadar.ts';
@@ -33,6 +35,12 @@ export function drawStudioOverlaysOnCanvas(
   const m = computeOverlayLayout(w, h, hasSpelling, letterCount);
 
   drawEduOverlays(ctx, state, m, hasSpelling);
+  if (state.garageMatchHud) {
+    drawGarageMatchOverlay(ctx, w, h, state.garageMatchHud, m, state.isPortrait);
+  }
+  if (state.convoyOrderHud) {
+    drawConvoyOrderOverlay(ctx, w, h, state.convoyOrderHud, m, state.isPortrait);
+  }
   drawFinaleAndCtaOverlays(ctx, state, m);
 
   if (state.battleHud) {

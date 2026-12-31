@@ -111,7 +111,7 @@ test('adventure state machine visits LIKE, COMMENT, SHARE, runs 3-2-1 countdown,
   assert.ok(seenEvents.includes('right_approach'));
   assert.ok(seenEvents.includes('park_success'));
   assert.ok(seenEvents.includes('episode_done'));
-  assert.ok(GARAGE_PHASE_DURATIONS.INTRO >= 2.6);
+  assert.equal(GARAGE_PHASE_DURATIONS.INTRO, 3.0);
   assert.ok(GARAGE_PHASE_DURATIONS.INSPECT_0 >= 3.0);
   assert.ok(GARAGE_PHASE_DURATIONS.INSPECT_1 >= 3.0);
   assert.ok(GARAGE_PHASE_DURATIONS.INSPECT_2 >= 3.0);

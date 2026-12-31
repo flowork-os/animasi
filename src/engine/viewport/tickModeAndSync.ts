@@ -94,6 +94,11 @@ export function runTickModeAndSync(
     if (!convoyOrderActive && st.convoyOrderBoundSeq !== -1) {
       st.convoyOrderBoundSeq = -1;
       st.convoyOrderLoopTriggeredSeq = -1;
+      st.convoyOrderPendingPraise = false;
+      st.convoyOrderPraiseWaitSec = 0;
+      st.convoyOrderWaitingLoop = false;
+      st.convoyOrderQuietGapSec = 0;
+      st.convoyOrderQuietWaitTotalSec = 0;
       st.convoyOrderMachine = null;
       s.convoyOrderStage.root.visible = false;
       s.convoyOrderStage.dispose();

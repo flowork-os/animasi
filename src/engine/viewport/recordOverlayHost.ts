@@ -101,6 +101,8 @@ export function createRecordOverlayHost(
       rescueSubtitle: curP.rescueModeActive ? curP.rescueSubtitle ?? null : null,
       eduPopup: curP.eduPopup ?? null,
       quizBanner: curP.quizBanner ?? null,
+      garageMatchHud: curP.garageMatchPlan && curP.mode === 'play' ? curP.garageMatchHud ?? null : null,
+      convoyOrderHud: curP.convoyOrderPlan && curP.mode === 'play' ? curP.convoyOrderHud ?? null : null,
       battleHud:
         curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false
           ? getLatestBattleHud()

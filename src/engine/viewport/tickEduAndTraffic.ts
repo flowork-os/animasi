@@ -145,6 +145,11 @@ export function runTickEduAndTraffic(
     boundSeq: st.convoyOrderBoundSeq,
     loopTriggeredSeq: st.convoyOrderLoopTriggeredSeq,
     lastHudPushAt: st.convoyOrderLastHudPushAt,
+    pendingPraise: st.convoyOrderPendingPraise,
+    praiseWaitSec: st.convoyOrderPraiseWaitSec,
+    waitingLoopAfterDone: st.convoyOrderWaitingLoop,
+    quietGapSec: st.convoyOrderQuietGapSec,
+    quietWaitTotalSec: st.convoyOrderQuietWaitTotalSec,
   };
   const convoyOrderHostCandidate = stepConvoyOrderStage(
     {
@@ -166,6 +171,11 @@ export function runTickEduAndTraffic(
   st.convoyOrderBoundSeq = coState.boundSeq;
   st.convoyOrderLoopTriggeredSeq = coState.loopTriggeredSeq;
   st.convoyOrderLastHudPushAt = coState.lastHudPushAt;
+  st.convoyOrderPendingPraise = coState.pendingPraise;
+  st.convoyOrderPraiseWaitSec = coState.praiseWaitSec;
+  st.convoyOrderWaitingLoop = coState.waitingLoopAfterDone;
+  st.convoyOrderQuietGapSec = coState.quietGapSec;
+  st.convoyOrderQuietWaitTotalSec = coState.quietWaitTotalSec;
 
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
