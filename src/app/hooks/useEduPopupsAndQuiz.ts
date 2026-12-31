@@ -93,23 +93,28 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
     showEduPopup('COLOR', '★', phrase.toUpperCase(), newColorHex);
   }, [p.setObjects, showEduPopup]);
 
+  const customAzInputRef = useRef(p.spelling.customAzInput ?? '');
+  customAzInputRef.current = p.spelling.customAzInput ?? '';
+
   const handleStartAutoTour = useCallback((kind: 'az' | 'shapes') => {
     p.audioEngine.unlock();
-    const rawCustomAz = kind === 'az' ? (p.spelling.customAzInput ?? '').trim() : '';
+    const rawCustomAz = kind === 'az' ? customAzInputRef.current.trim() : '';
     let safeCustomAz = '';
     if (rawCustomAz) {
       const safe = filterKidsSafeWords(rawCustomAz);
       if (safe.blocked.length > 0) p.showToast(`Filter Anak melewati kata: ${safe.blocked.join(', ')}`);
       safeCustomAz = safe.safeRaw;
     }
-    const { nextObjects, pickedActor } = p.prepareRandomMapAndActor(kind);
+    const { nextTerrain, nextObjects, pickedActor } = p.prepareRandomMapAndActor(kind);
     const tourRunner = pickedActor ?? resolveTourMainActor(nextObjects, p.tourActorSelection === 'random' ? null : p.spelling.tourActorId) ?? pickFallbackMainActor(nextObjects);
     if (!tourRunner) { p.showToast('Tambahkan kendaraan terlebih dahulu.'); return; }
+    const safeHalfM = Math.max(52, Math.min(132, (nextTerrain?.size ?? p.terrain.size) * 0.36));
     const res = buildAutoTourWaypoints(
       nextObjects,
       kind,
       { x: tourRunner.position.x, z: tourRunner.position.z },
       kind === 'az' ? safeCustomAz : undefined,
+      safeHalfM,
     );
     if (res.waypoints.length < 2) {
       p.showToast(kind === 'az' ? 'Balok huruf A–Z tidak cukup di peta ini.' : 'Bentuk 3D tidak cukup di peta ini.');
@@ -123,6 +128,10 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
       waypoints: res.waypoints,
       customAzInput: kind === 'az' ? safeCustomAz : undefined,
       customWords: res.customWords,
+      wordRoutes: res.wordRoutes,
+      letterWaypoints: res.letterWaypoints,
+      triggerEveryNObjects: kind === 'az' ? 4 : 3,
+      loopClosed: true,
       seed: Date.now() & 0xfffffff,
       seq: tourMomentsSeqRef.current,
     });
@@ -134,13 +143,15 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
     p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, loop: true }));
     p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');
     p.setMode('play');
-    const momentTag = plan.moments.length > 0 ? ' + Cuci Mobil, Jembatan & Pola!' : '!';
+    const momentTag = res.wordRoutes?.length
+      ? ' + Subtitle Kata, Cuci Mobil & Jembatan!'
+      : ` (Adegan tiap ${kind === 'az' ? 4 : 3} objek!)`;
     const azLabel = res.customWords && res.customWords.length > 0 ? res.customWords.join(' · ') : `${res.visitedLabels.length} huruf`;
     p.showToast(
       kind === 'az'
         ? `Auto A→Z (${formatActorDisplayName(tourRunner)}): ${azLabel}${momentTag}`
         : `Shape Tour (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} bentuk${momentTag}`,
-      3400,
+      3600,
     );
   }, [p]);
 

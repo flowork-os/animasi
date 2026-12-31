@@ -6,6 +6,29 @@ interface TourMomentHUDProps {
 }
 
 export function TourMomentHUD({ hud, shortMode = false }: TourMomentHUDProps) {
+  if (hud.kind === 'word_complete') {
+    const wordText = (hud.wordLabel ?? hud.subtitle).toUpperCase();
+    return (
+      <div className="fixed inset-0 z-30 pointer-events-none flex items-center justify-center px-4">
+        <div
+          className={`flex w-full flex-col items-center gap-2 rounded-3xl border-4 border-emerald-300 bg-[#0b1220]/94 px-6 py-5 text-center shadow-[0_0_55px_rgba(52,211,153,0.5)] ${
+            shortMode ? 'max-w-[340px]' : 'max-w-xl'
+          }`}
+        >
+          <span className="rounded-lg bg-emerald-300 px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-slate-950">
+            {hud.title}
+          </span>
+          <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-wider text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]">
+            {wordText}
+          </h2>
+          <p className="text-xs sm:text-sm font-bold text-emerald-200">
+            {hud.subtitle}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const accentBorder =
     hud.kind === 'car_wash'
       ? 'border-cyan-300/80'

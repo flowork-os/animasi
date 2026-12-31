@@ -15,6 +15,46 @@ export function drawTourMomentOverlay(
   isPortrait: boolean,
 ): void {
   const s = m.scale;
+  if (hud.kind === 'word_complete') {
+    const wordText = (hud.wordLabel ?? hud.subtitle).toUpperCase();
+    const cardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 820 : 760) * s));
+    const cardH = Math.round((isPortrait ? 250 : 220) * s);
+    const cardX = m.centerX - cardW / 2;
+    const cardY = Math.round((h - cardH) / 2);
+    ctx.save();
+    ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
+    ctx.shadowBlur = Math.round(36 * s);
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, Math.round(32 * s));
+    ctx.fillStyle = 'rgba(11, 18, 32, 0.94)';
+    ctx.fill();
+    ctx.lineWidth = Math.max(3, Math.round(6 * s));
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    const pillFont = Math.max(14, Math.round(22 * s));
+    ctx.font = `900 ${pillFont}px sans-serif`;
+    const pillTxt = hud.title.toUpperCase();
+    const pillW = Math.min(cardW - 44 * s, ctx.measureText(pillTxt).width + 44 * s);
+    const pillH = Math.round(36 * s);
+    const pillY = cardY + Math.round(24 * s);
+    drawRoundedRect(ctx, m.centerX - pillW / 2, pillY, pillW, pillH, Math.round(14 * s));
+    ctx.fillStyle = '#6ee7b7';
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillTxt, m.centerX, pillY + pillH / 2 + 1);
+    const wordFont = Math.max(36, Math.round((isPortrait ? 88 : 96) * s));
+    ctx.font = `900 ${wordFont}px sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(wordText, m.centerX, cardY + cardH * 0.56, cardW - 48 * s);
+    ctx.font = `700 ${Math.max(15, Math.round(24 * s))}px sans-serif`;
+    ctx.fillStyle = '#a7f3d0';
+    ctx.fillText(hud.subtitle, m.centerX, cardY + cardH - Math.round(34 * s), cardW - 48 * s);
+    ctx.restore();
+    return;
+  }
+
   const cardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 820 : 620) * s));
   const cardH = Math.round((hud.kind === 'car_wash' ? 124 : 158) * s);
   const cardX = m.centerX - cardW / 2;

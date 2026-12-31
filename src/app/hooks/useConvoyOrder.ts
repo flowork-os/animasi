@@ -41,6 +41,8 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   const customIndexRef = useRef(0);
   const autoLoopRef = useRef(autoLoop);
   autoLoopRef.current = autoLoop;
+  const sequenceModeRef = useRef(sequenceMode);
+  sequenceModeRef.current = sequenceMode;
   const customTextRef = useRef(customText);
   customTextRef.current = customText;
 
@@ -85,9 +87,10 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   );
 
   const handleStartConvoyOrder = useCallback(() => {
+    const activeMode = sequenceModeRef.current;
     const list = parseCustomConvoyList(customTextRef.current);
     launchEpisode({
-      nextSeqMode: sequenceMode,
+      nextSeqMode: activeMode,
       nextCustomList: list,
       nextCustomIndex: 0,
       nextLang: lang,
@@ -95,11 +98,11 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
       shuffleMap: true,
     });
     p.showToast(
-      sequenceMode === 'custom' && list.length > 1
+      activeMode === 'custom' && list.length > 1
         ? `Konvoi Rakit dimulai! (${list.length} kata)`
         : 'Konvoi Rakit dimulai!',
     );
-  }, [format, lang, launchEpisode, p, sequenceMode]);
+  }, [format, lang, launchEpisode, p]);
 
   const handleStopConvoyOrder = useCallback(() => {
     p.audioEngine.flushAllTransientAudio();
@@ -109,27 +112,28 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   }, [p]);
 
   const handleConvoyOrderLoopNext = useCallback(() => {
+    const activeMode = sequenceModeRef.current;
     const list = parseCustomConvoyList(customTextRef.current);
-    const hasNextInQueue = sequenceMode === 'custom' && customIndexRef.current + 1 < list.length;
+    const hasNextInQueue = activeMode === 'custom' && customIndexRef.current + 1 < list.length;
 
     if (!hasNextInQueue && !autoLoopRef.current) {
-      p.showToast(sequenceMode === 'custom' && list.length > 1 ? 'Semua kata selesai dirakit!' : 'Konvoi Rakit selesai!');
+      p.showToast(activeMode === 'custom' && list.length > 1 ? 'Semua kata selesai dirakit!' : 'Konvoi Rakit selesai!');
       setPlan(null);
       setHud(null);
       p.setMode('editor');
       return;
     }
 
-    const nextIdx = sequenceMode === 'custom' ? (customIndexRef.current + 1) % list.length : 0;
+    const nextIdx = activeMode === 'custom' ? (customIndexRef.current + 1) % list.length : 0;
     launchEpisode({
-      nextSeqMode: sequenceMode,
+      nextSeqMode: activeMode,
       nextCustomList: list,
       nextCustomIndex: nextIdx,
       nextLang: lang,
       nextFormat: format,
       shuffleMap: true,
     });
-  }, [format, lang, launchEpisode, p, sequenceMode]);
+  }, [format, lang, launchEpisode, p]);
 
   return {
     sequenceMode, setSequenceMode,

@@ -81,7 +81,21 @@ export function stepTourMomentsStage(
   const isId = activePlan.lang === 'id';
 
   for (const ev of res.events) {
-    if (ev.type === 'wash_enter') {
+    if (ev.type === 'letter_checkpoint') {
+      const cp = ev.checkpoint;
+      if (cur.phonicsMode) cur.audioEngine.playPhonicsVoice(cp.letter, cur.globalLang ?? activePlan.lang);
+      else cur.audioEngine.playLetterVoice(cp.letter, activePlan.lang);
+      cur.onLetterHit?.(cp.letter, cp.colorHex ?? '#facc15');
+    } else if (ev.type === 'word_complete') {
+      cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
+      deps.triggerPartyEffects(new THREE.Vector3(pos.x, pos.y + 2.4, pos.z), true);
+      cur.audioEngine.playPhraseVoice(
+        isId ? `${ev.word}! Hebat!` : `${ev.word}! Awesome!`,
+        activePlan.lang,
+        'tts-only',
+        { rate: 0.9, pitch: 1.08, minDuckMs: 2200, allowEvenIfNoTts: true },
+      );
+    } else if (ev.type === 'wash_enter') {
       cur.audioEngine.playFoamWashBubbles();
       cur.audioEngine.playPhraseVoice(
         isId ? ev.moment.promptId : ev.moment.promptEn,

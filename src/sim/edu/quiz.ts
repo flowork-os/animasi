@@ -6,14 +6,24 @@ import {
   SHAPE_DEFS,
 } from '../pluggable.ts';
 import { getAnimalEduInfo, normalizeNumberValue } from './catalog.ts';
-import { parseCustomAzTourInput } from '../tourMoments/azCustom.ts';
+import { buildWordInterludeSegment, parseCustomAzTourInput } from '../tourMoments/azCustom.ts';
+import type { TourWordRouteInfo } from '../tourMoments/defs.ts';
+
+export interface AutoTourResult {
+  waypoints: Waypoint[];
+  visitedLabels: string[];
+  customWords?: string[];
+  wordRoutes?: TourWordRouteInfo[];
+  letterWaypoints?: Array<{ waypointIndex: number; letter: string; wordLabel?: string; wordIndex?: number; colorHex?: string }>;
+}
 
 export function buildAutoTourWaypoints(
   objects: SceneObject[],
   kind: 'az' | 'shapes',
   startPos?: { x: number; z: number },
   customAzInput?: string,
-): { waypoints: Waypoint[]; visitedLabels: string[]; customWords?: string[] } {
+  safeHalfM = 128,
+): AutoTourResult {
   const waypoints: Waypoint[] = [];
   const visitedLabels: string[] = [];
   let curX = startPos?.x ?? 0;
@@ -37,30 +47,69 @@ export function buildAutoTourWaypoints(
   if (kind === 'az') {
     const blocks = objects.filter((o) => o.visible && o.assetId === 'letter_block');
     const parsed = parseCustomAzTourInput(customAzInput);
-    const targetLetters = parsed.mode === 'custom'
-      ? parsed.steps.map((s) => s.letter)
-      : [...ALPHABET_LETTERS];
-
+    const isMultiWord = parsed.mode === 'custom' && parsed.steps.some((s) => Boolean(s.wordLabel));
     const usedIds = new Set<string>();
-    for (let i = 0; i < targetLetters.length; i++) {
-      const targetCh = targetLetters[i];
+    const wordRoutes: TourWordRouteInfo[] = [];
+    const letterWaypoints: Array<{ waypointIndex: number; letter: string; wordLabel?: string; wordIndex?: number; colorHex?: string }> = [];
+    const wordFirstPos = new Map<number, { x: number; z: number }>();
+
+    const pickLetterBlock = (targetCh: string): SceneObject | null => {
       const matches = blocks.filter((b) => normalizeAlphabetLetter(b.decalText ?? b.name) === targetCh);
       if (matches.length > 0) {
         const fresh = matches.filter((m) => !usedIds.has(m.id));
         const chosen = pickSpreadMatch(fresh.length > 0 ? fresh : matches, curX, curZ);
         usedIds.add(chosen.id);
-        waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
-        visitedLabels.push(targetCh);
-        curX = chosen.position.x; curZ = chosen.position.z;
-      } else if (parsed.mode === 'custom' && blocks.length > 0) {
-        // Fallback so a custom word never silently drops letters on smaller maps
-        const fallback = pickSpreadMatch(blocks, curX, curZ);
-        waypoints.push({ x: fallback.position.x, y: fallback.position.y, z: fallback.position.z });
-        visitedLabels.push(targetCh);
-        curX = fallback.position.x; curZ = fallback.position.z;
+        return chosen;
+      }
+      if (parsed.mode === 'custom' && blocks.length > 0) return pickSpreadMatch(blocks, curX, curZ);
+      return null;
+    };
+
+    for (let i = 0; i < parsed.steps.length; i++) {
+      const step = parsed.steps[i];
+      const chosen = pickLetterBlock(step.letter);
+      if (!chosen) continue;
+      const wpIdx = waypoints.length;
+      waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
+      visitedLabels.push(step.letter);
+      letterWaypoints.push({ waypointIndex: wpIdx, letter: step.letter, wordLabel: step.wordLabel, wordIndex: step.wordIndex, colorHex: chosen.color });
+      if (step.wordIndex !== undefined && !wordFirstPos.has(step.wordIndex)) {
+        wordFirstPos.set(step.wordIndex, { x: chosen.position.x, z: chosen.position.z });
+      }
+      curX = chosen.position.x; curZ = chosen.position.z;
+
+      // Insert a clean straight interlude segment right after each completed custom word
+      if (isMultiWord && step.wordLabel !== undefined && step.wordIndex !== undefined && step.letterIndexInWord === (step.wordLen ?? 1) - 1) {
+        const nextStep = parsed.steps[i + 1];
+        const nextHint = nextStep
+          ? (blocks.find((b) => normalizeAlphabetLetter(b.decalText ?? b.name) === nextStep.letter)?.position ?? wordFirstPos.get(0) ?? { x: 0, z: 0 })
+          : (wordFirstPos.get(0) ?? { x: 0, z: 0 });
+        const interlude = buildWordInterludeSegment(
+          { x: chosen.position.x, y: chosen.position.y, z: chosen.position.z },
+          nextHint,
+          step.wordIndex,
+          parsed.words.length,
+          safeHalfM,
+        );
+        const interludeSegmentIndex = waypoints.length;
+        waypoints.push(interlude.start, interlude.end);
+        wordRoutes.push({
+          word: step.wordLabel,
+          wordIndex: step.wordIndex,
+          wordTotal: parsed.words.length,
+          interludeSegmentIndex,
+          interludeKinds: interlude.kinds,
+        });
+        curX = interlude.end.x; curZ = interlude.end.z;
       }
     }
-    return { waypoints, visitedLabels, customWords: parsed.words };
+    return {
+      waypoints,
+      visitedLabels,
+      customWords: parsed.words,
+      wordRoutes: wordRoutes.length > 0 ? wordRoutes : undefined,
+      letterWaypoints: isMultiWord ? letterWaypoints : undefined,
+    };
   } else {
     const blocks = objects.filter((o) => o.visible && o.assetId === 'shape_block');
     for (const def of SHAPE_DEFS) {

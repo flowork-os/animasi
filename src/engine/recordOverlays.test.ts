@@ -205,3 +205,26 @@ test('drawStudioOverlaysOnCanvas renders integrated Tour Moment HUDs (Car Wash, 
     assert.ok(p.texts.includes('Merah') && p.texts.includes('Biru'), `pattern tokens missing in ${w}x${h}`);
   }
 });
+
+test('drawStudioOverlaysOnCanvas renders word_complete centered subtitle (JERUK) in 9:16 & 16:9', () => {
+  const wordHud: TourMomentHudSnapshot = {
+    momentId: 'tm_word_0_0',
+    kind: 'word_complete',
+    phase: 'word_celebrate',
+    lang: 'id',
+    title: 'KATA SELESAI! (1/3)',
+    subtitle: 'Hebat! Ini kata JERUK!',
+    progress: 0.5,
+    wordLabel: 'JERUK',
+    wordIndex: 0,
+    wordTotal: 3,
+  };
+
+  for (const [w, h, isPortrait] of [[1080, 1920, true], [1920, 1080, false]] as const) {
+    const r = createMockCanvasCtx();
+    drawStudioOverlaysOnCanvas(r.ctx, w, h, { ...emptyOverlayState(isPortrait), tourMomentHud: wordHud });
+    const joined = r.texts.join(' ').toUpperCase();
+    assert.ok(joined.includes('KATA SELESAI'), `word_complete title missing in ${w}x${h}: ${joined}`);
+    assert.ok(r.texts.includes('JERUK'), `JERUK word subtitle missing in ${w}x${h}`);
+  }
+});

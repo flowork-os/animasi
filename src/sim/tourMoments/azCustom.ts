@@ -1,4 +1,6 @@
 import { ALPHABET_LETTERS } from '../pluggable.ts';
+import type { Waypoint } from '../types.ts';
+import type { TourMomentKind } from './defs.ts';
 
 export interface AzTourStep {
   letter: string;
@@ -53,7 +55,7 @@ export function parseCustomAzTourInput(rawInput?: string | null): ParsedAzTourIn
   tokens.forEach((word, wIdx) => {
     const chars = [...word].slice(0, 14);
     chars.forEach((letter, cIdx) => {
-      if (steps.length >= 36) return;
+      if (steps.length >= 60) return;
       steps.push(
         allSingleLetters
           ? { letter }
@@ -87,4 +89,63 @@ export function parseCustomAzTourInput(rawInput?: string | null): ParsedAzTourIn
     steps,
     summaryLabel,
   };
+}
+
+/**
+ * Computes a straight, map-safe interlude segment right after a completed custom word
+ * so the Word Complete subtitle, Car Wash, Bridge Count, and Pattern Train sit cleanly
+ * on the actual driving route without overlapping props or going out of bounds.
+ */
+export function buildWordInterludeSegment(
+  lastPos: { x: number; y: number; z: number },
+  nextHintPos: { x: number; z: number },
+  wordIndex: number,
+  wordTotal: number,
+  safeHalfM = 128,
+): { start: Waypoint; end: Waypoint; kinds: TourMomentKind[] } {
+  const isLast = wordIndex === wordTotal - 1;
+  const interludeLen = isLast ? 94 : 68;
+  const gapStart = 8;
+
+  // Bias direction softly toward center when near map edges so every prop stays on dry open ground
+  const toNextX = nextHintPos.x - lastPos.x;
+  const toNextZ = nextHintPos.z - lastPos.z;
+  const nextLen = Math.hypot(toNextX, toNextZ) || 1;
+  let ux = toNextX / nextLen;
+  let uz = toNextZ / nextLen;
+
+  const projectedEndX = lastPos.x + ux * (gapStart + interludeLen);
+  const projectedEndZ = lastPos.z + uz * (gapStart + interludeLen);
+  if (Math.abs(projectedEndX) > safeHalfM || Math.abs(projectedEndZ) > safeHalfM) {
+    const toCenterX = -lastPos.x;
+    const toCenterZ = -lastPos.z;
+    const cLen = Math.hypot(toCenterX, toCenterZ);
+    if (cLen > 1) {
+      ux = toCenterX / cLen;
+      uz = toCenterZ / cLen;
+    } else {
+      ux = Math.cos(wordIndex * 2.1);
+      uz = Math.sin(wordIndex * 2.1);
+    }
+  }
+
+  const start: Waypoint = {
+    x: lastPos.x + ux * gapStart,
+    y: lastPos.y,
+    z: lastPos.z + uz * gapStart,
+  };
+  const end: Waypoint = {
+    x: Math.max(-safeHalfM, Math.min(safeHalfM, start.x + ux * interludeLen)),
+    y: lastPos.y,
+    z: Math.max(-safeHalfM, Math.min(safeHalfM, start.z + uz * interludeLen)),
+  };
+
+  // Alternate Car Wash & Bridge Count order between words so kids never get bored!
+  const kinds: TourMomentKind[] = isLast
+    ? ['word_complete', 'car_wash', 'bridge_count', 'pattern_train']
+    : wordIndex % 2 === 0
+      ? ['word_complete', 'car_wash', 'bridge_count']
+      : ['word_complete', 'bridge_count', 'car_wash'];
+
+  return { start, end, kinds };
 }

@@ -88,19 +88,24 @@ export function triggerSmashLaunchImpl(
   } else if (triggerEdu && cur.quizTargetId) {
     cur.audioEngine.playPop();
   } else if (triggerEdu && entry.meta.assetId === 'letter_block') {
-    const letter = normalizeAlphabetLetter(entry.meta.decalText ?? entry.meta.name);
-    const activeVoiceLang: 'en' | 'id' = cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
-    if (cur.phonicsMode) {
-      cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? activeVoiceLang);
+    const isCustomOrderedTour = Boolean(cur.tourMomentsPlan?.letterCheckpoints && cur.tourMomentsPlan.letterCheckpoints.length > 0);
+    if (isCustomOrderedTour) {
+      cur.audioEngine.playPop();
     } else {
-      cur.audioEngine.playLetterVoice(letter, activeVoiceLang);
-    }
-    cur.onLetterHit?.(letter, entry.meta.color);
-    if (letter === 'Z' && cur.runSettings.active && !cur.spelling?.active) {
-      deps.triggerPartyEffects(entry.rig.root.position, true);
-      window.setTimeout(() => {
-        deps.getProps().audioEngine.playQuizSuccessFanfare();
-      }, 1000);
+      const letter = normalizeAlphabetLetter(entry.meta.decalText ?? entry.meta.name);
+      const activeVoiceLang: 'en' | 'id' = cur.spelling?.voiceLang === 'id' ? 'id' : 'en';
+      if (cur.phonicsMode) {
+        cur.audioEngine.playPhonicsVoice(letter, cur.globalLang ?? activeVoiceLang);
+      } else {
+        cur.audioEngine.playLetterVoice(letter, activeVoiceLang);
+      }
+      cur.onLetterHit?.(letter, entry.meta.color);
+      if (letter === 'Z' && cur.runSettings.active && !cur.spelling?.active) {
+        deps.triggerPartyEffects(entry.rig.root.position, true);
+        window.setTimeout(() => {
+          deps.getProps().audioEngine.playQuizSuccessFanfare();
+        }, 1000);
+      }
     }
   } else if (triggerEdu && entry.meta.assetId === 'number_block') {
     const num = normalizeNumberValue(entry.meta.decalText ?? entry.meta.name);

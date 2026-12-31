@@ -10,7 +10,7 @@
   - **79 Plugin Objek** (`src/objects/registry.ts`) = **51** entitas bergerak (`src/entities/`) + **28** objek mati/edukasi/fasilitas (`src/props/`, **56 varian JSON** `A–Z` / `1–20` / 10 bentuk)
   - **35 Senjata Unik + 10 Preset Ledakan** (`src/weapons/`, **105 MP3 Mixkit unik**, nol `null`)
   - **25 Peta** (`src/maps/<id>/`: **21** standar + **4** preset YouTube Kids Live, **150 slot reklame presisi** `16:9` & `9:16`, **25 `lanes.json`**)
-  - **24 Folder Mode** (`src/modes/<id>/`: **20** aktif + **4** rencana, *Exclusive Single-Active-Mode Lock* di `src/modes/manager.ts`)
+  - **26 Folder Mode** (`src/modes/<id>/`: **26** aktif + **0** rencana, *Exclusive Single-Active-Mode Lock* di `src/modes/manager.ts`)
 - **Unit Test:** **51** file `*.test.ts` di `src/` (`node:test` + `tsx`) + `scripts/desktop-server.test.mjs`
 - **Framework:** React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + `lucide-react`
 - **3D & Asset:** Three.js (`^0.188.0`), `GLTFLoader`, `OBJLoader`, `FBXLoader`, `JSZip`, procedural `CanvasTexture`, `RealisticVfxSystem`, `WeaponVisualSystem`, `realisticCarParts`, `realisticTankParts`, `neonPlanks`
@@ -74,16 +74,15 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
   - Hasil: billboard reklame tampil rapi baik di **Tempur (`battle`)**, **Jalur (`track`)**, maupun **Bebas (`free`/`manual`)**, untuk kontrol **manual maupun auto**.
 - **Test:** `src/maps/maps.test.ts`, `src/sim/adBillboards.test.ts`, `src/sim/adPlatform.test.ts`.
 
-### Pilar 5 — Mode Permainan & Mode Lock (`src/modes/`) — **24/24 Folder (20 Aktif + 4 Rencana)**
+### Pilar 5 — Mode Permainan & Mode Lock (`src/modes/`) — **26/26 Folder (26 Aktif + 0 Rencana)**
 - **Struktur:** `src/modes/<id>/{manifest.json,index.ts}`, `src/modes/defaults.json`, `src/modes/types.ts`, `src/modes/loader.ts`, `src/modes/manager.ts` → diindeks oleh `scripts/sync-modes.mjs` ke `src/modes/registry.generated.ts`.
 - **Exclusive Single-Active-Mode Lock (`src/modes/manager.ts`):** memastikan hanya 1 mode aktif pada satu waktu dengan urutan transisi bersih: `onExit → flushTransientAudio → clearTransientCaches → onEnter`.
 - **Integrasi Sandbox (`src/sim/modeSandbox.ts`):** membaca langsung dari `MODE_FOLDER_MANIFESTS` + `defaults.json` dengan alias kompatibilitas lama (`battle → battle_manual`, `edu_spelling → edu_spell`, `edu_color_tunnel → edu_colors`).
-- **20 Mode Aktif:**
-  - *Inti:* `editor`, `paused`, `play_free`, `play_auto_run`.
-  - *Tempur (dipisah manual/auto):* `battle_manual` (`manualControl: true`), `battle_auto` (`manualControl: false`).
+- **26 Mode Aktif:**
+  - *Inti (4):* `editor`, `paused`, `play_free`, `play_auto_run`.
+  - *Tempur (2, dipisah manual/auto):* `battle_manual` (`manualControl: true`), `battle_auto` (`manualControl: false`).
   - *Tantangan (5 mini-mode):* `challenge_obstacle`, `challenge_police_chase`, `challenge_elim_race`, `challenge_convoy_escape`, `challenge_melee_duel`.
-  - *Edukasi (dipisah per kebijakan iklan):* `edu_colors`, `edu_spell` (`ads.policyKey: 'spell'`), `edu_az` (`ads.policyKey: 'az'`), `edu_shapes` (`ads.policyKey: 'shapes'`), `edu_quiz`, `edu_counting_drop`, `edu_guess_sound`, `edu_rescue`, `edu_birthday`.
-- **4 Mode Terencana (`status: "planned"`):** `edu_traffic_light`, `edu_math_race`, `edu_compare_race`, `edu_habitat_sort`.
+  - *Edukasi (15 aktif):* `edu_colors`, `edu_spell` (`ads.policyKey: 'spell'`), `edu_az` (`ads.policyKey: 'az'`), `edu_shapes` (`ads.policyKey: 'shapes'`), `edu_quiz`, `edu_counting_drop`, `edu_guess_sound`, `edu_garage_match`, `edu_convoy_order`, `edu_rescue`, `edu_birthday`, `edu_traffic_light`, `edu_math_race`, `edu_compare_race`, `edu_habitat_sort`.
 - **Test:** `src/modes/modes.test.ts`, `src/sim/modeSandbox.test.ts`.
 
 ---
@@ -170,9 +169,19 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 
 - **RUN Waypoint Otomatis (`RunPanel.tsx`):** Waypoint bernomor, *auto-snap*, `Undo`, `Hapus`, `Jeda`, `Awal`, slider kecepatan, `Loop` otomatis.
 - **Mode Eja Kata (`spelling.ts`, `SpellingPanel.tsx`):** Multi-nama, **6 arketipe rute acak** (`slalom`, `grand_arc`, `spiral`, `cross_quadrant`, `figure_eight`, `wild_rally`), kurva `Centripetal Catmull-Rom`, jalur energi menyala, timing tepat `3–8 dtk/huruf`, 4 sudut kamera otomatis, Word Builder HUD.
-- **Auto Route 1-Klik:** `Auto A→Z` (26 huruf) & `Shape Tour` (10 bentuk 3D).
+- **Auto Route 1-Klik & Adegan Kreatif Terpadu (`tourMoments/`):**
+  - **Auto A→Z (26 huruf) & Custom Multi-Kata (`JERUK,BUNGA,KOPI`):** input kustom mendukung huruf tunggal maupun banyak kata dipisah koma (`src/sim/tourMoments/azCustom.ts`), dengan pencegahan suara huruf acak (`letterCheckpoints` + suppress stray `letter_block` audio di `smashLaunchTrigger.ts`). Setiap kata selesai memunculkan **subtitle tengah besar** (mis. `JERUK`) sambil dibacakan utuh, diikuti segmen jeda berulang **Cuci Mobil ↔ Hitung & Bangun Jembatan (1–5)** (dan **Susun Pola** setelah kata terakhir), serta reset bersih saat loop berulang.
+  - **Shape Tour (10 bentuk 3D) & A→Z Standar (Non-Custom):** otomatis memicu adegan bergantian **Cuci Mobil → Hitung & Bangun Jembatan (1–5) → Susun Pola (`ABAB`/`AABB`)** setiap **4 huruf** (A→Z) dan setiap **3 bentuk** (Shape Tour), langsung menyatu di lintasan rute dengan prop 3D (`src/engine/tourMoments3d.ts`), HUD live (`TourMomentHUD.tsx`), dan overlay rekaman `16:9` / `9:16` (`tourMomentOverlay.ts`).
+- **E1 — Tebak Suara! (`edu_guess_sound`):** panggung garasi misteri terisolasi, audio asli kendaraan/sirine/hewan & suara misteri blackbox, countdown 3-2-1, reveal model 3D, pilihan **LIKE / SHARE / COMMENT**, pujian spesifik (`guessSoundFlow.test.ts`).
+- **E2 — Belajar Warna (`edu_colors`):** terowongan cat 3D tersebar di semua kuadran peta dengan lintasan lengkung Hermite, billboard reklame double-sided di atas setiap terowongan, perubahan cat bodi penuh + semprotan partikel, suara warna + kendaraan ID/EN (`colorMode.test.ts`).
+- **E3 — Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`):** 3 bay/garasi tematik dengan subtitle tengah 3 detik awal sesi (mis. *"Di manakah garasi Ambulans?"*), ikon vector **LIKE / COMMENT / SHARE** ikut terekam di video Shorts `9:16` & `16:9`, pantulan + klakson saat salah, parkir + konfeti + pujian spesifik saat benar (`garageMatch.test.ts`).
+- **E4 — Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`):** jelajah bebas (free-roam) menyusun `1–10`, `1–20`, `A–Z`, atau **Kustom Kata multi-ronde** dipisah koma (`jeruk,angur,durian`), judul tengah 3 detik awal sesi yang ikut terekam, jeda antar-sesi agar suara tidak tumpang tindih, dan gerbang **Reklame** tembus di checkpoint (`convoyOrder.test.ts`).
+- **E5 / E6 / E8 Terpadu di Auto A→Z & Shape Tour:**
+  - **Cuci Mobil (`car_wash`):** gerbang busa otomatis yang melambatkan kendaraan + semprotan busa/kilau di atas rute.
+  - **Hitung & Bangun Jembatan 1–5 (`bridge_count`):** kendaraan berhenti menunggu 5 papan jatuh satu per satu sambil dihitung `1 → 5`, lalu palang terbuka otomatis.
+  - **Susun Pola (`pattern_train`):** lintasan pola `ABAB`/`AABB` (warna & bentuk) dengan gerbang jawaban dan reveal otomatis.
 - **Balok Angka `1–20`**, **16 Hewan** (suara & animasi), **Kombinasi Warna + Kendaraan**.
-- **Mini-Game Kuis *"Find It!"* (`QuizHUD`),** **Mode Tebak Suara (`GuessSoundHud.tsx`, `guessSound3d.ts`, `animalSoundSynth.ts`, `eduModes/`),** **Auto-Director Edukasi (`eduAutoDirector.ts`, `eduPhaseMachine.ts`).**
+- **Mini-Game Kuis *"Find It!"* (`QuizHUD`),** **Auto-Director Edukasi (`eduAutoDirector.ts`, `eduPhaseMachine.ts`).**
 - **Word Playlists (5 bawaan + kustom `localStorage`)** & **Kids-Safe Word Filter (`EN`/`ID`).**
 
 ---
@@ -231,7 +240,7 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 ## 10. Area Pengembangan Berikutnya (Terverifikasi Belum Ada)
 
 1. **Ekstraksi 4 Grup Prop Hardcoded Tersisa ke `src/props/`:** `ad_billboard`, `branding_sign`, `mystery_garage`, dan `perimeter_tree` masih dibangun di luar registry `src/props/`.
-2. **Implementasi 4 Mode Edukasi Terencana (`status: "planned"`):** `edu_traffic_light`, `edu_math_race`, `edu_compare_race`, dan `edu_habitat_sort` (folder manifest sudah siap di `src/modes/`).
+2. **E7 — Tebak Bayangan 3D (`edu_shadow_quiz`):** satu-satunya mode edukasi yang tersisa di `doc/ROADMAP.md` (`[ ] Belum mulai`).
 3. **Deployment Static ke Cloudflare Pages:** konfigurasi deploy (`_redirects`, `_headers`, CI/CD) untuk publikasi `dist/`.
 4. **Integrasi AI Server-Side (`@google/genai` + `server.ts`):** dependensi sudah terpasang, belum ada route API Express maupun fitur AI.
 5. **Relay YouTube Live Chat Real-Time:** saat ini baru *quick-paste* manual & `#operator` berbasis `BroadcastChannel`.

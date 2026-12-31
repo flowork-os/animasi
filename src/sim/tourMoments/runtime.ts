@@ -4,6 +4,7 @@ import {
   BRIDGE_READY_HOLD_SEC,
   CAR_WASH_MIN_HOLD_SEC,
   PATTERN_HOLD_DONE_SEC,
+  WORD_COMPLETE_HOLD_SEC,
   type TourMomentEntryState,
   type TourMomentEvent,
   type TourMomentHudSnapshot,
@@ -11,25 +12,14 @@ import {
   type TourMomentsPlan,
 } from './defs.ts';
 
+function freshEntry(): TourMomentEntryState {
+  return { phase: 'idle', phaseElapsed: 0, planksPlaced: 0, lastPlankDropAt: -10, completed: false, promptSpoken: false, doneSpoken: false };
+}
+
 export function createTourMomentsRuntimeState(plan: TourMomentsPlan): TourMomentRuntimeState {
   const entries: Record<string, TourMomentEntryState> = {};
-  for (const m of plan.moments) {
-    entries[m.id] = {
-      phase: 'idle',
-      phaseElapsed: 0,
-      planksPlaced: 0,
-      lastPlankDropAt: -10,
-      completed: false,
-      promptSpoken: false,
-      doneSpoken: false,
-    };
-  }
-  return {
-    entries,
-    activeMomentId: null,
-    lastLoopDist: 0,
-    loopCount: 0,
-  };
+  for (const m of plan.moments) entries[m.id] = freshEntry();
+  return { entries, spokenLetterIndices: [], activeMomentId: null, lastLoopDist: -1, loopCount: 0 };
 }
 
 export interface TourMomentsStepResult {
@@ -48,39 +38,38 @@ export function stepTourMoments(
   dt: number,
 ): TourMomentsStepResult {
   const nextEntries: Record<string, TourMomentEntryState> = {};
-  for (const m of plan.moments) {
-    const prev = state.entries[m.id];
-    nextEntries[m.id] = prev
-      ? { ...prev }
-      : {
-          phase: 'idle',
-          phaseElapsed: 0,
-          planksPlaced: 0,
-          lastPlankDropAt: -10,
-          completed: false,
-          promptSpoken: false,
-          doneSpoken: false,
-        };
-  }
-
+  for (const m of plan.moments) nextEntries[m.id] = state.entries[m.id] ? { ...state.entries[m.id] } : freshEntry();
+  let spokenLetterIndices = state.spokenLetterIndices ? [...state.spokenLetterIndices] : [];
   let loopCount = state.loopCount;
-  // Reset moments cleanly when the looping tour wraps back to start
-  if (plan.totalTourDist > 20 && tourDist + 10 < state.lastLoopDist) {
-    loopCount += 1;
-    for (const m of plan.moments) {
-      nextEntries[m.id] = {
-        phase: 'idle',
-        phaseElapsed: 0,
-        planksPlaced: 0,
-        lastPlankDropAt: -10,
-        completed: false,
-        promptSpoken: false,
-        doneSpoken: false,
-      };
-    }
+
+  const hasLoopDist = plan.totalTourDist > 20;
+  const rawLoopCount = hasLoopDist ? Math.floor(Math.max(0, tourDist) / plan.totalTourDist) : 0;
+  const loopDist = hasLoopDist ? ((tourDist % plan.totalTourDist) + plan.totalTourDist) % plan.totalTourDist : tourDist;
+
+  // Reset moments cleanly whenever the looping tour wraps back to the beginning
+  if (rawLoopCount > state.loopCount || (hasLoopDist && state.lastLoopDist >= 0 && loopDist + 12 < state.lastLoopDist)) {
+    loopCount = Math.max(loopCount + 1, rawLoopCount);
+    for (const m of plan.moments) nextEntries[m.id] = freshEntry();
+    spokenLetterIndices = [];
   }
 
   const events: TourMomentEvent[] = [];
+  if (plan.letterCheckpoints && plan.letterCheckpoints.length > 0) {
+    const prevD = state.lastLoopDist;
+    for (let i = 0; i < plan.letterCheckpoints.length; i++) {
+      if (spokenLetterIndices.includes(i)) continue;
+      const cp = plan.letterCheckpoints[i];
+      const crossed = (prevD < 0 && loopDist <= 4 && cp.distAlongTour <= 4) ||
+        (prevD >= 0 && prevD <= cp.distAlongTour + 0.5 && loopDist + 1.5 >= cp.distAlongTour) ||
+        Math.abs(loopDist - cp.distAlongTour) <= 3.5;
+      if (crossed) {
+        spokenLetterIndices.push(i);
+        events.push({ type: 'letter_checkpoint', checkpoint: cp, index: i });
+        break;
+      }
+    }
+  }
+
   let speedMult = 1;
   let washWiggle = 0;
   let activeMomentId: string | null = null;
@@ -90,9 +79,33 @@ export function stepTourMoments(
   for (const m of plan.moments) {
     const e = nextEntries[m.id];
     const dist = Math.hypot(actorPos.x - m.x, actorPos.z - m.z);
+    // Guard against criss-crossing multi-word segments accidentally triggering future moments
+    const rawSegDelta = hasLoopDist ? Math.abs(loopDist - m.distAlongTour) : 0;
+    const segDelta = hasLoopDist ? Math.min(rawSegDelta, plan.totalTourDist - rawSegDelta) : 0;
+    const inRouteWindow = !hasLoopDist || segDelta <= Math.max(m.approachRadiusM + 12, 24);
 
-    if (m.kind === 'car_wash') {
-      if (e.phase === 'idle' && !e.completed && dist <= m.triggerRadiusM + 1.2) {
+    if (m.kind === 'word_complete') {
+      if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
+        e.phase = 'word_celebrate';
+        e.phaseElapsed = 0;
+        e.promptSpoken = true;
+        events.push({ type: 'word_complete', moment: m, word: m.wordLabel ?? m.doneId });
+      }
+      if (e.phase === 'word_celebrate') {
+        e.phaseElapsed += dt;
+        speedMult = 0;
+        activeMomentId = m.id;
+        hud = {
+          momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
+          title: isId ? m.titleId : m.titleEn,
+          subtitle: isId ? m.promptId : m.promptEn,
+          progress: Math.min(1, e.phaseElapsed / WORD_COMPLETE_HOLD_SEC),
+          wordLabel: m.wordLabel ?? m.doneId, wordIndex: m.wordIndex, wordTotal: m.wordTotal,
+        };
+        if (e.phaseElapsed >= WORD_COMPLETE_HOLD_SEC) { e.phase = 'idle'; e.completed = true; e.doneSpoken = true; speedMult = 1; }
+      }
+    } else if (m.kind === 'car_wash') {
+      if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.triggerRadiusM + 1.2) {
         e.phase = 'washing';
         e.phaseElapsed = 0;
         e.promptSpoken = true;
@@ -104,20 +117,11 @@ export function stepTourMoments(
         washWiggle = Math.sin(Math.min(1, e.phaseElapsed / CAR_WASH_MIN_HOLD_SEC) * Math.PI);
         activeMomentId = m.id;
         hud = {
-          momentId: m.id,
-          kind: m.kind,
-          phase: e.phase,
-          lang: plan.lang,
-          title: isId ? m.titleId : m.titleEn,
-          subtitle: isId ? m.promptId : m.promptEn,
+          momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
+          title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.promptId : m.promptEn,
           progress: Math.min(1, e.phaseElapsed / CAR_WASH_MIN_HOLD_SEC),
         };
-        if (e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC && dist > m.triggerRadiusM * 0.65) {
-          e.phase = 'idle';
-          e.completed = true;
-          e.doneSpoken = true;
-          events.push({ type: 'wash_exit', moment: m });
-        } else if (e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC + 1.8) {
+        if ((e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC && dist > m.triggerRadiusM * 0.65) || e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC + 1.8) {
           e.phase = 'idle';
           e.completed = true;
           e.doneSpoken = true;
@@ -126,7 +130,7 @@ export function stepTourMoments(
       }
     } else if (m.kind === 'bridge_count') {
       const total = m.plankCount ?? BRIDGE_PLANK_COUNT;
-      if (e.phase === 'idle' && !e.completed && dist <= m.approachRadiusM) {
+      if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
         e.phase = 'bridge_building';
         e.phaseElapsed = 0;
         e.planksPlaced = 0;
@@ -138,7 +142,6 @@ export function stepTourMoments(
         e.phaseElapsed += dt;
         speedMult = 0;
         activeMomentId = m.id;
-        // Drop numbered planks 1..N rhythmically so counting voice stays clear
         const nextDueAt = 0.5 + e.planksPlaced * BRIDGE_PLANK_INTERVAL_SEC;
         if (e.planksPlaced < total && e.phaseElapsed >= nextDueAt) {
           e.planksPlaced += 1;
@@ -146,21 +149,17 @@ export function stepTourMoments(
           events.push({ type: 'bridge_plank_drop', moment: m, count: e.planksPlaced, total });
         }
         hud = {
-          momentId: m.id,
-          kind: m.kind,
-          phase: e.phase,
-          lang: plan.lang,
+          momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
           title: isId ? m.titleId : m.titleEn,
           subtitle: isId ? `Papan ${e.planksPlaced} / ${total}` : `Plank ${e.planksPlaced} / ${total}`,
-          progress: e.planksPlaced / total,
-          planksPlaced: e.planksPlaced,
-          plankTotal: total,
+          progress: e.planksPlaced / total, planksPlaced: e.planksPlaced, plankTotal: total,
         };
         if (e.planksPlaced >= total && e.phaseElapsed - e.lastPlankDropAt >= BRIDGE_READY_HOLD_SEC) {
           e.phase = 'bridge_ready';
           e.phaseElapsed = 0;
           e.doneSpoken = true;
           speedMult = 0.85;
+          hud = { ...hud, phase: e.phase, subtitle: isId ? m.doneId : m.doneEn, progress: 1 };
           events.push({ type: 'bridge_ready', moment: m });
         }
       } else if (e.phase === 'bridge_ready') {
@@ -168,23 +167,14 @@ export function stepTourMoments(
         speedMult = Math.min(speedMult, 0.85);
         activeMomentId = m.id;
         hud = {
-          momentId: m.id,
-          kind: m.kind,
-          phase: e.phase,
-          lang: plan.lang,
-          title: isId ? m.titleId : m.titleEn,
-          subtitle: isId ? m.doneId : m.doneEn,
-          progress: 1,
-          planksPlaced: total,
-          plankTotal: total,
+          momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
+          title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.doneId : m.doneEn,
+          progress: 1, planksPlaced: total, plankTotal: total,
         };
-        if (e.phaseElapsed >= 2.2 || (e.phaseElapsed > 0.8 && dist > m.approachRadiusM + 4)) {
-          e.phase = 'idle';
-          e.completed = true;
-        }
+        if (e.phaseElapsed >= 2.2 || (e.phaseElapsed > 0.8 && dist > m.approachRadiusM + 4)) { e.phase = 'idle'; e.completed = true; }
       }
     } else if (m.kind === 'pattern_train') {
-      if (e.phase === 'idle' && !e.completed && dist <= m.approachRadiusM) {
+      if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
         e.phase = 'pattern_prompt';
         e.phaseElapsed = 0;
         e.promptSpoken = true;
@@ -195,16 +185,10 @@ export function stepTourMoments(
         speedMult = Math.min(speedMult, 0.58);
         activeMomentId = m.id;
         hud = {
-          momentId: m.id,
-          kind: m.kind,
-          phase: e.phase,
-          lang: plan.lang,
-          title: isId ? m.titleId : m.titleEn,
-          subtitle: isId ? m.promptId : m.promptEn,
+          momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
+          title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.promptId : m.promptEn,
           progress: Math.max(0, Math.min(1, 1 - dist / Math.max(1, m.approachRadiusM))),
-          patternSequence: m.patternSequence,
-          patternAnswer: m.patternAnswer,
-          patternRevealed: false,
+          patternSequence: m.patternSequence, patternAnswer: m.patternAnswer, patternRevealed: false,
         };
         if (dist <= m.triggerRadiusM * 0.85) {
           e.phase = 'pattern_done';
@@ -228,15 +212,7 @@ export function stepTourMoments(
   }
 
   return {
-    state: {
-      entries: nextEntries,
-      activeMomentId,
-      lastLoopDist: tourDist,
-      loopCount,
-    },
-    events,
-    speedMult,
-    washWiggle,
-    hud,
+    state: { entries: nextEntries, spokenLetterIndices, activeMomentId, lastLoopDist: loopDist, loopCount },
+    events, speedMult, washWiggle, hud,
   };
 }
