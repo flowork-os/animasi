@@ -144,13 +144,13 @@ export function createVClipStage(
       fog.color.set(gNow.fogHex); hemiLight.color.set(gNow.hemiSkyHex); hemiLight.groundColor.set(gNow.hemiGroundHex); hemiLight.intensity = gNow.hemiIntensity;
       keyLight.color.set(gNow.keyHex); rimLight.color.set(gNow.rimHex); renderer.toneMappingExposure = gNow.exposure;
     }
-    keyLight.intensity = gNow.keyIntensity * (1 + bands.bass * 0.22); rimLight.intensity = gNow.rimIntensity * (1 + bands.treble * 0.26);
+    keyLight.intensity = gNow.keyIntensity * (1 + bands.bass * 0.1); rimLight.intensity = gNow.rimIntensity * (1 + bands.treble * 0.12);
     fog.density = setpieceActive ? 0.012 : gNow.isNight ? 0.022 : 0.013;
 
     backdrop.group.visible = !setpieceActive && !realMapActive;
     if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01);
 
-    const vehicle = vehicleHost.ensureVehicle((chaos ? chaos.vehicleId : (config.vehicleId ?? 'sedan')) as VClipVehicleId, chaos ? chaos.entityVehicleId : config.entityVehicleId, chaos ? chaos.carColor : config.carColor, anchors.vehicleOrigin, () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); });
+    const vehicle = vehicleHost.ensureVehicle((chaos ? chaos.vehicleId : (config.vehicleId ?? 'sedan')) as VClipVehicleId, chaos ? undefined : config.entityVehicleId, chaos ? chaos.carColor : config.carColor, anchors.vehicleOrigin, () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); });
     const pat = config.director?.wardrobePattern;
     girlRig.updateStyle({ ...config.girlStyle, pattern: config.girlStyle.pattern ?? pat });
     boyRig.updateStyle({ ...config.boyStyle, pattern: config.boyStyle.pattern ?? pat });
@@ -166,8 +166,8 @@ export function createVClipStage(
     for (const l of lamps) {
       l.group.visible = !setpieceActive && !realMapActive;
       l.group.position.z = (((l.baseZ - scrollZ) + 20) % 40 + 40) % 40 - 20;
-      l.bulbMat.emissiveIntensity = (1.9 + bands.bass * 1.65) * dir.microEvent.lampFlickerMul;
-      if (l.light) l.light.intensity = (16 + bands.bass * 14) * dir.microEvent.lampFlickerMul;
+      l.bulbMat.emissiveIntensity = (1.9 + bands.bass * 0.75) * dir.microEvent.lampFlickerMul;
+      if (l.light) l.light.intensity = (16 + bands.bass * 6) * dir.microEvent.lampFlickerMul;
     }
 
     bench.visible = isSit && !setpieceActive;

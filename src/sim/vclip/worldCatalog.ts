@@ -207,3 +207,42 @@ const AIRBORNE_ENTITIES = new Set(['songbird', 'owl', 'crow', 'helicopter', 'pro
 export function isAirborneCameoEntity(entityId: string): boolean {
   return AIRBORNE_ENTITIES.has(entityId);
 }
+
+const EXCLUDED_MAP_ASSET_IDS = new Set([
+  'letter_block',
+  'number_block',
+  'shape_block',
+  'counting_tower',
+  'birthday_cake',
+  'color_garage',
+  'color_tunnel',
+  'foam_car_wash',
+  'mystery_garage',
+  'ad_billboard',
+  'branding_sign',
+  'cargo_trailer',
+  'farm_trailer',
+  'kapal_laut',
+  'domino_block',
+]);
+
+const NON_SCENIC_ASSET_RE = /^(letter_|number_|shape_)|ninja|robot|monster|avatar|citizen|penjaga|penjelajah|satria|siluman|heli|plane|jet|trailer|kapal|cat|chick|cow|crow|dog|duck|elephant|frog|horse|lion|monkey|owl|rooster|sheep|songbird|wolf|dino/i;
+const VEHICLE_ASSET_RE = /sport_car|supercar|suv|pickup|police|ambulance|fire_truck|city_bus|cargo_truck|dump_truck|gank_motor|monster_truck|farm_tractor|heavy_tractor|tank_|motor|truck|bus|car/i;
+
+export type VClipMapObjectRole = 'scenic' | 'distant_vehicle' | 'exclude';
+
+/**
+ * Keeps VClip maps clean & cinematic: excludes non-VClip characters, animals,
+ * aircraft, trailers, and ABC/123/shape educational blocks. Map vehicles are
+ * only permitted far in the background (`distant_vehicle`), never as hero props.
+ */
+export function classifyVClipMapObject(obj: { assetId: string; kind?: string }): VClipMapObjectRole {
+  const id = (obj.assetId || '').trim().toLowerCase();
+  const kind = (obj.kind || '').trim().toLowerCase();
+  if (!id) return 'exclude';
+  if (EXCLUDED_MAP_ASSET_IDS.has(id)) return 'exclude';
+  if (kind === 'character' || kind === 'animal' || kind === 'aircraft' || kind === 'trailer') return 'exclude';
+  if (NON_SCENIC_ASSET_RE.test(id) && !id.includes('house') && !id.includes('rock')) return 'exclude';
+  if (kind === 'vehicle' || VEHICLE_ASSET_RE.test(id)) return 'distant_vehicle';
+  return 'scenic';
+}

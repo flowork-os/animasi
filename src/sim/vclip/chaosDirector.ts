@@ -10,12 +10,6 @@ import type {
 } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
-const ROAD_ENTITY_VEHICLES: readonly string[] = [
-  'supercar_svj', 'sport_car', 'suv_g63', 'suv_offroad', 'pickup_raptor',
-  'police_car', 'ambulance', 'fire_truck', 'city_bus', 'cargo_truck',
-  'dump_truck', 'gank_motor', 'monster_truck', 'farm_tractor', 'heavy_tractor',
-];
-
 export const CHAOS_CUT_INTERVAL_SEC = 4;
 
 export const VCLIP_CHAOS_CAR_COLORS: readonly string[] = [
@@ -190,8 +184,8 @@ export function resolveVClipChaosSlot(
   const weather = pickDistinct(WEATHER_POOL, seed, slotIndex, 59);
   const carColor = pickDistinct(VCLIP_CHAOS_CAR_COLORS, seed, slotIndex, 61);
   const vehicleId = pickDistinct(BUILTIN_VEHICLES, seed, slotIndex, 67);
-  const useEntityVeh = carMode && ROAD_ENTITY_VEHICLES.length > 0 && (hashSlot(seed, slotIndex, 71) % 100) < 75;
-  const entityVehicleId = useEntityVeh ? pickShuffleBag(ROAD_ENTITY_VEHICLES, seed, slotIndex, 73) : undefined;
+  // Hero vehicles strictly use VClip Studio's own stylized cars (no bulky external game trucks/ambulances)
+  const entityVehicleId: string | undefined = undefined;
   const camPool = carMode ? CAR_CAMS : WALK_CAMS;
   let camera = pickDistinct(camPool, seed, slotIndex, 79);
   if (slotIndex > 0) {

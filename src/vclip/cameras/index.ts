@@ -74,18 +74,20 @@ const CAMERA_PLUGINS: Record<VClipCameraStyle, CameraFn> = {
   },
   car_side_rig: ({ segProgress01: p, timeSec: t, beatPulse01, isPortrait, anchors }, pos, target) => {
     const d = isPortrait ? 1.32 : 1.0;
-    const vib = Math.sin(t * 14) * 0.015;
-    target.set(anchors.vehicleOrigin.x + Math.sin(t * 0.9) * 0.2, 1.35, anchors.vehicleOrigin.z - 0.1);
+    target.set(anchors.vehicleOrigin.x + Math.sin(t * 0.55) * 0.12, 1.32, anchors.vehicleOrigin.z - 0.1);
     pos.set(
-      anchors.vehicleOrigin.x - (6.0 * d - p * 1.3 + beatPulse01 * 0.18),
-      2.15 - p * 0.42 + Math.sin(t * 1.25) * 0.12 + vib,
-      (3.6 - p * 5.2) * d,
+      anchors.vehicleOrigin.x - (5.8 * d - p * 1.2 + beatPulse01 * 0.12),
+      2.1 - p * 0.36 + Math.sin(t * 0.72) * 0.08,
+      (3.8 - p * 5.0) * d,
     );
   },
 };
 
 const _camPos = new THREE.Vector3();
 const _camTarget = new THREE.Vector3();
+const _smoothPos = new THREE.Vector3();
+const _smoothTarget = new THREE.Vector3();
+let _camPrimed = false;
 
 const DEFAULT_ANCHORS: VClipStageAnchors = {
   actorOrigin: { x: 1.05, y: 0.08, z: -0.2 },
@@ -111,15 +113,23 @@ export function updateVClipCamera(
   bassPulse01 = beatPulse01,
 ): void {
   const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
-  fn({ camera, action, segProgress01, timeSec, beatPulse01: Math.max(beatPulse01, bassPulse01 * 0.85), isPortrait, anchors }, _camPos, _camTarget);
-  // Subtle organic camera sway & bass-reactive breathing FOV so every second feels alive
-  _camPos.x += Math.sin(timeSec * 1.7) * 0.09;
-  _camPos.y += Math.cos(timeSec * 1.35) * 0.06;
-  const targetFov = 42 - bassPulse01 * 3.1 - beatPulse01 * 0.9 + Math.sin(timeSec * 0.9) * 1.25;
-  if (Math.abs(camera.fov - targetFov) > 0.08) {
-    camera.fov = targetFov;
-    camera.updateProjectionMatrix();
+  fn({ camera, action, segProgress01, timeSec, beatPulse01: Math.max(beatPulse01 * 0.65, bassPulse01 * 0.5), isPortrait, anchors }, _camPos, _camTarget);
+  // Silky slow organic drift (no high-frequency jitter or stepped quantization)
+  _camPos.x += Math.sin(timeSec * 0.62) * 0.04;
+  _camPos.y += Math.cos(timeSec * 0.48) * 0.025;
+  const targetFov = 42 - bassPulse01 * 1.8 - beatPulse01 * 0.45 + Math.sin(timeSec * 0.55) * 0.65;
+  camera.fov += (targetFov - camera.fov) * 0.16;
+  camera.updateProjectionMatrix();
+
+  // Smooth damping during continuous shots; instant snap on hard cuts / scrubs (> 2.2m jump)
+  if (!_camPrimed || _smoothPos.distanceToSquared(_camPos) > 4.8) {
+    _smoothPos.copy(_camPos);
+    _smoothTarget.copy(_camTarget);
+    _camPrimed = true;
+  } else {
+    _smoothPos.lerp(_camPos, 0.24);
+    _smoothTarget.lerp(_camTarget, 0.24);
   }
-  camera.position.copy(_camPos);
-  camera.lookAt(_camTarget);
+  camera.position.copy(_smoothPos);
+  camera.lookAt(_smoothTarget);
 }

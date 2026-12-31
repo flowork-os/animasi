@@ -83,8 +83,8 @@ function computeMeshNdcCoverage(mesh: THREE.Object3D, camera: THREE.PerspectiveC
  * Mounts strictly ONE active diegetic banner matching SSOT `AD_STYLE_DIMS`:
  * - `billboard`: 2.22:1 (`1280 × 576 px`, 3.4 × 1.53 m)
  * - `videotron`: 2.00:1 (`1280 × 640 px`, 3.4 × 1.70 m)
- * Rotates automatically per session (`frame.segment.index`), or attaches as a
- * horizontal vehicle door decal when driving inside a car.
+ * Rotates automatically per session (`frame.segment.index`).
+ * Shown strictly on the single billboard frame — never stamped onto vehicles.
  */
 export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.Group): VClipDiegeticAdsHost {
   let adConfig: AdBillboardsConfig = {
@@ -126,11 +126,6 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
   bannerGroup.position.set(5.65, 0.06, -0.85);
   bannerGroup.rotation.y = -Math.PI * 0.37;
   scene.add(bannerGroup);
-
-  const carSpec = getVClipBannerSpec('billboard', 1.32);
-  const carDecalSlot = makeSlot('car_door_decal', carSpec.widthM, carSpec.heightM);
-  carDecalSlot.mesh.position.set(-0.94, 0.62, -0.05);
-  carDecalSlot.mesh.rotation.y = -Math.PI * 0.5;
 
   const ensureImage = (item: AdBillboardItem): HTMLImageElement | null => {
     if (item.kind !== 'image' || !item.mediaId) return null;
@@ -195,6 +190,12 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
       bannerGroup.scale.setScalar(a.scale);
       bannerGroup.position.set(a.x, a.y - BANNER_CENTER_Y * a.scale, a.z);
       bannerGroup.rotation.y = a.rotY;
+    } else if (isCar) {
+      legLeft.visible = true;
+      legRight.visible = true;
+      bannerGroup.scale.setScalar(1);
+      bannerGroup.position.set(5.4, 0.06, -5.2);
+      bannerGroup.rotation.y = -Math.PI * 0.25;
     } else {
       legLeft.visible = true;
       legRight.visible = true;
@@ -203,13 +204,11 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
       bannerGroup.rotation.y = -Math.PI * 0.37;
     }
 
-    bannerGroup.visible = adsVisible && !isCar;
-    carDecalSlot.mesh.visible = adsVisible && isCar;
-    carDecalSlot.mesh.position.set(doorAnchorX, doorAnchorY, -0.05);
-    if (carDecalSlot.mesh.parent !== vehicleGroup) vehicleGroup.add(carDecalSlot.mesh);
+    bannerGroup.visible = adsVisible;
+    void vehicleGroup; void doorAnchorX; void doorAnchorY;
 
-    const activeSlot = isCar ? carDecalSlot : bannerSlot;
-    const activeSpec = isCar ? carSpec : bannerSpec;
+    const activeSlot = bannerSlot;
+    const activeSpec = bannerSpec;
     const img = ensureImage(sessionItem);
     const key = `${activeSlot.surfaceId}|${activeSpec.effectiveStyle}|${sessionItem.id}|${sessionItem.text}|${sessionItem.subtext}|${sessionItem.bgColor}|${sessionItem.frameColor}|${sessionItem.mediaId ?? ''}|${grade}|${textureVersion}`;
     if (activeSlot.lastKey !== key) {
@@ -220,7 +219,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
       activeSlot.mat.emissiveMap = activeSlot.rendered.texture;
       activeSlot.mat.needsUpdate = true;
     }
-    activeSlot.mat.emissiveIntensity = tint.emissiveIntensity + frame.beatPulse01 * 0.14;
+    activeSlot.mat.emissiveIntensity = tint.emissiveIntensity + frame.beatPulse01 * 0.06;
 
     if (!adsVisible || !activeSlot.mesh.visible) return [];
     const cov = computeMeshNdcCoverage(activeSlot.mesh, camera);
@@ -239,7 +238,9 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     update,
     getActiveLabel: () => activeInfo,
     dispose: () => {
-      [bannerSlot, carDecalSlot].forEach((s) => { s.rendered?.dispose(); s.mesh.geometry.dispose(); s.mat.dispose(); });
+      bannerSlot.rendered?.dispose();
+      bannerSlot.mesh.geometry.dispose();
+      bannerSlot.mat.dispose();
       disposeObject3D(bannerGroup);
       void lastGrade;
     },

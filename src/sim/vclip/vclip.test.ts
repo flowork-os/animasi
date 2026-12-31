@@ -552,4 +552,40 @@ test('VC-13 multi-band audio analysis separates bass/mid/treble, drives kinetic 
   assert.deepEqual(frameOff.audioBands, { bass: 0, mid: 0, treble: 0 });
 });
 
+import { classifyVClipMapObject } from './worldCatalog.ts';
+
+test('VClip scenic filter excludes ABC/123/edu blocks, foreign characters, animals, and aircraft while keeping scenery', () => {
+  assert.equal(classifyVClipMapObject({ assetId: 'letter_block', kind: 'prop' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'number_block', kind: 'prop' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'shape_block', kind: 'prop' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'counting_tower', kind: 'prop' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'roblox_avatar', kind: 'character' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'cat', kind: 'animal' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'light_jet', kind: 'aircraft' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'ad_billboard', kind: 'prop' }), 'exclude');
+  assert.equal(classifyVClipMapObject({ assetId: 'domino_block', kind: 'prop' }), 'exclude');
+
+  assert.equal(classifyVClipMapObject({ assetId: 'sport_car', kind: 'vehicle' }), 'distant_vehicle');
+  assert.equal(classifyVClipMapObject({ assetId: 'dump_truck', kind: 'vehicle' }), 'distant_vehicle');
+
+  assert.equal(classifyVClipMapObject({ assetId: 'oak_tree', kind: 'prop' }), 'scenic');
+  assert.equal(classifyVClipMapObject({ assetId: 'street_lamp', kind: 'prop' }), 'scenic');
+  assert.equal(classifyVClipMapObject({ assetId: 'house', kind: 'prop' }), 'scenic');
+  assert.equal(classifyVClipMapObject({ assetId: 'crate', kind: 'prop' }), 'scenic');
+  assert.equal(classifyVClipMapObject({ assetId: 'ramp', kind: 'prop' }), 'scenic');
+
+  const cfg: VClipProjectConfig = {
+    title: 'Clean', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: false,
+    lyrics: [], segments: buildDefaultVClipStoryboard(60, 'galau_hujan', 'girl'),
+    durationSec: 60, bpm: 120, beatTimesSec: buildSyntheticBeatGrid(60, 120),
+    director: { ...buildUniqueDirectorSettings(12345), chaosMode4s: true, chaosIntervalSec: 4 },
+  };
+  for (let s = 0; s < 12; s++) {
+    const slot = resolveVClipChaosSlot(cfg, s * 4 + 1)!;
+    assert.equal(slot.entityVehicleId, undefined, 'chaos hero vehicle must come from VClip Studio only');
+  }
+});
+
 

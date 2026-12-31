@@ -3,7 +3,7 @@ import { getMapAdSlotsFile, getMapLanesFile, getMapManifest } from '../../maps/l
 import { getKidsMapPlugin, getStandardMapPlugin } from '../../maps/registry.ts';
 import { createTerrainForPreset, sampleTerrainHeight } from '../../sim/physics/terrain.ts';
 import type { MapPresetId, SceneObject, TerrainState } from '../../sim/types.ts';
-import { getColorGradeSpec, pickNearbyWorldAdSlots, pickWorldLaneOrigin, type RelativeAdSlot, type VClipColorGrade } from '../../sim/vclip/index.ts';
+import { classifyVClipMapObject, getColorGradeSpec, pickNearbyWorldAdSlots, pickWorldLaneOrigin, type RelativeAdSlot, type VClipColorGrade } from '../../sim/vclip/index.ts';
 import { buildSceneObjectRig } from '../../engine/models.ts';
 import { PAINT_COLORS } from '../../engine/viewport/types.ts';
 import { disposeObject3D } from '../disposeObject.ts';
@@ -53,6 +53,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
   let skyTex: THREE.CanvasTexture | null = null;
   let cachedAdSlots: RelativeAdSlot[] = [];
   let waterMesh: THREE.Mesh | null = null;
+  let waterBaseY = 0;
   const propsToBob: { obj: THREE.Object3D; baseY: number; phase: number }[] = [];
 
   const clear = () => {
@@ -182,27 +183,26 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
       });
       waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(PATCH_SIZE * 1.4, PATCH_SIZE * 1.4), wMat);
       waterMesh.rotation.x = -Math.PI / 2;
-      waterMesh.position.y = data.terrain.waterLevel - originGroundY;
+      waterBaseY = data.terrain.waterLevel - originGroundY;
+      waterMesh.position.y = waterBaseY;
       contentGroup.add(waterMesh);
     }
 
-    // Spawn up to 24 real scenic props (trees/lanterns/buildings/decor), excluding NPCs & immediate center
-    const candidates = data.objects
+    // Spawn up to 24 real scenic props (trees/lanterns/buildings/decor); strictly exclude NPCs, ABC/123/edu blocks.
+    // Vehicles from the map are limited to max 2 far background accents (dist >= 20m).
+    const classified = data.objects
       .map((obj) => ({
         obj,
+        role: classifyVClipMapObject(obj),
         lx: obj.position.x - origin.x,
         lz: obj.position.z - origin.z,
         dist: Math.hypot(obj.position.x - origin.x, obj.position.z - origin.z),
       }))
-      .filter((e) => {
-        if (e.dist <= 9.0 || e.dist >= 64) return false;
-        const k = e.obj.kind;
-        if (k === 'vehicle' || k === 'character' || k === 'animal' || k === 'aircraft') return false;
-        if (/ninja|robot|monster|avatar|citizen|penjaga|penjelajah|satria|siluman|motor|car|truck|tank|bus|plane|heli/i.test(e.obj.assetId)) return false;
-        return true;
-      })
-      .sort((a, b) => a.dist - b.dist)
-      .slice(0, MAX_PROPS);
+      .sort((a, b) => a.dist - b.dist);
+
+    const scenicProps = classified.filter((e) => e.role === 'scenic' && e.dist > 9.0 && e.dist < 64).slice(0, MAX_PROPS - 2);
+    const distantVehs = classified.filter((e) => e.role === 'distant_vehicle' && e.dist >= 20 && e.dist < 62).slice(0, 2);
+    const candidates = [...scenicProps, ...distantVehs];
 
     candidates.forEach((c, idx) => {
       try {
@@ -235,7 +235,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
 
   const update = (timeSec: number, _beatPulse01: number) => {
     if (!group.visible) return;
-    if (waterMesh) waterMesh.position.y += Math.sin(timeSec * 1.4) * 0.0005;
+    if (waterMesh) waterMesh.position.y = waterBaseY + Math.sin(timeSec * 1.4) * 0.025;
     for (const p of propsToBob) {
       p.obj.position.y = p.baseY + Math.sin(timeSec * 1.8 + p.phase) * 0.03;
     }

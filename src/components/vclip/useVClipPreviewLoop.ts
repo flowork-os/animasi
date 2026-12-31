@@ -19,11 +19,12 @@ interface PreviewLoopOpts {
 
 export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
   const timeRef = useRef(opts.timeSec);
-  timeRef.current = opts.timeSec;
   const configRef = useRef(opts.config);
   configRef.current = opts.config;
   const playingRef = useRef(opts.playing);
+  const prevPlayingRef = useRef(opts.playing);
   playingRef.current = opts.playing;
+  const lastPerfRef = useRef(performance.now());
   const stageRef = useRef<VClipStageHandle | null>(null);
   const renderNowRef = useRef<() => void>(() => {});
   const syncCbRef = useRef(opts.onSyncTime);
@@ -47,13 +48,14 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
     let disposed = false;
     let rafId = 0;
     let timerId = 0;
-    let lastPerf = performance.now();
     let lastUiSync = 0;
 
     const renderOnce = (now: number) => {
       if (disposed) return;
-      const dt = Math.min(0.1, (now - lastPerf) / 1000);
-      lastPerf = now;
+      if (playingRef.current && !prevPlayingRef.current) lastPerfRef.current = now;
+      prevPlayingRef.current = playingRef.current;
+      const dt = Math.min(0.05, Math.max(0, (now - lastPerfRef.current) / 1000));
+      lastPerfRef.current = now;
       const cfg = configRef.current;
       let t = timeRef.current;
       const el = opts.audioElRef.current;
@@ -118,6 +120,15 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
   useEffect(() => {
     if (opts.adConfig && stageRef.current) stageRef.current.setAdConfig(opts.adConfig);
     renderNowRef.current();
-  }, [opts.config, opts.adConfig, opts.previewAspect, opts.timeSec]);
+  }, [opts.config, opts.adConfig, opts.previewAspect]);
+
+  useEffect(() => {
+    // Only sync timeSec from React when paused or on an explicit manual scrub jump (> 0.35s)
+    if (!playingRef.current || Math.abs(opts.timeSec - timeRef.current) > 0.35) {
+      timeRef.current = opts.timeSec;
+      lastPerfRef.current = performance.now();
+      renderNowRef.current();
+    }
+  }, [opts.timeSec]);
   return { timeRef };
 }
