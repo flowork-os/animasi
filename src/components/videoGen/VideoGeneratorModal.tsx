@@ -32,8 +32,9 @@ export function VideoGeneratorModal({
   onClose,
 }: VideoGeneratorModalProps) {
   const [mode, setMode] = useState<VideoGenMode>('az');
+  const [actorId, setActorId] = useState<string | 'random'>('random');
   const [mapId, setMapId] = useState<string | 'random'>('random');
-  const [customAzInput, setCustomAzInput] = useState('KUCING, GAJAH');
+  const [customWordInput, setCustomWordInput] = useState('KUCING, GAJAH');
   const [lang, setLang] = useState<'id' | 'en'>(defaultLang);
   const [moodId, setMoodId] = useState<SceneMoodId | ''>('');
   const [aspect, setAspect] = useState<VideoGenAspect>(defaultAspect);
@@ -54,9 +55,11 @@ export function VideoGeneratorModal({
     () => ({
       mode,
       mapId,
+      actorId,
       lang,
       ...(moodId ? { moodId } : {}),
-      ...(mode === 'custom_az' ? { customAzInput } : {}),
+      ...(mode === 'custom_az' ? { customAzInput: customWordInput, customWordInput } : {}),
+      ...(mode === 'spell' || mode === 'convoy_order' ? { customWordInput } : {}),
       aspect,
       resolution,
       fps,
@@ -64,7 +67,7 @@ export function VideoGeneratorModal({
       includeAudio,
       includeMusic,
     }),
-    [mode, mapId, lang, moodId, customAzInput, aspect, resolution, fps, durationSec, includeAudio, includeMusic],
+    [mode, mapId, actorId, lang, moodId, customWordInput, aspect, resolution, fps, durationSec, includeAudio, includeMusic],
   );
 
   const plan = useMemo(() => buildVideoGenPlan(config), [config]);
@@ -80,7 +83,10 @@ export function VideoGeneratorModal({
 
   if (!open) return null;
 
-  const canSubmit = !isGenerating && (caps === null || caps.supported) && (mode !== 'custom_az' || customAzInput.trim().length > 0);
+  const canSubmit =
+    !isGenerating &&
+    (caps === null || caps.supported) &&
+    (mode !== 'custom_az' || customWordInput.trim().length > 0);
 
   return (
     <div
@@ -134,8 +140,9 @@ export function VideoGeneratorModal({
 
           <VideoGenTourFields
             mode={mode} setMode={setMode}
+            actorId={actorId} setActorId={setActorId}
             lang={lang} setLang={setLang}
-            customAzInput={customAzInput} setCustomAzInput={setCustomAzInput}
+            customWordInput={customWordInput} setCustomWordInput={setCustomWordInput}
             mapId={mapId} setMapId={setMapId}
             moodId={moodId} setMoodId={setMoodId}
             aspect={aspect} setAspect={setAspect}

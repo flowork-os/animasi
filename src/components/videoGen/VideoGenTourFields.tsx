@@ -1,20 +1,26 @@
+import { useMemo } from 'react';
 import { MAP_IDS, MAP_MANIFESTS } from '../../maps/registry.generated.ts';
 import { SCENE_MOOD_LIST } from '../../sim/sceneDirector/moods.ts';
 import type { SceneMoodId } from '../../sim/sceneDirector/types.ts';
-import type {
-  VideoGenAspect,
-  VideoGenFps,
-  VideoGenMode,
-  VideoGenResolution,
+import {
+  getVideoGenModeMeta,
+  VIDEO_GEN_MODES,
+  type VideoGenAspect,
+  type VideoGenFps,
+  type VideoGenMode,
+  type VideoGenResolution,
 } from '../../sim/videoGen/index.ts';
+import { listVideoGenActorOptions } from '../../engine/videoGen/actorHelper.ts';
 
 interface VideoGenTourFieldsProps {
   mode: VideoGenMode;
   setMode: (v: VideoGenMode) => void;
+  actorId: string | 'random';
+  setActorId: (v: string | 'random') => void;
   lang: 'id' | 'en';
   setLang: (v: 'id' | 'en') => void;
-  customAzInput: string;
-  setCustomAzInput: (v: string) => void;
+  customWordInput: string;
+  setCustomWordInput: (v: string) => void;
   mapId: string | 'random';
   setMapId: (v: string | 'random') => void;
   moodId: SceneMoodId | '';
@@ -30,15 +36,38 @@ interface VideoGenTourFieldsProps {
 const SELECT_CLS = 'w-full rounded-lg bg-slate-900 border border-slate-600/60 px-2.5 py-2 text-slate-100 focus:outline-none focus:border-amber-400';
 
 export function VideoGenTourFields(p: VideoGenTourFieldsProps) {
+  const modeMeta = getVideoGenModeMeta(p.mode);
+  const eduModes = useMemo(() => VIDEO_GEN_MODES.filter((m) => m.group === 'edu'), []);
+  const actionModes = useMemo(() => VIDEO_GEN_MODES.filter((m) => m.group === 'action'), []);
+  const actorGroups = useMemo(() => {
+    const all = listVideoGenActorOptions();
+    return {
+      character: all.filter((a) => a.group === 'character'),
+      vehicle: all.filter((a) => a.group === 'vehicle'),
+      aircraft: all.filter((a) => a.group === 'aircraft'),
+    };
+  }, []);
+
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-300">Mode Tur</span>
+          <span className="text-[11px] font-bold text-slate-300">Mode Otomatis (12 Mode)</span>
           <select value={p.mode} onChange={(e) => p.setMode(e.target.value as VideoGenMode)} className={SELECT_CLS}>
-            <option value="az">Auto A→Z (30 Adegan Plugin)</option>
-            <option value="shapes">Shape Tour (10 Bentuk 3D)</option>
-            <option value="custom_az">Custom Kata A→Z</option>
+            <optgroup label="Edukasi Otomatis">
+              {eduModes.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {p.lang === 'id' ? m.labelId : m.labelEn}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Aksi Otomatis">
+              {actionModes.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {p.lang === 'id' ? m.labelId : m.labelEn}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
 
@@ -51,14 +80,38 @@ export function VideoGenTourFields(p: VideoGenTourFieldsProps) {
         </label>
       </div>
 
-      {p.mode === 'custom_az' && (
+      <label className="block space-y-1">
+        <span className="text-[11px] font-bold text-slate-300">Karakter / Kendaraan Utama</span>
+        <select value={p.actorId} onChange={(e) => p.setActorId(e.target.value)} className={SELECT_CLS}>
+          <option value="random">Acak (Random dari Peta)</option>
+          <optgroup label="Karakter">
+            {actorGroups.character.map((a) => (
+              <option key={a.assetId} value={a.assetId}>{a.name}</option>
+            ))}
+          </optgroup>
+          <optgroup label="Kendaraan">
+            {actorGroups.vehicle.map((a) => (
+              <option key={a.assetId} value={a.assetId}>{a.name}</option>
+            ))}
+          </optgroup>
+          <optgroup label="Pesawat &amp; Heli">
+            {actorGroups.aircraft.map((a) => (
+              <option key={a.assetId} value={a.assetId}>{a.name}</option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+
+      {modeMeta.needsWords && (
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold text-slate-300">Kata Custom (pisahkan dengan koma)</span>
+          <span className="text-[11px] font-bold text-slate-300">
+            {p.mode === 'convoy_order' ? 'Kata Konvoi (Opsional, kosong = angka 1–5)' : 'Daftar Kata (pisahkan dengan koma)'}
+          </span>
           <input
             type="text"
-            value={p.customAzInput}
-            onChange={(e) => p.setCustomAzInput(e.target.value)}
-            placeholder="Contoh: KUCING, GAJAH, MOBIL"
+            value={p.customWordInput}
+            onChange={(e) => p.setCustomWordInput(e.target.value)}
+            placeholder={modeMeta.wordPlaceholder ?? 'Contoh: KUCING, GAJAH, MOBIL'}
             className={SELECT_CLS}
           />
         </label>

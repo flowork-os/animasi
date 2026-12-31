@@ -107,3 +107,39 @@ export function sanitizeAudioCuesForDuration(
     .filter((c) => c.startTimeSec >= 0 && c.startTimeSec < durationSec - 0.05)
     .sort((a, b) => a.startTimeSec - b.startTimeSec);
 }
+
+export function buildSimpleAudioCue(
+  url: string,
+  startTimeSec: number,
+  seq: number,
+  kind: 'voice' | 'sfx' = 'sfx',
+): AudioCueEvent {
+  return {
+    id: `cue_${kind}_${seq}_${Math.round(startTimeSec * 100)}`,
+    startTimeSec: Math.max(0, startTimeSec),
+    url,
+    volume: kind === 'sfx' ? 0.65 : 0.96,
+    duckMusic: kind === 'voice',
+    kind,
+  };
+}
+
+export function resolveCountAudioUrl(num: number, lang: EpisodeLang): string {
+  const n = Math.max(1, Math.min(20, Math.round(num)));
+  const p = lang === 'id' ? 'id' : 'en';
+  return `/sfx/edu/angka_${p}/${n}/angka_${p}_${n}.mp3`;
+}
+
+export function resolveLetterAudioUrl(letter: string, lang: EpisodeLang): string | null {
+  const ch = letter.toUpperCase().replace(/[^A-Z]/g, '');
+  if (!ch) return null;
+  const p = lang === 'id' ? 'id' : 'en';
+  return `/sfx/edu/huruf_${p}/${ch}/huruf_${p}_${ch}.mp3`;
+}
+
+export function resolveColorAudioUrl(colorNameEn: string, lang: EpisodeLang): string | null {
+  const key = normalizeAssetKey(colorNameEn);
+  if (!key) return null;
+  const p = lang === 'id' ? 'id' : 'en';
+  return `/sfx/edu/warna_${p}/${key}/warna_${p}_${key}.mp3`;
+}

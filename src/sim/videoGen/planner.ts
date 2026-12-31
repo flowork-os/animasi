@@ -1,4 +1,5 @@
 import type { VideoGenAspect, VideoGenConfig, VideoGenFps, VideoGenPlan, VideoGenResolution } from './types.ts';
+import { getVideoGenModeMeta } from './modes.ts';
 
 export const MIN_DURATION_SEC = 5;
 export const MAX_DURATION_SEC = 900; // 15 min cap for client-side browser safety
@@ -48,9 +49,10 @@ export function buildVideoOutputFileName(cfg: VideoGenConfig): string {
     return base.endsWith('.mp4') ? base : `${base}.mp4`;
   }
   const ratioTag = cfg.aspect === '9:16' ? 'shorts-9x16' : 'hd-16x9';
-  const modeTag = cfg.mode === 'shapes' ? 'shapes' : cfg.mode === 'custom_az' ? 'custom-az' : 'auto-az';
+  const modeTag = getVideoGenModeMeta(cfg.mode).fileSlug;
   const mapTag = sanitizeFileName(cfg.mapId === 'random' ? 'random-map' : cfg.mapId);
-  return `${modeTag}-${mapTag}-${ratioTag}-${Math.round(cfg.durationSec)}s-${cfg.fps}fps.mp4`;
+  const actorTag = cfg.actorId && cfg.actorId !== 'random' ? `-${sanitizeFileName(cfg.actorId)}` : '';
+  return `${modeTag}-${mapTag}${actorTag}-${ratioTag}-${Math.round(cfg.durationSec)}s-${cfg.fps}fps.mp4`;
 }
 
 export function buildVideoGenPlan(cfg: VideoGenConfig): VideoGenPlan {

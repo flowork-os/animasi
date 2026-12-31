@@ -1,0 +1,117 @@
+import type { VideoGenMode } from './types.ts';
+
+export interface VideoGenModeMeta {
+  id: VideoGenMode;
+  group: 'edu' | 'action';
+  labelId: string;
+  labelEn: string;
+  fileSlug: string;
+  needsWords: boolean;
+  wordPlaceholder?: string;
+}
+
+export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
+  {
+    id: 'az',
+    group: 'edu',
+    labelId: 'Auto A→Z (30 Adegan Plugin)',
+    labelEn: 'Auto A→Z (30 Scene Plugins)',
+    fileSlug: 'auto-az',
+    needsWords: false,
+  },
+  {
+    id: 'custom_az',
+    group: 'edu',
+    labelId: 'Custom Kata A→Z',
+    labelEn: 'Custom Word A→Z',
+    fileSlug: 'custom-az',
+    needsWords: true,
+    wordPlaceholder: 'Contoh: KUCING, GAJAH, MOBIL',
+  },
+  {
+    id: 'shapes',
+    group: 'edu',
+    labelId: 'Shape Tour (10 Bentuk 3D)',
+    labelEn: 'Shape Tour (10 3D Shapes)',
+    fileSlug: 'shapes',
+    needsWords: false,
+  },
+  {
+    id: 'spell',
+    group: 'edu',
+    labelId: 'Eja Kata (Spelling)',
+    labelEn: 'Spelling Mode',
+    fileSlug: 'eja-kata',
+    needsWords: true,
+    wordPlaceholder: 'Contoh: MOBIL, BOLA, APEL',
+  },
+  {
+    id: 'quiz',
+    group: 'edu',
+    labelId: 'Kuis Find It!',
+    labelEn: 'Find It! Quiz',
+    fileSlug: 'find-it',
+    needsWords: false,
+  },
+  {
+    id: 'guess_sound',
+    group: 'edu',
+    labelId: 'Kuis Tebak Suara (Garasi Misteri)',
+    labelEn: 'Guess the Sound (Mystery Garage)',
+    fileSlug: 'tebak-suara',
+    needsWords: false,
+  },
+  {
+    id: 'shadow_quiz',
+    group: 'edu',
+    labelId: 'Kuis Tebak Bayangan 3D',
+    labelEn: '3D Shadow Quiz',
+    fileSlug: 'tebak-bayangan',
+    needsWords: false,
+  },
+  {
+    id: 'colors',
+    group: 'edu',
+    labelId: 'Belajar Warna (Terowongan Cat 3D)',
+    labelEn: 'Learn Colors (Paint Tunnel)',
+    fileSlug: 'warna',
+    needsWords: false,
+  },
+  {
+    id: 'garage_match',
+    group: 'edu',
+    labelId: 'Parkir Garasi (Fungsi / Warna / Ukuran)',
+    labelEn: 'Garage Match (Role / Color / Size)',
+    fileSlug: 'parkir-garasi',
+    needsWords: false,
+  },
+  {
+    id: 'convoy_order',
+    group: 'edu',
+    labelId: 'Konvoi Rakit (Angka / Huruf / Kata)',
+    labelEn: 'Convoy Order (Numbers / Letters / Words)',
+    fileSlug: 'konvoi-rakit',
+    needsWords: true,
+    wordPlaceholder: 'Opsional: MOBIL, BOLA (kosong = 1–5)',
+  },
+  {
+    id: 'battle',
+    group: 'action',
+    labelId: 'Mode Tempur Otomatis (AI Arena)',
+    labelEn: 'Auto Battle Mode (AI Arena)',
+    fileSlug: 'tempur-ai',
+    needsWords: false,
+  },
+  {
+    id: 'track',
+    group: 'action',
+    labelId: 'Jalur / Tur Panorama',
+    labelEn: 'Scenic Track Tour',
+    fileSlug: 'jalur-panorama',
+    needsWords: false,
+  },
+];
+
+export function getVideoGenModeMeta(mode: VideoGenMode): VideoGenModeMeta {
+  return VIDEO_GEN_MODES.find((m) => m.id === mode) ?? VIDEO_GEN_MODES[0];
+}

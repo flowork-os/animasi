@@ -5,9 +5,14 @@ import {
   buildMusicDuckWindows,
   buildVideoGenPlan,
   computeEtaSec,
+  getVideoGenModeMeta,
+  resolveColorAudioUrl,
+  resolveCountAudioUrl,
+  resolveLetterAudioUrl,
   resolveTourEventAudioUrl,
   resolveVideoDimensions,
   sanitizeAudioCuesForDuration,
+  VIDEO_GEN_MODES,
 } from './index.ts';
 import type { TourMomentEvent, TourMomentSpec } from '../tourMoments/defs.ts';
 
@@ -76,4 +81,25 @@ test('audioTimeline maps real TourMomentEvents to public/sfx/edu URLs and merges
 
   const bounded = sanitizeAudioCuesForDuration([...c1, ...c3], 3.0);
   assert.equal(bounded.length, 1);
+});
+
+test('VIDEO_GEN_MODES covers all 12 Automatic modes with actor filename tag and audio URL helpers', () => {
+  assert.equal(VIDEO_GEN_MODES.length, 12);
+  const ids = new Set(VIDEO_GEN_MODES.map((m) => m.id));
+  for (const required of [
+    'az', 'custom_az', 'shapes', 'spell', 'quiz', 'guess_sound',
+    'shadow_quiz', 'colors', 'garage_match', 'convoy_order', 'battle', 'track',
+  ] as const) {
+    assert.ok(ids.has(required), `missing mode ${required}`);
+    assert.equal(getVideoGenModeMeta(required).id, required);
+  }
+  const battlePlan = buildVideoGenPlan({
+    mode: 'battle', mapId: 'padang', actorId: 'suv_red', lang: 'id',
+    aspect: '16:9', resolution: '720p', fps: 30, durationSec: 45, includeAudio: true, includeMusic: true,
+  });
+  assert.ok(battlePlan.fileName.includes('tempur-ai'));
+  assert.ok(battlePlan.fileName.includes('suv_red'));
+  assert.equal(resolveCountAudioUrl(3, 'id'), '/sfx/edu/angka_id/3/angka_id_3.mp3');
+  assert.equal(resolveLetterAudioUrl('B', 'en'), '/sfx/edu/huruf_en/B/huruf_en_B.mp3');
+  assert.equal(resolveColorAudioUrl('red', 'id'), '/sfx/edu/warna_id/red/warna_id_red.mp3');
 });

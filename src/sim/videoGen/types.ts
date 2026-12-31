@@ -4,14 +4,29 @@ import type { SceneMoodId } from '../sceneDirector/types.ts';
 export type VideoGenAspect = '16:9' | '9:16';
 export type VideoGenResolution = '720p' | '1080p';
 export type VideoGenFps = 30 | 60;
-export type VideoGenMode = 'az' | 'shapes' | 'custom_az';
+
+export type VideoGenMode =
+  | 'az'
+  | 'shapes'
+  | 'custom_az'
+  | 'spell'
+  | 'quiz'
+  | 'guess_sound'
+  | 'shadow_quiz'
+  | 'colors'
+  | 'garage_match'
+  | 'convoy_order'
+  | 'battle'
+  | 'track';
 
 export interface VideoGenConfig {
   mode: VideoGenMode;
   mapId: string | 'random';
+  actorId?: string | 'random';
   lang: EpisodeLang;
   moodId?: SceneMoodId;
   customAzInput?: string;
+  customWordInput?: string;
   aspect: VideoGenAspect;
   resolution: VideoGenResolution;
   fps: VideoGenFps;
