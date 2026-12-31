@@ -235,10 +235,20 @@ export function playGuessSoundReveal(
     rt,
     'edu_quiz',
     () => {
-      if (creature && !creature.hasVoiceClip) {
-        playCreatureVoice(rt, ensureReady, assetId);
-        scheduleScopedTimer(rt, 'edu_quiz', speakPraise, 1400);
-        return;
+      if (creature) {
+        const hasBundleVoice = hasEntityBundle(assetId) && Boolean(getEntityAudioUrl(assetId, 'voice'));
+        if (!creature.hasVoiceClip || hasBundleVoice) {
+          playCreatureVoice(rt, ensureReady, assetId);
+          scheduleScopedTimer(rt, 'edu_quiz', speakPraise, 1350);
+          return;
+        }
+      }
+      if (hasEntityBundle(assetId) && getEntityAudioUrl(assetId, 'clue')) {
+        const slotOpts = { gain: 0.96, rate: 1.0, echoMix: 0, isEduVoice: true, channel: 'edu_quiz' as AudioChannel };
+        if (playEntitySlotAudio(rt, ensureReady, assetId, 'clue', slotOpts)) {
+          scheduleScopedTimer(rt, 'edu_quiz', speakPraise, 1150);
+          return;
+        }
       }
       if (!clipFolder || !playSfxFromFolders(rt, ensureReady, [clipFolder], { gain: 0.95, echoMix: 0.08, isEduVoice: true, channel: 'edu_quiz' })) {
         speakPraise();

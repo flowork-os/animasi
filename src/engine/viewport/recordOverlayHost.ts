@@ -5,6 +5,7 @@ import {
 } from '../../sim/studioPro.ts';
 import type { ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
+import type { TourMomentHudSnapshot } from '../../sim/tourMoments/index.ts';
 import { drawStudioOverlaysOnCanvas, type BattleCanvasHudData } from '../recordOverlays.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -18,6 +19,7 @@ export function createRecordOverlayHost(
   getLatestBattleHud: () => BattleCanvasHudData | null,
   getLatestGuessSoundHud?: () => GuessSoundHudSnapshot | null,
   getLatestShadowQuizHud?: () => ShadowQuizHudSnapshot | null,
+  getLatestTourMomentHud?: () => TourMomentHudSnapshot | null,
 ): RecordOverlayHostHandle {
   let brandingLogoImg: HTMLImageElement | null = null;
   let brandingLogoSrc = '';
@@ -107,7 +109,9 @@ export function createRecordOverlayHost(
       quizBanner: curP.quizBanner ?? null,
       garageMatchHud: curP.garageMatchPlan && curP.mode === 'play' ? curP.garageMatchHud ?? null : null,
       convoyOrderHud: curP.convoyOrderPlan && curP.mode === 'play' ? curP.convoyOrderHud ?? null : null,
-      tourMomentHud: curP.tourMomentsPlan && curP.mode === 'play' ? curP.tourMomentHud ?? null : null,
+      tourMomentHud: curP.tourMomentsPlan && curP.mode === 'play'
+        ? (getLatestTourMomentHud?.() ?? curP.tourMomentHud ?? null)
+        : null,
       shadowQuizHud: curP.shadowQuizPlan && curP.mode === 'play'
         ? (getLatestShadowQuizHud?.() ?? curP.shadowQuizHud ?? null)
         : null,

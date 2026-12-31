@@ -1,6 +1,16 @@
 import type { EpisodeLang } from '../eduAutoDirector.ts';
+import type { SceneMoodId } from '../sceneDirector/types.ts';
 
-export type TourMomentKind = 'word_complete' | 'car_wash' | 'bridge_count' | 'pattern_train';
+export type TourMomentKind =
+  | 'word_complete'
+  | 'car_wash'
+  | 'bridge_count'
+  | 'pattern_train'
+  | 'color_splash'
+  | 'garage_match'
+  | 'shadow_stop'
+  | 'sound_mystery'
+  | 'traffic_light';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -11,7 +21,16 @@ export type TourMomentPhase =
   | 'bridge_building'
   | 'bridge_ready'
   | 'pattern_prompt'
-  | 'pattern_done';
+  | 'pattern_done'
+  | 'color_splashing'
+  | 'garage_prompt'
+  | 'garage_done'
+  | 'shadow_countdown'
+  | 'shadow_reveal'
+  | 'sound_countdown'
+  | 'sound_reveal'
+  | 'light_red'
+  | 'light_green';
 
 export interface TourPatternToken {
   id: string;
@@ -19,6 +38,15 @@ export interface TourPatternToken {
   labelEn: string;
   colorHex: string;
   shape: 'sphere' | 'cube' | 'cone' | 'star';
+}
+
+export interface TourChoiceOption {
+  id: string;
+  labelId: string;
+  labelEn: string;
+  colorHex: string;
+  emoji?: string;
+  isCorrect: boolean;
 }
 
 export interface TourWordRouteInfo {
@@ -48,6 +76,8 @@ export interface TourMomentSpec {
   segmentLength: number;
   triggerRadiusM: number;
   approachRadiusM: number;
+  adExclusionRadiusM?: number;
+  accentColor?: string;
   titleId: string;
   titleEn: string;
   promptId: string;
@@ -62,12 +92,27 @@ export interface TourMomentSpec {
   patternSequence?: TourPatternToken[];
   patternAnswer?: TourPatternToken;
   patternWrong?: TourPatternToken;
+  // Batch 1 scene plugin payloads
+  colorHex?: string;
+  colorNameId?: string;
+  colorNameEn?: string;
+  targetAssetId?: string;
+  targetLabelId?: string;
+  targetLabelEn?: string;
+  targetEmoji?: string;
+  hintId?: string;
+  hintEn?: string;
+  soundKind?: 'siren' | 'creature' | 'engine' | 'custom';
+  sirenKind?: 'police_car' | 'fire_truck' | 'ambulance';
+  customItemId?: string;
+  choices?: TourChoiceOption[];
 }
 
 export interface TourMomentsPlan {
   kind: TourKind;
   lang: EpisodeLang;
   runnerId: string;
+  sceneMood?: SceneMoodId;
   customAzInput?: string;
   customWords?: string[];
   triggerEveryNObjects?: number;
@@ -84,6 +129,7 @@ export interface TourMomentEntryState {
   phaseElapsed: number;
   planksPlaced: number;
   lastPlankDropAt: number;
+  countdownValue: number;
   completed: boolean;
   promptSpoken: boolean;
   doneSpoken: boolean;
@@ -106,7 +152,20 @@ export type TourMomentEvent =
   | { type: 'bridge_plank_drop'; moment: TourMomentSpec; count: number; total: number }
   | { type: 'bridge_ready'; moment: TourMomentSpec }
   | { type: 'pattern_prompt'; moment: TourMomentSpec }
-  | { type: 'pattern_correct'; moment: TourMomentSpec };
+  | { type: 'pattern_correct'; moment: TourMomentSpec }
+  | { type: 'color_splash_enter'; moment: TourMomentSpec; colorHex: string }
+  | { type: 'color_splash_exit'; moment: TourMomentSpec }
+  | { type: 'garage_prompt'; moment: TourMomentSpec }
+  | { type: 'garage_match_done'; moment: TourMomentSpec }
+  | { type: 'shadow_start'; moment: TourMomentSpec }
+  | { type: 'shadow_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'shadow_reveal'; moment: TourMomentSpec }
+  | { type: 'sound_start'; moment: TourMomentSpec }
+  | { type: 'sound_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'sound_reveal'; moment: TourMomentSpec }
+  | { type: 'light_red'; moment: TourMomentSpec }
+  | { type: 'light_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'light_green'; moment: TourMomentSpec };
 
 export interface TourMomentHudSnapshot {
   momentId: string;
@@ -116,6 +175,7 @@ export interface TourMomentHudSnapshot {
   title: string;
   subtitle: string;
   progress: number;
+  accentColor?: string;
   wordLabel?: string;
   wordIndex?: number;
   wordTotal?: number;
@@ -124,6 +184,13 @@ export interface TourMomentHudSnapshot {
   patternSequence?: TourPatternToken[];
   patternAnswer?: TourPatternToken;
   patternRevealed?: boolean;
+  countdown?: number;
+  choices?: TourChoiceOption[];
+  revealedLabel?: string;
+  revealedEmoji?: string;
+  hint?: string;
+  colorHex?: string;
+  customItemId?: string;
 }
 
 export const WORD_COMPLETE_HOLD_SEC = 2.6;
@@ -132,3 +199,12 @@ export const BRIDGE_PLANK_INTERVAL_SEC = 0.72;
 export const BRIDGE_READY_HOLD_SEC = 0.65;
 export const CAR_WASH_MIN_HOLD_SEC = 2.6;
 export const PATTERN_HOLD_DONE_SEC = 2.2;
+export const COLOR_SPLASH_HOLD_SEC = 2.4;
+export const GARAGE_PROMPT_SEC = 2.8;
+export const GARAGE_DONE_SEC = 2.1;
+export const QUIZ_COUNTDOWN_SEC = 3.5;
+export const SOUND_LISTEN_INTRO_SEC = 1.6;
+export const SOUND_COUNTDOWN_SEC = 4.6;
+export const QUIZ_REVEAL_HOLD_SEC = 3.4;
+export const LIGHT_RED_SEC = 3.0;
+export const LIGHT_GREEN_HOLD_SEC = 1.6;

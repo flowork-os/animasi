@@ -48,6 +48,7 @@ export function mountViewportEngine({
     () => st.latestBattleOverlayHud,
     () => st.latestGuessSoundOverlayHud,
     () => st.latestShadowQuizOverlayHud,
+    () => st.latestTourMomentOverlayHud,
   );
   recordingController = createRecordingController({
     renderer: s.renderer, scene: s.scene, camera: s.camera, canvas: s.canvas,

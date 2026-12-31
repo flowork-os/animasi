@@ -147,6 +147,13 @@ export function buildEduStrategicContext(
     }
   }
 
+  if (cur.tourMomentsPlan && cur.tourMomentsPlan.moments.length > 0) {
+    for (const m of cur.tourMomentsPlan.moments) {
+      if (m.kind === 'word_complete') continue;
+      brandingZones.push({ x: m.x, z: m.z, radius: m.adExclusionRadiusM ?? 10.0 });
+    }
+  }
+
   const orderedTargets = buildOrderedEduTargets(
     cur,
     modeTag,
@@ -179,7 +186,8 @@ export function buildEduStrategicContext(
     cur.adSurfaceMode ??
     (sub === 'battle' ? 'battle' : sub === 'track' ? 'track' : sub === 'manual' ? 'free' : undefined);
   const mapAdSlots = getMapAdSlotsFile(cur.terrain.presetId)?.slots ?? [];
-  const sig = `${active ? modeTag : 'none'}|sm:${surfaceMode ?? 'none'}|ms:${mapAdSlots.length}|sp:${spellSig}|gs:${gsSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
+  const tmSig = cur.tourMomentsPlan ? `${cur.tourMomentsPlan.seq}:${cur.tourMomentsPlan.moments.length}` : '';
+  const sig = `${active ? modeTag : 'none'}|sm:${surfaceMode ?? 'none'}|ms:${mapAdSlots.length}|sp:${spellSig}|gs:${gsSig}|tm:${tmSig}|w:${washSig}|o:${ordSig}|r:${routeWaypoints.length}:${firstWp ? Math.round(firstWp.x) : 0},${firstWp ? Math.round(firstWp.z) : 0}:${midWp ? Math.round(midWp.x) : 0},${midWp ? Math.round(midWp.z) : 0}|f:${focalTargets.length}`;
 
   return {
     ctx: {

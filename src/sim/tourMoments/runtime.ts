@@ -1,3 +1,4 @@
+import { stepBatch1Moment } from './batch1Runtime.ts';
 import {
   BRIDGE_PLANK_COUNT,
   BRIDGE_PLANK_INTERVAL_SEC,
@@ -13,7 +14,16 @@ import {
 } from './defs.ts';
 
 function freshEntry(): TourMomentEntryState {
-  return { phase: 'idle', phaseElapsed: 0, planksPlaced: 0, lastPlankDropAt: -10, completed: false, promptSpoken: false, doneSpoken: false };
+  return {
+    phase: 'idle',
+    phaseElapsed: 0,
+    planksPlaced: 0,
+    lastPlankDropAt: -10,
+    countdownValue: 0,
+    completed: false,
+    promptSpoken: false,
+    doneSpoken: false,
+  };
 }
 
 export function createTourMomentsRuntimeState(plan: TourMomentsPlan): TourMomentRuntimeState {
@@ -46,7 +56,6 @@ export function stepTourMoments(
   const rawLoopCount = hasLoopDist ? Math.floor(Math.max(0, tourDist) / plan.totalTourDist) : 0;
   const loopDist = hasLoopDist ? ((tourDist % plan.totalTourDist) + plan.totalTourDist) % plan.totalTourDist : tourDist;
 
-  // Reset moments cleanly whenever the looping tour wraps back to the beginning
   if (rawLoopCount > state.loopCount || (hasLoopDist && state.lastLoopDist >= 0 && loopDist + 12 < state.lastLoopDist)) {
     loopCount = Math.max(loopCount + 1, rawLoopCount);
     for (const m of plan.moments) nextEntries[m.id] = freshEntry();
@@ -78,27 +87,22 @@ export function stepTourMoments(
 
   for (const m of plan.moments) {
     const e = nextEntries[m.id];
+    if (e.phase === 'idle' && activeMomentId && activeMomentId !== m.id) continue;
     const dist = Math.hypot(actorPos.x - m.x, actorPos.z - m.z);
-    // Guard against criss-crossing multi-word segments accidentally triggering future moments
     const rawSegDelta = hasLoopDist ? Math.abs(loopDist - m.distAlongTour) : 0;
     const segDelta = hasLoopDist ? Math.min(rawSegDelta, plan.totalTourDist - rawSegDelta) : 0;
     const inRouteWindow = !hasLoopDist || segDelta <= Math.max(m.approachRadiusM + 12, 24);
 
     if (m.kind === 'word_complete') {
       if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
-        e.phase = 'word_celebrate';
-        e.phaseElapsed = 0;
-        e.promptSpoken = true;
+        e.phase = 'word_celebrate'; e.phaseElapsed = 0; e.promptSpoken = true;
         events.push({ type: 'word_complete', moment: m, word: m.wordLabel ?? m.doneId });
       }
       if (e.phase === 'word_celebrate') {
-        e.phaseElapsed += dt;
-        speedMult = 0;
-        activeMomentId = m.id;
+        e.phaseElapsed += dt; speedMult = 0; activeMomentId = m.id;
         hud = {
           momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
-          title: isId ? m.titleId : m.titleEn,
-          subtitle: isId ? m.promptId : m.promptEn,
+          title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.promptId : m.promptEn,
           progress: Math.min(1, e.phaseElapsed / WORD_COMPLETE_HOLD_SEC),
           wordLabel: m.wordLabel ?? m.doneId, wordIndex: m.wordIndex, wordTotal: m.wordTotal,
         };
@@ -106,9 +110,7 @@ export function stepTourMoments(
       }
     } else if (m.kind === 'car_wash') {
       if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.triggerRadiusM + 1.2) {
-        e.phase = 'washing';
-        e.phaseElapsed = 0;
-        e.promptSpoken = true;
+        e.phase = 'washing'; e.phaseElapsed = 0; e.promptSpoken = true;
         events.push({ type: 'wash_enter', moment: m });
       }
       if (e.phase === 'washing') {
@@ -122,30 +124,21 @@ export function stepTourMoments(
           progress: Math.min(1, e.phaseElapsed / CAR_WASH_MIN_HOLD_SEC),
         };
         if ((e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC && dist > m.triggerRadiusM * 0.65) || e.phaseElapsed >= CAR_WASH_MIN_HOLD_SEC + 1.8) {
-          e.phase = 'idle';
-          e.completed = true;
-          e.doneSpoken = true;
+          e.phase = 'idle'; e.completed = true; e.doneSpoken = true;
           events.push({ type: 'wash_exit', moment: m });
         }
       }
     } else if (m.kind === 'bridge_count') {
       const total = m.plankCount ?? BRIDGE_PLANK_COUNT;
       if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
-        e.phase = 'bridge_building';
-        e.phaseElapsed = 0;
-        e.planksPlaced = 0;
-        e.lastPlankDropAt = -1;
-        e.promptSpoken = true;
+        e.phase = 'bridge_building'; e.phaseElapsed = 0; e.planksPlaced = 0; e.lastPlankDropAt = -1; e.promptSpoken = true;
         events.push({ type: 'bridge_start', moment: m });
       }
       if (e.phase === 'bridge_building') {
-        e.phaseElapsed += dt;
-        speedMult = 0;
-        activeMomentId = m.id;
+        e.phaseElapsed += dt; speedMult = 0; activeMomentId = m.id;
         const nextDueAt = 0.5 + e.planksPlaced * BRIDGE_PLANK_INTERVAL_SEC;
         if (e.planksPlaced < total && e.phaseElapsed >= nextDueAt) {
-          e.planksPlaced += 1;
-          e.lastPlankDropAt = e.phaseElapsed;
+          e.planksPlaced += 1; e.lastPlankDropAt = e.phaseElapsed;
           events.push({ type: 'bridge_plank_drop', moment: m, count: e.planksPlaced, total });
         }
         hud = {
@@ -155,17 +148,12 @@ export function stepTourMoments(
           progress: e.planksPlaced / total, planksPlaced: e.planksPlaced, plankTotal: total,
         };
         if (e.planksPlaced >= total && e.phaseElapsed - e.lastPlankDropAt >= BRIDGE_READY_HOLD_SEC) {
-          e.phase = 'bridge_ready';
-          e.phaseElapsed = 0;
-          e.doneSpoken = true;
-          speedMult = 0.85;
+          e.phase = 'bridge_ready'; e.phaseElapsed = 0; e.doneSpoken = true; speedMult = 0.85;
           hud = { ...hud, phase: e.phase, subtitle: isId ? m.doneId : m.doneEn, progress: 1 };
           events.push({ type: 'bridge_ready', moment: m });
         }
       } else if (e.phase === 'bridge_ready') {
-        e.phaseElapsed += dt;
-        speedMult = Math.min(speedMult, 0.85);
-        activeMomentId = m.id;
+        e.phaseElapsed += dt; speedMult = Math.min(speedMult, 0.85); activeMomentId = m.id;
         hud = {
           momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
           title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.doneId : m.doneEn,
@@ -175,15 +163,11 @@ export function stepTourMoments(
       }
     } else if (m.kind === 'pattern_train') {
       if (e.phase === 'idle' && !e.completed && inRouteWindow && dist <= m.approachRadiusM) {
-        e.phase = 'pattern_prompt';
-        e.phaseElapsed = 0;
-        e.promptSpoken = true;
+        e.phase = 'pattern_prompt'; e.phaseElapsed = 0; e.promptSpoken = true;
         events.push({ type: 'pattern_prompt', moment: m });
       }
       if (e.phase === 'pattern_prompt') {
-        e.phaseElapsed += dt;
-        speedMult = Math.min(speedMult, 0.58);
-        activeMomentId = m.id;
+        e.phaseElapsed += dt; speedMult = Math.min(speedMult, 0.58); activeMomentId = m.id;
         hud = {
           momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
           title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.promptId : m.promptEn,
@@ -191,22 +175,25 @@ export function stepTourMoments(
           patternSequence: m.patternSequence, patternAnswer: m.patternAnswer, patternRevealed: false,
         };
         if (dist <= m.triggerRadiusM * 0.85) {
-          e.phase = 'pattern_done';
-          e.phaseElapsed = 0;
-          e.doneSpoken = true;
-          speedMult = 1;
+          e.phase = 'pattern_done'; e.phaseElapsed = 0; e.doneSpoken = true; speedMult = 1;
           hud = { ...hud, phase: e.phase, subtitle: isId ? m.doneId : m.doneEn, progress: 1, patternRevealed: true };
           events.push({ type: 'pattern_correct', moment: m });
         }
       } else if (e.phase === 'pattern_done') {
-        e.phaseElapsed += dt;
-        activeMomentId = m.id;
+        e.phaseElapsed += dt; activeMomentId = m.id;
         hud = {
           momentId: m.id, kind: m.kind, phase: e.phase, lang: plan.lang,
           title: isId ? m.titleId : m.titleEn, subtitle: isId ? m.doneId : m.doneEn, progress: 1,
           patternSequence: m.patternSequence, patternAnswer: m.patternAnswer, patternRevealed: true,
         };
         if (e.phaseElapsed >= PATTERN_HOLD_DONE_SEC) { e.phase = 'idle'; e.completed = true; }
+      }
+    } else {
+      const out = stepBatch1Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
+      if (out.active) {
+        activeMomentId = m.id;
+        hud = out.hud;
+        speedMult = out.speedMult === 0 ? 0 : (out.speedMult > 1 ? out.speedMult : Math.min(speedMult, out.speedMult));
       }
     }
   }

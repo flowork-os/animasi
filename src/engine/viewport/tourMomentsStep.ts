@@ -10,6 +10,7 @@ import type { SceneObject, TerrainState } from '../../sim/types.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { TourMomentsStageHandle } from '../tourMoments3d.ts';
 import type { SceneRigEntry } from './objectSync.ts';
+import { handleBatch1TourEvent } from './tourMomentsBatch1Audio.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
 export interface TourMomentsStepState {
@@ -30,6 +31,7 @@ export interface TourMomentsStepDeps {
   sampleWorldGround: (t: TerrainState, objs: SceneObject[], x: number, z: number) => number;
   triggerPartyEffects: (pos: THREE.Vector3, rainbow?: boolean) => void;
   spawnBurst: (pos: THREE.Vector3, color: string, count: number) => void;
+  onOverlayHud?: (hud: TourMomentHudSnapshot | null) => void;
 }
 
 export function stepTourMomentsStage(
@@ -50,6 +52,7 @@ export function stepTourMomentsStage(
       state.runtime = null;
       state.lastHudSig = '';
       deps.stage.dispose();
+      deps.onOverlayHud?.(null);
       cur.onTourMomentHud?.(null);
     }
     return;
@@ -152,6 +155,8 @@ export function stepTourMomentsStage(
         'tts-only',
         { rate: 0.94, pitch: 1.08, minDuckMs: 1900, allowEvenIfNoTts: true },
       );
+    } else {
+      handleBatch1TourEvent(ev, cur, pos, activePlan.lang, activePlan.runnerId, deps);
     }
   }
 
@@ -169,8 +174,9 @@ export function stepTourMomentsStage(
   }
 
   const nextHud: TourMomentHudSnapshot | null = res.hud;
+  deps.onOverlayHud?.(nextHud);
   const sig = nextHud
-    ? `${nextHud.momentId}|${nextHud.phase}|${nextHud.planksPlaced ?? -1}|${nextHud.patternRevealed ? 1 : 0}|${nextHud.subtitle}`
+    ? `${nextHud.momentId}|${nextHud.phase}|${nextHud.planksPlaced ?? -1}|${nextHud.patternRevealed ? 1 : 0}|${nextHud.countdown ?? -1}|${nextHud.subtitle}`
     : '';
   if (sig !== state.lastHudSig) {
     state.lastHudSig = sig;

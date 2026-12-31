@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "car_wash",
+  "labelId": "Cuci Mobil",
+  "labelEn": "Car Wash",
+  "tags": ["recovery", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.2,
+  "cooldownSec": 26,
+  "maxPerEpisode": 2,
+  "weight": 1.15,
+  "requiresContext": ["wide_flat", "long_straight"],
+  "chainRules": [{ "afterSceneId": "mud_pit", "weightBoost": 3.5 }],
+  "adExclusionRadiusM": 9.5,
+  "accentColor": "#38bdf8",
+  "hasCenterOverlay": false
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "garage_match",
+  "labelId": "Pilih Garasi",
+  "labelEn": "Garage Match",
+  "tags": ["edu"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.6,
+  "cooldownSec": 30,
+  "maxPerEpisode": 2,
+  "weight": 1.05,
+  "requiresContext": ["wide_flat", "long_straight"],
+  "adExclusionRadiusM": 12.0,
+  "accentColor": "#60a5fa",
+  "hasCenterOverlay": true
+}

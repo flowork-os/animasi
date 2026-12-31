@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "shadow_stop",
+  "labelId": "Tebak Bayangan",
+  "labelEn": "Shadow Stop",
+  "tags": ["edu", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 6.0,
+  "cooldownSec": 32,
+  "maxPerEpisode": 2,
+  "weight": 1.25,
+  "requiresContext": ["long_straight", "wide_flat", "mid_tour"],
+  "adExclusionRadiusM": 11.5,
+  "accentColor": "#a78bfa",
+  "hasCenterOverlay": true,
+  "supportsCustomQuiz": true
+}

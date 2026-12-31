@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "sound_mystery",
+  "labelId": "Tebak Suara",
+  "labelEn": "Sound Mystery",
+  "tags": ["edu", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.8,
+  "cooldownSec": 30,
+  "maxPerEpisode": 2,
+  "weight": 1.25,
+  "requiresContext": ["mid_tour", "late_tour", "long_straight"],
+  "chainRules": [
+    { "afterSceneId": "animal_crossing", "weightBoost": 3.0 },
+    { "afterSceneId": "rail_crossing", "weightBoost": 2.5 }
+  ],
+  "adExclusionRadiusM": 11.0,
+  "accentColor": "#fbbf24",
+  "hasCenterOverlay": true,
+  "supportsCustomQuiz": true
+}

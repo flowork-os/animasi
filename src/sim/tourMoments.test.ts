@@ -84,23 +84,21 @@ test('buildTourMomentsPlan embeds word_complete + alternating interludes strictl
   assert.equal(plan.letterCheckpoints?.length, 14);
 });
 
-test('buildTourMomentsPlan triggers rotating creative scenes every N objects on non-custom A-Z (4) and Shape Tour (3)', () => {
+test('buildTourMomentsPlan selects diverse plugin scenes dynamically on non-custom A-Z and Shape Tour', () => {
   const azWaypoints = Array.from({ length: 26 }, (_, i) => ({ x: i * 24, y: 0, z: (i % 2) * 14 }));
   const azPlan = buildTourMomentsPlan({
     kind: 'az',
     lang: 'id',
     runnerId: 'runner_1',
     waypoints: azWaypoints,
-    triggerEveryNObjects: 4,
     seed: 101,
     seq: 1,
   });
-  assert.equal(azPlan.triggerEveryNObjects, 4);
-  assert.equal(azPlan.moments.length, 6);
-  assert.deepEqual(
-    azPlan.moments.map((m) => m.kind),
-    ['car_wash', 'bridge_count', 'pattern_train', 'car_wash', 'bridge_count', 'pattern_train'],
-  );
+  assert.ok(azPlan.moments.length >= 3, `expected >= 3 A-Z moments, got ${azPlan.moments.length}`);
+  assert.ok(azPlan.sceneMood, 'plan should record chosen scene mood');
+  for (let i = 1; i < azPlan.moments.length; i++) {
+    assert.notEqual(azPlan.moments[i].kind, azPlan.moments[i - 1].kind, 'no back-to-back duplicate scene');
+  }
 
   const shapeWaypoints = Array.from({ length: 10 }, (_, i) => ({ x: i * 28, y: 0, z: (i % 2) * 12 }));
   const shapePlan = buildTourMomentsPlan({
@@ -108,16 +106,16 @@ test('buildTourMomentsPlan triggers rotating creative scenes every N objects on 
     lang: 'id',
     runnerId: 'runner_1',
     waypoints: shapeWaypoints,
-    triggerEveryNObjects: 3,
     seed: 202,
     seq: 2,
   });
-  assert.equal(shapePlan.triggerEveryNObjects, 3);
-  assert.equal(shapePlan.moments.length, 3);
-  assert.deepEqual(shapePlan.moments.map((m) => m.kind), ['car_wash', 'bridge_count', 'pattern_train']);
+  assert.ok(shapePlan.moments.length >= 2, `expected >= 2 shape moments, got ${shapePlan.moments.length}`);
+  for (const m of shapePlan.moments) {
+    assert.ok((m.adExclusionRadiusM ?? 0) >= 8, `${m.kind} must reserve reklame clearance`);
+  }
 });
 
-test('buildTourMomentsPlan embeds Car Wash, Bridge Count, and Pattern Train ON short route segments as fallback', () => {
+test('buildTourMomentsPlan embeds plugin scenes ON short route segments as fallback', () => {
   const waypoints = Array.from({ length: 3 }, (_, i) => ({ x: i * 40, y: 0, z: (i % 2) * 24 }));
   const plan = buildTourMomentsPlan({
     kind: 'shapes',
@@ -127,8 +125,7 @@ test('buildTourMomentsPlan embeds Car Wash, Bridge Count, and Pattern Train ON s
     seed: 12345,
     seq: 1,
   });
-  assert.equal(plan.moments.length, 3);
-  assert.deepEqual(plan.moments.map((m) => m.kind), ['car_wash', 'bridge_count', 'pattern_train']);
+  assert.ok(plan.moments.length >= 1);
   for (const m of plan.moments) {
     const a = waypoints[m.segmentIndex];
     const b = waypoints[(m.segmentIndex + 1) % waypoints.length];
@@ -163,12 +160,10 @@ test('stepTourMoments emits letter_checkpoint, pauses on word_complete, and rese
   });
 
   let state = createTourMomentsRuntimeState(plan);
-  // 1) Letter checkpoint fires once
   let r = stepTourMoments(plan, state, { x: 0, z: 0 }, 0, 0.1);
   state = r.state;
   assert.ok(r.events.some((e) => e.type === 'letter_checkpoint' && e.checkpoint.letter === 'J'));
 
-  // 2) Word complete pauses vehicle with center subtitle
   const wc = plan.moments.find((m) => m.kind === 'word_complete')!;
   r = stepTourMoments(plan, state, { x: wc.x, z: wc.z }, wc.distAlongTour, 0.2);
   state = r.state;
@@ -177,7 +172,6 @@ test('stepTourMoments emits letter_checkpoint, pauses on word_complete, and rese
   assert.equal(r.hud?.kind, 'word_complete');
   assert.equal(r.hud?.wordLabel, 'JERUK');
 
-  // Advance past hold duration
   const steps = Math.ceil(WORD_COMPLETE_HOLD_SEC / 0.2) + 1;
   for (let i = 0; i < steps; i++) {
     r = stepTourMoments(plan, state, { x: wc.x, z: wc.z }, wc.distAlongTour, 0.2);
@@ -186,7 +180,6 @@ test('stepTourMoments emits letter_checkpoint, pauses on word_complete, and rese
   assert.equal(state.entries[wc.id].completed, true);
   assert.ok(r.speedMult > 0);
 
-  // 3) Loop wrap: monotonic tourDist > totalTourDist resets all moments & spoken letters
   const nextLoopDist = plan.totalTourDist + 0.5;
   r = stepTourMoments(plan, state, { x: 0, z: 0 }, nextLoopDist, 0.1);
   state = r.state;
@@ -195,14 +188,17 @@ test('stepTourMoments emits letter_checkpoint, pauses on word_complete, and rese
   assert.ok(r.events.some((e) => e.type === 'letter_checkpoint' && e.checkpoint.letter === 'J'));
 });
 
-test('stepTourMoments drives Car Wash spray, pauses for Bridge Count 1..5, and completes Pattern Train', () => {
-  const waypoints = Array.from({ length: 10 }, (_, i) => ({ x: i * 32, y: 0, z: 0 }));
+test('stepTourMoments drives Car Wash, Bridge Count 1..5, and Batch 1 plugins cleanly', () => {
+  const waypoints = Array.from({ length: 12 }, (_, i) => ({ x: i * 160, y: 0, z: 0 }));
   const plan = buildTourMomentsPlan({
-    kind: 'shapes',
+    kind: 'az',
     lang: 'id',
     runnerId: 'runner_1',
     waypoints,
-    triggerEveryNObjects: 3,
+    wordRoutes: [
+      { word: 'TES', wordIndex: 0, wordTotal: 2, interludeSegmentIndex: 2, interludeKinds: ['car_wash', 'bridge_count', 'color_splash', 'traffic_light'] },
+      { word: 'DUA', wordIndex: 1, wordTotal: 2, interludeSegmentIndex: 6, interludeKinds: ['pattern_train', 'garage_match', 'shadow_stop', 'sound_mystery'] },
+    ],
     seed: 77,
     seq: 2,
   });
@@ -212,10 +208,9 @@ test('stepTourMoments drives Car Wash spray, pauses for Bridge Count 1..5, and c
   let r = stepTourMoments(plan, state, { x: wash.x, z: wash.z }, wash.distAlongTour, 0.2);
   state = r.state;
   assert.ok(r.events.some((e) => e.type === 'wash_enter'));
-  assert.ok(r.speedMult < 0.5);
-  assert.ok(r.washWiggle > 0);
-  assert.equal(r.hud?.kind, 'car_wash');
+  assert.ok(r.speedMult < 0.5 && r.washWiggle > 0);
 
+  state = createTourMomentsRuntimeState(plan);
   const bridge = plan.moments.find((m) => m.kind === 'bridge_count')!;
   const droppedCounts: number[] = [];
   let bridgeReady = false;
@@ -231,16 +226,85 @@ test('stepTourMoments drives Car Wash spray, pauses for Bridge Count 1..5, and c
   }
   assert.deepEqual(droppedCounts, Array.from({ length: BRIDGE_PLANK_COUNT }, (_, i) => i + 1));
   assert.equal(bridgeReady, true);
-  assert.ok(r.speedMult > 0);
 
-  const pattern = plan.moments.find((m) => m.kind === 'pattern_train')!;
-  r = stepTourMoments(plan, state, { x: pattern.x - pattern.approachRadiusM + 1, z: pattern.z }, pattern.distAlongTour - 10, 0.2);
+  state = createTourMomentsRuntimeState(plan);
+  const light = plan.moments.find((m) => m.kind === 'traffic_light')!;
+  r = stepTourMoments(plan, state, { x: light.x, z: light.z }, light.distAlongTour, 0.1);
   state = r.state;
-  assert.ok(r.events.some((e) => e.type === 'pattern_prompt'));
-  assert.equal(r.hud?.patternRevealed, false);
+  assert.ok(r.events.some((e) => e.type === 'light_red'));
+  assert.equal(r.speedMult, 0);
+  assert.equal(r.hud?.countdown, 3);
+  for (let i = 0; i < 16; i++) {
+    r = stepTourMoments(plan, state, { x: light.x, z: light.z }, light.distAlongTour, 0.2);
+    state = r.state;
+  }
+  assert.equal(r.hud?.phase, 'light_green');
+  assert.ok(r.speedMult > 1);
 
-  r = stepTourMoments(plan, state, { x: pattern.x, z: pattern.z }, pattern.distAlongTour, 0.2);
+  state = createTourMomentsRuntimeState(plan);
+  const shadow = plan.moments.find((m) => m.kind === 'shadow_stop')!;
+  assert.ok(shadow.targetAssetId && shadow.targetAssetId !== 'school_bus');
+  assert.ok(shadow.soundKind === 'siren' || shadow.soundKind === 'creature' || shadow.soundKind === 'engine');
+  r = stepTourMoments(plan, state, { x: shadow.x, z: shadow.z }, shadow.distAlongTour, 0.1);
   state = r.state;
-  assert.ok(r.events.some((e) => e.type === 'pattern_correct'));
-  assert.equal(r.hud?.patternRevealed, true);
+  assert.ok(r.events.some((e) => e.type === 'shadow_start'));
+  assert.equal(r.hud?.countdown, 3);
+  for (let i = 0; i < 20; i++) {
+    r = stepTourMoments(plan, state, { x: shadow.x, z: shadow.z }, shadow.distAlongTour, 0.2);
+    state = r.state;
+  }
+  assert.equal(r.hud?.phase, 'shadow_reveal');
+  assert.ok(r.hud?.revealedLabel);
+
+  state = createTourMomentsRuntimeState(plan);
+  const sound = plan.moments.find((m) => m.kind === 'sound_mystery')!;
+  assert.ok(sound.targetAssetId && sound.targetAssetId !== 'school_bus');
+  assert.ok(sound.soundKind === 'siren' || sound.soundKind === 'creature' || sound.soundKind === 'engine');
+  r = stepTourMoments(plan, state, { x: sound.x, z: sound.z }, sound.distAlongTour, 0.1);
+  state = r.state;
+  assert.ok(r.events.some((e) => e.type === 'sound_start'));
+  assert.equal(r.hud?.countdown, 0, 'intro listening window avoids drowning prompt with tick 3');
+  assert.equal(r.events.some((e) => e.type === 'sound_tick'), false);
+  assert.ok((r.hud?.choices?.length ?? 0) === 3);
+
+  const ticks: number[] = [];
+  let soundRevealed = false;
+  for (let i = 0; i < 30; i++) {
+    r = stepTourMoments(plan, state, { x: sound.x, z: sound.z }, sound.distAlongTour, 0.2);
+    state = r.state;
+    for (const ev of r.events) {
+      if (ev.type === 'sound_tick') ticks.push(ev.value);
+      if (ev.type === 'sound_reveal') soundRevealed = true;
+    }
+    if (soundRevealed) break;
+  }
+  assert.deepEqual(ticks, [3, 2, 1]);
+  assert.equal(soundRevealed, true);
+  assert.equal(r.hud?.phase, 'sound_reveal');
+  assert.ok(r.hud?.revealedLabel);
+});
+
+test('all generated shadow_stop and sound_mystery targetAssetIds exist in catalog', async () => {
+  const { createSceneObjectFromCatalog } = await import('./catalog.ts');
+  const { buildBatch1SceneSpec } = await import('./tourMoments/batch1Payloads.ts');
+  let seed = 17;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 60; i++) {
+    const kind = i % 2 === 0 ? 'shadow_stop' : 'sound_mystery';
+    const spec = buildBatch1SceneSpec(
+      `t_${i}`,
+      kind,
+      { segmentIndex: 0, x: 0, z: 0, rotY: 0, distAlongTour: 0, segmentLength: 40 },
+      rng,
+    );
+    assert.ok(spec.targetAssetId, `${kind} must have targetAssetId`);
+    assert.notEqual(spec.targetAssetId, 'school_bus');
+    assert.ok(
+      createSceneObjectFromCatalog(spec.targetAssetId, { x: 0, y: 0, z: 0 }),
+      `catalog must resolve ${spec.targetAssetId}`,
+    );
+  }
 });

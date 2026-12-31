@@ -1,0 +1,72 @@
+import type { SceneMoodId, SceneMoodPreset } from './types.ts';
+
+export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> = {
+  classic_variety: {
+    id: 'classic_variety',
+    labelId: 'Variasi Klasik',
+    labelEn: 'Classic Variety',
+    preferredWeights: {
+      car_wash: 1.0,
+      bridge_count: 1.0,
+      pattern_train: 1.0,
+      color_splash: 1.05,
+      garage_match: 1.0,
+      shadow_stop: 1.1,
+      sound_mystery: 1.1,
+      traffic_light: 1.0,
+    },
+  },
+  city_adventure: {
+    id: 'city_adventure',
+    labelId: 'Petualangan Kota',
+    labelEn: 'City Adventure',
+    preferredWeights: {
+      traffic_light: 1.9,
+      garage_match: 1.6,
+      car_wash: 1.4,
+      bridge_count: 1.15,
+      color_splash: 1.1,
+      shadow_stop: 1.0,
+      sound_mystery: 0.9,
+      pattern_train: 0.85,
+    },
+  },
+  safari_nature: {
+    id: 'safari_nature',
+    labelId: 'Safari & Alam',
+    labelEn: 'Safari & Nature',
+    preferredWeights: {
+      sound_mystery: 1.9,
+      shadow_stop: 1.75,
+      bridge_count: 1.5,
+      car_wash: 1.2,
+      pattern_train: 0.95,
+      color_splash: 0.9,
+      traffic_light: 0.75,
+      garage_match: 0.8,
+    },
+  },
+  color_sound_party: {
+    id: 'color_sound_party',
+    labelId: 'Pesta Warna & Suara',
+    labelEn: 'Color & Sound Party',
+    preferredWeights: {
+      color_splash: 1.9,
+      sound_mystery: 1.7,
+      shadow_stop: 1.55,
+      pattern_train: 1.35,
+      garage_match: 1.2,
+      car_wash: 1.0,
+      traffic_light: 0.85,
+      bridge_count: 0.85,
+    },
+  },
+};
+
+export const SCENE_MOOD_LIST: readonly SceneMoodPreset[] = Object.values(SCENE_MOOD_PRESETS);
+
+export function pickSceneMoodBySeed(seed: number, explicit?: SceneMoodId): SceneMoodId {
+  if (explicit && SCENE_MOOD_PRESETS[explicit]) return explicit;
+  const keys = Object.keys(SCENE_MOOD_PRESETS) as SceneMoodId[];
+  return keys[Math.abs(Math.floor(seed)) % keys.length];
+}

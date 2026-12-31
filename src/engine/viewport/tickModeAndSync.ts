@@ -124,6 +124,7 @@ export function runTickModeAndSync(
       st.tourMomentsSpeedMult = 1;
       st.tourMomentsWashWiggle = 0;
       s.tourMomentsStage.dispose();
+      st.latestTourMomentOverlayHud = null;
       cur.onTourMomentHud?.(null);
     }
     if (modeCleanup.teardownRescueState && st.lastRescueAct !== -1) {

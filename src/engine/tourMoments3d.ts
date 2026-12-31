@@ -4,13 +4,23 @@ import type { SceneObject, TerrainState } from '../sim/types.ts';
 import { buildCarWashArchProp, type CarWashArchHandle } from './tourMoments/carWashArch.ts';
 import { buildBridgeCountProp, type BridgeBuildPropHandle } from './tourMoments/bridgeBuild.ts';
 import { buildPatternGateProp, type PatternGatePropHandle } from './tourMoments/patternGate.ts';
+import {
+  buildColorSplashProp,
+  buildGarageMatchProp,
+  buildTrafficLightProp,
+  type Batch1PropHandle,
+} from './tourMoments/batch1StageProps.ts';
+import {
+  buildShadowStopProp,
+  buildSoundMysteryProp,
+} from './tourMoments/batch1QuizProps.ts';
 
 interface MountedMomentProp {
   id: string;
-  kind: 'car_wash' | 'bridge_count' | 'pattern_train';
   wash?: CarWashArchHandle;
   bridge?: BridgeBuildPropHandle;
   pattern?: PatternGatePropHandle;
+  batch1?: Batch1PropHandle;
 }
 
 export interface TourMomentsStageHandle {
@@ -39,6 +49,7 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
       item.wash?.dispose();
       item.bridge?.dispose();
       item.pattern?.dispose();
+      item.batch1?.dispose();
     }
     mounted.length = 0;
     while (root.children.length > 0) root.remove(root.children[0]);
@@ -56,25 +67,57 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
     const isId = plan.lang === 'id';
     for (const m of plan.moments) {
       const gy = sampleWorldGround(terrain, objs, m.x, m.z);
+      let handle: MountedMomentProp | null = null;
       if (m.kind === 'car_wash') {
         const wash = buildCarWashArchProp(isId ? m.titleId : m.titleEn);
         wash.group.position.set(m.x, gy, m.z);
         wash.group.rotation.y = m.rotY;
         root.add(wash.group);
-        mounted.push({ id: m.id, kind: m.kind, wash });
+        handle = { id: m.id, wash };
       } else if (m.kind === 'bridge_count') {
         const bridge = buildBridgeCountProp(m.plankCount ?? 5);
         bridge.group.position.set(m.x, gy, m.z);
         bridge.group.rotation.y = m.rotY;
         root.add(bridge.group);
-        mounted.push({ id: m.id, kind: m.kind, bridge });
+        handle = { id: m.id, bridge };
       } else if (m.kind === 'pattern_train' && m.patternSequence && m.patternAnswer) {
         const pattern = buildPatternGateProp(m.patternSequence, m.patternAnswer, isId);
         pattern.group.position.set(m.x, gy, m.z);
         pattern.group.rotation.y = m.rotY;
         root.add(pattern.group);
-        mounted.push({ id: m.id, kind: m.kind, pattern });
+        handle = { id: m.id, pattern };
+      } else if (m.kind === 'color_splash') {
+        const b1 = buildColorSplashProp(m, isId);
+        b1.group.position.set(m.x, gy, m.z);
+        b1.group.rotation.y = m.rotY;
+        root.add(b1.group);
+        handle = { id: m.id, batch1: b1 };
+      } else if (m.kind === 'garage_match') {
+        const b1 = buildGarageMatchProp(m);
+        b1.group.position.set(m.x, gy, m.z);
+        b1.group.rotation.y = m.rotY;
+        root.add(b1.group);
+        handle = { id: m.id, batch1: b1 };
+      } else if (m.kind === 'shadow_stop') {
+        const b1 = buildShadowStopProp(m);
+        b1.group.position.set(m.x, gy, m.z);
+        b1.group.rotation.y = m.rotY;
+        root.add(b1.group);
+        handle = { id: m.id, batch1: b1 };
+      } else if (m.kind === 'sound_mystery') {
+        const b1 = buildSoundMysteryProp(m);
+        b1.group.position.set(m.x, gy, m.z);
+        b1.group.rotation.y = m.rotY;
+        root.add(b1.group);
+        handle = { id: m.id, batch1: b1 };
+      } else if (m.kind === 'traffic_light') {
+        const b1 = buildTrafficLightProp();
+        b1.group.position.set(m.x, gy, m.z);
+        b1.group.rotation.y = m.rotY;
+        root.add(b1.group);
+        handle = { id: m.id, batch1: b1 };
       }
+      if (handle) mounted.push(handle);
     }
     builtSeq = plan.seq;
     root.visible = mounted.length > 0;
@@ -93,6 +136,8 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
       } else if (item.pattern) {
         const revealed = entry.phase === 'pattern_done' || entry.completed;
         item.pattern.update(clockSec, revealed);
+      } else if (item.batch1) {
+        item.batch1.update(clockSec, entry.phase, entry.completed, dt);
       }
     }
   };

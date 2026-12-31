@@ -9,7 +9,7 @@ import type { CarWashState } from '../../sim/carwash.ts';
 import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
-import type { TourMomentRuntimeState } from '../../sim/tourMoments/index.ts';
+import type { TourMomentHudSnapshot, TourMomentRuntimeState } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizHudSnapshot, ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
@@ -259,6 +259,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     latestBattleOverlayHud: null as BattleCanvasHudData | null, activeAirDrop: null as ActiveAirDropState | null,
     latestGuessSoundOverlayHud: null as GuessSoundHudSnapshot | null,
     latestShadowQuizOverlayHud: null as ShadowQuizHudSnapshot | null,
+    latestTourMomentOverlayHud: null as TourMomentHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,

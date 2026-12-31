@@ -12,7 +12,32 @@ import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { AppMode, CameraMode, RunSettings, SceneObject, SpellingSettings, TerrainState, WordPlaylist } from '../../sim/types.ts';
 import { getShapeSymbol, type RandomModeKey } from '../defaults.ts';
 import { buildTourMomentsPlan, type TourMomentHudSnapshot, type TourMomentsPlan } from '../../sim/tourMoments/index.ts';
+import { getCachedCustomQuizItems } from '../../engine/customQuizStore.ts';
+import { sampleTerrainHeight } from '../../sim/physics/terrain.ts';
 import { useQuizMode } from './useQuizMode.ts';
+
+const SCENE_HIST_KEY = 'flow_scene_director_hist_v1';
+
+function readRecentOpeningIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SCENE_HIST_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string').slice(-5) : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushRecentOpeningId(id: string | undefined): void {
+  if (!id) return;
+  try {
+    const next = [...readRecentOpeningIds().filter((x) => x !== id), id].slice(-5);
+    window.localStorage.setItem(SCENE_HIST_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 export interface EduPopupState { tag: string; big: string; label: string; color: string; seq: number; }
 
@@ -121,6 +146,9 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
       return;
     }
     tourMomentsSeqRef.current += 1;
+    const recentOpeningIds = readRecentOpeningIds();
+    const customItems = getCachedCustomQuizItems();
+    const targetTerrain = nextTerrain ?? p.terrain;
     const plan = buildTourMomentsPlan({
       kind,
       lang: p.spelling.voiceLang === 'id' ? 'id' : 'en',
@@ -130,11 +158,14 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
       customWords: res.customWords,
       wordRoutes: res.wordRoutes,
       letterWaypoints: res.letterWaypoints,
-      triggerEveryNObjects: kind === 'az' ? 4 : 3,
       loopClosed: true,
       seed: Date.now() & 0xfffffff,
       seq: tourMomentsSeqRef.current,
+      recentOpeningIds,
+      customItems,
+      sampleHeight: (x, z) => sampleTerrainHeight(targetTerrain, x, z),
     });
+    pushRecentOpeningId(plan.moments.find((m) => m.kind !== 'word_complete')?.kind);
     p.setObjects(nextObjects.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)));
     p.deactivateAllModesExcept('play_auto_run');
     setTourMomentHud(null);
@@ -145,7 +176,7 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
     p.setMode('play');
     const momentTag = res.wordRoutes?.length
       ? ' + Subtitle Kata, Cuci Mobil & Jembatan!'
-      : ` (Adegan tiap ${kind === 'az' ? 4 : 3} objek!)`;
+      : ` (${plan.moments.length} adegan acak)`;
     const azLabel = res.customWords && res.customWords.length > 0 ? res.customWords.join(' · ') : `${res.visitedLabels.length} huruf`;
     p.showToast(
       kind === 'az'

@@ -1,5 +1,9 @@
+import type { CustomQuizItemMeta } from '../customQuiz/types.ts';
 import type { EpisodeLang } from '../eduAutoDirector.ts';
+import { getTourSceneManifest } from '../../scenes/index.ts';
+import { selectTourScenes, type SceneMoodId, type SceneSegmentContextInput } from '../sceneDirector/index.ts';
 import type { Waypoint } from '../types.ts';
+import { buildBatch1SceneSpec } from './batch1Payloads.ts';
 import {
   BRIDGE_PLANK_COUNT,
   type TourKind,
@@ -46,23 +50,27 @@ function buildPatternPayload(kind: TourKind, rng: () => number) {
   const C = pool[iC];
   const rule: 'ABAB' | 'AABB' = rng() < 0.65 ? 'ABAB' : 'AABB';
   const sequence = rule === 'ABAB' ? [A, B, A] : [A, A, B];
-  const answer = B;
-  const wrong = rule === 'ABAB' ? A : C;
   return {
     rule,
     sequence,
-    answer,
-    wrong,
+    answer: B,
+    wrong: rule === 'ABAB' ? A : C,
     promptId: `Lanjutkan pola: ${sequence.map((t) => t.labelId).join(', ')}, apa selanjutnya?`,
     promptEn: `Finish the pattern: ${sequence.map((t) => t.labelEn).join(', ')}, what comes next?`,
-    doneId: `Hebat! Jawabannya ${answer.labelId}!`,
-    doneEn: `Awesome! The answer is ${answer.labelEn}!`,
+    doneId: `Hebat! Jawabannya ${B.labelId}!`,
+    doneEn: `Awesome! The answer is ${B.labelEn}!`,
   };
 }
 
-interface SegInfo { index: number; ax: number; az: number; bx: number; bz: number; len: number; startDist: number; rotY: number; }
+interface SegInfo extends SceneSegmentContextInput {
+  rotY: number;
+}
 
-function measureSegments(waypoints: readonly Waypoint[], loopClosed: boolean): { segs: SegInfo[]; totalDist: number } {
+function measureSegments(
+  waypoints: readonly Waypoint[],
+  loopClosed: boolean,
+  sampleHeight?: (x: number, z: number) => number,
+): { segs: SegInfo[]; totalDist: number } {
   const segs: SegInfo[] = [];
   let totalDist = 0;
   const count = loopClosed && waypoints.length > 1 ? waypoints.length : Math.max(0, waypoints.length - 1);
@@ -72,28 +80,25 @@ function measureSegments(waypoints: readonly Waypoint[], loopClosed: boolean): {
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const len = Math.max(0.01, Math.hypot(dx, dz));
-    segs.push({ index: i, ax: a.x, az: a.z, bx: b.x, bz: b.z, len, startDist: totalDist, rotY: Math.atan2(-dx, -dz) });
+    const midX = (a.x + b.x) * 0.5;
+    const midZ = (a.z + b.z) * 0.5;
+    let slopeDelta = Math.abs((b.y ?? 0) - (a.y ?? 0));
+    let hasWaterGap = false;
+    if (sampleHeight) {
+      const ha = sampleHeight(a.x, a.z);
+      const hm = sampleHeight(midX, midZ);
+      const hb = sampleHeight(b.x, b.z);
+      slopeDelta = Math.max(Math.abs(hb - ha), Math.abs(hm - ha));
+      hasWaterGap = hm < Math.min(ha, hb) - 0.65 || hm < -0.25;
+    }
+    segs.push({
+      index: i, ax: a.x, az: a.z, bx: b.x, bz: b.z, len, startDist: totalDist, totalDist: 0,
+      slopeDelta, hasWaterGap, rotY: Math.atan2(-dx, -dz),
+    });
     totalDist += len;
   }
+  for (const s of segs) s.totalDist = totalDist;
   return { segs, totalDist };
-}
-
-function pickSegmentForRatio(
-  segs: readonly SegInfo[],
-  targetRatio: number,
-  totalDist: number,
-  usedIndices: ReadonlySet<number>,
-): { seg: SegInfo; t: number } | null {
-  if (segs.length === 0) return null;
-  const targetDist = totalDist * targetRatio;
-  const candidates = segs
-    .filter((s) => !usedIndices.has(s.index) && s.len >= 14)
-    .map((s) => ({ s, diff: Math.abs(s.startDist + s.len * 0.5 - targetDist) }))
-    .sort((a, b) => a.diff - b.diff);
-  if (candidates.length > 0) return { seg: candidates[0].s, t: 0.5 };
-  const longest = [...segs].sort((a, b) => b.len - a.len)[0];
-  if (!longest || longest.len < 6) return null;
-  return { seg: longest, t: Math.max(0.22, Math.min(0.78, targetRatio)) };
 }
 
 function createMomentSpec(
@@ -104,39 +109,44 @@ function createMomentSpec(
   t: number,
   rng: () => number,
   wordMeta?: { word: string; wordIndex: number; wordTotal: number },
+  customItems?: readonly CustomQuizItemMeta[],
 ): TourMomentSpec {
   const x = seg.ax + (seg.bx - seg.ax) * t;
   const z = seg.az + (seg.bz - seg.az) * t;
   const distAlongTour = seg.startDist + seg.len * t;
   const safeHalf = Math.max(4, Math.min(7.5, seg.len * 0.18));
-  const base = { segmentIndex: seg.index, x, z, rotY: seg.rotY, distAlongTour, segmentLength: seg.len };
+  const manifest = getTourSceneManifest(kind);
+  const base = {
+    segmentIndex: seg.index, x, z, rotY: seg.rotY, distAlongTour, segmentLength: seg.len,
+    adExclusionRadiusM: manifest?.adExclusionRadiusM ?? 9.5,
+  };
 
-  if (kind === 'word_complete' && wordMeta) {
+  if (kind === 'word_complete') {
+    const label = wordMeta?.word ?? '';
     return {
       ...base, id: `tm_word_${idSuffix}`, kind, triggerRadiusM: 6, approachRadiusM: 9,
-      titleId: `KATA SELESAI! (${wordMeta.wordIndex + 1}/${wordMeta.wordTotal})`,
-      titleEn: `WORD COMPLETE! (${wordMeta.wordIndex + 1}/${wordMeta.wordTotal})`,
-      promptId: `Hebat! Ini kata ${wordMeta.word}!`, promptEn: `Awesome! That spells ${wordMeta.word}!`,
-      doneId: wordMeta.word, doneEn: wordMeta.word,
-      wordLabel: wordMeta.word, wordIndex: wordMeta.wordIndex, wordTotal: wordMeta.wordTotal,
+      accentColor: '#6ee7b7',
+      titleId: `KATA SELESAI!${wordMeta ? ` (${wordMeta.wordIndex + 1}/${wordMeta.wordTotal})` : ''}`,
+      titleEn: `WORD COMPLETE!${wordMeta ? ` (${wordMeta.wordIndex + 1}/${wordMeta.wordTotal})` : ''}`,
+      promptId: `Hebat! Ini kata ${label}!`, promptEn: `Awesome! That spells ${label}!`,
+      doneId: label, doneEn: label,
+      wordLabel: label, wordIndex: wordMeta?.wordIndex, wordTotal: wordMeta?.wordTotal,
     };
   }
-
   if (kind === 'car_wash') {
     return {
       ...base, id: `tm_wash_${idSuffix}`, kind,
-      triggerRadiusM: safeHalf, approachRadiusM: Math.max(safeHalf + 3, 9.5),
+      triggerRadiusM: safeHalf, approachRadiusM: Math.max(safeHalf + 3, 9.5), accentColor: '#38bdf8',
       titleId: 'CUCI MOBIL', titleEn: 'CAR WASH',
       promptId: 'Cuci mobil dulu biar bersih dan kinclong!', promptEn: 'Car wash time! So bubbly and clean!',
       doneId: 'Mobil bersih mengkilap! Lanjut yuk!', doneEn: 'Sparkling clean! Let us roll!',
     };
   }
-
   if (kind === 'bridge_count') {
     return {
       ...base, id: `tm_bridge_${idSuffix}`, kind,
       triggerRadiusM: Math.max(5.5, Math.min(8.5, seg.len * 0.22)),
-      approachRadiusM: Math.max(8, Math.min(13, seg.len * 0.28)),
+      approachRadiusM: Math.max(8, Math.min(13, seg.len * 0.28)), accentColor: '#facc15',
       titleId: 'BANGUN JEMBATAN', titleEn: 'BUILD THE BRIDGE',
       promptId: `Ayo hitung dan bangun ${BRIDGE_PLANK_COUNT} papan jembatan!`,
       promptEn: `Let us count and build ${BRIDGE_PLANK_COUNT} bridge planks!`,
@@ -144,20 +154,22 @@ function createMomentSpec(
       plankCount: BRIDGE_PLANK_COUNT,
     };
   }
-
-  const pat = buildPatternPayload(tourKind, rng);
-  return {
-    ...base, id: `tm_pattern_${idSuffix}`, kind,
-    triggerRadiusM: safeHalf, approachRadiusM: Math.max(10, Math.min(18, seg.len * 0.34)),
-    titleId: `SUSUN POLA (${pat.rule})`, titleEn: `PATTERN TRAIN (${pat.rule})`,
-    promptId: pat.promptId, promptEn: pat.promptEn, doneId: pat.doneId, doneEn: pat.doneEn,
-    patternRule: pat.rule, patternSequence: pat.sequence, patternAnswer: pat.answer, patternWrong: pat.wrong,
-  };
+  if (kind === 'pattern_train') {
+    const pat = buildPatternPayload(tourKind, rng);
+    return {
+      ...base, id: `tm_pattern_${idSuffix}`, kind,
+      triggerRadiusM: safeHalf, approachRadiusM: Math.max(10, Math.min(18, seg.len * 0.34)), accentColor: '#e879f9',
+      titleId: `SUSUN POLA (${pat.rule})`, titleEn: `PATTERN TRAIN (${pat.rule})`,
+      promptId: pat.promptId, promptEn: pat.promptEn, doneId: pat.doneId, doneEn: pat.doneEn,
+      patternRule: pat.rule, patternSequence: pat.sequence, patternAnswer: pat.answer, patternWrong: pat.wrong,
+    };
+  }
+  return buildBatch1SceneSpec(idSuffix, kind, base, rng, customItems);
 }
 
 /**
- * Integrates Word Complete subtitles, Car Wash, Count & Build Bridge, and Pattern Train
- * directly on Auto A–Z (full & multi-word custom) and Shape Tour route segments.
+ * Context-Aware Plugin Tour Moments Planner: replaces rigid modulus cycles with
+ * jittered intervals, shuffle-bag fairness, anti-repeat episode history, and scene chains.
  */
 export function buildTourMomentsPlan(input: {
   kind: TourKind;
@@ -172,14 +184,18 @@ export function buildTourMomentsPlan(input: {
   loopClosed?: boolean;
   seed?: number;
   seq?: number;
+  moodId?: SceneMoodId;
+  recentOpeningIds?: readonly string[];
+  customItems?: readonly CustomQuizItemMeta[];
+  sampleHeight?: (x: number, z: number) => number;
 }): TourMomentsPlan {
   const seed = input.seed ?? 2026;
   const rng = mulberry32(seed);
   const loopClosed = input.loopClosed ?? true;
-  const { segs, totalDist } = measureSegments(input.waypoints, loopClosed);
+  const { segs, totalDist } = measureSegments(input.waypoints, loopClosed, input.sampleHeight);
   const moments: TourMomentSpec[] = [];
-  const defaultEveryN = input.kind === 'az' ? 4 : 3;
-  const everyN = input.wordRoutes?.length ? undefined : Math.max(2, Math.min(8, Math.round(input.triggerEveryNObjects ?? defaultEveryN)));
+  let chosenMood: SceneMoodId | undefined = input.moodId;
+  let jitteredHint = input.triggerEveryNObjects;
 
   if (input.wordRoutes && input.wordRoutes.length > 0) {
     for (const wr of input.wordRoutes) {
@@ -190,43 +206,39 @@ export function buildTourMomentsPlan(input: {
         const t = ratios[Math.min(kIdx, ratios.length - 1)];
         moments.push(createMomentSpec(`${wr.wordIndex}_${kIdx}`, kind, input.kind, seg, t, rng, {
           word: wr.word, wordIndex: wr.wordIndex, wordTotal: wr.wordTotal,
-        }));
+        }, input.customItems));
       });
     }
   } else {
-    const cycle: TourMomentKind[] = ['car_wash', 'bridge_count', 'pattern_train'];
-    const step = everyN ?? defaultEveryN;
-    const usedIndices = new Set<number>();
-    let cycleIdx = 0;
-    for (let wpIdx = step - 1; wpIdx < input.waypoints.length - 1; wpIdx += step) {
-      const seg = segs[wpIdx];
-      if (!seg || seg.len < 10) continue;
-      usedIndices.add(seg.index);
-      moments.push(createMomentSpec(`n${wpIdx}_${++cycleIdx}`, cycle[(cycleIdx - 1) % cycle.length], input.kind, seg, 0.5, rng));
-    }
-    if (moments.length === 0) {
-      [0.24, 0.52, 0.78].forEach((ratio, idx) => {
-        const picked = pickSegmentForRatio(segs, ratio, totalDist, usedIndices);
-        if (!picked) return;
-        usedIndices.add(picked.seg.index);
-        moments.push(createMomentSpec(`${picked.seg.index}_${idx}`, cycle[idx], input.kind, picked.seg, picked.t, rng));
-      });
-    }
+    const directed = selectTourScenes({
+      tourKind: input.kind,
+      segments: segs,
+      seed,
+      moodId: input.moodId,
+      recentOpeningIds: input.recentOpeningIds,
+      minIntervalGapM: segs.length <= 4 ? 10 : 42,
+      targetCount: input.triggerEveryNObjects ? Math.max(2, Math.min(7, Math.floor(segs.length / Math.max(2, input.triggerEveryNObjects)))) : undefined,
+    });
+    chosenMood = directed.moodId;
+    jitteredHint = directed.jitteredStepHint;
+    directed.picks.forEach((pick, idx) => {
+      const seg = segs[pick.segmentIndex];
+      if (!seg) return;
+      moments.push(createMomentSpec(`d${pick.segmentIndex}_${idx}`, pick.sceneId as TourMomentKind, input.kind, seg, pick.t, rng, undefined, input.customItems));
+    });
   }
 
   moments.sort((a, b) => a.distAlongTour - b.distAlongTour);
   const letterCheckpoints: TourLetterCheckpoint[] | undefined = input.letterWaypoints?.map((lw) => ({
     letter: lw.letter,
     distAlongTour: lw.waypointIndex === 0 ? 0 : (segs[lw.waypointIndex - 1]?.startDist ?? 0) + (segs[lw.waypointIndex - 1]?.len ?? 0),
-    wordLabel: lw.wordLabel,
-    wordIndex: lw.wordIndex,
-    colorHex: lw.colorHex,
+    wordLabel: lw.wordLabel, wordIndex: lw.wordIndex, colorHex: lw.colorHex,
   }));
 
   return {
-    kind: input.kind, lang: input.lang, runnerId: input.runnerId,
+    kind: input.kind, lang: input.lang, runnerId: input.runnerId, sceneMood: chosenMood,
     customAzInput: input.customAzInput, customWords: input.customWords,
-    triggerEveryNObjects: everyN, totalTourDist: totalDist, loopClosed,
+    triggerEveryNObjects: jitteredHint, totalTourDist: totalDist, loopClosed,
     moments, letterCheckpoints, seed, seq: input.seq ?? 1,
   };
 }

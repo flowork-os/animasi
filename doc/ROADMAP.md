@@ -62,14 +62,14 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 #### Batch 1 — Port dari Mode Existing (Prioritas Tinggi, Retensi Cepat)
 | ID Plugin | Sumber | Mekanik di Rute A–Z / Shape / Find It | Status |
 |---|---|---|---|
-| `car_wash` | `tourMoments` | Cuci mobil busa + kilau *(upgrade: dipicu natural setelah `mud_pit`)* | `[ ]` Migrasi plugin |
-| `bridge_count` | `tourMoments` | Bangun & hitung papan jembatan 1–5 *(upgrade: dipicu saat melintasi sungai/celah)* | `[ ]` Migrasi plugin |
-| `pattern_train` | `tourMoments` | Susun pola warna/bentuk (`ABAB`/`AABB`/`ABC`) | `[ ]` Migrasi plugin |
-| `color_splash` | `edu_colors` | Terowongan cat kilat ganti warna bodi + semprotan partikel + sebut warna | `[ ]` Rencana |
-| `garage_match` | `edu_garage_match` | 3 garasi tematik pinggir jalur, pilih warna/bentuk/fungsi yang cocok | `[ ]` Rencana |
-| `shadow_stop` | `edu_shadow_quiz` | Panggung sorot samping jalur, siluet 3D / gambar kustom + countdown 3-2-1 | `[ ]` Rencana |
-| `sound_mystery` | `edu_guess_sound` | Garasi/kotak misteri pinggir rute, bunyi dulu (termasuk audio kustom) baru reveal | `[ ]` Rencana |
-| `traffic_light` | `edu_traffic_light` | Lampu merah hitung 1-2-3 → hijau melesat + bonus tiang reklame | `[ ]` Rencana |
+| `car_wash` | `tourMoments` | Cuci mobil busa + kilau *(upgrade: dipicu natural setelah `mud_pit`)* | `[x]` Selesai (Fase 1) |
+| `bridge_count` | `tourMoments` | Bangun & hitung papan jembatan 1–5 *(upgrade: dipicu saat melintasi sungai/celah)* | `[x]` Selesai (Fase 1) |
+| `pattern_train` | `tourMoments` | Susun pola warna/bentuk (`ABAB`/`AABB`/`ABC`) | `[x]` Selesai (Fase 1) |
+| `color_splash` | `edu_colors` | Terowongan cat kilat ganti warna bodi + semprotan partikel + sebut warna | `[x]` Selesai (Fase 1) |
+| `garage_match` | `edu_garage_match` | 3 garasi tematik pinggir jalur, pilih warna/bentuk/fungsi yang cocok | `[x]` Selesai (Fase 1) |
+| `shadow_stop` | `edu_shadow_quiz` | Panggung sorot samping jalur, siluet 3D / gambar kustom + countdown 3-2-1 | `[x]` Selesai (Fase 1) |
+| `sound_mystery` | `edu_guess_sound` | Garasi/kotak misteri pinggir rute, bunyi dulu (termasuk audio kustom) baru reveal | `[x]` Selesai (Fase 1) |
+| `traffic_light` | `edu_traffic_light` | Lampu merah hitung 1-2-3 → hijau melesat + bonus tiang reklame | `[x]` Selesai (Fase 1) |
 
 #### Batch 2 — Adegan Fisika & Momen Unik Baru
 | ID Plugin | Mekanik Utama | Rantai / Konteks Ideal | Status |

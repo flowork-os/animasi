@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "traffic_light",
+  "labelId": "Lampu Merah",
+  "labelEn": "Traffic Light",
+  "tags": ["edu", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.8,
+  "cooldownSec": 26,
+  "maxPerEpisode": 2,
+  "weight": 1.1,
+  "requiresContext": ["long_straight"],
+  "adExclusionRadiusM": 9.0,
+  "accentColor": "#34d399",
+  "hasCenterOverlay": true
+}

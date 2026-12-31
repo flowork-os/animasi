@@ -301,6 +301,7 @@ export function runTickEduAndTraffic(
         sampleWorldGround: h.sampleWorldGround,
         triggerPartyEffects: s.vfxPools.triggerPartyEffects,
         spawnBurst: s.vfxPools.spawnBurst,
+        onOverlayHud: (hud) => { st.latestTourMomentOverlayHud = hud; },
       },
       tmState,
       cur,

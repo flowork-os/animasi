@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "pattern_train",
+  "labelId": "Susun Pola",
+  "labelEn": "Pattern Train",
+  "tags": ["edu"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.2,
+  "cooldownSec": 28,
+  "maxPerEpisode": 2,
+  "weight": 1.0,
+  "requiresContext": ["long_straight"],
+  "adExclusionRadiusM": 9.5,
+  "accentColor": "#e879f9",
+  "hasCenterOverlay": false
+}
