@@ -1,8 +1,10 @@
-import type { VClipLyricPosition, VClipProjectConfig } from '../../../sim/vclip/index.ts';
+import { AlertTriangle, CheckCircle2, Shuffle } from 'lucide-react';
+import type { VClipLyricPosition, VClipPreExportQcReport, VClipProjectConfig } from '../../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../../sim/videoGen/index.ts';
 
 interface Props {
   config: VClipProjectConfig;
+  qcReport: VClipPreExportQcReport;
   rawLyrics: string;
   chorusStartSec: number;
   chorusEndSec: number;
@@ -19,6 +21,7 @@ interface Props {
   onChangeExportResolution: (res: VideoGenResolution) => void;
   onChangeExportFps: (fps: VideoGenFps) => void;
   onToggleDiskStream: () => void;
+  onRollUnique: () => void;
   onStartExport: () => void;
 }
 
@@ -109,6 +112,36 @@ export function VClipLyricsExportTab(p: Props) {
               <input type="checkbox" checked={p.useDiskStream} onChange={p.onToggleDiskStream} className="accent-amber-500" />
               <span>Stream Disk</span>
             </label>
+          )}
+        </div>
+
+        <div
+          className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${
+            p.qcReport.level === 'risk'
+              ? 'bg-rose-500/10 border-rose-400/40 text-rose-200'
+              : p.qcReport.level === 'warn'
+                ? 'bg-amber-500/10 border-amber-400/40 text-amber-200'
+                : 'bg-emerald-500/10 border-emerald-400/35 text-emerald-200'
+          }`}
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            {p.qcReport.level === 'pass' ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="font-mono-num font-semibold shrink-0">{p.qcReport.uniquenessPercent}%</span>
+            <span className="truncate">{p.qcReport.message}</span>
+          </div>
+          {p.qcReport.level !== 'pass' && (
+            <button
+              type="button"
+              onClick={p.onRollUnique}
+              className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold whitespace-nowrap cursor-pointer shrink-0"
+            >
+              <Shuffle className="w-3 h-3" />
+              <span>Acak</span>
+            </button>
           )}
         </div>
 

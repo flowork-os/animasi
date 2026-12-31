@@ -1,7 +1,5 @@
-import { Shuffle } from 'lucide-react';
+import { Shuffle, Trash2 } from 'lucide-react';
 import {
-  buildUniqueDirectorSettings,
-  computeVClipUniquenessScore,
   DEFAULT_VCLIP_DIRECTOR_SETTINGS,
   VCLIP_FABRIC_PATTERNS,
   VCLIP_SETPIECE_OPTIONS,
@@ -10,6 +8,7 @@ import {
   VCLIP_VISUAL_STYLES,
   type VClipDirectorSettings,
   type VClipFabricPatternId,
+  type VClipPreExportQcReport,
   type VClipProjectConfig,
   type VClipSetpieceId,
   type VClipTransitionStyleId,
@@ -19,34 +18,48 @@ import {
 
 interface Props {
   config: VClipProjectConfig;
+  qcReport: VClipPreExportQcReport;
   onUpdateDirector: (patch: Partial<VClipDirectorSettings>) => void;
-  onReplaceDirector: (next: VClipDirectorSettings) => void;
+  onRollUnique: () => void;
+  onClearHistory: () => void;
 }
 
-export function VClipDirectorTab({ config, onUpdateDirector, onReplaceDirector }: Props) {
+export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUnique, onClearHistory }: Props) {
   const dir = config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS;
-  const uniq = computeVClipUniquenessScore(config);
-
-  const rollSeed = () => {
-    const nextSeed = ((dir.seed * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
-    onReplaceDirector(buildUniqueDirectorSettings(nextSeed));
-  };
+  const scoreColor = qcReport.level === 'risk' ? 'text-rose-300' : qcReport.level === 'warn' ? 'text-amber-300' : 'text-emerald-300';
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
           <div className="text-xs font-semibold text-amber-300">Seed #{dir.seed}</div>
-          <div className="text-[11px] font-mono-num text-emerald-300">Skor Unik {uniq.percent}%</div>
+          <div className={`text-[11px] font-mono-num ${scoreColor}`}>Skor Unik {qcReport.uniquenessPercent}%</div>
+          <div className="text-[11px] text-slate-400">Riwayat {qcReport.historyCount} export</div>
+          {qcReport.level !== 'pass' && (
+            <div className={`text-[11px] ${scoreColor} truncate max-w-[280px]`}>{qcReport.message}</div>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={rollSeed}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold cursor-pointer"
-        >
-          <Shuffle className="w-3.5 h-3.5" />
-          <span>Acak Unik Baru</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          {qcReport.historyCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearHistory}
+              title="Hapus riwayat fingerprint export"
+              className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 text-[11px] cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Reset Riwayat</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onRollUnique}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold cursor-pointer"
+          >
+            <Shuffle className="w-3.5 h-3.5" />
+            <span>Acak Unik Baru</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">

@@ -7,3 +7,4 @@ export * from './mvBackdrop.ts';
 export * from './vclipOverlay.ts';
 export * from './vclipStage.ts';
 export * from './vclipExporter.ts';
+export * from './fingerprintStore.ts';

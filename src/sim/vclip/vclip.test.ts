@@ -142,6 +142,7 @@ test('VClip plugin registry exposes all 10 categories with valid unique IDs and 
 import {
   evaluateSponsorEndSlateAlpha,
   evaluateSponsorLowerThirdAlpha,
+  getVClipBannerSpec,
   getVClipDiegeticAdTint,
   pickBestSponsorDeckCandidates,
   pickVClipBannerForSession,
@@ -150,6 +151,16 @@ import {
 import { createDefaultAdItem, DEFAULT_AD_BILLBOARDS_CONFIG } from '../adBillboards.ts';
 
 test('VClip sponsor resolution enforces exclusivity lock, vclip targeting, and default fallback', () => {
+  const bSpec = getVClipBannerSpec('billboard', 3.4);
+  assert.equal(bSpec.widthPx, 1280);
+  assert.equal(bSpec.heightPx, 576);
+  assert.ok(Math.abs(bSpec.widthM / bSpec.heightM - 12.0 / 5.4) < 0.001);
+  const vSpec = getVClipBannerSpec('videotron', 3.4);
+  assert.equal(vSpec.widthPx, 1280);
+  assert.equal(vSpec.heightPx, 640);
+  assert.ok(Math.abs(vSpec.widthM / vSpec.heightM - 13.6 / 6.8) < 0.001);
+  assert.equal(getVClipBannerSpec('totem', 3.4).effectiveStyle, 'billboard');
+
   const emptyRes = resolveVClipEligibleCampaigns(
     { ...DEFAULT_AD_BILLBOARDS_CONFIG, items: [] },
     { enabled: true, exclusiveCampaignId: '', showLowerThird: true, showEndSlate: true },
@@ -297,4 +308,51 @@ test('VClip director produces deterministic seeded styles, multi-cam cuts, flash
   const fresh = computeVClipUniquenessScore(cfg, ['kota_cyberpunk|train_sunset|cyber_neon|supercar_svj|hoodie|vhs_90s|jp_vertical|shutter_flash|plaid|wooden_pier']);
   assert.ok(fresh.percent > dup.percent);
 });
+
+import {
+  appendFingerprintHistory,
+  createFingerprintRecord,
+  evaluatePreExportQc,
+  normalizeFingerprintHistory,
+  rollUniqueDirectorForQc,
+} from './fingerprintHistory.ts';
+
+test('VC-11 fingerprint history dedupes, caps, evaluates Pre-Export QC levels, and rolls higher uniqueness', () => {
+  const segs = buildDefaultVClipStoryboard(90, 'galau_hujan', 'girl');
+  const cfg: VClipProjectConfig = {
+    title: 'Hujan Pertama', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: [], segments: segs, durationSec: 90, bpm: 84, beatTimesSec: buildSyntheticBeatGrid(90, 84),
+    director: buildUniqueDirectorSettings(hashSongSeed('Hujan Pertama')),
+  };
+
+  assert.equal(evaluatePreExportQc(cfg, []).level, 'pass');
+  assert.deepEqual(normalizeFingerprintHistory('bad-json'), []);
+
+  const rec1 = createFingerprintRecord(cfg, [], '2026-12-31T10:00:00.000Z');
+  const hist1 = appendFingerprintHistory([], rec1, 2);
+  assert.equal(hist1.length, 1);
+
+  const dupQc = evaluatePreExportQc(cfg, hist1);
+  assert.equal(dupQc.level, 'risk');
+  assert.equal(dupQc.exactMatchTitle, 'Hujan Pertama');
+
+  const rec1Updated = createFingerprintRecord(cfg, hist1, '2026-12-31T11:00:00.000Z');
+  const histDedup = appendFingerprintHistory(hist1, rec1Updated, 2);
+  assert.equal(histDedup.length, 1);
+  assert.equal(histDedup[0].createdAtIso, '2026-12-31T11:00:00.000Z');
+
+  const histCapped = appendFingerprintHistory(
+    appendFingerprintHistory(histDedup, { ...rec1, id: 'r2', fingerprint: 'b|b|b|b|b|b|b|b|b|b' }, 2),
+    { ...rec1, id: 'r3', fingerprint: 'c|c|c|c|c|c|c|c|c|c' },
+    2,
+  );
+  assert.equal(histCapped.length, 2);
+
+  const rolledDir = rollUniqueDirectorForQc(cfg, hist1, 99991);
+  const rolledQc = evaluatePreExportQc({ ...cfg, director: rolledDir }, hist1);
+  assert.ok(rolledQc.uniquenessPercent > dupQc.uniquenessPercent);
+});
+
 

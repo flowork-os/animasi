@@ -1,6 +1,6 @@
 import { BadgeDollarSign, Film, Music, Palette, Sparkles, Wand2 } from 'lucide-react';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
-import type { VClipCastMode, VClipDirectorSettings, VClipMoodPresetId, VClipProjectConfig, VClipSegment, VClipSponsorSettings } from '../../sim/vclip/index.ts';
+import type { VClipCastMode, VClipDirectorSettings, VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings } from '../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import type { BuiltInMusicTrack, VClipExportResult } from '../../engine/vclip/index.ts';
 import { VClipAudioTab } from './tabs/VClipAudioTab.tsx';
@@ -16,6 +16,7 @@ interface VClipDockTabsProps {
   tab: VClipDockTab;
   onChangeTab: (tab: VClipDockTab) => void;
   config: VClipProjectConfig;
+  qcReport: VClipPreExportQcReport;
   rawLyrics: string;
   builtInTracks: BuiltInMusicTrack[];
   activeTrackName: string;
@@ -47,7 +48,8 @@ interface VClipDockTabsProps {
   lastExport: VClipExportResult | null;
   onUpdateSponsor: (patch: Partial<VClipSponsorSettings>) => void;
   onUpdateDirector: (patch: Partial<VClipDirectorSettings>) => void;
-  onReplaceDirector: (next: VClipDirectorSettings) => void;
+  onRollUnique: () => void;
+  onClearHistory: () => void;
   onRefreshAds: () => void;
 }
 
@@ -125,8 +127,10 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
         {p.tab === 'director' && (
           <VClipDirectorTab
             config={p.config}
+            qcReport={p.qcReport}
             onUpdateDirector={p.onUpdateDirector}
-            onReplaceDirector={p.onReplaceDirector}
+            onRollUnique={p.onRollUnique}
+            onClearHistory={p.onClearHistory}
           />
         )}
         {p.tab === 'sponsor' && (
@@ -141,6 +145,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
         {p.tab === 'lyrics' && (
           <VClipLyricsExportTab
             config={p.config}
+            qcReport={p.qcReport}
             rawLyrics={p.rawLyrics}
             chorusStartSec={p.chorusStartSec}
             chorusEndSec={p.chorusEndSec}
@@ -157,6 +162,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             onChangeExportResolution={p.onChangeExportResolution}
             onChangeExportFps={p.onChangeExportFps}
             onToggleDiskStream={p.onToggleDiskStream}
+            onRollUnique={p.onRollUnique}
             onStartExport={p.onStartExport}
           />
         )}

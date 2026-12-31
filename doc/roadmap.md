@@ -24,11 +24,6 @@ Dokumen ini khusus menyimpan daftar **fitur & peningkatan yang belum dieksekusi*
 
 ## 2. Roadmap VClip Studio — Sisa Item Belum Dieksekusi
 
-### VC-11 — Riwayat Persistensi Fingerprint & Pre-Export QC (Aman Kebijakan YouTube)
-- Fungsi hitung `buildVClipFingerprint` & `computeVClipUniquenessScore` sudah ada di `src/sim/vclip/director.ts`; sisa pekerjaan:
-  - Simpan riwayat *fingerprint* N lagu terakhir di `localStorage`/IndexedDB lintas sesi export.
-  - Tampilkan peringatan & tombol auto-acak di modal Pre-Export QC bila terlalu mirip dengan video yang sudah pernah diexport.
-
 ### VC-12 — Pabrik Batch VClip & Persistensi Lokal
 - **Batch VClip Adapter → `VG-5` `batchQueue.ts`:** impor banyak pasangan `.mp3`/`.wav` + `.LRC`/`.SRT` sekaligus untuk antre export otomatis `16:9` penuh + potongan Shorts `9:16` + CSV/PNG Proof-of-Play.
 - **Persistensi IndexedDB:** simpan upload lagu, lirik, dan konfigurasi storyboard agar tidak hilang saat refresh browser.

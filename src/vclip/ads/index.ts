@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AdBillboardItem, AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import { computeProjectedCoverageRatio } from '../../sim/adProofOfPlay.ts';
 import {
+  getVClipBannerSpec,
   getVClipDiegeticAdTint,
   getVClipSetpieceMeta,
   pickVClipBannerForSession,
@@ -44,15 +45,14 @@ interface AdSurfaceSlot {
   surfaceId: string;
   mesh: THREE.Mesh;
   mat: THREE.MeshStandardMaterial;
-  widthPx: number;
-  heightPx: number;
   rendered: RenderedAdTexture | null;
   lastKey: string;
 }
 
 const _corner = new THREE.Vector3();
 const _box = new THREE.Box3();
-const WIDE_BANNER_CENTER_Y = 1.92;
+const BANNER_CENTER_Y = 1.92;
+const BANNER_BASE_WIDTH_M = 3.4;
 
 function computeMeshNdcCoverage(mesh: THREE.Object3D, camera: THREE.PerspectiveCamera): number {
   if (!mesh.visible) return 0;
@@ -80,10 +80,11 @@ function computeMeshNdcCoverage(mesh: THREE.Object3D, camera: THREE.PerspectiveC
 }
 
 /**
- * Mounts strictly ONE active diegetic banner at a time:
- * - A sleek wide horizontal ribbon banner (3.8m × 0.80m) on outdoor stages, real maps, and setpieces
- * - Or a horizontal vehicle door sponsor decal while driving inside a car
- * The displayed campaign rotates automatically per session (`frame.segment.index`).
+ * Mounts strictly ONE active diegetic banner matching SSOT `AD_STYLE_DIMS`:
+ * - `billboard`: 2.22:1 (`1280 × 576 px`, 3.4 × 1.53 m)
+ * - `videotron`: 2.00:1 (`1280 × 640 px`, 3.4 × 1.70 m)
+ * Rotates automatically per session (`frame.segment.index`), or attaches as a
+ * horizontal vehicle door decal when driving inside a car.
  */
 export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.Group): VClipDiegeticAdsHost {
   let adConfig: AdBillboardsConfig = {
@@ -94,37 +95,40 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
   const loadingMedia = new Set<string>();
   let textureVersion = 0;
   let lastGrade: VClipColorGrade = 'sad_rain_blue';
+  let appliedStyle: 'billboard' | 'videotron' = 'billboard';
   let activeInfo = { label: 'ADVERTISE HERE', subtext: 'ads@floworkos.com', isFallback: true, isExclusive: false };
 
-  const makeSlot = (surfaceId: string, w: number, h: number, widthPx: number, heightPx: number): AdSurfaceSlot => {
+  const initSpec = getVClipBannerSpec('billboard', BANNER_BASE_WIDTH_M);
+
+  const makeSlot = (surfaceId: string, w: number, h: number): AdSurfaceSlot => {
     const mat = new THREE.MeshStandardMaterial({
       color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.08,
       side: THREE.FrontSide,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     mesh.name = `vclip_ad_${surfaceId}`;
-    return { surfaceId, mesh, mat, widthPx, heightPx, rendered: null, lastKey: '' };
+    return { surfaceId, mesh, mat, rendered: null, lastKey: '' };
   };
 
-  // Single sleek horizontal wide banner (memanjang ke samping) with twin slim support poles
+  // Single SSOT-ratio horizontal banner with twin slim support poles
   const bannerGroup = new THREE.Group();
   const frameMat = new THREE.MeshStandardMaterial({ color: '#1b212c', roughness: 0.36, metalness: 0.72 });
-  const bannerBody = new THREE.Mesh(new THREE.BoxGeometry(3.96, 0.94, 0.12), frameMat);
-  bannerBody.position.set(0, WIDE_BANNER_CENTER_Y, 0);
+  const bannerBody = new THREE.Mesh(new THREE.BoxGeometry(initSpec.widthM + 0.14, initSpec.heightM + 0.14, 0.12), frameMat);
+  bannerBody.position.set(0, BANNER_CENTER_Y, 0);
   const legGeo = new THREE.CylinderGeometry(0.045, 0.06, 1.48, 10);
   const legLeft = new THREE.Mesh(legGeo, frameMat);
-  legLeft.position.set(-1.35, 0.74, -0.01);
+  legLeft.position.set(-1.18, 0.74, -0.01);
   const legRight = new THREE.Mesh(legGeo, frameMat);
-  legRight.position.set(1.35, 0.74, -0.01);
-  const bannerSlot = makeSlot('wide_banner', 3.8, 0.8, 1024, 224);
-  bannerSlot.mesh.position.set(0, WIDE_BANNER_CENTER_Y, 0.07);
+  legRight.position.set(1.18, 0.74, -0.01);
+  const bannerSlot = makeSlot('wide_banner', initSpec.widthM, initSpec.heightM);
+  bannerSlot.mesh.position.set(0, BANNER_CENTER_Y, 0.07);
   bannerGroup.add(legLeft, legRight, bannerBody, bannerSlot.mesh);
-  bannerGroup.position.set(5.5, 0.06, -0.75);
+  bannerGroup.position.set(5.65, 0.06, -0.85);
   bannerGroup.rotation.y = -Math.PI * 0.37;
   scene.add(bannerGroup);
 
-  // Vehicle side door sponsor decal (replaces wide_banner when driving inside a car)
-  const carDecalSlot = makeSlot('car_door_decal', 1.32, 0.34, 640, 168);
+  const carSpec = getVClipBannerSpec('billboard', 1.32);
+  const carDecalSlot = makeSlot('car_door_decal', carSpec.widthM, carSpec.heightM);
   carDecalSlot.mesh.position.set(-0.94, 0.62, -0.05);
   carDecalSlot.mesh.rotation.y = -Math.PI * 0.5;
 
@@ -145,6 +149,16 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     return null;
   };
 
+  const applyBannerGeometry = (spec: ReturnType<typeof getVClipBannerSpec>) => {
+    if (appliedStyle === spec.effectiveStyle) return;
+    appliedStyle = spec.effectiveStyle;
+    bannerBody.geometry.dispose();
+    bannerBody.geometry = new THREE.BoxGeometry(spec.widthM + 0.14, spec.heightM + 0.14, 0.12);
+    bannerSlot.mesh.geometry.dispose();
+    bannerSlot.mesh.geometry = new THREE.PlaneGeometry(spec.widthM, spec.heightM);
+    bannerSlot.lastKey = '';
+  };
+
   const update = (
     config: VClipProjectConfig,
     frame: VClipActiveFrameState,
@@ -158,6 +172,8 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
   ): VClipAdVisibilitySample[] => {
     const resolved = resolveVClipEligibleCampaigns(adConfig, config.sponsor);
     const sessionItem = pickVClipBannerForSession(resolved.items, frame.segment.index, config.director?.seed ?? 0);
+    const bannerSpec = getVClipBannerSpec(sessionItem.style, BANNER_BASE_WIDTH_M);
+    applyBannerGeometry(bannerSpec);
     activeInfo = {
       label: sessionItem.text || 'ADVERTISE HERE',
       subtext: sessionItem.subtext || 'ads@floworkos.com',
@@ -177,13 +193,13 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
       legLeft.visible = false;
       legRight.visible = false;
       bannerGroup.scale.setScalar(a.scale);
-      bannerGroup.position.set(a.x, a.y - WIDE_BANNER_CENTER_Y * a.scale, a.z);
+      bannerGroup.position.set(a.x, a.y - BANNER_CENTER_Y * a.scale, a.z);
       bannerGroup.rotation.y = a.rotY;
     } else {
       legLeft.visible = true;
       legRight.visible = true;
       bannerGroup.scale.setScalar(1);
-      bannerGroup.position.set(5.5, 0.06, -0.75);
+      bannerGroup.position.set(5.65, 0.06, -0.85);
       bannerGroup.rotation.y = -Math.PI * 0.37;
     }
 
@@ -193,12 +209,13 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     if (carDecalSlot.mesh.parent !== vehicleGroup) vehicleGroup.add(carDecalSlot.mesh);
 
     const activeSlot = isCar ? carDecalSlot : bannerSlot;
+    const activeSpec = isCar ? carSpec : bannerSpec;
     const img = ensureImage(sessionItem);
-    const key = `${activeSlot.surfaceId}|${sessionItem.id}|${sessionItem.text}|${sessionItem.subtext}|${sessionItem.bgColor}|${sessionItem.frameColor}|${sessionItem.mediaId ?? ''}|${grade}|${textureVersion}`;
+    const key = `${activeSlot.surfaceId}|${activeSpec.effectiveStyle}|${sessionItem.id}|${sessionItem.text}|${sessionItem.subtext}|${sessionItem.bgColor}|${sessionItem.frameColor}|${sessionItem.mediaId ?? ''}|${grade}|${textureVersion}`;
     if (activeSlot.lastKey !== key) {
       activeSlot.lastKey = key;
       activeSlot.rendered?.dispose();
-      activeSlot.rendered = renderDiegeticAdTexture(sessionItem, tint, activeSlot.widthPx, activeSlot.heightPx, img);
+      activeSlot.rendered = renderDiegeticAdTexture(sessionItem, tint, activeSpec.widthPx, activeSpec.heightPx, img);
       activeSlot.mat.map = activeSlot.rendered.texture;
       activeSlot.mat.emissiveMap = activeSlot.rendered.texture;
       activeSlot.mat.needsUpdate = true;

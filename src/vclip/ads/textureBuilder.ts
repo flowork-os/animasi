@@ -82,30 +82,36 @@ export function renderDiegeticAdTexture(
     ctx.fillRect(0, 0, widthPx, heightPx);
 
     const isTall = heightPx > widthPx * 1.1;
-    const isWideBanner = widthPx >= heightPx * 2.5;
+    const isWideBanner = widthPx >= heightPx * 1.9;
 
     if (isWideBanner) {
-      const padX = Math.round(heightPx * 0.24);
+      const padX = Math.round(heightPx * 0.14);
       const accentHex = item.frameColor || tint.borderHex;
-      const barW = Math.max(6, Math.round(heightPx * 0.045));
+      const barW = Math.max(8, Math.round(heightPx * 0.024));
       ctx.fillStyle = accentHex;
-      ctx.fillRect(padX, Math.round(heightPx * 0.2), barW, Math.round(heightPx * 0.6));
+      ctx.fillRect(padX, Math.round(heightPx * 0.24), barW, Math.round(heightPx * 0.52));
 
-      const textX = padX + barW + Math.round(heightPx * 0.14);
-      const maxTextW = Math.max(120, widthPx - textX - padX);
+      const textX = padX + barW + Math.round(heightPx * 0.08);
+      const maxTextW = Math.max(160, widthPx - textX - padX);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
-      const eyebrowSize = Math.max(12, Math.round(heightPx * 0.125));
+      const eyebrowSize = Math.max(18, Math.round(heightPx * 0.055));
       ctx.font = `700 ${eyebrowSize}px "Inter", system-ui, sans-serif`;
       ctx.fillStyle = accentHex;
-      const eyebrow = item.subtext.trim() ? `SPONSOR  ·  ${item.subtext.trim().toUpperCase()}` : 'PARTNER';
-      ctx.fillText(eyebrow, textX, heightPx * 0.3, maxTextW);
+      ctx.fillText('PARTNER', textX, heightPx * 0.3, maxTextW);
 
-      const titleSize = Math.max(22, Math.round(heightPx * 0.34));
+      const titleSize = Math.max(36, Math.round(heightPx * 0.165));
       ctx.font = `800 ${titleSize}px "Inter", system-ui, sans-serif`;
       ctx.fillStyle = item.textColor || '#ffffff';
-      ctx.fillText(item.text || 'ADVERTISE HERE', textX, heightPx * 0.64, maxTextW);
+      ctx.fillText(item.text || 'ADVERTISE HERE', textX, heightPx * 0.52, maxTextW);
+
+      if (item.subtext.trim()) {
+        const subSize = Math.max(18, Math.round(heightPx * 0.062));
+        ctx.font = `500 ${subSize}px "Inter", system-ui, sans-serif`;
+        ctx.fillStyle = 'rgba(226,232,240,0.88)';
+        ctx.fillText(item.subtext.trim(), textX, heightPx * 0.72, maxTextW);
+      }
     } else {
       const pad = Math.round(Math.min(widthPx, heightPx) * 0.11);
       const maxW = widthPx - pad * 2;

@@ -299,7 +299,7 @@ Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vcli
 
 ## 12. VClip Studio — Fase 2 (Fitur Selesai Dieksekusi)
 
-Item yang belum dieksekusi (`VC-11`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
+Item yang belum dieksekusi (`VC-12`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
 
 > **Arsitektur:** Seluruh fitur di bawah dibangun sebagai plugin nano-modular dengan pemisahan `src/sim/vclip/` (murni + unit test `node:test`) ↔ `src/vclip/` ↔ `src/engine/vclip/` ↔ `src/components/vclip/`.
 
@@ -320,7 +320,7 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 ### VC-9 — Integrasi Reklame SSOT & Proof-of-Play ke VClip (**Selesai**)
 - Tambah key mode `'vclip'` ke whitelist `src/sim/adProofOfPlay.ts`, `src/sim/adPlatform/policies.ts`, `src/sim/adBillboards/normalize.ts`, dan ganti hardcode `mode: 'track'` pada `vclipExporter.ts`.
 - Baca kampanye aktif dari `adMediaStore` langsung ke `vclipStage.ts` via plugin terpisah `src/vclip/ads/` (fallback default `ADVERTISE HERE` tetap aktif bila kosong).
-- **Mood-Matched Diegetic Ads:** tempel slot iklan di elemen realistis MV (lightbox halte bus, layar kafe/kios, fasad LED gedung kota, decal pintu mobil) dengan *auto-tint* warna & intensitas cahaya mengikuti *color grade* lagu (`sad_rain_blue`, `warm_sunset`, `cyber_neon`, `monochrome_film`, `clean_daylight`).
+- **1 Banner Horizontal Dinamis per Sesi (Rasio SSOT `AD_STYLE_DIMS`):** menampilkan tepat **1 banner memanjang ke samping** yang otomatis mengikuti rasio resmi pengaturan Reklame (**Billboard `2.22:1` / `1280×576 px`** `3.4 × 1.53 m` atau **Videotron LED `2:1` / `1280×640 px`** `3.4 × 1.70 m`; item portrait `totem` dipetakan ke horizontal `billboard`), otomatis berganti kampanye di setiap sesi/segmen (`pickVClipBannerForSession`), serta menyembunyikan tiang saat di interior setpiece.
 - **Auto Frame-Grab Sponsor Deck:** selama render offline `vclipExporter.ts`, tangkap otomatis 2–3 PNG *best frame* saat visibilitas MRC iklan tertinggi, lalu paketkan bersama CSV `adProofOfPlay.ts` untuk bukti laporan invoice endorse.
 - **Sponsor Exclusivity Lock & Slate Halus:** opsi kunci 1 lagu penuh untuk 1 brand eksklusif + *lower-third* / *end-slate* tipis yang ter-bake di `src/vclip/overlays/sponsorOverlay.ts` & MP4.
 
@@ -328,6 +328,11 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - Hubungkan VClip ke **25 map asli + `lanes.json` + 150 `adSlots.json`** (menggantikan panggung jalan datar prosedural `mvBackdrop.ts` agar tiap lagu tidak kembar).
 - Ganti mobil generik `mvProps.ts` dengan **21 kendaraan, pesawat, atau hewan asli** dari `src/entities/` sebagai properti utama maupun cameo latar.
 - Tambah **Hero Setpieces / Interior MV:** gerbong kereta senja, rooftop hujan, kafe malam, jendela kamar, dermaga, dan panggung akustik kecil.
+
+### VC-11 — Riwayat Persistensi Fingerprint & Pre-Export QC (**Selesai**)
+- **Pure Sim (`src/sim/vclip/fingerprintHistory.ts`):** normalisasi, deduplikasi, batas 30 riwayat terakhir, evaluasi level `pass` / `warn` / `risk` (`evaluatePreExportQc`), dan *smart seed roller* (`rollUniqueDirectorForQc`).
+- **Penyimpanan Lokal (`src/engine/vclip/fingerprintStore.ts`):** simpan riwayat fingerprint otomatis ke `localStorage` (`flow_animation_vclip_fingerprints_v1`) setiap kali export MP4 berhasil.
+- **UI Pre-Export QC (`VClipDirectorTab.tsx`, `VClipLyricsExportTab.tsx`):** tampilkan skor unik berbasis riwayat nyata, jumlah export tersimpan, peringatan `Mirip`/`Duplikat`, tombol **Acak Unik Baru** 1-klik, dan tombol **Reset Riwayat**.
 
 ### VC-16 — Director Unik (7 Pilar Orisinalitas MV) (**Selesai**)
 Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan aman dari kesan konten repetitif:

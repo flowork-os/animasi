@@ -1,5 +1,5 @@
 import { isAdCampaignActive } from '../adPlatform.ts';
-import { DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem, type AdBillboardsConfig } from '../adBillboards.ts';
+import { AD_STYLE_DIMS, DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem, type AdBillboardsConfig, type AdFrameStyle } from '../adBillboards.ts';
 import type { VClipColorGrade } from './types.ts';
 
 export interface VClipSponsorSettings {
@@ -123,6 +123,38 @@ export function pickVClipBannerForSession(
   const seedOffset = Math.abs(Math.trunc(seed)) % items.length;
   const idx = (zeroBasedSeg + seedOffset) % items.length;
   return items[idx] ?? items[0];
+}
+
+export interface VClipBannerSpec {
+  effectiveStyle: 'billboard' | 'videotron';
+  aspectRatio: number;
+  widthM: number;
+  heightM: number;
+  widthPx: number;
+  heightPx: number;
+  ratioLabel: string;
+}
+
+/**
+ * Computes exact horizontal VClip banner dimensions from SSOT `AD_STYLE_DIMS`
+ * so uploaded campaign media matches the Reklame settings without distortion or cropping.
+ * Portrait `totem` items gracefully map to horizontal `billboard` (2.22:1) on the MV stage.
+ */
+export function getVClipBannerSpec(style: AdFrameStyle = 'billboard', baseWidthM = 3.4): VClipBannerSpec {
+  const effectiveStyle: 'billboard' | 'videotron' = style === 'videotron' ? 'videotron' : 'billboard';
+  const dim = AD_STYLE_DIMS[effectiveStyle];
+  const aspectRatio = dim.boardW / dim.boardH;
+  const widthM = Math.max(0.5, baseWidthM);
+  const heightM = widthM / aspectRatio;
+  return {
+    effectiveStyle,
+    aspectRatio,
+    widthM,
+    heightM,
+    widthPx: 1280,
+    heightPx: effectiveStyle === 'videotron' ? 640 : 576,
+    ratioLabel: dim.ratioLabel,
+  };
 }
 
 /**

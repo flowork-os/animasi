@@ -7,3 +7,4 @@ export * from './storyboard.ts';
 export * from './sponsor.ts';
 export * from './worldCatalog.ts';
 export * from './director.ts';
+export * from './fingerprintHistory.ts';

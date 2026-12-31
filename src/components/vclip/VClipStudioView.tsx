@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Clapperboard, Download, X } from 'lucide-react';
 import {
   buildDefaultVClipStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
-  DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS, evaluateVClipFrameState, parseVClipLyrics, VCLIP_MOOD_PRESETS,
+  DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS,
+  evaluatePreExportQc, evaluateVClipFrameState, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_MOOD_PRESETS,
   type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings,
 } from '../../sim/vclip/index.ts';
 import type { VideoGenAspect, VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import { loadAdBillboardsConfig } from '../../engine/adMediaStore.ts';
 import {
-  decodeVClipAudioFile, decodeVClipAudioUrl, exportVClipToMp4, fetchBuiltInMusicTracks,
+  clearVClipFingerprintHistory, decodeVClipAudioFile, decodeVClipAudioUrl, exportVClipToMp4, fetchBuiltInMusicTracks,
+  loadVClipFingerprintHistory, recordVClipExportFingerprint,
   type BuiltInMusicTrack, type DecodedVClipAudio, type VClipExportProgress, type VClipExportResult,
 } from '../../engine/vclip/index.ts';
 import { supportsFileSystemStreaming } from '../../engine/videoGen/streamTarget.ts';
@@ -60,6 +62,8 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
   const supportsStream = useMemo(() => supportsFileSystemStreaming(), []);
 
   const [adConfig, setAdConfig] = useState(() => loadAdBillboardsConfig());
+  const [fpHistory, setFpHistory] = useState(() => loadVClipFingerprintHistory());
+  const qcReport = useMemo(() => evaluatePreExportQc(config, fpHistory), [config, fpHistory]);
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const ovCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
@@ -73,8 +77,12 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     setConfig((prev) => ({ ...prev, sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS, ...(prev.sponsor ?? {}), ...patch } }));
   const handleUpdateDirector = (patch: Partial<VClipDirectorSettings>) =>
     setConfig((prev) => ({ ...prev, director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(prev.director ?? {}), ...patch } }));
-  const handleReplaceDirector = (next: VClipDirectorSettings) =>
-    setConfig((prev) => ({ ...prev, director: next }));
+  const handleRollUnique = () =>
+    setConfig((prev) => {
+      const seedBase = (((prev.director?.seed ?? 202601) * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
+      return { ...prev, director: rollUniqueDirectorForQc(prev, fpHistory, seedBase) };
+    });
+  const handleClearFpHistory = () => { clearVClipFingerprintHistory(); setFpHistory([]); };
 
   useEffect(() => {
     void fetchBuiltInMusicTracks().then(setBuiltInTracks);
@@ -150,12 +158,14 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     setExportProgress({ frame: 0, totalFrames: 1, percent: 0, storageMode: useDiskStream && supportsStream ? 'stream' : 'memory', codecLabel: 'H.264' });
     const controller = new AbortController(); abortRef.current = controller;
     try {
-      setExportResult(await exportVClipToMp4({
+      const res = await exportVClipToMp4({
         config, audioBuffer: decodedAudio?.audioBuffer ?? null,
         aspect: exportClipMode === 'chorus_shorts' ? '9:16' : '16:9',
         resolution: exportResolution, fps: exportFps, clipMode: exportClipMode,
         chorusStartSec: chorusWindow.startSec, chorusEndSec: chorusWindow.endSec, useDiskStream,
-      }, (p) => setExportProgress(p), controller.signal));
+      }, (p) => setExportProgress(p), controller.signal);
+      setExportResult(res);
+      setFpHistory(recordVClipExportFingerprint(config));
     } catch (err) { setExportError(err instanceof Error ? err.message : 'Export MP4 gagal.'); }
     finally { setExporting(false); abortRef.current = null; }
   };
@@ -196,7 +206,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
       </main>
       {dockOpen && (
         <VClipDockTabs
-          tab={dockTab} onChangeTab={setDockTab} config={config} rawLyrics={rawLyrics} builtInTracks={builtInTracks}
+          tab={dockTab} onChangeTab={setDockTab} config={config} qcReport={qcReport} rawLyrics={rawLyrics} builtInTracks={builtInTracks}
           activeTrackName={decodedAudio?.name ?? ''} isDecoding={isDecoding} activeSegmentIndex={activeSegIdx}
           chorusStartSec={chorusWindow.startSec} chorusEndSec={chorusWindow.endSec} exportClipMode={exportClipMode}
           exportResolution={exportResolution} exportFps={exportFps} useDiskStream={useDiskStream} supportsStream={supportsStream}
@@ -207,7 +217,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
           onChangeExportClipMode={setExportClipMode} onChangeExportResolution={setExportResolution} onChangeExportFps={setExportFps}
           onToggleDiskStream={() => setUseDiskStream((v) => !v)} onStartExport={() => void handleStartExport()} exporting={exporting}
           adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor}
-          onUpdateDirector={handleUpdateDirector} onReplaceDirector={handleReplaceDirector}
+          onUpdateDirector={handleUpdateDirector} onRollUnique={handleRollUnique} onClearHistory={handleClearFpHistory}
           onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}
         />
       )}
