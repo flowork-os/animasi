@@ -67,4 +67,16 @@ export type TourMomentEvent =
   | { type: 'bump_exit'; moment: TourMomentSpec }
   | { type: 'ice_enter'; moment: TourMomentSpec }
   | { type: 'ice_strike'; moment: TourMomentSpec }
-  | { type: 'ice_exit'; moment: TourMomentSpec };
+  | { type: 'ice_exit'; moment: TourMomentSpec }
+  | { type: 'magnet_start'; moment: TourMomentSpec }
+  | { type: 'magnet_pull'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'magnet_done'; moment: TourMomentSpec }
+  | { type: 'boulder_start'; moment: TourMomentSpec }
+  | { type: 'boulder_dodged'; moment: TourMomentSpec }
+  | { type: 'rocket_start'; moment: TourMomentSpec }
+  | { type: 'rocket_tick'; moment: TourMomentSpec; value: number }
+  | { type: 'rocket_launch'; moment: TourMomentSpec }
+  | { type: 'delivery_arrive'; moment: TourMomentSpec }
+  | { type: 'delivery_done'; moment: TourMomentSpec }
+  | { type: 'billboard_enter'; moment: TourMomentSpec }
+  | { type: 'billboard_exit'; moment: TourMomentSpec };

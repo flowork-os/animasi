@@ -13,6 +13,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       mystery_box_smash: 1.3, spot_the_impostor: 1.25, drive_thru_order: 1.1,
       hide_and_seek_peek: 1.2, size_gate: 1.15, ball_pit_drop: 1.25,
       drawbridge_boat: 1.15, speed_bump_bounce: 1.2, ice_slide_drift: 1.2,
+      magnet_collect: 1.2, falling_boulder_dodge: 1.1, rocket_countdown: 1.3, delivery_dropoff: 1.15, billboard_flythrough: 1.2,
     },
   },
   city_adventure: {
@@ -27,6 +28,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       mystery_box_smash: 1.25, spot_the_impostor: 1.15, drive_thru_order: 1.85,
       hide_and_seek_peek: 0.95, size_gate: 1.75, ball_pit_drop: 1.2,
       drawbridge_boat: 1.55, speed_bump_bounce: 1.65, ice_slide_drift: 1.2,
+      magnet_collect: 1.45, falling_boulder_dodge: 0.9, rocket_countdown: 1.25, delivery_dropoff: 1.85, billboard_flythrough: 1.8,
     },
   },
   safari_nature: {
@@ -41,6 +43,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       mystery_box_smash: 1.4, spot_the_impostor: 1.55, drive_thru_order: 0.8,
       hide_and_seek_peek: 1.9, size_gate: 1.0, ball_pit_drop: 1.25,
       drawbridge_boat: 1.65, speed_bump_bounce: 1.15, ice_slide_drift: 1.05,
+      magnet_collect: 1.1, falling_boulder_dodge: 1.9, rocket_countdown: 1.3, delivery_dropoff: 1.05, billboard_flythrough: 1.0,
     },
   },
   color_sound_party: {
@@ -55,6 +58,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       mystery_box_smash: 1.7, spot_the_impostor: 1.65, drive_thru_order: 1.1,
       hide_and_seek_peek: 1.5, size_gate: 1.35, ball_pit_drop: 1.85,
       drawbridge_boat: 1.2, speed_bump_bounce: 1.55, ice_slide_drift: 1.85,
+      magnet_collect: 1.6, falling_boulder_dodge: 1.2, rocket_countdown: 1.85, delivery_dropoff: 1.2, billboard_flythrough: 1.75,
     },
   },
 };

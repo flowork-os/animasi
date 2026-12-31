@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "rocket_countdown",
+  "labelId": "Peluncuran Roket",
+  "labelEn": "Rocket Countdown",
+  "tags": ["surprise", "edu"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.0,
+  "cooldownSec": 34,
+  "maxPerEpisode": 1,
+  "weight": 1.25,
+  "requiresContext": ["late_tour", "wide_flat"],
+  "chainRules": [
+    { "afterSceneId": "ice_slide_drift", "weightBoost": 1.8 }
+  ],
+  "adExclusionRadiusM": 11.5,
+  "accentColor": "#ef4444",
+  "hasCenterOverlay": true
+}

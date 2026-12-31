@@ -2,7 +2,7 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "bridge_count", "car_wash", "color_splash", "crane_drop", "drawbridge_boat", "drive_thru_order", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "billboard_flythrough", "bridge_count", "car_wash", "color_splash", "crane_drop", "delivery_dropoff", "drawbridge_boat", "drive_thru_order", "falling_boulder_dodge", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "magnet_collect", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "rocket_countdown", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
   "animal_crossing": {
@@ -68,6 +68,38 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     ],
     "adExclusionRadiusM": 10.5,
     "accentColor": "#ec4899",
+    "hasCenterOverlay": false
+  },
+  "billboard_flythrough": {
+    "schemaVersion": 1,
+    "id": "billboard_flythrough",
+    "labelId": "Gerbang Reklame Kilau",
+    "labelEn": "Billboard Flythrough",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 2.8,
+    "cooldownSec": 24,
+    "maxPerEpisode": 1,
+    "weight": 1.2,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#6366f1",
     "hasCenterOverlay": false
   },
   "bridge_count": {
@@ -191,6 +223,38 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#f59e0b",
     "hasCenterOverlay": false
   },
+  "delivery_dropoff": {
+    "schemaVersion": 1,
+    "id": "delivery_dropoff",
+    "labelId": "Antar Paket Rumah",
+    "labelEn": "Delivery Drop-off",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "mid_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "drive_thru_order",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#14b8a6",
+    "hasCenterOverlay": false
+  },
   "drawbridge_boat": {
     "schemaVersion": 1,
     "id": "drawbridge_boat",
@@ -259,6 +323,34 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     ],
     "adExclusionRadiusM": 10.5,
     "accentColor": "#fb923c",
+    "hasCenterOverlay": false
+  },
+  "falling_boulder_dodge": {
+    "schemaVersion": 1,
+    "id": "falling_boulder_dodge",
+    "labelId": "Hindar Bola Batu",
+    "labelEn": "Falling Boulder Dodge",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.4,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "slope",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#78716c",
     "hasCenterOverlay": false
   },
   "garage_match": {
@@ -382,6 +474,38 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [],
     "adExclusionRadiusM": 11,
     "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
+  "magnet_collect": {
+    "schemaVersion": 1,
+    "id": "magnet_collect",
+    "labelId": "Magnet Koin & Bintang",
+    "labelEn": "Magnet Collect",
+    "tags": [
+      "action",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#eab308",
     "hasCenterOverlay": false
   },
   "mud_pit": {
@@ -538,6 +662,38 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "adExclusionRadiusM": 11.5,
     "accentColor": "#ef4444",
     "hasCenterOverlay": false
+  },
+  "rocket_countdown": {
+    "schemaVersion": 1,
+    "id": "rocket_countdown",
+    "labelId": "Peluncuran Roket",
+    "labelEn": "Rocket Countdown",
+    "tags": [
+      "surprise",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5,
+    "cooldownSec": 34,
+    "maxPerEpisode": 1,
+    "weight": 1.25,
+    "requiresContext": [
+      "late_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "ice_slide_drift",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#ef4444",
+    "hasCenterOverlay": true
   },
   "shadow_stop": {
     "schemaVersion": 1,

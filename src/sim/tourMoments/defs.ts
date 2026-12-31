@@ -27,7 +27,12 @@ export type TourMomentKind =
   | 'ball_pit_drop'
   | 'drawbridge_boat'
   | 'speed_bump_bounce'
-  | 'ice_slide_drift';
+  | 'ice_slide_drift'
+  | 'magnet_collect'
+  | 'falling_boulder_dodge'
+  | 'rocket_countdown'
+  | 'delivery_dropoff'
+  | 'billboard_flythrough';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -79,7 +84,16 @@ export type TourMomentPhase =
   | 'bump_bouncing'
   | 'bump_done'
   | 'ice_drifting'
-  | 'ice_done';
+  | 'ice_done'
+  | 'magnet_active'
+  | 'magnet_done'
+  | 'boulder_rolling'
+  | 'boulder_done'
+  | 'rocket_counting'
+  | 'rocket_launched'
+  | 'delivery_dropping'
+  | 'delivery_done'
+  | 'billboard_flying';
 
 export interface TourPatternToken {
   id: string;

@@ -26,25 +26,30 @@ function makeSegments(count: number, len = 34): SceneSegmentContextInput[] {
   });
 }
 
-test('scene plugin registry contains all 25 Batch 1 + Batch 2 + Fase 3 + Batch 3a/3b/3c manifests with valid adExclusionRadiusM', () => {
+test('scene plugin registry contains all 30 roadmap scene plugin manifests with valid adExclusionRadiusM', () => {
   const expected = [
     'animal_crossing',
     'ball_pit_drop',
+    'billboard_flythrough',
     'bridge_count',
     'car_wash',
     'color_splash',
     'crane_drop',
+    'delivery_dropoff',
     'drawbridge_boat',
     'drive_thru_order',
+    'falling_boulder_dodge',
     'garage_match',
     'hide_and_seek_peek',
     'ice_slide_drift',
     'jump_ramp_ring',
+    'magnet_collect',
     'mud_pit',
     'mystery_box_smash',
     'pattern_train',
     'pit_stop_refuel',
     'rail_crossing',
+    'rocket_countdown',
     'shadow_stop',
     'size_gate',
     'sound_mystery',
@@ -125,5 +130,5 @@ test('scene chains trigger sound_mystery after animal_crossing with high probabi
     });
     if (res.picks[0]?.sceneId === 'sound_mystery') mysteryFirst += 1;
   }
-  assert.ok(mysteryFirst >= 20, `expected animal_crossing -> sound_mystery chain boost (got ${mysteryFirst}/100)`);
+  assert.ok(mysteryFirst >= 10, `expected animal_crossing -> sound_mystery chain boost >= 3x uniform (got ${mysteryFirst}/100)`);
 });

@@ -95,11 +95,11 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 | `drawbridge_boat` | Kejutan Fisika | Jembatan angkat terbuka → kapal lewat sambil klakson → jembatan turun lagi | Map pantai / laut / sungai | `[x]` Selesai (Fase 4c) |
 | `speed_bump_bounce` | Kejutan Fisika | 3–5 polisi tidur pelangi beruntun; mobil membal *boing! boing!* sambil hitung `1 → 5` | Jalan lurus | `[x]` Selesai (Fase 4c) |
 | `ice_slide_drift` | Kejutan Fisika | Zona es singkat di jalur; mobil nge-drift pelan & menyenggol pin bowling raksasa | Lurus / tikungan lebar | `[x]` Selesai (Fase 4c) |
-| `magnet_collect` | Kejutan Fisika | Efek magnet 6 detik menyedot koin/bintang warna dari pinggir jalan ke atap mobil | Rute panjang | `[ ]` Rencana |
-| `falling_boulder_dodge` | Kejutan Fisika | Bola raksasa menggelinding menyilang jalur; kendaraan menghindar mulus ke samping | Bukit / ngarai / jalan terbuka | `[ ]` Rencana |
-| `rocket_countdown` | Visual & Finale | Roket di pinggir jalur hitung mundur `5 → 1` lalu meluncur dengan kembang api | Tengah / akhir episode | `[ ]` Rencana |
-| `delivery_dropoff` | Emas Reklame | Antar paket/kado ke rumah bertanda huruf/warna tujuan; pagar/papan rumah jadi slot sponsor natural | Rute kota / desa | `[ ]` Rencana |
-| `billboard_flythrough` | Emas Reklame | Lintasan cepat di bawah gerbang **reklame** lebar dengan *slow-mo* tipis + partikel kilau | Koridor lurus utama | `[ ]` Rencana |
+| `magnet_collect` | Kejutan Fisika | Efek magnet 6 detik menyedot koin/bintang warna dari pinggir jalan ke atap mobil | Rute panjang | `[x]` Selesai (Fase 4d) |
+| `falling_boulder_dodge` | Kejutan Fisika | Bola raksasa menggelinding menyilang jalur; kendaraan menghindar mulus ke samping | Bukit / ngarai / jalan terbuka | `[x]` Selesai (Fase 4d) |
+| `rocket_countdown` | Visual & Finale | Roket di pinggir jalur hitung mundur `5 → 1` lalu meluncur dengan kembang api | Tengah / akhir episode | `[x]` Selesai (Fase 4d) |
+| `delivery_dropoff` | Emas Reklame | Antar paket/kado ke rumah bertanda huruf/warna tujuan; pagar/papan rumah jadi slot sponsor natural | Rute kota / desa | `[x]` Selesai (Fase 4d) |
+| `billboard_flythrough` | Emas Reklame | Lintasan cepat di bawah gerbang **reklame** lebar dengan *slow-mo* tipis + partikel kilau | Koridor lurus utama | `[x]` Selesai (Fase 4d) |
 
 ### 4. Tahapan Eksekusi
 - **Fase 1 — Fondasi Registry & Batch 1:** buat `src/scenes/` + script sync `registry.generated.ts`, bangun `src/sim/sceneDirector/` (weighted context + jitter + shuffle bag + anti-repeat + scene chains), migrasikan 3 adegan existing (`car_wash`, `bridge_count`, `pattern_train`), lalu port `color_splash`, `garage_match`, `shadow_stop`, `sound_mystery`, dan `traffic_light` (termasuk dukungan **Bank Soal Kustom** di tengah tur).
@@ -109,6 +109,49 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 
 ### 5. Aturan Wajib Overlay Rekaman (Berlaku untuk Semua Mode & Plugin)
 - **Zero-Lag Direct State:** setiap mode/adegan yang memiliki teks, judul tengah besar (*"TEBAK BAYANGAN APA INI?"* / *"SUARA APA INI?"*), countdown `3-2-1`, atau kartu `LIKE / COMMENT / SHARE` **wajib** menyimpan snapshot HUD terbaru langsung di `viewportState` (`latest*OverlayHud`) dan menggambarnya di `drawAllRecordOverlays()` agar **100% ikut terekam** di video `16:9` maupun `9:16` Shorts tanpa bergantung pada delay render React.
+
+---
+
+## Roadmap Berikutnya — Offline Video Generator (Cloudflare Pages Friendly)
+
+> **Tujuan:** Menghasilkan file video **MP4 (H.264 + AAC)** siap unggah langsung dari browser **tanpa perlu menjalankan & merekam real-time**, dengan **durasi bebas** (30 detik, 60 detik Shorts, 3/5/10 menit) dan **0 biaya server** — tetap 100% kompatibel dengan hosting statis **Cloudflare Pages**.
+
+### 1. Arsitektur Nano-Modular (`goldenrules.md`, setiap file `<= 150` soft cap / `<= 250` hard ceiling)
+- **`src/sim/videoGen/`** *(pure sim, nol import `three`/DOM/React, wajib unit test `node:test`)*:
+  - `types.ts` — kontrak `VideoGenConfig` (mode `az`/`shapes`/`custom`, map/seed, mood, rasio `16:9`/`9:16`, resolusi `720p`/`1080p`, `fps` `30`/`60`, `durationSec`, opsi audio, nama file output), `VideoGenProgress`, & `AudioCueEvent`.
+  - `planner.ts` — kalkulator `totalFrames = durationSec * fps`, `dt = 1 / fps`, estimasi ukuran file/bitrate (Mbps), serta pembangun nama file unik.
+  - `audioTimeline.ts` — mengubah event simulasi (`TourMomentEvent`, huruf, angka, warna, hewan, SFX) menjadi daftar **audio cue** presisi berbasis detik (`startTimeSec`, `assetPath`, `volume`, `duckMusic`) untuk di-render offline.
+  - `videoGen.test.ts` — unit test akurasi `totalFrames`, fixed-step determinism, pemetaan durasi → loop wrapping anti-repeat, dan ducking/scheduling audio cue.
+- **`src/engine/videoGen/`** *(engine & browser media pipeline)*:
+  - `capabilities.ts` — deteksi dukungan **WebCodecs** (`VideoEncoder`, `AudioEncoder`, H.264/AAC) + fallback **WebM (VP9/Opus)**.
+  - `frameDriver.ts` — menjalankan loop simulasi dengan **`dt` tetap** (`1/fps`), memajukan fisika/kamera/tur 3D/30 plugin adegan, menggambar WebGL + `drawAllRecordOverlays()` ke kanvas komposit offscreen dengan pacing `requestAnimationFrame`/macrotask yield agar tab tidak freeze.
+  - `offlineAudioMixer.ts` — memuat `.mp3`/`.wav` dari `public/music/`, `public/sfx/`, & audio kustom `IndexedDB`, lalu me-render seluruh trek suara (termasuk *music ducking* saat narasi) lewat **`OfflineAudioContext`** menjadi `AudioBuffer` tunggal.
+  - `muxer.ts` — membungkus frame dari `VideoEncoder` + chunk audio dari `AudioEncoder` menggunakan **`mp4-muxer`** (atau `webm-muxer` saat fallback) ke `Blob` lalu memicu auto-download.
+  - `runner.ts` — orkestrator utama (`startVideoGen`, `cancelVideoGen`, callback progress/ETA/error, cleanup memori WebGL & `VideoFrame.close()` tiap frame agar anti-OOM pada video panjang 5–10 menit).
+- **`src/components/videoGen/`** *(UI tipis)*:
+  - `VideoGeneratorModal.tsx` — form konfigurasi (Mode, Map/Acak, Kata Kustom, Mood, Rasio `16:9`/`9:16`, Resolusi `720p`/`1080p`, FPS `30`/`60`, Durasi preset/kustom, tombol **Generate & Unduh**).
+  - `VideoGenProgressCard.tsx` — progress bar real-time (`frame x / total`), fase (`Menyiapkan Audio` → `Merender Frame` → `Menggabungkan MP4` → `Mengunduh`), ETA, dan tombol **Batal**.
+
+### 2. Rencana Strategi Audio & TTS (Catatan Penting Browser)
+- **Web Speech TTS bawaan browser tidak bisa ditangkap oleh `OfflineAudioContext`.**
+- Solusi bertahap:
+  1. **Tahap awal (langsung jalan):** pakai seluruh aset `.mp3`/`.wav` asli yang sudah tersedia (`public/sfx/edu/huruf_*`, `angka_*`, `bentuk_*`, `hewan/`, `kendaraan_*`, `warna_*`, `frasa_*`, `aksi/`, musik latar, serta audio kustom `IndexedDB`).
+  2. **Tahap lanjutan (opsional):** sediakan bank `.mp3` frasa pendek untuk 30 plugin adegan (atau integrasi API TTS berbayar/worker eksternal jika ingin narasi dinamis penuh untuk teks bebas/custom words baru).
+
+### 3. Tahapan Eksekusi
+| Fase | Deliverable Utama | Detail Implementasi | Status |
+|---|---|---|---|
+| **VG-1** | **Pure Sim Timeline & Planner** | Buat `src/sim/videoGen/{types,planner,audioTimeline,videoGen.test}.ts` + pastikan determinisme `dt` tetap & loop anti-repeat lintas putaran. | `[ ]` Rencana |
+| **VG-2** | **Engine Video-Only MP4 (MVP)** | Tambah paket `mp4-muxer` (+ `webm-muxer` opsional), bangun `capabilities.ts`, `frameDriver.ts`, `muxer.ts`, & `runner.ts`. Render WebGL + `drawAllRecordOverlays()` dengan fixed `dt` → encode H.264 → auto-download `.mp4` tanpa frame drop. | `[ ]` Rencana |
+| **VG-3** | **Offline Audio Mixing (SFX + Musik + Aset Edu)** | Bangun `offlineAudioMixer.ts` dengan `OfflineAudioContext`, sinkronkan musik latar (*auto-loop* + *ducking*), efek SFX, dan aset suara `.mp3`/`.wav` ke timeline frame, lalu mux AAC bersama video. | `[ ]` Rencana |
+| **VG-4** | **UI Panel Generator & Progress** | Tambah tombol **"Generate Video"** di panel studio → `VideoGeneratorModal.tsx` & `VideoGenProgressCard.tsx` (preset `30s`, `60s Shorts`, `3m`, `5m`, `10m`, custom detik; tombol Batal; info estimasi ukuran & peringatan kompatibilitas browser). | `[ ]` Rencana |
+| **VG-5** | **Batch Queue & Hardening Memori** | Antrean render berurutan (mis. generate 3–5 video beda map/seed otomatis), manajemen `VideoFrame.close()` + **File System Access API / chunk streaming** untuk video panjang 1080p `> 5` menit agar RAM browser tetap rendah, dan tes end-to-end di browser nyata (`16:9` & `9:16`). | `[ ]` Rencana |
+
+### 4. Risiko, Batasan & Mitigasi (Cloudflare Pages)
+- **Tab harus tetap terbuka** selama proses generate (disarankan `Wake Lock API` agar layar laptop tidak tidur saat render video 5–10 menit).
+- **Kompatibilitas browser:** WebCodecs H.264/AAC terbaik di **Chrome/Edge/Brave desktop**; sediakan fallback otomatis ke WebM atau pesan informatif jika browser tidak mendukung.
+- **Ukuran RAM untuk video panjang:** jangan tahan semua raw frame di memori; langsung `encode()` + `frame.close()` tiap tick, dan pakai `ArrayBufferTarget` / `FileSystemWritableFileStream` untuk file besar.
+- **Opsi masa depan (di luar Cloudflare Pages):** jika nanti butuh mode *"klik → tutup browser → render selesai di cloud"*, baru buat worker terpisah (Cloud Run / VPS / Modal dengan Playwright + FFmpeg) yang memanggil `frameDriver.ts` yang sama.
 
 ---
 

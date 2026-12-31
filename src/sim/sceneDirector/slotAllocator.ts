@@ -9,14 +9,14 @@ function buildSegmentRatios(count: number, rng: () => number): number[] {
   if (count <= 0) return [];
   if (count === 1) return [0.4 + rng() * 0.2];
   if (count === 2) return [0.24 + rng() * 0.08, 0.68 + rng() * 0.08];
-  const low = 0.14;
-  const high = 0.86;
+  const low = 0.08;
+  const high = 0.92;
   const step = (high - low) / (count - 1);
-  const jitterMax = Math.min(0.035, step * 0.18);
+  const jitterMax = Math.min(0.02, step * 0.1);
   const ratios: number[] = [];
   for (let i = 0; i < count; i += 1) {
     const base = low + i * step;
-    ratios.push(Math.max(0.1, Math.min(0.9, base + (rng() - 0.5) * 2 * jitterMax)));
+    ratios.push(Math.max(0.06, Math.min(0.94, base + (rng() - 0.5) * 2 * jitterMax)));
   }
   return ratios;
 }
@@ -103,5 +103,14 @@ export function allocateSceneSlots(
   }
 
   slots.sort((a, b) => (a.seg.startDist + a.seg.len * a.t) - (b.seg.startDist + b.seg.len * b.t));
+  const safeGap = Math.min(22, minGapM);
+  for (let i = 1; i < slots.length; i += 1) {
+    const prevD = slots[i - 1].seg.startDist + slots[i - 1].seg.len * slots[i - 1].t;
+    const curr = slots[i];
+    const currD = curr.seg.startDist + curr.seg.len * curr.t;
+    if (currD - prevD < safeGap && curr.seg.len > 10) {
+      curr.t = Math.min(0.95, Math.max(curr.t, (prevD + safeGap - curr.seg.startDist) / curr.seg.len));
+    }
+  }
   return slots;
 }
