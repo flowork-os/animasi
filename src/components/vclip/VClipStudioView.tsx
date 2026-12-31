@@ -37,6 +37,7 @@ function createDefaultProjectConfig(): VClipProjectConfig {
     beatTimesSec: buildSyntheticBeatGrid(INITIAL_DURATION, mood.defaultBpm),
     sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS },
     director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS },
+    audioReactive: true, kineticLyrics: true, visualizerStyle: 'bars',
   };
 }
 
@@ -123,7 +124,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
       const dur = Math.max(20, Math.round(decoded.analysis.durationSec));
       return {
         ...prev, title: decoded.name, durationSec: dur, bpm: decoded.analysis.bpm,
-        beatTimesSec: decoded.analysis.beatTimesSec, lyrics: parseVClipLyrics(rawLyrics, dur),
+        beatTimesSec: decoded.analysis.beatTimesSec, multiBand: decoded.analysis.multiBand, lyrics: parseVClipLyrics(rawLyrics, dur),
         segments: buildDefaultVClipStoryboard(dur, prev.moodId, prev.cast, decoded.analysis),
       };
     });

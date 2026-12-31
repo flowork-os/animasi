@@ -6,6 +6,7 @@ import {
   type VClipOverlayContext,
   type VClipOverlaySponsorInfo,
 } from './atmosphere.ts';
+import { drawAudioVisualizer } from './audioVisualizer.ts';
 import { drawSponsorEndSlate, drawSponsorLowerThird } from './sponsorOverlay.ts';
 import { drawTransitionFX } from './transitions.ts';
 import { drawEditorialLyrics, drawEditorialTitleCard } from './typography.ts';
@@ -18,6 +19,7 @@ const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
   drawLetterbox,
   drawEditorialTitleCard,
   drawSponsorLowerThird,
+  drawAudioVisualizer,
   drawEditorialLyrics,
   drawSponsorEndSlate,
   drawTransitionFX,

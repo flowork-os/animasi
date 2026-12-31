@@ -106,6 +106,21 @@ export interface VClipSegment {
   camera: VClipCameraStyle;
 }
 
+export type VClipVisualizerStyleId = 'none' | 'bars' | 'ring';
+
+export interface VClipMultiBandCurves {
+  sampleRateHz: number;
+  bass: number[];
+  mid: number[];
+  treble: number[];
+}
+
+export interface VClipAudioBandsFrame {
+  bass: number;
+  mid: number;
+  treble: number;
+}
+
 export interface VClipAudioAnalysis {
   durationSec: number;
   bpm: number;
@@ -113,6 +128,7 @@ export interface VClipAudioAnalysis {
   energyCurve: number[]; // normalized 0..1 at 1Hz bins
   peakChorusStartSec: number;
   peakChorusEndSec: number;
+  multiBand?: VClipMultiBandCurves;
 }
 
 export interface VClipProjectConfig {
@@ -134,6 +150,10 @@ export interface VClipProjectConfig {
   durationSec: number;
   bpm: number;
   beatTimesSec: number[];
+  multiBand?: VClipMultiBandCurves;
+  audioReactive?: boolean;
+  kineticLyrics?: boolean;
+  visualizerStyle?: VClipVisualizerStyleId;
   sponsor?: {
     enabled: boolean;
     exclusiveCampaignId: string;
@@ -149,7 +169,8 @@ export interface VClipActiveFrameState {
   segmentProgress01: number;
   fadeBlack01: number; // 0 = clear, 1 = full dip-to-black
   beatPulse01: number; // 0..1 exponential kick decay
-  activeLyric: { text: string; alpha: number } | null;
+  audioBands?: VClipAudioBandsFrame;
+  activeLyric: { text: string; alpha: number; lineProgress01?: number } | null;
   titleCardAlpha: number;
   sponsorLowerThirdAlpha?: number;
   sponsorEndSlateAlpha?: number;

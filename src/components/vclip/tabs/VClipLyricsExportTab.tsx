@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Shuffle } from 'lucide-react';
-import type { VClipLyricPosition, VClipPreExportQcReport, VClipProjectConfig } from '../../../sim/vclip/index.ts';
+import type { VClipLyricPosition, VClipPreExportQcReport, VClipProjectConfig, VClipVisualizerStyleId } from '../../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../../sim/videoGen/index.ts';
 
 interface Props {
@@ -69,6 +69,36 @@ export function VClipLyricsExportTab(p: Props) {
           placeholder="Tempel lirik di sini atau impor file .LRC/.SRT…"
           className="w-full rounded-md bg-white/5 border border-white/10 px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-amber-500/60 resize-none"
         />
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={p.config.kineticLyrics !== false}
+              onChange={(e) => p.onUpdateConfig({ kineticLyrics: e.target.checked })}
+              className="accent-amber-500"
+            />
+            <span>Lirik Karaoke</span>
+          </label>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={p.config.audioReactive !== false}
+              onChange={(e) => p.onUpdateConfig({ audioReactive: e.target.checked })}
+              className="accent-amber-500"
+            />
+            <span>Reaktif 3-Band</span>
+          </label>
+          <select
+            aria-label="Visualizer audio"
+            value={p.config.visualizerStyle ?? 'bars'}
+            onChange={(e) => p.onUpdateConfig({ visualizerStyle: e.target.value as VClipVisualizerStyleId })}
+            className="px-2 py-0.5 rounded bg-[#181e2a] border border-white/15 text-[11px] text-slate-100"
+          >
+            <option value="bars">Visualizer: Bars</option>
+            <option value="ring">Visualizer: Ring</option>
+            <option value="none">Visualizer: Mati</option>
+          </select>
+        </div>
       </div>
 
       <div className="lg:col-span-6 space-y-2.5">

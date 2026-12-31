@@ -24,10 +24,6 @@ Dokumen ini khusus menyimpan daftar **fitur & peningkatan yang belum dieksekusi*
 
 ## 2. Roadmap VClip Studio — Sisa Item Belum Dieksekusi
 
-### VC-13 — Multi-Band Audio Reactivity & Kinetic Lyric
-- Perluas `audioAnalysis.ts` dari energi 1Hz menjadi pemisahan pita frekuensi **bass / mid-vokal / treble**: bass untuk *micro-zoom* & denyut cahaya, treble untuk partikel/bokeh, mid-vokal untuk gestur bernyanyi.
-- Tambah **Kinetic Lyric Typography** (sorot kata-per-kata ala karaoke halus) dan opsi visualizer *waveform*/ring audio minimalis di overlay.
-
 ### VC-14 — Story Arc Templates & Detail Akting Karakter
 - **Story Arc Templates:** susun alur otomatis (`Intro` sepi → `Verse` → `Chorus` dramatis / *split-screen* memori → `Outro` resolusi) lengkap dengan *speed ramp*.
 - **Detail Akting Karakter:** kedip mata, ekspresi wajah, lip-sync sederhana, dan rambut tertiup angin dinamis.

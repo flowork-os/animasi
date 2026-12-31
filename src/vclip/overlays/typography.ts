@@ -1,5 +1,6 @@
 import { DEFAULT_VCLIP_DIRECTOR_SETTINGS } from '../../sim/vclip/director.ts';
 import type { VClipOverlayContext } from './atmosphere.ts';
+import { drawKineticLyricLines } from './kineticLyrics.ts';
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -131,6 +132,22 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
     y = height - barH - Math.round(height * 0.12) - (lines.length - 1) * lineH;
     ctx.textAlign = 'left';
   }
-  lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH, maxW));
+  if (config.kineticLyrics !== false && typeof frame.activeLyric.lineProgress01 === 'number') {
+    drawKineticLyricLines({
+      ctx,
+      lines,
+      x,
+      y,
+      lineH,
+      maxW,
+      textAlign: ctx.textAlign,
+      lineProgress01: frame.activeLyric.lineProgress01,
+      baseFill: isChorus ? '#fde68a' : '#f8f5ef',
+      activeFill: '#fbbf24',
+      dimFill: 'rgba(248, 245, 239, 0.52)',
+    });
+  } else {
+    lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH, maxW));
+  }
   ctx.restore();
 }

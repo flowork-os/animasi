@@ -136,17 +136,16 @@ export function createVClipStage(
     keyLight.position.set(Math.cos(dir.sunAzimuthRad) * 10, dir.sunElevY, Math.sin(dir.sunAzimuthRad) * 10);
 
     const chaos = resolveVClipChaosSlot(config, frame.timeSec);
+    const bands = frame.audioBands ?? { bass: frame.beatPulse01, mid: frame.beatPulse01, treble: frame.beatPulse01 };
+    const gNow = getColorGradeSpec(seg.colorGrade);
     if (appliedMap !== seg.mapId || appliedGrade !== seg.colorGrade) {
       appliedMap = seg.mapId; appliedGrade = seg.colorGrade;
-      const g = getColorGradeSpec(seg.colorGrade);
       backdrop.applyMap(seg.mapId, seg.colorGrade);
-      fog.color.set(g.fogHex);
-      keyLight.color.set(g.keyHex); keyLight.intensity = g.keyIntensity;
-      hemiLight.color.set(g.hemiSkyHex); hemiLight.groundColor.set(g.hemiGroundHex); hemiLight.intensity = g.hemiIntensity;
-      rimLight.color.set(g.rimHex); rimLight.intensity = g.rimIntensity;
-      renderer.toneMappingExposure = g.exposure;
+      fog.color.set(gNow.fogHex); hemiLight.color.set(gNow.hemiSkyHex); hemiLight.groundColor.set(gNow.hemiGroundHex); hemiLight.intensity = gNow.hemiIntensity;
+      keyLight.color.set(gNow.keyHex); rimLight.color.set(gNow.rimHex); renderer.toneMappingExposure = gNow.exposure;
     }
-    fog.density = setpieceActive ? 0.012 : getColorGradeSpec(seg.colorGrade).isNight ? 0.022 : 0.013;
+    keyLight.intensity = gNow.keyIntensity * (1 + bands.bass * 0.22); rimLight.intensity = gNow.rimIntensity * (1 + bands.treble * 0.26);
+    fog.density = setpieceActive ? 0.012 : gNow.isNight ? 0.022 : 0.013;
 
     backdrop.group.visible = !setpieceActive && !realMapActive;
     if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01);
@@ -167,8 +166,8 @@ export function createVClipStage(
     for (const l of lamps) {
       l.group.visible = !setpieceActive && !realMapActive;
       l.group.position.z = (((l.baseZ - scrollZ) + 20) % 40 + 40) % 40 - 20;
-      l.bulbMat.emissiveIntensity = (1.9 + frame.beatPulse01 * 1.4) * dir.microEvent.lampFlickerMul;
-      if (l.light) l.light.intensity = (16 + frame.beatPulse01 * 12) * dir.microEvent.lampFlickerMul;
+      l.bulbMat.emissiveIntensity = (1.9 + bands.bass * 1.65) * dir.microEvent.lampFlickerMul;
+      if (l.light) l.light.intensity = (16 + bands.bass * 14) * dir.microEvent.lampFlickerMul;
     }
 
     bench.visible = isSit && !setpieceActive;
@@ -214,15 +213,15 @@ export function createVClipStage(
         boyRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, anchors.actorOrigin.z);
         girlRig.root.rotation.set(0, -Math.PI * 0.32, 0); boyRig.root.rotation.set(0, -Math.PI * 0.32, 0);
       }
-      applyVClipCharacterPose(girlRig, action, frame.timeSec, frame.beatPulse01, 0);
-      applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 1.35);
+      applyVClipCharacterPose(girlRig, action, frame.timeSec, frame.beatPulse01, 0, bands.mid);
+      applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 1.35, bands.mid);
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }
 
     const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather;
     weatherSys.group.visible = showWeather;
-    if (showWeather) weatherSys.update(seg.weather, frame.timeSec);
-    updateVClipCamera(camera, dir.activeCamera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors);
+    if (showWeather) weatherSys.update(seg.weather, frame.timeSec, bands.treble);
+    updateVClipCamera(camera, dir.activeCamera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors, bands.bass);
     latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece);
     renderer.render(scene, camera);
   };

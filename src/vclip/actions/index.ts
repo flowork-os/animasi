@@ -12,7 +12,7 @@ import { applySwaySing } from './sway_sing/index.ts';
 import { applyWalkNormal } from './walk_normal/index.ts';
 import { applyWalkSad } from './walk_sad/index.ts';
 
-type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number) => void;
+type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number) => void;
 
 const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   walk_normal: applyWalkNormal,
@@ -51,8 +51,9 @@ export function applyVClipCharacterPose(
   timeSec: number,
   beatPulse01: number,
   phaseOffset = 0,
+  vocalMid01 = beatPulse01,
 ): void {
   resetRig(rig);
   const fn = ACTION_PLUGINS[action] ?? applyWalkNormal;
-  fn(rig, timeSec + phaseOffset, beatPulse01, phaseOffset);
+  fn(rig, timeSec + phaseOffset, beatPulse01, phaseOffset, vocalMid01);
 }

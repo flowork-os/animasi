@@ -1,3 +1,4 @@
+import { sampleAudioBands } from './audioBands.ts';
 import { resolveVClipChaosSlot } from './chaosDirector.ts';
 import { findActiveLyricLine } from './lyrics.ts';
 import { VCLIP_MOOD_PRESETS } from './presets.ts';
@@ -176,13 +177,19 @@ export function evaluateVClipFrameState(
   const effProgress01 = chaos ? chaos.slotProgress01 : segmentProgress01;
   const effFade01 = chaos ? Math.max(fadeBlack01, chaos.cutFlash01) : fadeBlack01;
 
+  const beatPulse01 = evaluateBeatPulse(config.beatTimesSec, timeSec);
+  const audioBands = config.audioReactive === false
+    ? { bass: 0, mid: 0, treble: 0 }
+    : sampleAudioBands(config.multiBand, beatPulse01, timeSec, config.bpm, effSegment.energy01);
+
   const sponsorCfg = normalizeVClipSponsorSettings(config.sponsor);
   return {
     timeSec,
     segment: effSegment,
     segmentProgress01: effProgress01,
     fadeBlack01: Math.max(0, Math.min(1, effFade01)),
-    beatPulse01: evaluateBeatPulse(config.beatTimesSec, timeSec),
+    beatPulse01,
+    audioBands,
     activeLyric: findActiveLyricLine(config.lyrics, timeSec),
     titleCardAlpha: Math.max(0, Math.min(1, titleCardAlpha)),
     sponsorLowerThirdAlpha: evaluateSponsorLowerThirdAlpha(timeSec, safeDur, sponsorCfg.enabled && sponsorCfg.showLowerThird),

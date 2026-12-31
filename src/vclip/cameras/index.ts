@@ -108,13 +108,14 @@ export function updateVClipCamera(
   beatPulse01: number,
   isPortrait: boolean,
   anchors: VClipStageAnchors = DEFAULT_ANCHORS,
+  bassPulse01 = beatPulse01,
 ): void {
   const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
-  fn({ camera, action, segProgress01, timeSec, beatPulse01, isPortrait, anchors }, _camPos, _camTarget);
-  // Subtle organic camera sway & beat-reactive breathing FOV so every second feels alive
+  fn({ camera, action, segProgress01, timeSec, beatPulse01: Math.max(beatPulse01, bassPulse01 * 0.85), isPortrait, anchors }, _camPos, _camTarget);
+  // Subtle organic camera sway & bass-reactive breathing FOV so every second feels alive
   _camPos.x += Math.sin(timeSec * 1.7) * 0.09;
   _camPos.y += Math.cos(timeSec * 1.35) * 0.06;
-  const targetFov = 42 - beatPulse01 * 2.2 + Math.sin(timeSec * 0.9) * 1.4;
+  const targetFov = 42 - bassPulse01 * 3.1 - beatPulse01 * 0.9 + Math.sin(timeSec * 0.9) * 1.25;
   if (Math.abs(camera.fov - targetFov) > 0.08) {
     camera.fov = targetFov;
     camera.updateProjectionMatrix();

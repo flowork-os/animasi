@@ -1,3 +1,4 @@
+import { computeMultiBandCurves } from './audioBands.ts';
 import type { VClipAudioAnalysis } from './types.ts';
 
 /**
@@ -105,6 +106,7 @@ export function analyzePcmForVClip(
     energyCurve,
     peakChorusStartSec: chorus.startSec,
     peakChorusEndSec: chorus.endSec,
+    multiBand: computeMultiBandCurves(monoSamples, safeSr),
   };
 }
 

@@ -97,11 +97,12 @@ function parseSrtTime(raw: string): number {
 export function findActiveLyricLine(
   lines: readonly VClipLyricLine[],
   timeSec: number,
-): { text: string; alpha: number } | null {
+): { text: string; alpha: number; lineProgress01: number } | null {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (timeSec < line.startSec || timeSec > line.endSec) continue;
     const dur = Math.max(0.5, line.endSec - line.startSec);
+    const lineProgress01 = Math.max(0, Math.min(1, (timeSec - line.startSec) / dur));
     const fadeIn = Math.min(0.45, dur * 0.22);
     const fadeOut = Math.min(0.45, dur * 0.22);
     let alpha = 1;
@@ -110,7 +111,7 @@ export function findActiveLyricLine(
     } else if (line.endSec - timeSec < fadeOut) {
       alpha = (line.endSec - timeSec) / fadeOut;
     }
-    return { text: line.text, alpha: Math.max(0, Math.min(1, alpha)) };
+    return { text: line.text, alpha: Math.max(0, Math.min(1, alpha)), lineProgress01 };
   }
   return null;
 }

@@ -489,3 +489,67 @@ test('4-second chaos director switches maps across all 25 real maps, actions, co
   assert.notEqual(oA.x, oB.x);
 });
 
+import {
+  buildVisualizerBars,
+  computeKineticWordProgress,
+  computeMultiBandCurves,
+  sampleAudioBands,
+} from './audioBands.ts';
+
+test('VC-13 multi-band audio analysis separates bass/mid/treble, drives kinetic word timing, and builds visualizer bars', () => {
+  const sr = 12000;
+  const durSec = 3; // 0-1s: 80Hz bass, 1-2s: 900Hz mid vocal, 2-3s: 4200Hz treble hat
+  const pcm = new Float32Array(sr * durSec);
+  for (let i = 0; i < pcm.length; i++) {
+    const t = i / sr;
+    const freq = t < 1 ? 80 : t < 2 ? 900 : 4200;
+    pcm[i] = Math.sin(2 * Math.PI * freq * t) * 0.85;
+  }
+
+  const curves = computeMultiBandCurves(pcm, sr, 4);
+  assert.equal(curves.sampleRateHz, 4);
+  assert.equal(curves.bass.length, 12);
+  // Bass dominates 0..1s (bin 2), mid dominates 1..2s (bin 6), treble dominates 2..3s (bin 10)
+  assert.ok(curves.bass[2] > curves.bass[10], `expected bass[2]=${curves.bass[2]} > bass[10]=${curves.bass[10]}`);
+  assert.ok(curves.mid[6] > curves.mid[2], `expected mid[6]=${curves.mid[6]} > mid[2]=${curves.mid[2]}`);
+  assert.ok(curves.treble[10] > curves.treble[2], `expected treble[10]=${curves.treble[10]} > treble[2]=${curves.treble[2]}`);
+
+  const sampled = sampleAudioBands(curves, 0.4, 0.5, 110, 0.6);
+  assert.ok(sampled.bass > 0.5 && sampled.bass <= 1);
+  assert.ok(sampled.mid >= 0 && sampled.mid <= 1);
+  assert.ok(sampled.treble >= 0 && sampled.treble <= 1);
+
+  const synthetic = sampleAudioBands(undefined, 0.85, 1.25, 120, 0.8);
+  assert.ok(synthetic.bass > 0.6 && synthetic.mid > 0.3 && synthetic.treble >= 0);
+
+  const wStart = computeKineticWordProgress(0.05, 4);
+  const wMid = computeKineticWordProgress(0.5, 4);
+  const wEnd = computeKineticWordProgress(0.99, 4);
+  assert.equal(wStart.activeWordIdx, 0);
+  assert.ok(wMid.activeWordIdx >= 1 && wMid.activeWordIdx <= 2);
+  assert.equal(wEnd.activeWordIdx, 3);
+
+  const bars = buildVisualizerBars(sampled, 1.2, 24);
+  assert.equal(bars.length, 24);
+  assert.ok(bars.every((b) => b >= 0 && b <= 1));
+
+  // findActiveLyricLine exposes lineProgress01 and evaluateVClipFrameState populates audioBands
+  const cues = parseVClipLyrics('[00:02.00] Satu dua tiga empat\n[00:06.00] Lima', 30);
+  const cueMid = findActiveLyricLine(cues, 4.0);
+  assert.ok(cueMid && cueMid.lineProgress01 > 0.45 && cueMid.lineProgress01 < 0.6);
+
+  const cfg: VClipProjectConfig = {
+    title: 'VC13', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: false,
+    lyrics: cues, segments: buildDefaultVClipStoryboard(30, 'galau_hujan', 'girl'),
+    durationSec: 30, bpm: 120, beatTimesSec: buildSyntheticBeatGrid(30, 120),
+    multiBand: curves, audioReactive: true, kineticLyrics: true, visualizerStyle: 'bars',
+  };
+  const frameOn = evaluateVClipFrameState(cfg, 4.0);
+  assert.ok(frameOn.audioBands && (frameOn.audioBands.bass + frameOn.audioBands.mid + frameOn.audioBands.treble) > 0);
+  const frameOff = evaluateVClipFrameState({ ...cfg, audioReactive: false }, 4.0);
+  assert.deepEqual(frameOff.audioBands, { bass: 0, mid: 0, treble: 0 });
+});
+
+
