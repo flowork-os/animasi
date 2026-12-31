@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import type { VClipCastMode, VClipProjectConfig, VClipSegment, VClipVehicleId } from '../../../sim/vclip/index.ts';
+import {
+  VCLIP_CAMEO_ENTITY_IDS,
+  VCLIP_REAL_VEHICLE_IDS,
+  type VClipCastMode,
+  type VClipProjectConfig,
+  type VClipSegment,
+  type VClipVehicleId,
+} from '../../../sim/vclip/index.ts';
+import { ENTITY_MANIFESTS } from '../../../entities/registry.generated.ts';
 import { VCLIP_ACTIONS_PLUGINS, VCLIP_VEHICLES_PLUGINS } from '../../../vclip/registry.generated.ts';
 import { VClipStyleControls } from './VClipStyleControls.tsx';
 
@@ -71,6 +79,28 @@ export function VClipCastTab({ config, activeSeg, onSelectCast, onUpdateConfig, 
               className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0 ml-auto"
             />
           </div>
+          <select
+            aria-label="Entitas Kendaraan Asli"
+            value={config.entityVehicleId ?? ''}
+            onChange={(e) => onUpdateConfig({ entityVehicleId: e.target.value || undefined })}
+            className="w-full px-2 py-1 rounded bg-[#181e2a] border border-white/15 text-[11px] text-slate-100"
+          >
+            <option value="">Entitas Asli: Standar MV</option>
+            {VCLIP_REAL_VEHICLE_IDS.map((id) => (
+              <option key={id} value={id}>{ENTITY_MANIFESTS[id]?.name ?? id}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Cameo Latar"
+            value={config.cameoEntityId ?? ''}
+            onChange={(e) => onUpdateConfig({ cameoEntityId: e.target.value || undefined })}
+            className="w-full px-2 py-1 rounded bg-[#181e2a] border border-white/15 text-[11px] text-slate-100"
+          >
+            <option value="">Cameo Latar: Kosong</option>
+            {VCLIP_CAMEO_ENTITY_IDS.map((id) => (
+              <option key={id} value={id}>Cameo: {ENTITY_MANIFESTS[id]?.name ?? id}</option>
+            ))}
+          </select>
         </div>
 
         <div className="space-y-1.5">

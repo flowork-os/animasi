@@ -336,7 +336,7 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - **Auto Frame-Grab Sponsor Deck:** selama render offline `vclipExporter.ts`, tangkap otomatis 2–3 PNG *best frame* saat visibilitas MRC iklan tertinggi, lalu paketkan bersama CSV `adProofOfPlay.ts` untuk bukti laporan invoice endorse.
 - **Sponsor Exclusivity Lock & Slate Halus:** opsi kunci 1 lagu penuh untuk 1 brand eksklusif + *lower-third* / *end-slate* tipis yang ter-bake di `src/vclip/overlays/sponsorOverlay.ts` & MP4.
 
-### VC-10 — Peta Asli, Entitas Asli & Setpiece MV
+### VC-10 — Peta Asli, Entitas Asli & Setpiece MV (**Selesai**)
 - Hubungkan VClip ke **25 map asli + `lanes.json` + 150 `adSlots.json`** (menggantikan panggung jalan datar prosedural `mvBackdrop.ts` agar tiap lagu tidak kembar).
 - Ganti mobil generik `mvProps.ts` dengan **21 kendaraan, pesawat, atau hewan asli** dari `src/entities/` sebagai properti utama maupun cameo latar.
 - Tambah **Hero Setpieces / Interior MV:** gerbong kereta senja, rooftop hujan, kafe malam, jendela kamar, dermaga, dan panggung akustik kecil.

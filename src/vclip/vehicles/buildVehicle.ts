@@ -8,6 +8,7 @@ export interface VClipVehicleRef {
   passengerAnchor: THREE.Group;
   doorAnchorX: number;
   doorAnchorY: number;
+  hideActorsInVehicle?: boolean;
   dispose: () => void;
 }
 

@@ -1,11 +1,7 @@
 import * as THREE from 'three';
 import type { AdBillboardItem, AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import { computeProjectedCoverageRatio } from '../../sim/adProofOfPlay.ts';
-import {
-  getVClipDiegeticAdTint,
-  resolveVClipEligibleCampaigns,
-} from '../../sim/vclip/sponsor.ts';
-import type { VClipActiveFrameState, VClipColorGrade, VClipProjectConfig } from '../../sim/vclip/types.ts';
+import { getVClipDiegeticAdTint, getVClipSetpieceMeta, resolveVClipEligibleCampaigns, type VClipActiveFrameState, type VClipColorGrade, type VClipProjectConfig, type VClipSetpieceId } from '../../sim/vclip/index.ts';
 import { resolveAdMediaUrl } from '../../engine/adMediaStore.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 import { renderDiegeticAdTexture, type RenderedAdTexture } from './textureBuilder.ts';
@@ -29,6 +25,7 @@ export interface VClipDiegeticAdsHost {
     doorAnchorX: number,
     doorAnchorY: number,
     isCar: boolean,
+    setpieceId?: VClipSetpieceId,
   ) => VClipAdVisibilitySample[];
   getActiveLabel: () => { label: string; subtext: string; isFallback: boolean; isExclusive: boolean };
   dispose: () => void;
@@ -92,13 +89,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, busStop: THREE.Gr
   let activeInfo = { label: 'ADVERTISE HERE', subtext: 'ads@floworkos.com', isFallback: true, isExclusive: false };
 
   const makeSlot = (
-    surfaceId: string,
-    w: number,
-    h: number,
-    widthPx: number,
-    heightPx: number,
-    itemIdx: number,
-    doubleSided = false,
+    surfaceId: string, w: number, h: number, widthPx: number, heightPx: number, itemIdx: number, doubleSided = false,
   ): AdSurfaceSlot => {
     const mat = new THREE.MeshStandardMaterial({
       color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.08,
@@ -171,6 +162,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, busStop: THREE.Gr
     doorAnchorX: number,
     doorAnchorY: number,
     isCar: boolean,
+    setpieceId?: VClipSetpieceId,
   ): VClipAdVisibilitySample[] => {
     const resolved = resolveVClipEligibleCampaigns(adConfig, config.sponsor);
     const primary = resolved.primary;
@@ -185,11 +177,26 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, busStop: THREE.Gr
     lastGrade = grade;
     const tint = getVClipDiegeticAdTint(grade);
     const adsVisible = config.sponsor?.enabled !== false;
+    const spMeta = getVClipSetpieceMeta(setpieceId);
+    const inSetpiece = spMeta.isInterior;
+
+    if (inSetpiece) {
+      const a = spMeta.adAnchor;
+      kioskPole.visible = false;
+      kioskGroup.scale.setScalar(a.scale);
+      kioskGroup.position.set(a.x, a.y - 1.95 * a.scale, a.z);
+      kioskGroup.rotation.y = a.rotY;
+    } else {
+      kioskPole.visible = true;
+      kioskGroup.scale.setScalar(1);
+      kioskGroup.position.set(5.4, 0.06, -0.5);
+      kioskGroup.rotation.y = -Math.PI * 0.37;
+    }
 
     kioskGroup.visible = adsVisible && !isCar;
-    facadeGroup.visible = adsVisible && !isCar;
-    busSlot.mesh.visible = adsVisible && !isCar;
-    carDecalSlot.mesh.visible = adsVisible && isCar;
+    facadeGroup.visible = adsVisible && !isCar && !inSetpiece;
+    busSlot.mesh.visible = adsVisible && !isCar && !inSetpiece;
+    carDecalSlot.mesh.visible = adsVisible && isCar && !inSetpiece;
     carDecalSlot.mesh.position.set(doorAnchorX, doorAnchorY, -0.05);
     if (carDecalSlot.mesh.parent !== vehicleGroup) vehicleGroup.add(carDecalSlot.mesh);
 

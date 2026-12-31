@@ -188,4 +188,58 @@ test('VClip sponsor resolution enforces exclusivity lock, vclip targeting, and d
   assert.deepEqual(deck.map((d) => d.timeSec), [10, 20, 32]);
 });
 
+import {
+  getVClipSetpieceMeta,
+  isAirborneCameoEntity,
+  pickNearbyWorldAdSlots,
+  pickWorldLaneOrigin,
+  VCLIP_CAMEO_ENTITY_IDS,
+  VCLIP_REAL_VEHICLE_IDS,
+  VCLIP_SETPIECE_OPTIONS,
+} from './worldCatalog.ts';
+import { MAP_IDS } from '../../maps/registry.generated.ts';
+import { ENTITY_MANIFESTS } from '../../entities/registry.generated.ts';
 
+test('VC-10 world catalog validates 25 real maps, real entities, setpieces, and lane origin picker', () => {
+  assert.equal(MAP_IDS.length, 25);
+  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 7);
+  const setpieceIds = new Set(VCLIP_SETPIECE_OPTIONS.map((s) => s.id));
+  assert.equal(setpieceIds.size, 7);
+  assert.equal(getVClipSetpieceMeta('train_sunset').isInterior, true);
+  assert.equal(getVClipSetpieceMeta('rooftop_rain').allowOutdoorWeather, true);
+  assert.equal(getVClipSetpieceMeta('none').isInterior, false);
+
+  for (const id of VCLIP_REAL_VEHICLE_IDS) {
+    assert.ok(ENTITY_MANIFESTS[id], `missing real vehicle entity: ${id}`);
+  }
+  for (const id of VCLIP_CAMEO_ENTITY_IDS) {
+    assert.ok(ENTITY_MANIFESTS[id], `missing cameo entity: ${id}`);
+  }
+  assert.equal(isAirborneCameoEntity('helicopter'), true);
+  assert.equal(isAirborneCameoEntity('cat'), false);
+
+  const origin = pickWorldLaneOrigin({
+    schemaVersion: 1,
+    mapId: 'lembah_sakura',
+    lanes: [{
+      id: 'l1', label: 'Main', widthM: 9, kind: 'loop',
+      points: [{ x: 0, z: 20 }, { x: 0, z: -20 }],
+      modes: ['free'], pair16x9SlotId: 's1', pair9x16SlotId: 's2',
+    }],
+  });
+  assert.equal(origin.x, 0);
+  assert.ok(origin.z < 20 && origin.z > 0);
+  assert.ok(Math.abs(Math.abs(origin.headingRotY) - Math.PI) < 0.05);
+
+  const nearby = pickNearbyWorldAdSlots({
+    schemaVersion: 1,
+    mapId: 'lembah_sakura',
+    brandingExclusionZones: [],
+    slots: [
+      { id: 'far', format: '16:9', kind: 'side', style: 'billboard', x: 200, z: 200, headingRotY: 0, inwardTiltRad: 0, groundOffsetY: 0, maxScale: 1, clearanceRadius: 4, protected: true, modes: ['free'] },
+      { id: 'near', format: '16:9', kind: 'side', style: 'videotron', x: 10, z: 10, headingRotY: 1, inwardTiltRad: 0, groundOffsetY: 0, maxScale: 1, clearanceRadius: 4, protected: true, modes: ['free'] },
+    ],
+  }, origin, 90, 4);
+  assert.equal(nearby.length, 1);
+  assert.equal(nearby[0].id, 'near');
+});

@@ -1,3 +1,5 @@
+import type { VClipSetpieceId } from './worldCatalog.ts';
+
 export type VClipCastMode = 'girl' | 'boy' | 'duo';
 
 export type VClipAction =
@@ -94,6 +96,8 @@ export interface VClipSegment {
   endSec: number;
   energy01: number;
   mapId: VClipMapId;
+  worldMapId?: string;
+  setpieceId?: VClipSetpieceId;
   action: VClipAction;
   weather: VClipWeather;
   colorGrade: VClipColorGrade;
@@ -117,6 +121,8 @@ export interface VClipProjectConfig {
   girlStyle: VClipCharacterStyle;
   boyStyle: VClipCharacterStyle;
   vehicleId?: VClipVehicleId;
+  entityVehicleId?: string;
+  cameoEntityId?: string;
   carColor: string;
   letterbox: boolean;
   lyricPosition: VClipLyricPosition;
