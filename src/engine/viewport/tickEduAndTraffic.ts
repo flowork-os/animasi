@@ -9,6 +9,7 @@ import { stepAmbientSkyAndRoles } from './ambientSkyAndRolesStep.ts';
 import { stepColorModeStage } from './colorModeStageStep.ts';
 import { stepGarageMatchStage } from './garageMatchStep.ts';
 import { stepConvoyOrderStage } from './convoyOrderStep.ts';
+import { stepTourMomentsStage } from './tourMomentsStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
@@ -251,6 +252,40 @@ export function runTickEduAndTraffic(
   st.quizHitSentForId = qState.quizHitSentForId;
 
   if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+    const tmState = {
+      runtime: st.tourMomentsRuntime,
+      boundSeq: st.tourMomentsBoundSeq,
+      lastHudSig: st.tourMomentsLastHudSig,
+      lastWashFxAt: st.tourMomentsLastWashFxAt,
+      lastWashSoundAt: st.tourMomentsLastWashSoundAt,
+      speedMult: st.tourMomentsSpeedMult,
+      washWiggle: st.tourMomentsWashWiggle,
+    };
+    stepTourMomentsStage(
+      {
+        stage: s.tourMomentsStage,
+        rigMap: st.rigMap,
+        runDistMap: st.runDistMap,
+        realisticVfx: s.realisticVfx,
+        sampleWorldGround: h.sampleWorldGround,
+        triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+        spawnBurst: s.vfxPools.spawnBurst,
+      },
+      tmState,
+      cur,
+      objs,
+      cur.tourMomentsPlan ?? null,
+      dt,
+      clockElapsed,
+    );
+    st.tourMomentsRuntime = tmState.runtime;
+    st.tourMomentsBoundSeq = tmState.boundSeq;
+    st.tourMomentsLastHudSig = tmState.lastHudSig;
+    st.tourMomentsLastWashFxAt = tmState.lastWashFxAt;
+    st.tourMomentsLastWashSoundAt = tmState.lastWashSoundAt;
+    st.tourMomentsSpeedMult = tmState.speedMult;
+    st.tourMomentsWashWiggle = tmState.washWiggle;
+
     stepRunWaypoints(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, paintTunnelStateMap: st.paintTunnelStateMap,
@@ -260,6 +295,9 @@ export function runTickEduAndTraffic(
         ninjaSlashMap: st.ninjaSlashMap, waterMesh: s.waterMesh, weaponFx: s.weaponFx, realisticVfx: s.realisticVfx, camera: s.camera,
         hashPhaseSeed: h.hashPhaseSeed, sampleWorldGround: h.sampleWorldGround, getChassisState: h.getChassisState,
         animateRobloxWalkPose, triggerSmashLaunch,
+        tourRunnerId: cur.tourMomentsPlan?.runnerId ?? null,
+        tourSpeedMult: st.tourMomentsSpeedMult,
+        tourWashWiggle: st.tourMomentsWashWiggle,
       },
       cur, objs, st.activeBiomeWaterBaseY, dt, clockElapsed, autoRunEngineMovers,
     );

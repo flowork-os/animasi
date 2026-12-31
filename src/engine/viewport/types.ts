@@ -13,6 +13,7 @@ import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/edu
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
+import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -145,6 +146,9 @@ export interface SimulatorViewportProps {
   convoyOrderHud?: ConvoyOrderHudSnapshot | null;
   onConvoyOrderHud?: (hud: ConvoyOrderHudSnapshot | null) => void;
   onConvoyOrderLoopNext?: () => void;
+  tourMomentsPlan?: TourMomentsPlan | null;
+  tourMomentHud?: TourMomentHudSnapshot | null;
+  onTourMomentHud?: (hud: TourMomentHudSnapshot | null) => void;
 }
 
 export const PAINT_COLORS = [

@@ -3,6 +3,7 @@ import { QuizHUD, WordBuilderHUD } from '../../components/SpellingPanel.tsx';
 import { ColorModeHUD } from '../../components/ColorModeHUD.tsx';
 import { GarageMatchHUD } from '../../components/GarageMatchHUD.tsx';
 import { ConvoyOrderHUD } from '../../components/ConvoyOrderHUD.tsx';
+import { TourMomentHUD } from '../../components/TourMomentHUD.tsx';
 import { GuessSoundHUD } from '../../components/GuessSoundHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
@@ -130,6 +131,9 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         convoyOrderHud={p.convoyOrderHud}
         onConvoyOrderHud={p.setConvoyOrderHud}
         onConvoyOrderLoopNext={p.handleConvoyOrderLoopNext}
+        tourMomentsPlan={p.tourMomentsPlan}
+        tourMomentHud={p.tourMomentHud}
+        onTourMomentHud={p.setTourMomentHud}
       />
 
       {p.visual.tiltShift && (
@@ -172,6 +176,9 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           compactTop={p.hideAllUiForLive || p.isRecordingVideo}
           onStop={p.hideAllUiForLive || p.isRecordingVideo ? undefined : p.handleStopConvoyOrder}
         />
+      )}
+      {p.tourMomentsPlan && p.tourMomentHud && p.mode === 'play' && (
+        <TourMomentHUD hud={p.tourMomentHud} shortMode={p.recordAspect === '9:16'} />
       )}
 
       {p.mode === 'play' && p.battleSettings.active && p.battleHud && (

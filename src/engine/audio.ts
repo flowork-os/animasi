@@ -163,7 +163,6 @@ export class StudioAudioEngine {
     this.vocal(kind, opts);
   }
   public playCartoonScream(kind: 'human' | 'animal'): void { this.vocal(kind === 'animal' ? 'animal' : 'scream', { priority: true }); }
-  public stopEduVoice(): void { stopEduVoice(this.rt); }
   public setVocalReactionsSuppressed(suppressed: boolean): void { this.rt.vocalReactionsSuppressed = suppressed; }
   public setEduCleanAudioMode(enabled: boolean): void { this.rt.eduCleanAudioMode = enabled; }
   public setTtsSuppressed(suppressed: boolean): void { this.rt.ttsSuppressed = suppressed; if (suppressed) stopEduVoice(this.rt); }

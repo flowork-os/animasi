@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createColorTunnelStage } from '../colorTunnel3d.ts';
 import { createGarageMatchStage } from '../garageMatch3d.ts';
 import { createConvoyOrderStage } from '../convoyOrder3d.ts';
+import { createTourMomentsStage } from '../tourMoments3d.ts';
 import { createGuessSoundStage } from '../guessSound3d.ts';
 import { createTerrainDetailTexture } from '../proceduralTextures.ts';
 import { createRealisticVfxSystem } from '../realisticFx.ts';
@@ -182,6 +183,9 @@ export function createViewportScene(
   const convoyOrderStage = createConvoyOrderStage();
   scene.add(convoyOrderStage.root);
 
+  const tourMomentsStage = createTourMomentsStage();
+  scene.add(tourMomentsStage.root);
+
   const weatherNeon = createWeatherAndNeonSetup(scene, initProps.brandingSettings);
 
   const adBillboardsGroup = new THREE.Group();
@@ -219,7 +223,7 @@ export function createViewportScene(
     renderer, isSoftwareGl, canvas, scene, camera, controls, hemi, sun, fillLight,
     terrainTex, terrainGeo, terrainMat, terrainMesh, horizonApron, waterMat, waterMesh,
     perimeterTrees, selectionRings, sky, realisticVfx, weaponFx, vfxPools, eduStage,
-    birthday, guessSoundStage, colorTunnelStage, garageMatchStage, convoyOrderStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
+    birthday, guessSoundStage, colorTunnelStage, garageMatchStage, convoyOrderStage, tourMomentsStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
     spellingGroup, battleArena, sniperSightGeo, sniperSightMat, sniperSightLine,
   };
 }

@@ -9,6 +9,7 @@ import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/edu
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
+import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -34,6 +35,8 @@ interface UseStudioDeactivateParams {
   setGarageMatchHud: Dispatch<SetStateAction<GarageMatchHudSnapshot | null>>;
   setConvoyOrderPlan: Dispatch<SetStateAction<ConvoyOrderEpisodePlan | null>>;
   setConvoyOrderHud: Dispatch<SetStateAction<ConvoyOrderHudSnapshot | null>>;
+  setTourMomentsPlan: Dispatch<SetStateAction<TourMomentsPlan | null>>;
+  setTourMomentHud: Dispatch<SetStateAction<TourMomentHudSnapshot | null>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -57,6 +60,8 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));
       if (keep !== 'play_auto_run') {
+        p.setTourMomentsPlan(null);
+        p.setTourMomentHud(null);
         p.setRunSettings((r) => ({ ...r, active: false, paused: false, drawingTrack: false, ...(opts?.keepAutoTraffic ? {} : { autoTraffic: keep === 'play_free' }) }));
       }
     },

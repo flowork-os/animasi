@@ -111,23 +111,21 @@ export function SpellingControls({
     ) : null;
 
   if (section === 'az') {
+    const customAzVal = spelling.customAzInput ?? '';
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {renderActorPicker('Objek Utama Auto A→Z')}
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-            <Route className="w-3 h-3" /> Auto A→Z
-          </span>
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300"><Route className="w-3 h-3" /> Auto A→Z</span>
           {renderVoiceToggle()}
         </div>
-        <button
-          type="button"
-          onClick={() => onStartAutoTour('az')}
-          title="Buat jalur otomatis melewati balok A→Z berurutan lalu langsung Play"
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors shadow"
-        >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          <span>Mulai Auto A→Z</span>
+        <div className="space-y-1">
+          <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-300">Custom Huruf / Kata (Opsional)</label>
+          <input type="text" value={customAzVal} onChange={(e) => onUpdate({ customAzInput: e.target.value })} placeholder="Kosong = A–Z · Contoh: apel, jeruk, budi" className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-amber-400/40 text-[11px] font-semibold text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-300" />
+          <p className="text-[9px] text-slate-400 leading-snug">Otomatis menyatu: Cuci Mobil · Bangun Jembatan · Susun Pola</p>
+        </div>
+        <button type="button" onClick={() => onStartAutoTour('az')} title="Buat jalur otomatis melewati balok A→Z (atau custom) + Cuci Mobil, Jembatan & Pola" className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors shadow">
+          <Play className="w-3.5 h-3.5 fill-current" /><span>{customAzVal.trim() ? 'Mulai A→Z Custom' : 'Mulai Auto A→Z'}</span>
         </button>
       </div>
     );
@@ -135,22 +133,15 @@ export function SpellingControls({
 
   if (section === 'shapes') {
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {renderActorPicker('Objek Utama Shape Tour')}
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
-            <Shapes className="w-3 h-3" /> Shape Tour
-          </span>
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300"><Shapes className="w-3 h-3" /> Shape Tour</span>
           {renderVoiceToggle()}
         </div>
-        <button
-          type="button"
-          onClick={() => onStartAutoTour('shapes')}
-          title="Buat jalur otomatis melewati 10 bentuk 3D lalu langsung Play"
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white text-xs font-extrabold cursor-pointer transition-colors shadow"
-        >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          <span>Mulai Shape Tour</span>
+        <p className="text-[9px] text-slate-400 leading-snug">Otomatis menyatu: Cuci Mobil · Bangun Jembatan · Susun Pola</p>
+        <button type="button" onClick={() => onStartAutoTour('shapes')} title="Buat jalur otomatis melewati 10 bentuk 3D + Cuci Mobil, Jembatan & Pola" className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white text-xs font-extrabold cursor-pointer transition-colors shadow">
+          <Play className="w-3.5 h-3.5 fill-current" /><span>Mulai Shape Tour</span>
         </button>
       </div>
     );

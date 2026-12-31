@@ -73,6 +73,7 @@ export interface SpellingSettings {
   voiceLang: EduLanguage;
   wordIndex: number;
   tourMode?: 'spell' | 'az' | 'shapes' | 'colors' | 'numbers' | string;
+  customAzInput?: string;
   tourActorId?: string;
   cinematicShot?: SpellingCinematicShot;
   rerollSeed?: number;

@@ -37,6 +37,9 @@ export interface RunWaypointDeps {
   getChassisState: (id: string) => VehicleChassisState;
   animateRobloxWalkPose: (rig: ModelRig, id: string, speed: number, celebrating: boolean, isNinja: boolean) => void;
   triggerSmashLaunch: (oid: string, nx: number, nz: number, speed: number, isHeavy: boolean, speakEdu: boolean) => void;
+  tourRunnerId?: string | null;
+  tourSpeedMult?: number;
+  tourWashWiggle?: number;
 }
 
 export function stepRunWaypoints(
@@ -72,6 +75,15 @@ export function stepRunWaypoints(
         boothSpeedMult = Math.min(boothSpeedMult, 0.42);
       }
     });
+    if (deps.tourRunnerId && id === deps.tourRunnerId) {
+      if (deps.tourSpeedMult !== undefined && deps.tourSpeedMult < 1) {
+        boothSpeedMult = Math.min(boothSpeedMult, deps.tourSpeedMult);
+      }
+      if (deps.tourWashWiggle && deps.tourWashWiggle > 0.01) {
+        isWashingNow = true;
+        washWiggleEnv = Math.max(washWiggleEnv, deps.tourWashWiggle);
+      }
+    }
     const targetSpeed = cur.runSettings.speed * boothSpeedMult;
     const prevSmoothSpd = deps.runSmoothSpeedMap.get(id) ?? targetSpeed;
     const accelRate = targetSpeed < prevSmoothSpd ? 6.0 : 3.6;

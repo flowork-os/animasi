@@ -74,6 +74,9 @@ export function runTickPostAndPresent(
   if (!eduRes.convoyOrderActiveNow && s.convoyOrderStage.root.visible) {
     s.convoyOrderStage.root.visible = false;
   }
+  if ((!cur.tourMomentsPlan || cur.mode !== 'play' || !cur.runSettings.active) && s.tourMomentsStage.root.visible) {
+    s.tourMomentsStage.root.visible = false;
+  }
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',

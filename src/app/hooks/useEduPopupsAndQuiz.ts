@@ -11,6 +11,7 @@ import type { AutoViewMode } from '../../components/RunPanel.tsx';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
 import type { AppMode, CameraMode, RunSettings, SceneObject, SpellingSettings, TerrainState, WordPlaylist } from '../../sim/types.ts';
 import { getShapeSymbol, type RandomModeKey } from '../defaults.ts';
+import { buildTourMomentsPlan, type TourMomentHudSnapshot, type TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import { useQuizMode } from './useQuizMode.ts';
 
 export interface EduPopupState { tag: string; big: string; label: string; color: string; seq: number; }
@@ -40,7 +41,10 @@ interface UseEduPopupsAndQuizParams {
 export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
   const eduPopupTimerRef = useRef<number | null>(null);
   const quizNextTimerRef = useRef<number | null>(null);
+  const tourMomentsSeqRef = useRef(0);
   const [eduPopup, setEduPopup] = useState<EduPopupState | null>(null);
+  const [tourMomentsPlan, setTourMomentsPlan] = useState<TourMomentsPlan | null>(null);
+  const [tourMomentHud, setTourMomentHud] = useState<TourMomentHudSnapshot | null>(null);
   const [wordPlaylists, setWordPlaylists] = useState<WordPlaylist[]>(() => loadWordPlaylists());
 
   const showEduPopup = useCallback((tag: string, big: string, label: string, color: string) => {
@@ -91,18 +95,53 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
 
   const handleStartAutoTour = useCallback((kind: 'az' | 'shapes') => {
     p.audioEngine.unlock();
+    const rawCustomAz = kind === 'az' ? (p.spelling.customAzInput ?? '').trim() : '';
+    let safeCustomAz = '';
+    if (rawCustomAz) {
+      const safe = filterKidsSafeWords(rawCustomAz);
+      if (safe.blocked.length > 0) p.showToast(`Filter Anak melewati kata: ${safe.blocked.join(', ')}`);
+      safeCustomAz = safe.safeRaw;
+    }
     const { nextObjects, pickedActor } = p.prepareRandomMapAndActor(kind);
     const tourRunner = pickedActor ?? resolveTourMainActor(nextObjects, p.tourActorSelection === 'random' ? null : p.spelling.tourActorId) ?? pickFallbackMainActor(nextObjects);
     if (!tourRunner) { p.showToast('Tambahkan kendaraan terlebih dahulu.'); return; }
-    const res = buildAutoTourWaypoints(nextObjects, kind, { x: tourRunner.position.x, z: tourRunner.position.z });
-    if (res.waypoints.length < 2) { p.showToast(kind === 'az' ? 'Balok huruf A–Z tidak cukup di peta ini.' : 'Bentuk 3D tidak cukup di peta ini.'); return; }
+    const res = buildAutoTourWaypoints(
+      nextObjects,
+      kind,
+      { x: tourRunner.position.x, z: tourRunner.position.z },
+      kind === 'az' ? safeCustomAz : undefined,
+    );
+    if (res.waypoints.length < 2) {
+      p.showToast(kind === 'az' ? 'Balok huruf A–Z tidak cukup di peta ini.' : 'Bentuk 3D tidak cukup di peta ini.');
+      return;
+    }
+    tourMomentsSeqRef.current += 1;
+    const plan = buildTourMomentsPlan({
+      kind,
+      lang: p.spelling.voiceLang === 'id' ? 'id' : 'en',
+      runnerId: tourRunner.id,
+      waypoints: res.waypoints,
+      customAzInput: kind === 'az' ? safeCustomAz : undefined,
+      customWords: res.customWords,
+      seed: Date.now() & 0xfffffff,
+      seq: tourMomentsSeqRef.current,
+    });
     p.setObjects(nextObjects.map((o) => (o.id === tourRunner.id ? { ...o, waypoints: res.waypoints } : o)));
     p.deactivateAllModesExcept('play_auto_run');
-    p.setSpelling((s) => ({ ...s, tourActorId: tourRunner.id }));
+    setTourMomentHud(null);
+    setTourMomentsPlan(plan);
+    p.setSpelling((s) => ({ ...s, tourActorId: tourRunner.id, tourMode: kind, ...(kind === 'az' ? { customAzInput: safeCustomAz } : {}) }));
     p.setRunSettings((r) => ({ ...r, active: true, paused: false, drawingTrack: false, loop: true }));
     p.setCameraMode(p.autoView === 'top' ? 'top' : p.autoView === 'follow' ? 'follow' : 'cinematic');
     p.setMode('play');
-    p.showToast(kind === 'az' ? `Auto Route A→Z (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} huruf!` : `Auto Shape Tour (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} bentuk 3D!`, 3200);
+    const momentTag = plan.moments.length > 0 ? ' + Cuci Mobil, Jembatan & Pola!' : '!';
+    const azLabel = res.customWords && res.customWords.length > 0 ? res.customWords.join(' · ') : `${res.visitedLabels.length} huruf`;
+    p.showToast(
+      kind === 'az'
+        ? `Auto A→Z (${formatActorDisplayName(tourRunner)}): ${azLabel}${momentTag}`
+        : `Shape Tour (${formatActorDisplayName(tourRunner)}): ${res.visitedLabels.length} bentuk${momentTag}`,
+      3400,
+    );
   }, [p]);
 
   const handleSavePlaylist = useCallback((name: string, rawInput: string) => {
@@ -120,6 +159,7 @@ export function useEduPopupsAndQuiz(p: UseEduPopupsAndQuizParams) {
 
   return {
     eduPopup, setEduPopup, showEduPopup, clearEduTimers, eduPopupTimerRef, quizNextTimerRef,
+    tourMomentsPlan, setTourMomentsPlan, tourMomentHud, setTourMomentHud,
     wordPlaylists, ...quizState, handleLetterHit, handleShapeHit, handleNumberHit,
     handleAnimalHit, handleColorWash, handleStartAutoTour, handleSavePlaylist, handleDeletePlaylist,
   };

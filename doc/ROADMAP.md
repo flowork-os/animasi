@@ -17,10 +17,10 @@
 | **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[x]` Selesai |
 | **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[x]` Selesai |
 | **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[x]` Selesai |
-| **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[-]` Dihapus |
-| **E6** | **Hitung & Bangun Jembatan (`edu_bridge_count`)** | Mode baru | `[ ]` Belum mulai |
+| **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Terpadu di A–Z & Shape | `[x]` Menyatu |
+| **E6** | **Hitung & Bangun Jembatan (`edu_bridge_count`)** | Terpadu di A–Z & Shape | `[x]` Menyatu |
 | **E7** | **Tebak Bayangan 3D (`edu_shadow_quiz`)** | Mode baru | `[ ]` Belum mulai |
-| **E8** | **Susun Pola / Pattern Train (`edu_pattern_train`)** | Mode baru | `[ ]` Belum mulai |
+| **E8** | **Susun Pola / Pattern Train (`edu_pattern_train`)** | Terpadu di A–Z & Shape | `[x]` Menyatu |
 
 ---
 

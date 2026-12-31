@@ -17,6 +17,7 @@ import {
   buildConvoyOrderHudSnapshot,
   createConvoyOrderMachine,
 } from '../sim/convoyOrder/index.ts';
+import type { TourMomentHudSnapshot } from '../sim/tourMoments/index.ts';
 
 function createMockCanvasCtx() {
   const texts: string[] = [];
@@ -160,5 +161,47 @@ test('drawStudioOverlaysOnCanvas renders Convoy Order 3s INTRO title and token s
     for (const ch of ['J', 'E', 'R', 'U', 'K']) {
       assert.ok(texts.includes(ch), `token ${ch} missing in ${w}x${h}`);
     }
+  }
+});
+
+test('drawStudioOverlaysOnCanvas renders integrated Tour Moment HUDs (Car Wash, Bridge Count, Pattern Train) in 9:16 & 16:9', () => {
+  const bridgeHud: TourMomentHudSnapshot = {
+    momentId: 'tm_bridge_2',
+    kind: 'bridge_count',
+    phase: 'bridge_building',
+    lang: 'id',
+    title: 'BANGUN JEMBATAN',
+    subtitle: 'Papan 3 / 5',
+    progress: 0.6,
+    planksPlaced: 3,
+    plankTotal: 5,
+  };
+  const patternHud: TourMomentHudSnapshot = {
+    momentId: 'tm_pattern_4',
+    kind: 'pattern_train',
+    phase: 'pattern_done',
+    lang: 'id',
+    title: 'SUSUN POLA (ABAB)',
+    subtitle: 'Hebat! Jawabannya Biru!',
+    progress: 1,
+    patternSequence: [
+      { id: 'red', labelId: 'Merah', labelEn: 'Red', colorHex: '#ef4444', shape: 'cube' },
+      { id: 'blue', labelId: 'Biru', labelEn: 'Blue', colorHex: '#3b82f6', shape: 'sphere' },
+      { id: 'red', labelId: 'Merah', labelEn: 'Red', colorHex: '#ef4444', shape: 'cube' },
+    ],
+    patternAnswer: { id: 'blue', labelId: 'Biru', labelEn: 'Blue', colorHex: '#3b82f6', shape: 'sphere' },
+    patternRevealed: true,
+  };
+
+  for (const [w, h, isPortrait] of [[1080, 1920, true], [1920, 1080, false]] as const) {
+    const b = createMockCanvasCtx();
+    drawStudioOverlaysOnCanvas(b.ctx, w, h, { ...emptyOverlayState(isPortrait), tourMomentHud: bridgeHud });
+    assert.ok(b.texts.join(' ').toUpperCase().includes('BANGUN JEMBATAN'), `bridge title missing in ${w}x${h}`);
+    assert.ok(b.texts.includes('1') && b.texts.includes('5'), `bridge plank numbers missing in ${w}x${h}`);
+
+    const p = createMockCanvasCtx();
+    drawStudioOverlaysOnCanvas(p.ctx, w, h, { ...emptyOverlayState(isPortrait), tourMomentHud: patternHud });
+    assert.ok(p.texts.join(' ').toUpperCase().includes('SUSUN POLA'), `pattern title missing in ${w}x${h}`);
+    assert.ok(p.texts.includes('Merah') && p.texts.includes('Biru'), `pattern tokens missing in ${w}x${h}`);
   }
 });

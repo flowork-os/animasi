@@ -105,6 +105,15 @@ export function runTickModeAndSync(
       cur.onConvoyOrderHud?.(null);
       h.syncAdBillboards(true);
     }
+    if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
+      st.tourMomentsBoundSeq = -1;
+      st.tourMomentsRuntime = null;
+      st.tourMomentsLastHudSig = '';
+      st.tourMomentsSpeedMult = 1;
+      st.tourMomentsWashWiggle = 0;
+      s.tourMomentsStage.dispose();
+      cur.onTourMomentHud?.(null);
+    }
     if (modeCleanup.teardownRescueState && st.lastRescueAct !== -1) {
       st.lastRescueAct = -1;
       st.rescueElapsed = 0;

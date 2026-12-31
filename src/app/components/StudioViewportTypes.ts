@@ -12,6 +12,7 @@ import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/edu
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
+import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -125,5 +126,8 @@ export interface StudioViewportSectionProps {
   setConvoyOrderHud: Dispatch<SetStateAction<ConvoyOrderHudSnapshot | null>>;
   handleConvoyOrderLoopNext: () => void;
   handleStopConvoyOrder: () => void;
+  tourMomentsPlan: TourMomentsPlan | null;
+  tourMomentHud: TourMomentHudSnapshot | null;
+  setTourMomentHud: Dispatch<SetStateAction<TourMomentHudSnapshot | null>>;
   unusedRef?: MutableRefObject<unknown>;
 }

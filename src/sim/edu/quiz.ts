@@ -6,12 +6,14 @@ import {
   SHAPE_DEFS,
 } from '../pluggable.ts';
 import { getAnimalEduInfo, normalizeNumberValue } from './catalog.ts';
+import { parseCustomAzTourInput } from '../tourMoments/azCustom.ts';
 
 export function buildAutoTourWaypoints(
   objects: SceneObject[],
   kind: 'az' | 'shapes',
   startPos?: { x: number; z: number },
-): { waypoints: Waypoint[]; visitedLabels: string[] } {
+  customAzInput?: string,
+): { waypoints: Waypoint[]; visitedLabels: string[]; customWords?: string[] } {
   const waypoints: Waypoint[] = [];
   const visitedLabels: string[] = [];
   let curX = startPos?.x ?? 0;
@@ -34,14 +36,31 @@ export function buildAutoTourWaypoints(
 
   if (kind === 'az') {
     const blocks = objects.filter((o) => o.visible && o.assetId === 'letter_block');
-    for (const targetCh of ALPHABET_LETTERS) {
+    const parsed = parseCustomAzTourInput(customAzInput);
+    const targetLetters = parsed.mode === 'custom'
+      ? parsed.steps.map((s) => s.letter)
+      : [...ALPHABET_LETTERS];
+
+    const usedIds = new Set<string>();
+    for (let i = 0; i < targetLetters.length; i++) {
+      const targetCh = targetLetters[i];
       const matches = blocks.filter((b) => normalizeAlphabetLetter(b.decalText ?? b.name) === targetCh);
-      if (matches.length === 0) continue;
-      const chosen = pickSpreadMatch(matches, curX, curZ);
-      waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
-      visitedLabels.push(targetCh);
-      curX = chosen.position.x; curZ = chosen.position.z;
+      if (matches.length > 0) {
+        const fresh = matches.filter((m) => !usedIds.has(m.id));
+        const chosen = pickSpreadMatch(fresh.length > 0 ? fresh : matches, curX, curZ);
+        usedIds.add(chosen.id);
+        waypoints.push({ x: chosen.position.x, y: chosen.position.y, z: chosen.position.z });
+        visitedLabels.push(targetCh);
+        curX = chosen.position.x; curZ = chosen.position.z;
+      } else if (parsed.mode === 'custom' && blocks.length > 0) {
+        // Fallback so a custom word never silently drops letters on smaller maps
+        const fallback = pickSpreadMatch(blocks, curX, curZ);
+        waypoints.push({ x: fallback.position.x, y: fallback.position.y, z: fallback.position.z });
+        visitedLabels.push(targetCh);
+        curX = fallback.position.x; curZ = fallback.position.z;
+      }
     }
+    return { waypoints, visitedLabels, customWords: parsed.words };
   } else {
     const blocks = objects.filter((o) => o.visible && o.assetId === 'shape_block');
     for (const def of SHAPE_DEFS) {

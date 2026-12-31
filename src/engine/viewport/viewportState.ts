@@ -9,6 +9,7 @@ import type { CarWashState } from '../../sim/carwash.ts';
 import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
+import type { TourMomentRuntimeState } from '../../sim/tourMoments/index.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
 import type { LivingWanderState } from '../../sim/livingWorld.ts';
@@ -101,6 +102,13 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     convoyOrderWaitingLoop: false,
     convoyOrderQuietGapSec: 0,
     convoyOrderQuietWaitTotalSec: 0,
+    tourMomentsRuntime: null as TourMomentRuntimeState | null,
+    tourMomentsBoundSeq: -1,
+    tourMomentsLastHudSig: '',
+    tourMomentsLastWashFxAt: -10,
+    tourMomentsLastWashSoundAt: -10,
+    tourMomentsSpeedMult: 1,
+    tourMomentsWashWiggle: 0,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',
