@@ -1,6 +1,7 @@
 import { pickFallbackMainActor, pickPlayMainCharacter, resolveTourMainActor } from '../../sim/actorModes.ts';
 import { getEcoConfig } from '../../sim/edu.ts';
 import { sampleColorTourCenterline } from '../../sim/colorMode/index.ts';
+import { doesObjectBlockConvoy } from '../../sim/convoyOrder/index.ts';
 import { sampleGarageAdventureCenterline } from '../../sim/garageMatch/index.ts';
 import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
 import { stepAmbientObjects } from './ambientObjectsStep.ts';
@@ -126,12 +127,7 @@ export function runTickModeAndSync(
         (garageRound!.bays.some((b) => Math.hypot(p.x - b.bayX, p.z - b.bayZ) < 14.0 || Math.hypot(p.x - b.inspectX, p.z - b.inspectZ) < 10.5) ||
           garagePts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 7.8));
       const blocksConvoyPath =
-        Boolean(convoyPlan) &&
-        (entry.meta.assetId === 'letter_block' ||
-          entry.meta.assetId === 'number_block' ||
-          entry.meta.assetId === 'shape_block' ||
-          convoyPlan!.path.some((pt, idx) => idx % 4 === 0 && Math.hypot(p.x - pt.x, p.z - pt.z) < 8.2) ||
-          Math.hypot(p.x - convoyPlan!.finishGate.x, p.z - convoyPlan!.finishGate.z) < 12.0);
+        Boolean(convoyPlan) && doesObjectBlockConvoy(convoyPlan!, entry.meta.assetId, p.x, p.z);
       if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {

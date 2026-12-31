@@ -1,6 +1,6 @@
 import type { EngineSoundClass } from '../types/primitives.ts';
 
-export type ConvoySequenceMode = 'numbers_10' | 'numbers_20' | 'letters_az';
+export type ConvoySequenceMode = 'numbers_10' | 'numbers_20' | 'letters_az' | 'custom';
 
 export interface ConvoyLeaderDef {
   assetId: string;
@@ -10,6 +10,12 @@ export interface ConvoyLeaderDef {
   soundClass: EngineSoundClass;
   hasSiren: boolean;
   scale: number;
+}
+
+export interface ConvoyTokenDef {
+  token: string;
+  kind: 'number' | 'letter';
+  numericValue?: number;
 }
 
 export const CONVOY_LEADERS: readonly ConvoyLeaderDef[] = [
@@ -32,15 +38,71 @@ export const CONVOY_COLORS: ReadonlyArray<{ hex: string; accent: string }> = [
   { hex: '#f97316', accent: '#9a3412' },
 ] as const;
 
+export const CUSTOM_CONVOY_PRESETS: readonly string[] = [
+  'jeruk,anggur,durian',
+  'kucing,gajah,singa',
+  'bima,alya,raka',
+  'GAJAH',
+  'KUCING',
+] as const;
+
+export const MAX_CUSTOM_CONVOY_CHARS = 14;
 export const WAGON_FIRST_OFFSET_M = 5.4;
 export const WAGON_SPACING_M = 4.35;
 export const CONVOY_SPEED_MPS = 12.8;
+
+export function sanitizeCustomConvoyText(raw: string): string {
+  const cleaned = raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  let kept = 0;
+  let out = '';
+  for (const ch of cleaned) {
+    if (ch === ' ') {
+      if (kept > 0 && kept < MAX_CUSTOM_CONVOY_CHARS && !out.endsWith(' ')) out += ' ';
+      continue;
+    }
+    if (kept >= MAX_CUSTOM_CONVOY_CHARS) break;
+    out += ch;
+    kept += 1;
+  }
+  return out.trim();
+}
+
+export function parseCustomConvoyList(raw: string): string[] {
+  const entries = raw
+    .split(',')
+    .map((part) => sanitizeCustomConvoyText(part))
+    .filter((word) => word.length > 0);
+  return entries.length > 0 ? entries : ['GAJAH'];
+}
+
+export function buildCustomTokens(raw: string): { displayWord: string; tokens: ConvoyTokenDef[] } {
+  const sanitized = sanitizeCustomConvoyText(raw);
+  const displayWord = sanitized.length > 0 ? sanitized : 'GAJAH';
+  const tokens: ConvoyTokenDef[] = [];
+  for (const ch of displayWord) {
+    if (ch === ' ') continue;
+    if (ch >= '0' && ch <= '9') {
+      tokens.push({ token: ch, kind: 'number', numericValue: Number(ch) });
+    } else {
+      tokens.push({ token: ch, kind: 'letter' });
+    }
+  }
+  return { displayWord, tokens };
+}
 
 export function buildSequenceTokens(
   mode: ConvoySequenceMode,
   count: number,
   startOffset: number,
-): Array<{ token: string; kind: 'number' | 'letter'; numericValue?: number }> {
+  customText?: string,
+): ConvoyTokenDef[] {
+  if (mode === 'custom') {
+    return buildCustomTokens(customText ?? '').tokens;
+  }
   if (mode === 'letters_az') {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const clampedCount = Math.max(3, Math.min(26, count));

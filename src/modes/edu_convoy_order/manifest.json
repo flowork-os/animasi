@@ -4,7 +4,7 @@
   "label": "Konvoi Rakit Angka & Huruf (E4)",
   "category": "edu",
   "status": "active",
-  "description": "Kendaraan utama menyusuri lintasan lengkung mengumpulkan balok angka (1-10 / 1-20) atau huruf (A-Z) berurutan. Setiap balok menempel magnetis menjadi rangkaian gerbong kereta dengan jejak mulus, suara angka/huruf, dan banner Reklame rapi di gerbang akhir.",
+  "description": "Kendaraan utama bebas keliling peta secara acak (tanpa jalur tetap) mencari & mengumpulkan balok angka (1-10 / 1-20), huruf (A-Z), atau daftar kata/nama kustom pisah koma (contoh: jeruk,angur,durian). Setiap balok menempel magnetis menjadi rangkaian gerbong kereta dengan suara angka/huruf, narasi & pujian, dan banner Reklame rapi di gerbang akhir.",
   "world": {
     "autoTraffic": false,
     "backgroundMovers": "hide",

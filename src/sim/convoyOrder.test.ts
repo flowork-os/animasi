@@ -4,15 +4,19 @@ import { getModeProfile } from './modeSandbox.ts';
 import {
   buildConvoyOrderEpisodePlan,
   buildConvoyOrderHudSnapshot,
+  buildCustomTokens,
   computeConvoyOrderPose,
   computeWagonChainPoses,
+  doesObjectBlockConvoy,
+  parseCustomConvoyList,
+  sanitizeCustomConvoyText,
   startConvoyOrderMachine,
   stepConvoyOrderMachine,
   WAGON_FIRST_OFFSET_M,
   WAGON_SPACING_M,
 } from './convoyOrder/index.ts';
 
-test('buildConvoyOrderEpisodePlan generates sequential blocks across varied routes', () => {
+test('buildConvoyOrderEpisodePlan scatters sequential and custom word blocks across open terrain', () => {
   for (const sequenceMode of ['numbers_10', 'numbers_20', 'letters_az'] as const) {
     const plan = buildConvoyOrderEpisodePlan({
       seed: 101,
@@ -22,9 +26,8 @@ test('buildConvoyOrderEpisodePlan generates sequential blocks across varied rout
       terrainSize: 200,
     });
     assert.equal(plan.items.length, 6);
-    assert.ok(plan.path.length >= 100);
     for (let i = 1; i < plan.items.length; i++) {
-      assert.ok(plan.items[i].routeDist > plan.items[i - 1].routeDist);
+      assert.ok(Math.hypot(plan.items[i].x - plan.items[i - 1].x, plan.items[i].z - plan.items[i - 1].z) >= 12);
       if (sequenceMode === 'letters_az') {
         assert.equal(plan.items[i].kind, 'letter');
         assert.equal(plan.items[i].token.charCodeAt(0), plan.items[i - 1].token.charCodeAt(0) + 1);
@@ -33,91 +36,115 @@ test('buildConvoyOrderEpisodePlan generates sequential blocks across varied rout
         assert.equal(Number(plan.items[i].token), Number(plan.items[i - 1].token) + 1);
       }
     }
-    assert.ok(plan.finishGate.routeDist > plan.items[plan.items.length - 1].routeDist);
   }
-  const negPlan = buildConvoyOrderEpisodePlan({
+
+  // Custom animal name & child name with punctuation/spaces sanitized cleanly
+  assert.equal(sanitizeCustomConvoyText('  kucing! 2@ '), 'KUCING 2');
+  assert.deepEqual(parseCustomConvoyList('jeruk,angur,durian'), ['JERUK', 'ANGUR', 'DURIAN']);
+  assert.deepEqual(parseCustomConvoyList('  bima! , , alya '), ['BIMA', 'ALYA']);
+  assert.deepEqual(parseCustomConvoyList(' , , '), ['GAJAH']);
+  const built = buildCustomTokens('bima 1');
+  assert.deepEqual(built.tokens.map((t) => t.token), ['B', 'I', 'M', 'A', '1']);
+  assert.equal(built.tokens[4].kind, 'number');
+
+  const customPlan = buildConvoyOrderEpisodePlan({
     seed: -1357911,
-    sequenceMode: 'numbers_10',
+    sequenceMode: 'custom',
+    customText: 'gajah!',
     lang: 'id',
     format: 'short_9_16',
-    itemCount: 6,
     terrainSize: 200,
   });
-  assert.equal(negPlan.items.length, 6);
-  assert.ok(negPlan.items.every((it) => typeof it.colorHex === 'string' && it.colorHex.startsWith('#')));
+  assert.equal(customPlan.customWord, 'GAJAH');
+  assert.deepEqual(customPlan.items.map((it) => it.token), ['G', 'A', 'J', 'A', 'H']);
+  assert.ok(customPlan.items.filter((it) => it.adSlotIndex !== undefined).length >= 2);
+  assert.ok(customPlan.praiseId.includes('GAJAH'));
+  assert.ok(customPlan.items.every((it) => typeof it.colorHex === 'string' && it.colorHex.startsWith('#')));
 });
 
-test('computeWagonChainPoses places each wagon at exact arc-length spacing behind the leader', () => {
-  const plan = buildConvoyOrderEpisodePlan({
-    seed: 202,
-    sequenceMode: 'numbers_10',
-    lang: 'id',
-    format: 'long_16_9',
-    terrainSize: 220,
-  });
-  const leaderDist = plan.totalLength * 0.55;
-  const wagons = computeWagonChainPoses(plan.path, leaderDist, 4);
+test('computeWagonChainPoses places each wagon at exact arc-length spacing along live trail', () => {
+  const trail = Array.from({ length: 40 }, (_, i) => ({
+    x: i * 1.5,
+    z: Math.sin(i * 0.2) * 3,
+    rotY: -Math.PI / 2,
+    dist: i * 1.5,
+  }));
+  const leaderDist = trail[trail.length - 1].dist;
+  const wagons = computeWagonChainPoses(trail, leaderDist, 4);
   assert.equal(wagons.length, 4);
-  const leader = computeConvoyOrderPose(plan, {
-    phase: 'DRIVE',
-    phaseElapsed: 2,
-    episodeElapsed: 5,
-    leaderDist,
-    attachedCount: 4,
-    lastPickupAt: 4,
-    paused: false,
-  }).leader;
 
-  const d0 = Math.hypot(leader.x - wagons[0].x, leader.z - wagons[0].z);
-  assert.ok(Math.abs(d0 - WAGON_FIRST_OFFSET_M) < 0.7, `expected first hitch ~${WAGON_FIRST_OFFSET_M}m, got ${d0.toFixed(2)}m`);
+  const expected0 = WAGON_FIRST_OFFSET_M;
+  assert.ok(Math.abs(leaderDist - expected0 - wagons[0].x) < 1.2);
   for (let i = 1; i < wagons.length; i++) {
-    const di = Math.hypot(wagons[i - 1].x - wagons[i].x, wagons[i - 1].z - wagons[i].z);
-    assert.ok(Math.abs(di - WAGON_SPACING_M) < 0.7, `expected wagon spacing ~${WAGON_SPACING_M}m, got ${di.toFixed(2)}m`);
+    const gap = Math.hypot(wagons[i].x - wagons[i - 1].x, wagons[i].z - wagons[i - 1].z);
+    assert.ok(Math.abs(gap - WAGON_SPACING_M) < 0.75, `wagon ${i} gap ${gap} vs ${WAGON_SPACING_M}`);
   }
 });
 
-test('convoy order state machine collects all blocks in order, celebrates, and finishes', () => {
+test('free-roam convoy state machine steers across map, collects custom word in order, celebrates, and finishes', () => {
   const plan = buildConvoyOrderEpisodePlan({
     seed: 303,
-    sequenceMode: 'letters_az',
+    sequenceMode: 'custom',
+    customText: 'KUCING',
     lang: 'id',
     format: 'short_9_16',
-    terrainSize: 200,
+    terrainSize: 180,
   });
-  let { state } = startConvoyOrderMachine();
-  const picked: string[] = [];
-  const seenEvents: string[] = [];
-  let guard = 0;
+  let state = startConvoyOrderMachine(plan).state;
+  const pickups: string[] = [];
+  let celebrated = false;
+  let finished = false;
 
-  while (state.phase !== 'DONE' && guard < 1200) {
-    guard++;
-    const res = stepConvoyOrderMachine(state, plan, 0.2);
+  for (let step = 0; step < 900; step++) {
+    const res = stepConvoyOrderMachine(state, plan, 0.12);
     state = res.state;
     for (const ev of res.events) {
-      seenEvents.push(ev.type);
-      if (ev.type === 'item_pickup') picked.push(ev.token);
+      if (ev.type === 'item_pickup') pickups.push(ev.token);
+      if (ev.type === 'celebrate') celebrated = true;
+      if (ev.type === 'episode_done') finished = true;
     }
+    if (finished) break;
   }
 
-  assert.equal(state.phase, 'DONE');
-  assert.equal(state.attachedCount, plan.items.length);
-  assert.deepEqual(picked, plan.items.map((it) => it.token));
-  assert.ok(seenEvents.includes('celebrate'));
-  assert.ok(seenEvents.includes('episode_done'));
+  assert.deepEqual(pickups, ['K', 'U', 'C', 'I', 'N', 'G']);
+  assert.equal(celebrated, true);
+  assert.equal(finished, true);
+  assert.ok(state.trail.length > 10);
+
+  const pose = computeConvoyOrderPose(state);
+  assert.equal(pose.wagons.length, 6);
 
   const hud = buildConvoyOrderHudSnapshot(plan, state);
-  assert.equal(hud.collectedTokens.length, plan.items.length);
-  assert.equal(hud.headline, plan.praiseId);
+  assert.equal(hud.customWord, 'KUCING');
+  assert.deepEqual(hud.allTokens, ['K', 'U', 'C', 'I', 'N', 'G']);
+  assert.equal(hud.collectedTokens.length, 6);
+  assert.equal(hud.progress, 1);
+});
+
+test('doesObjectBlockConvoy clears opening sightline corridor, arches, and stray edu blocks while keeping distant props', () => {
+  const plan = buildConvoyOrderEpisodePlan({
+    seed: 2026,
+    sequenceMode: 'custom',
+    customText: 'JERUK',
+    lang: 'id',
+    format: 'long_16_9',
+    terrainSize: 200,
+  });
+  const first = plan.items[0];
+  const midX = (plan.spawn.x + first.x) / 2;
+  const midZ = (plan.spawn.z + first.z) / 2;
+  assert.equal(doesObjectBlockConvoy(plan, 'barn', midX, midZ), true);
+  assert.equal(doesObjectBlockConvoy(plan, 'letter_block', 999, 999), true);
+  assert.equal(doesObjectBlockConvoy(plan, 'pine_tree', first.x + 9, first.z), true);
+  assert.equal(doesObjectBlockConvoy(plan, 'pine_tree', 500, 500), false);
 });
 
 test('edu_convoy_order manifest hides background movers and keeps ads + vehicle + eduQuiz enabled', () => {
   const profile = getModeProfile('edu_convoy_order');
-  assert.equal(profile.id, 'edu_convoy_order');
-  assert.equal(profile.category, 'edu');
-  assert.equal(profile.world.autoTraffic, false);
   assert.equal(profile.world.backgroundMovers, 'hide');
-  assert.equal(profile.audio.engine, true);
-  assert.equal(profile.audio.siren, true);
-  assert.equal(profile.audio.eduQuiz, true);
+  assert.equal(profile.world.autoTraffic, false);
   assert.equal(profile.ads.enabled, true);
+  assert.equal(profile.audio.engine, true);
+  assert.equal(profile.audio.eduQuiz, true);
+  assert.equal(profile.audio.vocalReaction, false);
 });

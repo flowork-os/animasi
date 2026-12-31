@@ -1,17 +1,27 @@
 import type { EpisodeLang } from '../eduAutoDirector.ts';
-import type { ConvoyOrderEpisodePlan } from './catalog.ts';
-import type { ConvoySequenceMode } from './defs.ts';
-import { computeWagonChainPoses, sampleTrailAtDistance, type FollowerPose } from './follower.ts';
+import type { ConvoyOrderEpisodePlan, TrailSample } from './catalog.ts';
+import { CONVOY_SPEED_MPS, WAGON_FIRST_OFFSET_M, WAGON_SPACING_M, type ConvoySequenceMode } from './defs.ts';
+import { computeWagonChainPoses, type FollowerPose } from './follower.ts';
+import {
+  appendTrailBreadcrumb,
+  CONVOY_GATE_RADIUS_M,
+  CONVOY_PICKUP_RADIUS_M,
+  stepFreeRoamLeader,
+} from './freeRoam.ts';
 
 export type ConvoyOrderPhase = 'INTRO' | 'DRIVE' | 'CELEBRATE' | 'DONE';
 
 export const CONVOY_INTRO_SEC = 2.6;
-export const CONVOY_CELEBRATE_SEC = 3.6;
+export const CONVOY_CELEBRATE_SEC = 3.8;
 
 export interface ConvoyOrderMachineState {
   phase: ConvoyOrderPhase;
   phaseElapsed: number;
   episodeElapsed: number;
+  leaderX: number;
+  leaderZ: number;
+  leaderRotY: number;
+  trail: TrailSample[];
   leaderDist: number;
   attachedCount: number;
   lastPickupAt: number;
@@ -37,11 +47,15 @@ export interface ConvoyOrderHudSnapshot {
   active: boolean;
   phase: ConvoyOrderPhase;
   sequenceMode: ConvoySequenceMode;
+  customWord?: string;
+  customQueueIndex?: number;
+  customQueueTotal?: number;
   lang: EpisodeLang;
   leaderLabel: string;
   leaderEmoji: string;
   headline: string;
   nextToken: string | null;
+  allTokens: string[];
   collectedTokens: string[];
   totalCount: number;
   progress: number;
@@ -49,11 +63,18 @@ export interface ConvoyOrderHudSnapshot {
 
 const clamp01 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
 
-export function createConvoyOrderMachine(): ConvoyOrderMachineState {
+export function createConvoyOrderMachine(plan?: ConvoyOrderEpisodePlan): ConvoyOrderMachineState {
+  const sx = plan?.spawn.x ?? 0;
+  const sz = plan?.spawn.z ?? 0;
+  const rotY = plan?.spawn.rotY ?? 0;
   return {
     phase: 'INTRO',
     phaseElapsed: 0,
     episodeElapsed: 0,
+    leaderX: sx,
+    leaderZ: sz,
+    leaderRotY: rotY,
+    trail: [{ x: sx, z: sz, rotY, dist: 0 }],
     leaderDist: 0,
     attachedCount: 0,
     lastPickupAt: -10,
@@ -61,9 +82,11 @@ export function createConvoyOrderMachine(): ConvoyOrderMachineState {
   };
 }
 
-export function startConvoyOrderMachine(): { state: ConvoyOrderMachineState; events: ConvoyOrderEvent[] } {
+export function startConvoyOrderMachine(
+  plan?: ConvoyOrderEpisodePlan,
+): { state: ConvoyOrderMachineState; events: ConvoyOrderEvent[] } {
   return {
-    state: createConvoyOrderMachine(),
+    state: createConvoyOrderMachine(plan),
     events: [{ type: 'episode_enter' }],
   };
 }
@@ -72,7 +95,7 @@ export function stepConvoyOrderMachine(
   state: ConvoyOrderMachineState,
   plan: ConvoyOrderEpisodePlan,
   dt: number,
-  speedMps = 12.8,
+  speedMps = CONVOY_SPEED_MPS,
 ): { state: ConvoyOrderMachineState; events: ConvoyOrderEvent[] } {
   if (state.paused || state.phase === 'DONE' || dt <= 0) return { state, events: [] };
 
@@ -92,23 +115,44 @@ export function stepConvoyOrderMachine(
   }
 
   if (next.phase === 'DRIVE') {
-    next.leaderDist = Math.min(plan.finishGate.routeDist, next.leaderDist + speedMps * dt);
-    while (
-      next.attachedCount < plan.items.length &&
-      next.leaderDist >= plan.items[next.attachedCount].routeDist
-    ) {
-      const item = plan.items[next.attachedCount];
+    const nextItem = next.attachedCount < plan.items.length ? plan.items[next.attachedCount] : null;
+    const targetX = nextItem ? nextItem.x : plan.finishGate.x;
+    const targetZ = nextItem ? nextItem.z : plan.finishGate.z;
+    const steered = stepFreeRoamLeader({
+      x: next.leaderX,
+      z: next.leaderZ,
+      rotY: next.leaderRotY,
+      targetX,
+      targetZ,
+      speedMps,
+      dt,
+      elapsed: next.episodeElapsed,
+      seed: plan.seed,
+      weaveScale: nextItem ? 1 : 0.35,
+    });
+    next.leaderX = steered.x;
+    next.leaderZ = steered.z;
+    next.leaderRotY = steered.rotY;
+    next.leaderDist += steered.stepDist;
+
+    const keepBehind = WAGON_FIRST_OFFSET_M + plan.items.length * WAGON_SPACING_M + 14;
+    next.trail = appendTrailBreadcrumb(
+      next.trail,
+      { x: next.leaderX, z: next.leaderZ, rotY: next.leaderRotY, dist: next.leaderDist },
+      keepBehind,
+    );
+
+    if (nextItem && steered.distToTarget <= CONVOY_PICKUP_RADIUS_M) {
       next.attachedCount += 1;
       next.lastPickupAt = next.episodeElapsed;
       events.push({
         type: 'item_pickup',
-        index: item.index,
-        token: item.token,
-        kind: item.kind,
-        numericValue: item.numericValue,
+        index: nextItem.index,
+        token: nextItem.token,
+        kind: nextItem.kind,
+        numericValue: nextItem.numericValue,
       });
-    }
-    if (next.leaderDist >= plan.finishGate.routeDist) {
+    } else if (!nextItem && steered.distToTarget <= CONVOY_GATE_RADIUS_M) {
       next.phase = 'CELEBRATE';
       next.phaseElapsed = 0;
       events.push({ type: 'celebrate' });
@@ -125,11 +169,14 @@ export function stepConvoyOrderMachine(
 }
 
 export function computeConvoyOrderPose(
-  plan: ConvoyOrderEpisodePlan,
   state: ConvoyOrderMachineState,
 ): ConvoyOrderPose {
-  const leader = sampleTrailAtDistance(plan.path, state.leaderDist);
-  const wagons = computeWagonChainPoses(plan.path, state.leaderDist, state.attachedCount);
+  const leader: FollowerPose = { x: state.leaderX, z: state.leaderZ, rotY: state.leaderRotY };
+  const trailWithHead =
+    state.trail.length > 0 && state.trail[state.trail.length - 1].dist >= state.leaderDist - 0.01
+      ? state.trail
+      : [...state.trail, { x: leader.x, z: leader.z, rotY: leader.rotY, dist: state.leaderDist }];
+  const wagons = computeWagonChainPoses(trailWithHead, state.leaderDist, state.attachedCount);
   const sincePickup = state.episodeElapsed - state.lastPickupAt;
   const hasRecentPickup = state.attachedCount > 0 && sincePickup >= 0 && sincePickup < 0.45;
   return {
@@ -154,8 +201,8 @@ export function buildConvoyOrderHudSnapshot(
   } else if (state.phase === 'DRIVE') {
     if (nextItem) {
       headline = isId
-        ? `Ambil ${nextItem.kind === 'letter' ? 'Huruf' : 'Angka'} ${nextItem.token}!`
-        : `Pick up ${nextItem.kind === 'letter' ? 'Letter' : 'Number'} ${nextItem.token}!`;
+        ? `Mencari ${nextItem.kind === 'letter' ? 'Huruf' : 'Angka'} ${nextItem.token}!`
+        : `Searching for ${nextItem.kind === 'letter' ? 'Letter' : 'Number'} ${nextItem.token}!`;
     } else {
       headline = isId ? 'Menuju gerbang selesai!' : 'Heading to the finish gate!';
     }
@@ -164,13 +211,17 @@ export function buildConvoyOrderHudSnapshot(
     active: true,
     phase: state.phase,
     sequenceMode: plan.sequenceMode,
+    customWord: plan.customWord,
+    customQueueIndex: plan.customQueueIndex,
+    customQueueTotal: plan.customQueueTotal,
     lang: plan.lang,
     leaderLabel: isId ? plan.leader.labelId : plan.leader.labelEn,
     leaderEmoji: plan.leader.emoji,
     headline,
     nextToken: nextItem?.token ?? null,
+    allTokens: plan.items.map((it) => it.token),
     collectedTokens: plan.items.slice(0, state.attachedCount).map((it) => it.token),
     totalCount: plan.items.length,
-    progress: clamp01(state.leaderDist / Math.max(1, plan.finishGate.routeDist)),
+    progress: clamp01(state.attachedCount / Math.max(1, plan.items.length)),
   };
 }

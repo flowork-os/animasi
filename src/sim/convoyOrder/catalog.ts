@@ -1,5 +1,6 @@
 import type { EpisodeFormatPreset, EpisodeLang } from '../eduAutoDirector.ts';
 import {
+  buildCustomTokens,
   buildSequenceTokens,
   CONVOY_COLORS,
   CONVOY_LEADERS,
@@ -24,24 +25,25 @@ export interface ConvoyOrderItem {
   x: number;
   z: number;
   headingRad: number;
-  routeDist: number;
+  adSlotIndex?: number;
 }
 
 export interface ConvoyOrderEpisodePlan {
   seed: number;
   sequenceMode: ConvoySequenceMode;
+  customWord?: string;
+  customQueueIndex?: number;
+  customQueueTotal?: number;
   lang: EpisodeLang;
   format: EpisodeFormatPreset;
   terrainSize: number;
   leader: ConvoyLeaderDef;
+  spawn: { x: number; z: number; rotY: number };
   items: ConvoyOrderItem[];
-  path: TrailSample[];
-  totalLength: number;
   finishGate: {
     x: number;
     z: number;
     rotY: number;
-    routeDist: number;
     adSlotIndex: number;
   };
   introPromptId: string;
@@ -61,87 +63,62 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function buildWindingTrail(
-  terrainSize: number,
-  seed: number,
-  itemCount: number,
+function pickScatteredPoint(
   rng: () => number,
-): TrailSample[] {
-  const safeHalf = Math.max(42, Math.min(72, terrainSize * 0.34));
-  const rx = Math.max(30, safeHalf * (0.78 + rng() * 0.14));
-  const rz = Math.max(26, safeHalf * (0.72 + rng() * 0.16));
-  const phase = rng() * Math.PI * 2;
-  const dir = seed % 2 === 0 ? 1 : -1;
-  const lobeFreq = itemCount > 8 ? 3 : 2;
-  const lobeAmp = 0.14 + rng() * 0.08;
-  // Slightly less than a full circle so the finish gate sits clearly ahead of the start
-  const spanRad = Math.PI * (itemCount > 10 ? 2.45 : 1.72);
-  const sampleCount = Math.max(140, itemCount * 22);
+  safeHalf: number,
+  existing: ReadonlyArray<{ x: number; z: number }>,
+  minGap: number,
+  anchor?: { x: number; z: number },
+): { x: number; z: number } {
+  let best = { x: (rng() * 2 - 1) * safeHalf, z: (rng() * 2 - 1) * safeHalf };
+  let bestMinDist = -1;
 
-  const raw: Array<{ x: number; z: number }> = [];
-  for (let i = 0; i <= sampleCount; i++) {
-    const u = i / sampleCount;
-    const angle = phase + dir * u * spanRad;
-    const radialScale = 1 + Math.sin(u * Math.PI * 2 * lobeFreq + phase * 0.5) * lobeAmp;
-    raw.push({
-      x: Math.cos(angle) * rx * radialScale,
-      z: Math.sin(angle) * rz * radialScale,
-    });
-  }
-
-  const samples: TrailSample[] = [];
-  let accDist = 0;
-  for (let i = 0; i < raw.length; i++) {
-    if (i > 0) {
-      accDist += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z);
+  for (let attempt = 0; attempt < 48; attempt++) {
+    let x = (rng() * 2 - 1) * safeHalf;
+    let z = (rng() * 2 - 1) * safeHalf;
+    // Gently bias consecutive points across the map so the vehicle really explores
+    if (anchor && attempt < 28) {
+      const ang = Math.atan2(-anchor.z, -anchor.x) + (rng() * 2 - 1) * 1.65;
+      const dist = Math.min(safeHalf * 1.35, Math.max(minGap + 6, safeHalf * (0.62 + rng() * 0.65)));
+      x = Math.max(-safeHalf, Math.min(safeHalf, anchor.x + Math.cos(ang) * dist));
+      z = Math.max(-safeHalf, Math.min(safeHalf, anchor.z + Math.sin(ang) * dist));
     }
-    const prev = raw[Math.max(0, i - 1)];
-    const next = raw[Math.min(raw.length - 1, i + 1)];
-    // Vehicle local -Z is forward => rotY = atan2(-(dx), -(dz))
-    const rotY = Math.atan2(-(next.x - prev.x), -(next.z - prev.z));
-    samples.push({ x: raw[i].x, z: raw[i].z, rotY, dist: accDist });
+    let minD = Infinity;
+    for (const p of existing) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d < minD) minD = d;
+    }
+    if (minD >= minGap) return { x, z };
+    if (minD > bestMinDist) {
+      bestMinDist = minD;
+      best = { x, z };
+    }
   }
-  return samples;
-}
-
-function sampleByDistance(path: readonly TrailSample[], dist: number): TrailSample {
-  if (dist <= 0) return path[0];
-  const last = path[path.length - 1];
-  if (dist >= last.dist) return last;
-  let lo = 0;
-  let hi = path.length - 1;
-  while (lo + 1 < hi) {
-    const mid = (lo + hi) >> 1;
-    if (path[mid].dist <= dist) lo = mid;
-    else hi = mid;
-  }
-  const a = path[lo];
-  const b = path[hi];
-  const t = b.dist > a.dist ? (dist - a.dist) / (b.dist - a.dist) : 0;
-  const dRot = Math.atan2(Math.sin(b.rotY - a.rotY), Math.cos(b.rotY - a.rotY));
-  return {
-    x: a.x + (b.x - a.x) * t,
-    z: a.z + (b.z - a.z) * t,
-    rotY: a.rotY + dRot * t,
-    dist,
-  };
+  return best;
 }
 
 /**
- * Generates a unique, scenic sequential block-collecting convoy episode across
- * randomized map quadrants so Shorts videos never look duplicated.
+ * Generates a free-roam convoy episode with blocks scattered randomly across
+ * open map terrain (no fixed road track) so every video explores differently.
  */
 export function buildConvoyOrderEpisodePlan(opts: {
   seed: number;
   sequenceMode: ConvoySequenceMode;
+  customText?: string;
+  customQueueIndex?: number;
+  customQueueTotal?: number;
   lang: EpisodeLang;
   format: EpisodeFormatPreset;
   itemCount?: number;
   terrainSize?: number;
   prevLeaderAssetId?: string | null;
 }): ConvoyOrderEpisodePlan {
-  const rng = mulberry32(opts.seed);
+  const safeSeed = (opts.seed >>> 0) || 1;
+  const rng = mulberry32(safeSeed);
   const terrainSize = Math.max(110, Math.min(420, opts.terrainSize ?? 200));
+  const safeHalf = Math.max(38, Math.min(78, terrainSize * 0.34));
+
+  const customBuilt = opts.sequenceMode === 'custom' ? buildCustomTokens(opts.customText ?? '') : null;
   const defaultCount =
     opts.format === 'short_9_16'
       ? 6
@@ -156,26 +133,34 @@ export function buildConvoyOrderEpisodePlan(opts: {
         ? Math.max(0, 20 - count)
         : Math.max(0, 10 - count);
   const startOffset =
-    opts.sequenceMode === 'numbers_10' || opts.format === 'short_9_16' && rng() < 0.55
+    opts.sequenceMode === 'numbers_10' || (opts.format === 'short_9_16' && rng() < 0.55)
       ? 0
       : Math.floor(rng() * (maxOffset + 1));
 
-  const tokens = buildSequenceTokens(opts.sequenceMode, count, startOffset);
+  const tokens = customBuilt
+    ? customBuilt.tokens
+    : buildSequenceTokens(opts.sequenceMode, count, startOffset, opts.customText);
+
   const leaderPool = CONVOY_LEADERS.filter((l) => l.assetId !== opts.prevLeaderAssetId);
   const leader = leaderPool[Math.floor(rng() * leaderPool.length)] ?? CONVOY_LEADERS[0];
 
-  const path = buildWindingTrail(terrainSize, opts.seed, tokens.length, rng);
-  const totalLength = path[path.length - 1].dist;
+  // Start leader in a random outer quadrant facing loosely toward the first block
+  const spawnAng = rng() * Math.PI * 2;
+  const spawnR = safeHalf * (0.45 + rng() * 0.38);
+  const spawnPos = { x: Math.cos(spawnAng) * spawnR, z: Math.sin(spawnAng) * spawnR };
+  const occupied: Array<{ x: number; z: number }> = [spawnPos];
 
-  // Spread pickup blocks evenly between 14% and 84% of the path; finish gate at 94%
-  const startDist = totalLength * 0.14;
-  const endDist = totalLength * 0.84;
-  const stepDist = tokens.length > 1 ? (endDist - startDist) / (tokens.length - 1) : 0;
-
+  const minGap = Math.max(15, Math.min(24, terrainSize * 0.11));
+  const adStep = Math.max(2, Math.ceil(tokens.length / 3));
+  let adCounter = safeSeed % 6;
   const items: ConvoyOrderItem[] = tokens.map((tok, i) => {
-    const routeDist = startDist + i * stepDist;
-    const pt = sampleByDistance(path, routeDist);
-    const col = CONVOY_COLORS[Math.abs(Math.trunc(i + opts.seed)) % CONVOY_COLORS.length] ?? CONVOY_COLORS[0];
+    const anchor = occupied[occupied.length - 1];
+    const pt = pickScatteredPoint(rng, safeHalf, occupied, i === 0 ? Math.max(20, minGap) : minGap, anchor);
+    occupied.push(pt);
+    const col = CONVOY_COLORS[Math.abs(Math.trunc(i + safeSeed)) % CONVOY_COLORS.length] ?? CONVOY_COLORS[0];
+    // Place drive-through Reklame arches on multiple pickup checkpoints (starting at the first block)
+    const hasAdGate = i === 0 || (i % adStep === 0 && i < tokens.length - 1);
+    const adSlotIndex = hasAdGate ? (adCounter++) : undefined;
     return {
       index: i,
       token: tok.token,
@@ -185,45 +170,71 @@ export function buildConvoyOrderEpisodePlan(opts: {
       accentHex: col.accent,
       x: pt.x,
       z: pt.z,
-      headingRad: pt.rotY,
-      routeDist,
+      headingRad: Math.atan2(-(pt.x - anchor.x), -(pt.z - anchor.z)),
+      adSlotIndex,
     };
   });
 
-  const finishDist = totalLength * 0.94;
-  const finishPt = sampleByDistance(path, finishDist);
+  const first = items[0];
+  const spawnRotY = first ? Math.atan2(-(first.x - spawnPos.x), -(first.z - spawnPos.z)) : 0;
+
+  const last = items[items.length - 1];
+  const prev = items.length > 1 ? items[items.length - 2] : { x: spawnPos.x, z: spawnPos.z };
+  const outDx = last.x - prev.x;
+  const outDz = last.z - prev.z;
+  const outLen = Math.hypot(outDx, outDz) || 1;
+  const gateDist = 20;
+  let gx = last.x + (outDx / outLen) * gateDist;
+  let gz = last.z + (outDz / outLen) * gateDist;
+  if (Math.hypot(gx, gz) > safeHalf * 1.05) {
+    gx = last.x - (last.x / (Math.hypot(last.x, last.z) || 1)) * gateDist;
+    gz = last.z - (last.z / (Math.hypot(last.x, last.z) || 1)) * gateDist;
+  }
+  const gateRotY = Math.atan2(-(gx - last.x), -(gz - last.z));
+
   const firstTok = tokens[0].token;
   const lastTok = tokens[tokens.length - 1].token;
+  const isCustom = opts.sequenceMode === 'custom' && customBuilt !== null;
   const isLetter = opts.sequenceMode === 'letters_az';
+  const word = customBuilt?.displayWord ?? '';
 
   return {
-    seed: opts.seed,
+    seed: safeSeed,
     sequenceMode: opts.sequenceMode,
+    customWord: isCustom ? word : undefined,
+    customQueueIndex: isCustom ? opts.customQueueIndex : undefined,
+    customQueueTotal: isCustom ? opts.customQueueTotal : undefined,
     lang: opts.lang,
     format: opts.format,
     terrainSize,
     leader,
+    spawn: { x: spawnPos.x, z: spawnPos.z, rotY: spawnRotY },
     items,
-    path,
-    totalLength,
     finishGate: {
-      x: finishPt.x,
-      z: finishPt.z,
-      rotY: finishPt.rotY,
-      routeDist: finishDist,
-      adSlotIndex: Math.abs(opts.seed) % 6,
+      x: gx,
+      z: gz,
+      rotY: gateRotY,
+      adSlotIndex: safeSeed % 6,
     },
-    introPromptId: isLetter
-      ? `Ayo kumpulkan huruf ${firstTok} sampai ${lastTok}!`
-      : `Ayo kumpulkan angka ${firstTok} sampai ${lastTok}!`,
-    introPromptEn: isLetter
-      ? `Let's collect letters ${firstTok} to ${lastTok}!`
-      : `Let's collect numbers ${firstTok} to ${lastTok}!`,
-    praiseId: isLetter
-      ? `Hebat! ${leader.labelId} merakit huruf ${firstTok} sampai ${lastTok}!`
-      : `Hebat! ${leader.labelId} merakit angka ${firstTok} sampai ${lastTok}!`,
-    praiseEn: isLetter
-      ? `Awesome! ${leader.labelEn} built the ${firstTok} to ${lastTok} train!`
-      : `Awesome! ${leader.labelEn} built the ${firstTok} to ${lastTok} train!`,
+    introPromptId: isCustom
+      ? `Ayo cari dan rakit ${word}!`
+      : isLetter
+        ? `Ayo keliling cari huruf ${firstTok} sampai ${lastTok}!`
+        : `Ayo keliling cari angka ${firstTok} sampai ${lastTok}!`,
+    introPromptEn: isCustom
+      ? `Let's find and spell ${word}!`
+      : isLetter
+        ? `Let's roam and find letters ${firstTok} to ${lastTok}!`
+        : `Let's roam and find numbers ${firstTok} to ${lastTok}!`,
+    praiseId: isCustom
+      ? `Hebat! ${leader.labelId} berhasil merakit ${word}!`
+      : isLetter
+        ? `Hebat! ${leader.labelId} merakit huruf ${firstTok} sampai ${lastTok}!`
+        : `Hebat! ${leader.labelId} merakit angka ${firstTok} sampai ${lastTok}!`,
+    praiseEn: isCustom
+      ? `Awesome! ${leader.labelEn} spelled ${word}!`
+      : isLetter
+        ? `Awesome! ${leader.labelEn} built the ${firstTok} to ${lastTok} train!`
+        : `Awesome! ${leader.labelEn} built the ${firstTok} to ${lastTok} train!`,
   };
 }

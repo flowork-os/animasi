@@ -57,12 +57,12 @@
   - [x] Unit test `node:test` (`garageMatch.test.ts`, 25/25 lulus bersama suite regresi), `compile_applet` sukses, dan verifikasi visual browser 16:9 & 9:16 tanpa console error.
 
 ### E4 — Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)
-- **Konsep:** Objek utama menyusuri peta mengumpulkan balok berurutan (`1→2→3…` atau `A→B→C…`). Setiap balok yang berhasil diambil langsung menempel di belakang menjadi rangkaian gerbong/trailer yang makin panjang mengikuti jejak.
+- **Konsep:** Objek utama menjelajahi peta secara acak (tanpa jalur tetap) mengumpulkan balok berurutan (`1→2→3…`, `A→B→C…`, atau **Kustom Kata multi-ronde** dipisahkan koma seperti `jeruk,angur,durian`). Setiap balok menempel di belakang mengikuti jejak asli dan beberapa titik melewati gerbang **Reklame** tembus.
 - **Komponen Utama:**
-  - [x] Pure path-history follower (`src/sim/convoyOrder/`) untuk posisi & rotasi setiap gerbong anti-patah.
-  - [x] Pemilihan target berurutan (`1–10`, `1–20`, atau `A–Z`) dengan efek magnet/sambung saat diambil.
+  - [x] Pure free-roam steering, live breadcrumb trail follower, dan pembersih koridor pandang (`src/sim/convoyOrder/`) untuk posisi & rotasi setiap gerbong anti-patah.
+  - [x] Pemilihan target berurutan (`1–10`, `1–20`, `A–Z`, atau `Kustom Kata` multi-ronde dengan koma) + beberapa gerbang **Reklame** tembus di checkpoint dan garis akhir.
   - [x] Audio langkah/mesin/sirine sesuai objek utama + penyebutan angka/huruf saat tersambung (`'tts-only'` + `allowEvenIfNoTts: true` untuk narasi & pujian).
-  - [x] Unit test `node:test` (`convoyOrder.test.ts`, 18/18 lulus bersama suite regresi), `compile_applet` sukses, dan verifikasi visual browser 16:9 tanpa console error (bebas blok Edu acak & jalan tersambung rapi).
+  - [x] Unit test `node:test` (`convoyOrder.test.ts`), `compile_applet` sukses, dan verifikasi visual browser 16:9 tanpa console error (bebas blok Edu acak, koridor bersih, gerbang Reklame terbaca jelas).
 
 ### E5 — Cuci Mobil & Perawatan (`edu_car_wash_story`)
 - **Konsep:** Kendaraan memulai kondisi kotor/berlumpur atau berasap ringan, lalu otomatis melewati 3 pos: **Semprot Air → Sabun Busa → Bilas & Kinclong**, sambil mengenalkan pasangan kata sederhana (*kotor/bersih, basah/kering, rusak/sehat*).

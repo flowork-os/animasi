@@ -6,6 +6,7 @@ export interface ConvoyWagonEntry {
   group: THREE.Group;
   wheels: THREE.Mesh[];
   ringMesh: THREE.Mesh;
+  beaconMesh: THREE.Mesh;
   blockTex: THREE.CanvasTexture;
 }
 
@@ -38,8 +39,8 @@ function createTokenTexture(item: ConvoyOrderItem): THREE.CanvasTexture {
 }
 
 /**
- * Builds one colorful numbered/lettered train wagon that starts hovering as a
- * pickup block on the road and snaps onto rolling wheels when collected.
+ * Builds one colorful numbered/lettered train wagon that waits on open terrain
+ * with a glowing vertical beacon when it is the active target, then rolls behind the leader.
  */
 export function buildConvoyWagon(item: ConvoyOrderItem): ConvoyWagonEntry {
   const group = new THREE.Group();
@@ -48,7 +49,14 @@ export function buildConvoyWagon(item: ConvoyOrderItem): ConvoyWagonEntry {
   const chassisMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.65, metalness: 0.25 });
   const hitchMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.35, metalness: 0.45 });
   const wheelMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.85, metalness: 0.08 });
-  const ringMat = new THREE.MeshBasicMaterial({ color: item.colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.82 });
+  const ringMat = new THREE.MeshBasicMaterial({ color: item.colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.88 });
+  const beaconMat = new THREE.MeshBasicMaterial({
+    color: '#fde047',
+    transparent: true,
+    opacity: 0.34,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
 
   const bed = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.38, 3.25), chassisMat);
   bed.position.set(0, 0.72, 0);
@@ -76,10 +84,15 @@ export function buildConvoyWagon(item: ConvoyOrderItem): ConvoyWagonEntry {
   cube.position.set(0, 2.02, 0);
   group.add(cube);
 
-  const ringMesh = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.45, 28), ringMat);
+  const ringMesh = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.6, 28), ringMat);
   ringMesh.rotation.x = -Math.PI / 2;
   ringMesh.position.set(0, 0.14, 0);
   group.add(ringMesh);
 
-  return { item, group, wheels, ringMesh, blockTex };
+  const beaconMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.15, 11.5, 16, 1, true), beaconMat);
+  beaconMesh.position.set(0, 6.2, 0);
+  beaconMesh.visible = false;
+  group.add(beaconMesh);
+
+  return { item, group, wheels, ringMesh, beaconMesh, blockTex };
 }

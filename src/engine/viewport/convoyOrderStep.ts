@@ -52,7 +52,7 @@ export function stepConvoyOrderStage(
       snapCamera = true;
       deps.controls.enabled = false;
       deps.stage.root.visible = true;
-      state.machine = startConvoyOrderMachine().state ?? createConvoyOrderMachine();
+      state.machine = startConvoyOrderMachine(plan).state ?? createConvoyOrderMachine(plan);
       deps.stage.populate(plan, sampleGround, cur.adBillboardsConfig?.items);
       deps.syncAdBillboards(true);
       cur.audioEngine.playPhraseVoice(
@@ -103,7 +103,7 @@ export function stepConvoyOrderStage(
         }
       }
 
-      const pose = computeConvoyOrderPose(plan, state.machine);
+      const pose = computeConvoyOrderPose(state.machine);
       deps.stage.updatePose(plan, pose, sampleGround, clockElapsed, dt);
       const leaderPos = deps.stage.getLeaderWorldPos();
 

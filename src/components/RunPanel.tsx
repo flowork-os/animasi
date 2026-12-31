@@ -53,9 +53,9 @@ export function RunPanel(props: RunPanelProps) {
     garageMatchFormat = 'short_9_16', garageMatchAutoLoop = true,
     onGarageMatchTheme, onGarageMatchLang, onGarageMatchFormat,
     onToggleGarageMatchAutoLoop, onStartGarageMatch, onStopGarageMatch,
-    convoyOrderActive = false, convoyOrderSequenceMode = 'numbers_10', convoyOrderLang = 'id',
+    convoyOrderActive = false, convoyOrderSequenceMode = 'numbers_10', convoyOrderCustomText = 'GAJAH', convoyOrderLang = 'id',
     convoyOrderFormat = 'short_9_16', convoyOrderAutoLoop = true,
-    onConvoyOrderSequenceMode, onConvoyOrderLang, onConvoyOrderFormat,
+    onConvoyOrderSequenceMode, onConvoyOrderCustomText, onConvoyOrderLang, onConvoyOrderFormat,
     onToggleConvoyOrderAutoLoop, onStartConvoyOrder, onStopConvoyOrder,
   } = props;
 
@@ -228,14 +228,16 @@ export function RunPanel(props: RunPanelProps) {
               onStop={onStopGarageMatch}
             />
           )}
-          {activeTab === 'convoy_order' && onConvoyOrderSequenceMode && onConvoyOrderLang && onConvoyOrderFormat && onToggleConvoyOrderAutoLoop && onStartConvoyOrder && onStopConvoyOrder && (
+          {activeTab === 'convoy_order' && onConvoyOrderSequenceMode && onConvoyOrderCustomText && onConvoyOrderLang && onConvoyOrderFormat && onToggleConvoyOrderAutoLoop && onStartConvoyOrder && onStopConvoyOrder && (
             <ConvoyOrderPanel
               active={convoyOrderActive}
               sequenceMode={convoyOrderSequenceMode}
+              customText={convoyOrderCustomText}
               lang={convoyOrderLang}
               format={convoyOrderFormat}
               autoLoop={convoyOrderAutoLoop}
               onChangeSequenceMode={onConvoyOrderSequenceMode}
+              onChangeCustomText={onConvoyOrderCustomText}
               onChangeLang={onConvoyOrderLang}
               onChangeFormat={onConvoyOrderFormat}
               onToggleAutoLoop={onToggleConvoyOrderAutoLoop}

@@ -175,10 +175,12 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onStopGarageMatch={p.onStopGarageMatch}
           convoyOrderActive={p.convoyOrderActive}
           convoyOrderSequenceMode={p.convoyOrderSequenceMode}
+          convoyOrderCustomText={p.convoyOrderCustomText}
           convoyOrderLang={p.convoyOrderLang}
           convoyOrderFormat={p.convoyOrderFormat}
           convoyOrderAutoLoop={p.convoyOrderAutoLoop}
           onConvoyOrderSequenceMode={p.onConvoyOrderSequenceMode}
+          onConvoyOrderCustomText={p.onConvoyOrderCustomText}
           onConvoyOrderLang={p.onConvoyOrderLang}
           onConvoyOrderFormat={p.onConvoyOrderFormat}
           onToggleConvoyOrderAutoLoop={p.onToggleConvoyOrderAutoLoop}

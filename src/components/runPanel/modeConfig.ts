@@ -145,10 +145,10 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
   {
     id: 'convoy_order',
     label: 'Konvoi Rakit',
-    title: 'Konvoi Rakit — Angka & Huruf Berurutan (E4)',
+    title: 'Konvoi Rakit — Bebas Keliling & Kata Kustom (E4)',
     icon: TrainFront,
     activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
-    hint: 'Kendaraan menyusuri jalan lengkung merakit gerbong angka (1–10 / 1–20) atau huruf (A–Z) berurutan!',
+    hint: 'Kendaraan bebas keliling peta tanpa jalur tetap untuk mencari angka, huruf, atau daftar kata kustom (pisahkan koma)!',
   },
 ];
 

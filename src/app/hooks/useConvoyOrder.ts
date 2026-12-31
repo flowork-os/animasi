@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type Dispatch, type SetStateAction } fro
 import type { StudioAudioEngine } from '../../engine/audio.ts';
 import {
   buildConvoyOrderEpisodePlan,
+  parseCustomConvoyList,
   type ConvoyOrderEpisodePlan,
   type ConvoyOrderHudSnapshot,
   type ConvoySequenceMode,
@@ -28,6 +29,7 @@ interface UseConvoyOrderParams {
 
 export function useConvoyOrder(p: UseConvoyOrderParams) {
   const [sequenceMode, setSequenceMode] = useState<ConvoySequenceMode>('numbers_10');
+  const [customText, setCustomText] = useState<string>('jeruk,angur,durian');
   const [lang, setLang] = useState<EpisodeLang>('id');
   const [format, setFormat] = useState<EpisodeFormatPreset>('short_9_16');
   const [autoLoop, setAutoLoop] = useState(true);
@@ -36,19 +38,36 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   const [runSeq, setRunSeq] = useState(0);
   const seqRef = useRef(0);
   const prevLeaderRef = useRef<string | null>(null);
+  const customIndexRef = useRef(0);
   const autoLoopRef = useRef(autoLoop);
   autoLoopRef.current = autoLoop;
+  const customTextRef = useRef(customText);
+  customTextRef.current = customText;
 
   const launchEpisode = useCallback(
-    (opts: { nextSeqMode: ConvoySequenceMode; nextLang: EpisodeLang; nextFormat: EpisodeFormatPreset; shuffleMap: boolean }) => {
+    (opts: {
+      nextSeqMode: ConvoySequenceMode;
+      nextCustomList: string[];
+      nextCustomIndex: number;
+      nextLang: EpisodeLang;
+      nextFormat: EpisodeFormatPreset;
+      shuffleMap: boolean;
+    }) => {
       p.audioEngine.unlock();
       const mapPrep = opts.shuffleMap ? p.prepareRandomMapAndActor('quiz') : null;
       const terrainSize = mapPrep?.nextTerrain.size ?? p.terrain.size;
       p.deactivateAllModesExcept('edu_convoy_order');
       p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_convoy_order').audio);
+      const isCustom = opts.nextSeqMode === 'custom';
+      const safeIdx = opts.nextCustomList.length > 0 ? opts.nextCustomIndex % opts.nextCustomList.length : 0;
+      const word = isCustom ? opts.nextCustomList[safeIdx] : undefined;
+      customIndexRef.current = safeIdx;
       const nextPlan = buildConvoyOrderEpisodePlan({
         seed: (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0,
         sequenceMode: opts.nextSeqMode,
+        customText: word,
+        customQueueIndex: isCustom ? safeIdx : undefined,
+        customQueueTotal: isCustom ? opts.nextCustomList.length : undefined,
         lang: opts.nextLang,
         format: opts.nextFormat,
         terrainSize,
@@ -66,8 +85,20 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   );
 
   const handleStartConvoyOrder = useCallback(() => {
-    launchEpisode({ nextSeqMode: sequenceMode, nextLang: lang, nextFormat: format, shuffleMap: true });
-    p.showToast('Konvoi Rakit dimulai!');
+    const list = parseCustomConvoyList(customTextRef.current);
+    launchEpisode({
+      nextSeqMode: sequenceMode,
+      nextCustomList: list,
+      nextCustomIndex: 0,
+      nextLang: lang,
+      nextFormat: format,
+      shuffleMap: true,
+    });
+    p.showToast(
+      sequenceMode === 'custom' && list.length > 1
+        ? `Konvoi Rakit dimulai! (${list.length} kata)`
+        : 'Konvoi Rakit dimulai!',
+    );
   }, [format, lang, launchEpisode, p, sequenceMode]);
 
   const handleStopConvoyOrder = useCallback(() => {
@@ -78,18 +109,34 @@ export function useConvoyOrder(p: UseConvoyOrderParams) {
   }, [p]);
 
   const handleConvoyOrderLoopNext = useCallback(() => {
-    if (!autoLoopRef.current) {
-      p.showToast('Konvoi Rakit selesai!');
+    const list = parseCustomConvoyList(customTextRef.current);
+    const hasNextInQueue = sequenceMode === 'custom' && customIndexRef.current + 1 < list.length;
+
+    if (!hasNextInQueue && !autoLoopRef.current) {
+      p.showToast(sequenceMode === 'custom' && list.length > 1 ? 'Semua kata selesai dirakit!' : 'Konvoi Rakit selesai!');
       setPlan(null);
       setHud(null);
       p.setMode('editor');
       return;
     }
-    launchEpisode({ nextSeqMode: sequenceMode, nextLang: lang, nextFormat: format, shuffleMap: true });
+
+    const nextIdx = sequenceMode === 'custom' ? (customIndexRef.current + 1) % list.length : 0;
+    launchEpisode({
+      nextSeqMode: sequenceMode,
+      nextCustomList: list,
+      nextCustomIndex: nextIdx,
+      nextLang: lang,
+      nextFormat: format,
+      shuffleMap: true,
+    });
   }, [format, lang, launchEpisode, p, sequenceMode]);
 
   return {
-    sequenceMode, setSequenceMode, lang, setLang, format, setFormat, autoLoop, setAutoLoop,
+    sequenceMode, setSequenceMode,
+    customText, setCustomText,
+    lang, setLang,
+    format, setFormat,
+    autoLoop, setAutoLoop,
     plan, setPlan, hud, setHud, runSeq,
     handleStartConvoyOrder, handleStopConvoyOrder, handleConvoyOrderLoopNext,
   };

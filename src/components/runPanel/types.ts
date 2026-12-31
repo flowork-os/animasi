@@ -111,10 +111,12 @@ export interface RunPanelProps {
   onStopGarageMatch?: () => void;
   convoyOrderActive?: boolean;
   convoyOrderSequenceMode?: ConvoySequenceMode;
+  convoyOrderCustomText?: string;
   convoyOrderLang?: EpisodeLang;
   convoyOrderFormat?: EpisodeFormatPreset;
   convoyOrderAutoLoop?: boolean;
   onConvoyOrderSequenceMode?: (mode: ConvoySequenceMode) => void;
+  onConvoyOrderCustomText?: (text: string) => void;
   onConvoyOrderLang?: (lang: EpisodeLang) => void;
   onConvoyOrderFormat?: (format: EpisodeFormatPreset) => void;
   onToggleConvoyOrderAutoLoop?: () => void;

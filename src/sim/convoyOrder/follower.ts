@@ -18,12 +18,12 @@ function wrapAngleDiff(from: number, to: number): number {
 export function sampleTrailAtDistance(path: readonly TrailSample[], targetDist: number): FollowerPose {
   if (path.length === 0) return { x: 0, z: 0, rotY: 0 };
   const first = path[0];
-  if (targetDist <= 0) {
+  if (targetDist <= first.dist) {
     // Extrapolate smoothly straight behind the start tangent so coupled wagons
-    // never pile up on top of each other right at spawn.
+    // never pile up on top of each other right at spawn or after trail trimming.
     const backX = Math.sin(first.rotY);
     const backZ = Math.cos(first.rotY);
-    const extra = -targetDist;
+    const extra = first.dist - targetDist;
     return {
       x: first.x + backX * extra,
       z: first.z + backZ * extra,

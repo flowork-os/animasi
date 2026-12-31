@@ -214,9 +214,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onGarageMatchTheme={garageMatch.setTheme} onGarageMatchLang={garageMatch.setLang}
         onGarageMatchFormat={garageMatch.setFormat} onToggleGarageMatchAutoLoop={() => garageMatch.setAutoLoop((v) => !v)}
         onStartGarageMatch={garageMatch.handleStartGarageMatch} onStopGarageMatch={garageMatch.handleStopGarageMatch}
-        convoyOrderActive={convoyOrderActive} convoyOrderSequenceMode={convoyOrder.sequenceMode} convoyOrderLang={convoyOrder.lang}
+        convoyOrderActive={convoyOrderActive} convoyOrderSequenceMode={convoyOrder.sequenceMode} convoyOrderCustomText={convoyOrder.customText} convoyOrderLang={convoyOrder.lang}
         convoyOrderFormat={convoyOrder.format} convoyOrderAutoLoop={convoyOrder.autoLoop}
-        onConvoyOrderSequenceMode={convoyOrder.setSequenceMode} onConvoyOrderLang={convoyOrder.setLang}
+        onConvoyOrderSequenceMode={convoyOrder.setSequenceMode} onConvoyOrderCustomText={convoyOrder.setCustomText} onConvoyOrderLang={convoyOrder.setLang}
         onConvoyOrderFormat={convoyOrder.setFormat} onToggleConvoyOrderAutoLoop={() => convoyOrder.setAutoLoop((v) => !v)}
         onStartConvoyOrder={convoyOrder.handleStartConvoyOrder} onStopConvoyOrder={convoyOrder.handleStopConvoyOrder}
       />
