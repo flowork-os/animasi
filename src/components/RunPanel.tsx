@@ -4,6 +4,7 @@ import { BattleControls } from './BattlePanel.tsx';
 import { ColorModePanel } from './ColorModePanel.tsx';
 import { GarageMatchPanel } from './GarageMatchPanel.tsx';
 import { ConvoyOrderPanel } from './ConvoyOrderPanel.tsx';
+import { CrashRacePanel } from './crashRace/CrashRacePanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import { ShadowQuizPanel } from './ShadowQuizPanel.tsx';
 import {
@@ -148,8 +149,11 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'shadow_quiz' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'crash_race' && activeTab !== 'guess_sound' && activeTab !== 'shadow_quiz' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
+          )}
+          {activeTab === 'crash_race' && (
+            <CrashRacePanel defaultMapId={currentMapPresetId || 'mega_ramp'} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
             <div className="space-y-0.5 text-[11px] text-slate-300">

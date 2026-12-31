@@ -10,6 +10,7 @@ import type { ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
+import type { CrashRaceHudSnapshot } from '../../sim/crashRace/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -69,6 +70,7 @@ export interface RecordOverlayState {
   tourMomentHud?: TourMomentHudSnapshot | null;
   shadowQuizHud?: ShadowQuizHudSnapshot | null;
   guessSoundHud?: GuessSoundHudSnapshot | null;
+  crashRaceHud?: CrashRaceHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

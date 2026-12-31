@@ -250,3 +250,20 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 11. **Preview Wireframe Slot Reklame Kosong & Cloud Kampanye.**
 12. **(Opsional) Bahasa SFX Tambahan:** `es`, `de`, `fr`, `pt` pada `public/sfx/edu/`.
 13. **(QA Manual) Uji Rekam `9:16` & `16:9`:** keseimbangan volume & jeda *audio stitching* di studio.
+
+---
+
+## 11. Fitur Baru Selesai Dipindahkan dari Roadmap Lama
+
+### A. Sistem Plugin Adegan Tur (`src/scenes/<id>/`) — **30/30 Selesai**
+Seluruh 30 adegan plugin di 3 batch telah aktif, terindeks via `scripts/sync-scenes.mjs`, terintegrasi dengan Context-Aware Auto-Director (`src/sim/sceneDirector/`), serta lolos uji lintas 25 peta:
+- **Batch 1 (8):** `car_wash`, `bridge_count`, `pattern_train`, `color_splash`, `garage_match`, `shadow_stop`, `sound_mystery`, `traffic_light`.
+- **Batch 2 (8):** `mud_pit`, `animal_crossing`, `rail_crossing`, `jump_ramp_ring`, `toll_gate_count`, `crane_drop`, `pit_stop_refuel`, `tunnel_surprise`.
+- **Batch 3 (14):** `mystery_box_smash`, `spot_the_impostor`, `drive_thru_order`, `hide_and_seek_peek`, `size_gate`, `ball_pit_drop`, `drawbridge_boat`, `speed_bump_bounce`, `ice_slide_drift`, `magnet_collect`, `falling_boulder_dodge`, `rocket_countdown`, `delivery_dropoff`, `billboard_flythrough`.
+
+### B. Offline Video Generator MP4 (Cloudflare Pages Friendly) — **VG-1 s/d VG-4 Selesai**
+- **100% Client-Side (`0 server`):** pipeline fixed-step WebGL (`dt = 1/fps`) + `OfflineAudioContext` (auto-loop musik, *ducking*, dan aset lokal `.mp3`/`.wav`) + WebCodecs H.264/AAC + `mp4-muxer` → auto-download `.mp4`.
+- **Desktop Output dari HP:** memilih rasio `16:9` tetap merender kanvas offscreen `1280×720` atau `1920×1080` meski dibuka dari browser HP.
+- **Semua Mode Otomatis + Pemilih Aktor (`src/sim/videoGen/`, `src/engine/videoGen/`, `src/components/videoGen/`):** mendukung 12 mode otomatis (`az`, `custom_az`, `shapes`, `spell`, `quiz`, `guess_sound`, `shadow_quiz`, `colors`, `garage_match`, `convoy_order`, `battle`, `track`), pemilih **Karakter / Kendaraan / Pesawat & Heli** (33 aset + Acak), input kata kustom dinamis, serta pemilih 25 peta dan 4 mood episode.
+- **Catatan Batasan:** Web Speech TTS live tidak dapat ditangkap oleh `OfflineAudioContext` sehingga narasi offline memakai aset lokal `.mp3`/`.wav`.
+

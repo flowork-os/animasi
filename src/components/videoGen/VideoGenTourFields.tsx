@@ -52,7 +52,7 @@ export function VideoGenTourFields(p: VideoGenTourFieldsProps) {
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-300">Mode Otomatis (12 Mode)</span>
+          <span className="text-[11px] font-bold text-slate-300">Mode Otomatis (13 Mode)</span>
           <select value={p.mode} onChange={(e) => p.setMode(e.target.value as VideoGenMode)} className={SELECT_CLS}>
             <optgroup label="Edukasi Otomatis">
               {eduModes.map((m) => (

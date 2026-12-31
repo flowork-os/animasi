@@ -17,6 +17,7 @@ export type VideoGenMode =
   | 'garage_match'
   | 'convoy_order'
   | 'battle'
+  | 'crash_race'
   | 'track';
 
 export interface VideoGenConfig {

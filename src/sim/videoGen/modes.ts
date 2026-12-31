@@ -103,6 +103,14 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     needsWords: false,
   },
   {
+    id: 'crash_race',
+    group: 'action',
+    labelId: 'Stunt Crash Race (Jatuh, Terbalik & Terbakar)',
+    labelEn: 'Stunt Crash Race (Flips, Crashes & Fire)',
+    fileSlug: 'crash-race',
+    needsWords: false,
+  },
+  {
     id: 'track',
     group: 'action',
     labelId: 'Jalur / Tur Panorama',

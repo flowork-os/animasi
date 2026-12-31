@@ -14,6 +14,7 @@ import { drawFinaleAndCtaOverlays } from './recordOverlays/finaleAndCta.ts';
 import { drawBattleTopAndCompass } from './recordOverlays/battleTopBar.ts';
 import { drawBattleRadarMinimap } from './recordOverlays/battleRadar.ts';
 import { drawBattleFeedAndWeapon } from './recordOverlays/battleFeedAndWeapon.ts';
+import { drawCrashRaceOverlay } from './recordOverlays/crashRaceOverlay.ts';
 import type { RecordOverlayState } from './recordOverlays/types.ts';
 
 export type {
@@ -62,5 +63,8 @@ export function drawStudioOverlaysOnCanvas(
     drawBattleRadarMinimap(ctx, state.battleHud, g);
     drawBattleFeedAndWeapon(ctx, w, state.battleHud, g);
     ctx.restore();
+  }
+  if (state.crashRaceHud) {
+    drawCrashRaceOverlay(ctx, w, h, state.crashRaceHud, state.isPortrait);
   }
 }

@@ -1,6 +1,7 @@
 import type { VideoGenConfig, VideoGenPlan } from '../../sim/videoGen/index.ts';
 import { createBattleOfflineDriver } from './battleDriver.ts';
 import { createColorModeOfflineDriver } from './colorModeDriver.ts';
+import { createCrashRaceOfflineDriver } from './crashRaceDriver.ts';
 import { createConvoyOrderOfflineDriver, createGarageMatchOfflineDriver } from './garageConvoyDrivers.ts';
 import { createFindItQuizOfflineDriver } from './findItQuizDriver.ts';
 import { createSpellOfflineDriver } from './spellDriver.ts';
@@ -10,7 +11,7 @@ import { createTourOfflineDriver, type OfflineModeDriver } from './tourDriver.ts
 export type OfflineFrameDriver = OfflineModeDriver;
 
 /**
- * Thin router dispatching all 12 Automatic modes offline at exact `plan.width x plan.height`.
+ * Thin router dispatching all 13 Automatic modes offline at exact `plan.width x plan.height`.
  */
 export function createOfflineFrameDriver(
   config: VideoGenConfig,
@@ -33,6 +34,8 @@ export function createOfflineFrameDriver(
       return createFindItQuizOfflineDriver(config, plan);
     case 'battle':
       return createBattleOfflineDriver(config, plan);
+    case 'crash_race':
+      return createCrashRaceOfflineDriver(config, plan);
     case 'az':
     case 'shapes':
     case 'custom_az':

@@ -1,5 +1,6 @@
 import {
   Contrast,
+  Flame,
   Gamepad2,
   HelpCircle,
   Palette,
@@ -14,7 +15,7 @@ import {
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'shadow_quiz' | 'colors' | 'garage_match' | 'convoy_order';
+export type AutoSubMode = 'battle' | 'crash_race' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'shadow_quiz' | 'colors' | 'garage_match' | 'convoy_order';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -75,6 +76,14 @@ export const AUTO_ACTION_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: Swords,
     activeClass: 'bg-rose-500/25 text-rose-100 border-rose-400/80',
     hint: 'AI menggerakkan & menembak hero otomatis untuk konten YouTube.',
+  },
+  {
+    id: 'crash_race',
+    label: 'Crash Race',
+    title: 'Stunt Crash Race — Balapan, Terbalik & Terbakar',
+    icon: Flame,
+    activeClass: 'bg-orange-500/25 text-orange-100 border-orange-400/80',
+    hint: 'Balapan 6 kendaraan dengan lompatan ramp, terbalik slow-mo, api/asap, dan truk pemadam penyelamat.',
   },
   {
     id: 'track',

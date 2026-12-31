@@ -4,32 +4,33 @@ import type { ModeFolderManifest, ModePlugin } from './types.ts';
 import modePlugin_0_battle_auto from './battle_auto/index.ts';
 import modePlugin_1_battle_manual from './battle_manual/index.ts';
 import modePlugin_2_challenge_convoy_escape from './challenge_convoy_escape/index.ts';
-import modePlugin_3_challenge_elim_race from './challenge_elim_race/index.ts';
-import modePlugin_4_challenge_melee_duel from './challenge_melee_duel/index.ts';
-import modePlugin_5_challenge_obstacle from './challenge_obstacle/index.ts';
-import modePlugin_6_challenge_police_chase from './challenge_police_chase/index.ts';
-import modePlugin_7_editor from './editor/index.ts';
-import modePlugin_8_edu_az from './edu_az/index.ts';
-import modePlugin_9_edu_birthday from './edu_birthday/index.ts';
-import modePlugin_10_edu_colors from './edu_colors/index.ts';
-import modePlugin_11_edu_compare_race from './edu_compare_race/index.ts';
-import modePlugin_12_edu_convoy_order from './edu_convoy_order/index.ts';
-import modePlugin_13_edu_counting_drop from './edu_counting_drop/index.ts';
-import modePlugin_14_edu_garage_match from './edu_garage_match/index.ts';
-import modePlugin_15_edu_guess_sound from './edu_guess_sound/index.ts';
-import modePlugin_16_edu_habitat_sort from './edu_habitat_sort/index.ts';
-import modePlugin_17_edu_math_race from './edu_math_race/index.ts';
-import modePlugin_18_edu_quiz from './edu_quiz/index.ts';
-import modePlugin_19_edu_rescue from './edu_rescue/index.ts';
-import modePlugin_20_edu_shadow_quiz from './edu_shadow_quiz/index.ts';
-import modePlugin_21_edu_shapes from './edu_shapes/index.ts';
-import modePlugin_22_edu_spell from './edu_spell/index.ts';
-import modePlugin_23_edu_traffic_light from './edu_traffic_light/index.ts';
-import modePlugin_24_paused from './paused/index.ts';
-import modePlugin_25_play_auto_run from './play_auto_run/index.ts';
-import modePlugin_26_play_free from './play_free/index.ts';
+import modePlugin_3_challenge_crash_race from './challenge_crash_race/index.ts';
+import modePlugin_4_challenge_elim_race from './challenge_elim_race/index.ts';
+import modePlugin_5_challenge_melee_duel from './challenge_melee_duel/index.ts';
+import modePlugin_6_challenge_obstacle from './challenge_obstacle/index.ts';
+import modePlugin_7_challenge_police_chase from './challenge_police_chase/index.ts';
+import modePlugin_8_editor from './editor/index.ts';
+import modePlugin_9_edu_az from './edu_az/index.ts';
+import modePlugin_10_edu_birthday from './edu_birthday/index.ts';
+import modePlugin_11_edu_colors from './edu_colors/index.ts';
+import modePlugin_12_edu_compare_race from './edu_compare_race/index.ts';
+import modePlugin_13_edu_convoy_order from './edu_convoy_order/index.ts';
+import modePlugin_14_edu_counting_drop from './edu_counting_drop/index.ts';
+import modePlugin_15_edu_garage_match from './edu_garage_match/index.ts';
+import modePlugin_16_edu_guess_sound from './edu_guess_sound/index.ts';
+import modePlugin_17_edu_habitat_sort from './edu_habitat_sort/index.ts';
+import modePlugin_18_edu_math_race from './edu_math_race/index.ts';
+import modePlugin_19_edu_quiz from './edu_quiz/index.ts';
+import modePlugin_20_edu_rescue from './edu_rescue/index.ts';
+import modePlugin_21_edu_shadow_quiz from './edu_shadow_quiz/index.ts';
+import modePlugin_22_edu_shapes from './edu_shapes/index.ts';
+import modePlugin_23_edu_spell from './edu_spell/index.ts';
+import modePlugin_24_edu_traffic_light from './edu_traffic_light/index.ts';
+import modePlugin_25_paused from './paused/index.ts';
+import modePlugin_26_play_auto_run from './play_auto_run/index.ts';
+import modePlugin_27_play_free from './play_free/index.ts';
 
-export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shadow_quiz", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
+export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_crash_race", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shadow_quiz", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
 
 export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>> = {
   "battle_auto": {
@@ -154,6 +155,45 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "ads": {
       "enabled": true,
       "protectedMode": false,
+      "policyKey": "manual"
+    }
+  },
+  "challenge_crash_race": {
+    "schemaVersion": 1,
+    "id": "challenge_crash_race",
+    "label": "Stunt Crash Race (Balap & Tabrakan Realistis)",
+    "category": "challenge",
+    "status": "active",
+    "description": "Balapan antar kendaraan dengan adegan lompatan ramp, terbalik slow-mo, berasap, terbakar, ledakan ringan, dan cameo truk pemadam.",
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "hide",
+      "destructibles": true,
+      "carDent": true
+    },
+    "player": {
+      "manualControl": false,
+      "allowVehicleSwitch": false,
+      "weaponsEnabled": false
+    },
+    "audio": {
+      "engine": true,
+      "worldSfx": true,
+      "movementStep": true,
+      "music": true,
+      "ui": true,
+      "siren": true
+    },
+    "camera": {
+      "director": "auto_run",
+      "allowUserOrbit": true
+    },
+    "hud": {
+      "showDriveHud": false
+    },
+    "ads": {
+      "enabled": true,
+      "protectedMode": true,
       "policyKey": "manual"
     }
   },
@@ -1015,28 +1055,29 @@ export const MODE_FOLDER_PLUGINS: readonly ModePlugin[] = [
   modePlugin_0_battle_auto,
   modePlugin_1_battle_manual,
   modePlugin_2_challenge_convoy_escape,
-  modePlugin_3_challenge_elim_race,
-  modePlugin_4_challenge_melee_duel,
-  modePlugin_5_challenge_obstacle,
-  modePlugin_6_challenge_police_chase,
-  modePlugin_7_editor,
-  modePlugin_8_edu_az,
-  modePlugin_9_edu_birthday,
-  modePlugin_10_edu_colors,
-  modePlugin_11_edu_compare_race,
-  modePlugin_12_edu_convoy_order,
-  modePlugin_13_edu_counting_drop,
-  modePlugin_14_edu_garage_match,
-  modePlugin_15_edu_guess_sound,
-  modePlugin_16_edu_habitat_sort,
-  modePlugin_17_edu_math_race,
-  modePlugin_18_edu_quiz,
-  modePlugin_19_edu_rescue,
-  modePlugin_20_edu_shadow_quiz,
-  modePlugin_21_edu_shapes,
-  modePlugin_22_edu_spell,
-  modePlugin_23_edu_traffic_light,
-  modePlugin_24_paused,
-  modePlugin_25_play_auto_run,
-  modePlugin_26_play_free,
+  modePlugin_3_challenge_crash_race,
+  modePlugin_4_challenge_elim_race,
+  modePlugin_5_challenge_melee_duel,
+  modePlugin_6_challenge_obstacle,
+  modePlugin_7_challenge_police_chase,
+  modePlugin_8_editor,
+  modePlugin_9_edu_az,
+  modePlugin_10_edu_birthday,
+  modePlugin_11_edu_colors,
+  modePlugin_12_edu_compare_race,
+  modePlugin_13_edu_convoy_order,
+  modePlugin_14_edu_counting_drop,
+  modePlugin_15_edu_garage_match,
+  modePlugin_16_edu_guess_sound,
+  modePlugin_17_edu_habitat_sort,
+  modePlugin_18_edu_math_race,
+  modePlugin_19_edu_quiz,
+  modePlugin_20_edu_rescue,
+  modePlugin_21_edu_shadow_quiz,
+  modePlugin_22_edu_shapes,
+  modePlugin_23_edu_spell,
+  modePlugin_24_edu_traffic_light,
+  modePlugin_25_paused,
+  modePlugin_26_play_auto_run,
+  modePlugin_27_play_free,
 ];

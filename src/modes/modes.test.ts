@@ -12,13 +12,13 @@ import { createModeManager } from './manager.ts';
 import type { ModePlugin } from './types.ts';
 import { getModeProfile } from '../sim/modeSandbox.ts';
 
-describe('All 27 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
-  it('registers 27 active + 0 planned = 27 isolated mode folders', () => {
+describe('All 28 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
+  it('registers 28 active + 0 planned = 28 isolated mode folders', () => {
     const all = listModeFolderIds();
     const active = listActiveModeIds();
     const planned = listPlannedModeIds();
-    assert.equal(all.length, 27);
-    assert.equal(active.length, 27);
+    assert.equal(all.length, 28);
+    assert.equal(active.length, 28);
     assert.equal(planned.length, 0);
 
     for (const id of all) {
@@ -49,13 +49,14 @@ describe('All 27 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
     assert.equal(getResolvedModeFolderProfile('edu_shapes')?.ads.policyKey, 'shapes');
   });
 
-  it('includes all 5 challenge mini-modes and 4 newly activated edu modes', () => {
+  it('includes all 6 challenge mini-modes and 5 newly activated edu modes', () => {
     for (const id of [
       'challenge_obstacle',
       'challenge_police_chase',
       'challenge_elim_race',
       'challenge_convoy_escape',
       'challenge_melee_duel',
+      'challenge_crash_race',
     ]) {
       assert.equal(getModeFolderManifest(id)?.category, 'challenge');
       assert.equal(getModeFolderManifest(id)?.status, 'active');

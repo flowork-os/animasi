@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_crash_race",
+  "label": "Stunt Crash Race (Balap & Tabrakan Realistis)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Balapan antar kendaraan dengan adegan lompatan ramp, terbalik slow-mo, berasap, terbakar, ledakan ringan, dan cameo truk pemadam.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true,
+    "siren": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}
