@@ -80,10 +80,10 @@ export const AUTO_ACTION_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
   {
     id: 'crash_race',
     label: 'Crash Race',
-    title: 'Stunt Crash Race — Balapan, Terbalik & Terbakar',
+    title: 'Stunt Crash Race & Show Studio (CT-1..CT-7)',
     icon: Flame,
     activeClass: 'bg-orange-500/25 text-orange-100 border-orange-400/80',
-    hint: 'Balapan 6 kendaraan dengan lompatan ramp, terbalik slow-mo, api/asap, dan truk pemadam penyelamat.',
+    hint: 'Pilih Crash Race (3 pembalap) atau 7 mode baru: Escape Run, Tarik Tambang, Domino, Bisa Lewat?, Jembatan Rapuh, Tim Penyelamat & Crash Edukasi.',
   },
   {
     id: 'track',
