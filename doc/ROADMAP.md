@@ -86,9 +86,9 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 #### Batch 3 — High-Retention, Aksi Fisika & Emas Reklame
 | ID Plugin | Kategori | Mekanik Utama | Konteks / Monetisasi Ideal | Status |
 |---|---|---|---|---|
-| `mystery_box_smash` | High-Retention *(Top 3)* | 3 kotak kado raksasa di jalur; tabrak 1 kotak bercahaya lalu muncul kejutan (hewan/stiker/kendaraan mini) | Jalan lurus lapang | `[ ]` Rencana |
-| `spot_the_impostor` | High-Retention *(Top 3)* | 4 objek berjajar (3 sama, 1 beda warna/bentuk/ukuran) + countdown `3-2-1` + CTA `LIKE / COMMENT` | Khusus **Find It** & selingan A–Z/Shape | `[ ]` Rencana |
-| `drive_thru_order` | Emas Reklame *(Top 3)* | Mampir loket *Drive-Thru* mini (hitung pesanan 1–3 item); papan menu atap otomatis jadi billboard **reklame** | Jalan utama / kota | `[ ]` Rencana |
+| `mystery_box_smash` | High-Retention *(Top 3)* | 3 kotak kado raksasa di jalur; tabrak 1 kotak bercahaya lalu muncul kejutan (hewan/stiker/kendaraan mini) | Jalan lurus lapang | `[x]` Selesai (Fase 4) |
+| `spot_the_impostor` | High-Retention *(Top 3)* | 4 objek berjajar (3 sama, 1 beda warna/bentuk/ukuran) + countdown `3-2-1` + CTA `LIKE / COMMENT` | Khusus **Find It** & selingan A–Z/Shape | `[x]` Selesai (Fase 4) |
+| `drive_thru_order` | Emas Reklame *(Top 3)* | Mampir loket *Drive-Thru* mini (hitung pesanan 1–3 item); papan menu atap otomatis jadi billboard **reklame** | Jalan utama / kota | `[x]` Selesai (Fase 4) |
 | `hide_and_seek_peek` | High-Retention | Hewan/karakter ngintip dari balik pohon/batu kiri/tengah/kanan (*"Di mana kucingnya?"*) lalu lompat keluar | Padang / hutan / taman | `[ ]` Rencana |
 | `size_gate` | Edukasi & Lucu | 3 gerbang (**Kecil / Sedang / Besar**); pilih gerbang yang muat dengan ukuran kendaraan host | Lurus lapang | `[ ]` Rencana |
 | `ball_pit_drop` | Visual & Warna | Hujan bola warna-warni tumpah di depan rute; mobil menerobos sambil menyembur bola & sebut warna | Tengah tur / penutup | `[ ]` Rencana |

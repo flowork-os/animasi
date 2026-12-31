@@ -59,8 +59,8 @@ export function drawTourMomentOverlay(
   }
 
   const cardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 820 : 620) * s));
-  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring' || hud.kind === 'crane_drop' || hud.kind === 'tunnel_surprise';
-  const isCountChips = hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count' || hud.kind === 'pit_stop_refuel';
+  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring' || hud.kind === 'crane_drop' || hud.kind === 'tunnel_surprise' || hud.kind === 'mystery_box_smash';
+  const isCountChips = hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count' || hud.kind === 'pit_stop_refuel' || hud.kind === 'drive_thru_order';
   const cardH = Math.round((isBarOnly ? 124 : 158) * s);
   const cardX = m.centerX - cardW / 2;
   const cardY = Math.round(h * (isPortrait ? 0.72 : 0.76));

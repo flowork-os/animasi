@@ -8,8 +8,8 @@ import { buildTourMomentsPlan, rerollTourMomentsForLoop } from '../tourMoments/i
 
 const ALL_COMPLETED_SCENE_IDS = TOUR_SCENE_LIST.map((m) => m.id).sort();
 
-test('all 25 maps include every completed roadmap scene (16/16) in both Auto A-Z and Shape Tour with safe spacing', () => {
-  assert.equal(ALL_COMPLETED_SCENE_IDS.length, 16, 'expected all 16 completed Batch 1 + Batch 2 + Fase 3 scenes');
+test('all 25 maps include every completed roadmap scene (19/19) in both Auto A-Z and Shape Tour with safe spacing', () => {
+  assert.equal(ALL_COMPLETED_SCENE_IDS.length, 19, 'expected all 19 completed scene plugins');
 
   for (let mIdx = 0; mIdx < MAP_IDS.length; mIdx += 1) {
     const mapId = MAP_IDS[mIdx];
@@ -33,7 +33,7 @@ test('all 25 maps include every completed roadmap scene (16/16) in both Auto A-Z
         ALL_COMPLETED_SCENE_IDS,
         `map ${mapId} (${kind}) missing scenes: ${ALL_COMPLETED_SCENE_IDS.filter((id) => !presentIds.includes(id)).join(', ')}`,
       );
-      assert.equal(plan.moments.length, 16, `map ${mapId} (${kind}) should schedule each scene once per episode`);
+      assert.equal(plan.moments.length, 19, `map ${mapId} (${kind}) should schedule each scene once per episode`);
 
       for (let i = 1; i < plan.moments.length; i += 1) {
         const prev = plan.moments[i - 1];

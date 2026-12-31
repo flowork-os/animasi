@@ -2,7 +2,7 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "bridge_count", "car_wash", "color_splash", "crane_drop", "garage_match", "jump_ramp_ring", "mud_pit", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "sound_mystery", "toll_gate_count", "traffic_light", "tunnel_surprise"];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "bridge_count", "car_wash", "color_splash", "crane_drop", "drive_thru_order", "garage_match", "jump_ramp_ring", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "sound_mystery", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
   "animal_crossing": {
@@ -154,6 +154,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#f59e0b",
     "hasCenterOverlay": false
   },
+  "drive_thru_order": {
+    "schemaVersion": 1,
+    "id": "drive_thru_order",
+    "labelId": "Loket Drive-Thru",
+    "labelEn": "Drive-Thru Order",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "pit_stop_refuel",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#fb923c",
+    "hasCenterOverlay": false
+  },
   "garage_match": {
     "schemaVersion": 1,
     "id": "garage_match",
@@ -233,6 +270,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [],
     "adExclusionRadiusM": 9.5,
     "accentColor": "#92400e",
+    "hasCenterOverlay": false
+  },
+  "mystery_box_smash": {
+    "schemaVersion": 1,
+    "id": "mystery_box_smash",
+    "labelId": "Tabrak Kotak Misteri",
+    "labelEn": "Mystery Box Smash",
+    "tags": [
+      "surprise",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "tunnel_surprise",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#f43f5e",
     "hasCenterOverlay": false
   },
   "pattern_train": {
@@ -390,6 +464,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#fbbf24",
     "hasCenterOverlay": true,
     "supportsCustomQuiz": true
+  },
+  "spot_the_impostor": {
+    "schemaVersion": 1,
+    "id": "spot_the_impostor",
+    "labelId": "Cari Yang Beda",
+    "labelEn": "Spot the Impostor",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.4,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.3,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "shadow_stop",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "pattern_train",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#06b6d4",
+    "hasCenterOverlay": true
   },
   "toll_gate_count": {
     "schemaVersion": 1,

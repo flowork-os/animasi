@@ -1,6 +1,7 @@
 import { stepBatch1Moment } from './batch1Runtime.ts';
 import { stepBatch2Moment } from './batch2Runtime.ts';
 import { stepBatch2bMoment } from './batch2bRuntime.ts';
+import { stepBatch3aMoment } from './batch3aRuntime.ts';
 import { willTourLoopWrap } from './variety.ts';
 import {
   BRIDGE_PLANK_COUNT,
@@ -213,11 +214,20 @@ export function stepTourMoments(
           }
         } else {
           const b2b = stepBatch2bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-          if (b2b.active) {
-            activeMomentId = m.id;
-            hud = b2b.hud;
-            speedMult = b2b.speedMult === 0 ? 0 : (b2b.speedMult > 1 ? b2b.speedMult : Math.min(speedMult, b2b.speedMult));
-            washWiggle = Math.max(washWiggle, b2b.wiggle);
+          if (b2b.handled) {
+            if (b2b.active) {
+              activeMomentId = m.id;
+              hud = b2b.hud;
+              speedMult = b2b.speedMult === 0 ? 0 : (b2b.speedMult > 1 ? b2b.speedMult : Math.min(speedMult, b2b.speedMult));
+              washWiggle = Math.max(washWiggle, b2b.wiggle);
+            }
+          } else {
+            const b3a = stepBatch3aMoment(m, e, plan.lang, dist, inRouteWindow, dt, events);
+            if (b3a.active) {
+              activeMomentId = m.id;
+              hud = b3a.hud;
+              speedMult = b3a.speedMult === 0 ? 0 : (b3a.speedMult > 1 ? b3a.speedMult : Math.min(speedMult, b3a.speedMult));
+            }
           }
         }
       }

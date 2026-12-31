@@ -14,12 +14,12 @@ export function drawBatch1CenterOverlay(
   m: OverlayLayoutMetrics,
   isPortrait: boolean,
 ): boolean {
-  const isQuiz = hud.kind === 'shadow_stop' || hud.kind === 'sound_mystery';
+  const isQuiz = hud.kind === 'shadow_stop' || hud.kind === 'sound_mystery' || hud.kind === 'spot_the_impostor';
   const isLight = hud.kind === 'traffic_light';
   if (!isQuiz && !isLight) return false;
 
   const s = m.scale;
-  const isReveal = hud.phase === 'shadow_reveal' || hud.phase === 'sound_reveal' || hud.phase === 'light_green';
+  const isReveal = hud.phase === 'shadow_reveal' || hud.phase === 'sound_reveal' || hud.phase === 'light_green' || hud.phase === 'impostor_reveal';
   const accent = isReveal ? '#34d399' : (hud.accentColor ?? (isLight ? '#ef4444' : '#fbbf24'));
 
   ctx.save();

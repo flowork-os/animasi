@@ -28,6 +28,11 @@ import {
   buildPitStopRefuelProp,
   buildTunnelSurpriseProp,
 } from './tourMoments/batch2bProps.ts';
+import {
+  buildDriveThruOrderProp,
+  buildMysteryBoxSmashProp,
+  buildSpotTheImpostorProp,
+} from './tourMoments/batch3aProps.ts';
 
 interface MountedMomentProp {
   id: string;
@@ -178,6 +183,24 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
         b2b.group.rotation.y = m.rotY;
         root.add(b2b.group);
         handle = { id: m.id, batch1: b2b };
+      } else if (m.kind === 'mystery_box_smash') {
+        const b3 = buildMysteryBoxSmashProp(m, isId);
+        b3.group.position.set(m.x, gy, m.z);
+        b3.group.rotation.y = m.rotY;
+        root.add(b3.group);
+        handle = { id: m.id, batch1: b3 };
+      } else if (m.kind === 'spot_the_impostor') {
+        const b3 = buildSpotTheImpostorProp(m, isId);
+        b3.group.position.set(m.x, gy, m.z);
+        b3.group.rotation.y = m.rotY;
+        root.add(b3.group);
+        handle = { id: m.id, batch1: b3 };
+      } else if (m.kind === 'drive_thru_order') {
+        const b3 = buildDriveThruOrderProp(m, isId);
+        b3.group.position.set(m.x, gy, m.z);
+        b3.group.rotation.y = m.rotY;
+        root.add(b3.group);
+        handle = { id: m.id, batch1: b3 };
       }
       if (handle) mounted.push(handle);
     }

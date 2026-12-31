@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "spot_the_impostor",
+  "labelId": "Cari Yang Beda",
+  "labelEn": "Spot the Impostor",
+  "tags": ["edu", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.4,
+  "cooldownSec": 28,
+  "maxPerEpisode": 1,
+  "weight": 1.3,
+  "requiresContext": ["long_straight", "wide_flat", "mid_tour"],
+  "chainRules": [
+    { "afterSceneId": "shadow_stop", "weightBoost": 2.0 },
+    { "afterSceneId": "pattern_train", "weightBoost": 1.9 }
+  ],
+  "adExclusionRadiusM": 11.0,
+  "accentColor": "#06b6d4",
+  "hasCenterOverlay": true
+}

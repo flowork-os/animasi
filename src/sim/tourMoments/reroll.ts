@@ -2,6 +2,7 @@ import type { CustomQuizItemMeta } from '../customQuiz/types.ts';
 import { buildBatch1SceneSpec } from './batch1Payloads.ts';
 import { BATCH2_SCENE_IDS, buildBatch2SceneSpec, type Batch2SceneKind } from './batch2Payloads.ts';
 import { BATCH2B_SCENE_IDS, buildBatch2bSceneSpec, type Batch2bSceneKind } from './batch2bPayloads.ts';
+import { BATCH3A_SCENE_IDS, buildBatch3aSceneSpec, type Batch3aSceneKind } from './batch3aPayloads.ts';
 import type { TourKind, TourMomentKind, TourMomentSpec, TourMomentsPlan, TourPatternToken } from './defs.ts';
 import { applyVarietyReroll, type TourVarietyBag } from './variety.ts';
 
@@ -94,6 +95,10 @@ function rerollSingleMoment(
   }
   if (BATCH2B_SCENE_IDS.has(m.kind)) {
     const fresh = buildBatch2bSceneSpec(m.id, m.kind as Batch2bSceneKind, tourKind, base, rng, variety);
+    return { ...fresh, id: m.id, triggerRadiusM: m.triggerRadiusM, approachRadiusM: m.approachRadiusM };
+  }
+  if (BATCH3A_SCENE_IDS.has(m.kind)) {
+    const fresh = buildBatch3aSceneSpec(m.id, m.kind as Batch3aSceneKind, base, rng, variety);
     return { ...fresh, id: m.id, triggerRadiusM: m.triggerRadiusM, approachRadiusM: m.approachRadiusM };
   }
   return m;

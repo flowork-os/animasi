@@ -26,21 +26,24 @@ function makeSegments(count: number, len = 34): SceneSegmentContextInput[] {
   });
 }
 
-test('scene plugin registry contains all 16 Batch 1 + Batch 2 + Fase 3 manifests with valid adExclusionRadiusM', () => {
+test('scene plugin registry contains all 19 Batch 1 + Batch 2 + Fase 3 + Top 3 Batch 3 manifests with valid adExclusionRadiusM', () => {
   const expected = [
     'animal_crossing',
     'bridge_count',
     'car_wash',
     'color_splash',
     'crane_drop',
+    'drive_thru_order',
     'garage_match',
     'jump_ramp_ring',
     'mud_pit',
+    'mystery_box_smash',
     'pattern_train',
     'pit_stop_refuel',
     'rail_crossing',
     'shadow_stop',
     'sound_mystery',
+    'spot_the_impostor',
     'toll_gate_count',
     'traffic_light',
     'tunnel_surprise',

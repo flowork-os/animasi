@@ -18,7 +18,10 @@ export type TourMomentKind =
   | 'toll_gate_count'
   | 'crane_drop'
   | 'pit_stop_refuel'
-  | 'tunnel_surprise';
+  | 'tunnel_surprise'
+  | 'mystery_box_smash'
+  | 'spot_the_impostor'
+  | 'drive_thru_order';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -53,7 +56,13 @@ export type TourMomentPhase =
   | 'pit_servicing'
   | 'pit_ready'
   | 'tunnel_inside'
-  | 'tunnel_reveal';
+  | 'tunnel_reveal'
+  | 'mbox_approach'
+  | 'mbox_reveal'
+  | 'impostor_countdown'
+  | 'impostor_reveal'
+  | 'drive_thru_ordering'
+  | 'drive_thru_done';
 
 export interface TourPatternToken {
   id: string;
@@ -172,50 +181,7 @@ export interface TourMomentRuntimeState {
   loopCount: number;
 }
 
-export type TourMomentEvent =
-  | { type: 'letter_checkpoint'; checkpoint: TourLetterCheckpoint; index: number }
-  | { type: 'word_complete'; moment: TourMomentSpec; word: string }
-  | { type: 'wash_enter'; moment: TourMomentSpec }
-  | { type: 'wash_exit'; moment: TourMomentSpec }
-  | { type: 'bridge_start'; moment: TourMomentSpec }
-  | { type: 'bridge_plank_drop'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'bridge_ready'; moment: TourMomentSpec }
-  | { type: 'pattern_prompt'; moment: TourMomentSpec }
-  | { type: 'pattern_correct'; moment: TourMomentSpec }
-  | { type: 'color_splash_enter'; moment: TourMomentSpec; colorHex: string }
-  | { type: 'color_splash_exit'; moment: TourMomentSpec }
-  | { type: 'garage_prompt'; moment: TourMomentSpec }
-  | { type: 'garage_match_done'; moment: TourMomentSpec }
-  | { type: 'shadow_start'; moment: TourMomentSpec }
-  | { type: 'shadow_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
-  | { type: 'shadow_reveal'; moment: TourMomentSpec }
-  | { type: 'sound_start'; moment: TourMomentSpec }
-  | { type: 'sound_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
-  | { type: 'sound_reveal'; moment: TourMomentSpec }
-  | { type: 'light_red'; moment: TourMomentSpec }
-  | { type: 'light_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
-  | { type: 'light_green'; moment: TourMomentSpec }
-  | { type: 'mud_enter'; moment: TourMomentSpec }
-  | { type: 'mud_exit'; moment: TourMomentSpec }
-  | { type: 'animal_cross_start'; moment: TourMomentSpec }
-  | { type: 'animal_cross_count'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'animal_cross_done'; moment: TourMomentSpec }
-  | { type: 'rail_gate_down'; moment: TourMomentSpec }
-  | { type: 'rail_wagon_count'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'rail_gate_up'; moment: TourMomentSpec }
-  | { type: 'jump_launch'; moment: TourMomentSpec }
-  | { type: 'jump_ring_pass'; moment: TourMomentSpec }
-  | { type: 'toll_arrive'; moment: TourMomentSpec }
-  | { type: 'toll_coin_count'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'toll_gate_open'; moment: TourMomentSpec }
-  | { type: 'crane_drop_start'; moment: TourMomentSpec }
-  | { type: 'crane_drop_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
-  | { type: 'crane_drop_land'; moment: TourMomentSpec }
-  | { type: 'pit_stop_enter'; moment: TourMomentSpec }
-  | { type: 'pit_stop_step'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'pit_stop_ready'; moment: TourMomentSpec }
-  | { type: 'tunnel_enter'; moment: TourMomentSpec }
-  | { type: 'tunnel_reveal'; moment: TourMomentSpec; colorHex: string };
+export * from './events.ts';
 
 export interface TourMomentHudSnapshot {
   momentId: string;
