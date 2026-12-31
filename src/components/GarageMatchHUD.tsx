@@ -1,4 +1,4 @@
-import { CheckCircle2, Square, Warehouse, XCircle } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Share2, Square, ThumbsUp, Warehouse } from 'lucide-react';
 import type { GarageMatchHudSnapshot } from '../sim/garageMatch/index.ts';
 
 interface GarageMatchHUDProps {
@@ -6,6 +6,12 @@ interface GarageMatchHUDProps {
   shortMode?: boolean;
   compactTop?: boolean;
   onStop?: () => void;
+}
+
+function renderCtaIcon(ctaKey: 'like' | 'comment' | 'share') {
+  if (ctaKey === 'like') return <ThumbsUp className="h-3 w-3 shrink-0" />;
+  if (ctaKey === 'comment') return <MessageCircle className="h-3 w-3 shrink-0" />;
+  return <Share2 className="h-3 w-3 shrink-0" />;
 }
 
 export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onStop }: GarageMatchHUDProps) {
@@ -16,6 +22,8 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
       : hud.theme === 'color'
         ? (isId ? 'WARNA' : 'COLOR')
         : (isId ? 'UKURAN' : 'SIZE');
+  const showCountdown = hud.phase === 'COUNTDOWN' && hud.countdownValue > 0;
+  const isReveal = hud.phase === 'PARK' || hud.phase === 'TRAVEL_PARK';
 
   return (
     <div
@@ -25,7 +33,7 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
     >
       <div className="flex items-start justify-between gap-2">
         <div
-          className={`flex flex-col gap-1 rounded-xl border bg-[#0d131c]/90 px-3 py-2 shadow-xl backdrop-blur-sm ${
+          className={`flex flex-col gap-1 rounded-xl border bg-[#0d131c]/92 px-3 py-2 shadow-xl ${
             shortMode ? 'max-w-[74%]' : 'max-w-md'
           }`}
           style={{ borderColor: hud.accentHex }}
@@ -33,7 +41,7 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
           <div className="flex items-center gap-2">
             <Warehouse className="h-4 w-4 shrink-0 text-sky-300" />
             <span className="text-xs font-extrabold tracking-wide text-white sm:text-sm">
-              {isId ? 'PARKIR GARASI' : 'GARAGE MATCH'}
+              {isId ? 'PETUALANGAN PARKIR' : 'GARAGE ADVENTURE'}
             </span>
             <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
               {hud.roundIndex + 1}/{hud.roundCount}
@@ -60,7 +68,7 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
           <button
             type="button"
             onClick={onStop}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-rose-400/60 bg-rose-600/92 px-3 py-2 text-xs font-extrabold text-white shadow-xl transition hover:bg-rose-500 active:scale-95"
+            className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-rose-400/60 bg-rose-600/95 px-3 py-2 text-xs font-extrabold text-white shadow-xl transition hover:bg-rose-500 active:scale-95"
           >
             <Square className="h-3 w-3 fill-current" />
             <span>Stop</span>
@@ -68,39 +76,70 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
         )}
       </div>
 
-      {/* Bottom 9:16-safe round card + 3 bay chips */}
-      <div className={`mx-auto w-full space-y-2 ${shortMode ? 'max-w-[340px]' : 'max-w-lg'}`}>
-        <div className="grid grid-cols-3 gap-1.5">
-          {hud.bays.map((b) => (
-            <div
-              key={b.bayIndex}
-              className={`flex items-center justify-center gap-1 rounded-xl border-2 px-2 py-1.5 text-center text-[11px] font-extrabold text-white shadow-lg backdrop-blur-sm transition-transform ${
-                b.state === 'right'
-                  ? 'scale-105 bg-emerald-600/90 border-emerald-200'
-                  : b.state === 'wrong'
-                    ? 'scale-95 bg-rose-600/90 border-rose-200'
-                    : 'bg-[#0d131c]/88'
-              }`}
-              style={b.state === 'idle' ? { borderColor: b.colorHex } : undefined}
-            >
-              {b.state === 'right' ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              ) : b.state === 'wrong' ? (
-                <XCircle className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <span className="shrink-0">{b.icon}</span>
-              )}
-              <span className="truncate">{b.label}</span>
-            </div>
-          ))}
+      {/* Centered 3-2-1 countdown inside 9:16 Shorts safe zone */}
+      <div className="flex flex-1 items-center justify-center">
+        {showCountdown && (
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-amber-300 bg-[#0d131c]/92 text-6xl font-black text-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.55)] sm:h-28 sm:w-28 sm:text-7xl"
+            aria-label="Countdown"
+          >
+            {hud.countdownValue}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom 9:16-safe LIKE / COMMENT / SHARE cards + voice prompt banner */}
+      <div className={`mx-auto w-full space-y-2 ${shortMode ? 'max-w-[348px]' : 'max-w-xl'}`}>
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+          {hud.bays.map((b) => {
+            const isWin = b.state === 'right';
+            const isVisiting = b.state === 'visiting';
+            const dimWrong = isReveal && !isWin;
+            return (
+              <div
+                key={`${hud.roundIndex}_${b.bayIndex}`}
+                className={`relative flex flex-col items-center justify-center rounded-xl border-2 px-1.5 py-2 text-center shadow-lg transition-all duration-200 ${
+                  isWin
+                    ? 'scale-105 border-emerald-200 bg-emerald-600/95 text-white'
+                    : isVisiting
+                      ? 'scale-105 bg-[#0d131c]/95 text-white'
+                      : dimWrong
+                        ? 'border-slate-700/60 bg-[#0d131c]/70 text-slate-400 opacity-50'
+                        : 'bg-[#0d131c]/90 text-white'
+                }`}
+                style={
+                  isWin
+                    ? undefined
+                    : isVisiting
+                      ? { borderColor: b.ctaBadgeColor, boxShadow: `0 0 18px ${b.ctaBadgeColor}66` }
+                      : { borderColor: b.colorHex }
+                }
+              >
+                <span
+                  className="mb-1 flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-black tracking-wide text-slate-950 sm:text-[10px]"
+                  style={{ backgroundColor: isWin ? '#a7f3d0' : b.ctaBadgeColor }}
+                >
+                  {renderCtaIcon(b.ctaKey)}
+                  <span>{b.ctaLabel}</span>
+                </span>
+                <div className="flex items-center gap-1 text-[10px] font-extrabold leading-tight sm:text-xs">
+                  <span className="shrink-0">{b.icon}</span>
+                  <span className="truncate">{b.label}</span>
+                </div>
+                {isWin && (
+                  <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-emerald-100" />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div
-          className="flex items-center gap-3 rounded-2xl border-2 bg-[#0d131c]/92 px-4 py-2.5 shadow-2xl backdrop-blur-sm"
+          className="flex items-center gap-3 rounded-2xl border-2 bg-[#0d131c]/95 px-4 py-2.5 shadow-2xl"
           style={{ borderColor: hud.accentHex }}
         >
           <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-2xl shadow-md"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-2xl shadow-md"
             style={{ backgroundColor: hud.accentHex }}
           >
             <span>{hud.vehicleEmoji}</span>
@@ -109,7 +148,7 @@ export function GarageMatchHUD({ hud, shortMode = false, compactTop = false, onS
             <div className="text-[10px] font-bold uppercase tracking-widest text-slate-300">
               {hud.vehicleLabel}
             </div>
-            <div className="truncate text-sm font-black text-white sm:text-base">
+            <div className="text-sm font-black leading-snug text-white sm:text-base">
               {hud.headline}
             </div>
           </div>

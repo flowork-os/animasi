@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import type { AdBillboardItem } from '../../sim/adBillboards.ts';
 import type { EpisodeLang } from '../../sim/eduAutoDirector.ts';
-import { GARAGE_BAY_SPACING, type GarageBaySpec, type GarageMatchRound } from '../../sim/garageMatch/index.ts';
-import { attachTunnelAdBillboard, resolveTunnelAdItem, type AttachedAdBillboard } from '../colorTunnel/roadAndAdBuilder.ts';
+import type { GarageBaySpec, GarageMatchRound } from '../../sim/garageMatch/index.ts';
+import {
+  attachTunnelAdBillboard,
+  resolveTunnelAdItem,
+  type AttachedAdBillboard,
+} from '../colorTunnel/roadAndAdBuilder.ts';
 
 export interface GarageBayEntry {
   bayIndex: number;
@@ -13,12 +17,13 @@ export interface GarageBayEntry {
   stripMat: THREE.MeshStandardMaterial;
   padMat: THREE.MeshStandardMaterial;
   signTex: THREE.CanvasTexture;
+  ctaTex: THREE.CanvasTexture;
+  adRig: AttachedAdBillboard;
 }
 
-export interface GarageRowBuild {
+export interface GarageStopsBuild {
   group: THREE.Group;
   bays: GarageBayEntry[];
-  adRig: AttachedAdBillboard;
 }
 
 function createBaySignTexture(bay: GarageBaySpec, lang: EpisodeLang): THREE.CanvasTexture {
@@ -54,12 +59,45 @@ function createBaySignTexture(bay: GarageBaySpec, lang: EpisodeLang): THREE.Canv
   return tex;
 }
 
-function buildSingleBay(bay: GarageBaySpec, lang: EpisodeLang, baseY: number): GarageBayEntry {
-  const g = new THREE.Group();
-  g.position.set(bay.bayX, baseY, bay.bayZ);
+function createCtaBadgeTexture(bay: GarageBaySpec): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 144;
+  const ctx = canvas.getContext('2d')!;
 
-  const width = 7.4;
-  const depth = 6.2;
+  ctx.fillStyle = bay.ctaBadgeAccent;
+  ctx.fillRect(0, 0, 512, 144);
+  ctx.fillStyle = bay.ctaBadgeColor;
+  ctx.fillRect(8, 8, 496, 128);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, 496, 128);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 60px sans-serif';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(`${bay.ctaIcon} ${bay.ctaLabel}`, 256, 74);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildSingleBay(
+  bay: GarageBaySpec,
+  lang: EpisodeLang,
+  groundY: number,
+  adItem: AdBillboardItem,
+): GarageBayEntry {
+  const g = new THREE.Group();
+  g.name = `garage_adventure_stop_${bay.bayIndex}_${bay.ctaKey}`;
+  g.position.set(bay.bayX, groundY, bay.bayZ);
+  g.rotation.y = bay.headingRad;
+
+  const width = 7.6;
+  const depth = 6.4;
   const wallH = 4.9 * bay.doorHeightScale + 1.2;
   const doorH = 4.1 * bay.doorHeightScale;
   const doorW = 5.4;
@@ -67,41 +105,45 @@ function buildSingleBay(bay: GarageBaySpec, lang: EpisodeLang, baseY: number): G
   const wallMat = new THREE.MeshStandardMaterial({ color: bay.colorHex, roughness: 0.42, metalness: 0.08 });
   const trimMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.35, metalness: 0.12 });
   const interiorMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85, metalness: 0.05 });
+  const apronMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.92, metalness: 0.04 });
   const stripMat = new THREE.MeshStandardMaterial({ color: bay.glowHex, emissive: bay.colorHex, emissiveIntensity: 0.75, roughness: 0.25 });
-  const padMat = new THREE.MeshStandardMaterial({ color: bay.colorHex, emissive: bay.colorHex, emissiveIntensity: 0.25, roughness: 0.5 });
+  const padMat = new THREE.MeshStandardMaterial({ color: bay.colorHex, emissive: bay.colorHex, emissiveIntensity: 0.28, roughness: 0.5 });
 
-  // Side walls, back wall & roof
-  const sideGeo = new THREE.BoxGeometry(0.95, wallH, depth);
+  // Solid foundation plinth so sloped maps never show gaps under the garage
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 1.4, 2.2, depth + 1.2), apronMat);
+  plinth.position.set(0, -1.04, 0);
+  g.add(plinth);
+
+  const sideGeo = new THREE.BoxGeometry(0.98, wallH, depth);
   const leftW = new THREE.Mesh(sideGeo, wallMat);
-  leftW.position.set(-width * 0.5 + 0.475, wallH * 0.5, 0);
+  leftW.position.set(-width * 0.5 + 0.49, wallH * 0.5, 0);
   const rightW = new THREE.Mesh(sideGeo, wallMat);
-  rightW.position.set(width * 0.5 - 0.475, wallH * 0.5, 0);
-  const backW = new THREE.Mesh(new THREE.BoxGeometry(width, wallH, 0.8), interiorMat);
-  backW.position.set(0, wallH * 0.5, -depth * 0.5 + 0.4);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.6, 0.65, depth + 0.8), wallMat);
-  roof.position.set(0, wallH + 0.32, 0.15);
-  const header = new THREE.Mesh(new THREE.BoxGeometry(width + 0.24, wallH - doorH + 0.08, 0.92), trimMat);
-  header.position.set(0, doorH + (wallH - doorH) * 0.5 + 0.02, depth * 0.5 - 0.36);
+  rightW.position.set(width * 0.5 - 0.49, wallH * 0.5, 0);
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(width, wallH, 0.82), interiorMat);
+  backW.position.set(0, wallH * 0.5, -depth * 0.5 + 0.41);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.7, 0.68, depth + 0.9), wallMat);
+  roof.position.set(0, wallH + 0.34, 0.15);
+  const header = new THREE.Mesh(new THREE.BoxGeometry(width + 0.28, wallH - doorH + 0.08, 0.94), trimMat);
+  header.position.set(0, doorH + (wallH - doorH) * 0.5 + 0.02, depth * 0.5 - 0.38);
   g.add(leftW, rightW, backW, roof, header);
 
-  // Inner dark floor & glowing approach pad
-  const innerFloor = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.2, 0.14, depth - 0.4), interiorMat);
+  const innerFloor = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.3, 0.14, depth - 0.3), interiorMat);
   innerFloor.position.set(0, 0.07, 0);
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.6, 0.12, 8.0), padMat);
-  pad.position.set(0, 0.06, depth * 0.5 + 3.8);
-  g.add(innerFloor, pad);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(doorW + 1.8, 0.14, 11.4), apronMat);
+  pad.position.set(0, 0.06, depth * 0.5 + 5.6);
+  const glowPad = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.6, 0.14, 8.2), padMat);
+  glowPad.position.set(0, 0.08, depth * 0.5 + 4.0);
+  g.add(innerFloor, pad, glowPad);
 
-  // Glowing LED frame around doorway (pushed forward to clear header and side walls cleanly)
-  const sideStripGeo = new THREE.BoxGeometry(0.26, doorH, 0.24);
+  const sideStripGeo = new THREE.BoxGeometry(0.28, doorH, 0.24);
   const sL = new THREE.Mesh(sideStripGeo, stripMat);
-  sL.position.set(-doorW * 0.5 - 0.13, doorH * 0.5, depth * 0.5 + 0.16);
+  sL.position.set(-doorW * 0.5 - 0.14, doorH * 0.5, depth * 0.5 + 0.16);
   const sR = new THREE.Mesh(sideStripGeo, stripMat);
-  sR.position.set(doorW * 0.5 + 0.13, doorH * 0.5, depth * 0.5 + 0.16);
-  const topStrip = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.52, 0.28, 0.24), stripMat);
+  sR.position.set(doorW * 0.5 + 0.14, doorH * 0.5, depth * 0.5 + 0.16);
+  const topStrip = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.56, 0.28, 0.24), stripMat);
   topStrip.position.set(0, doorH + 0.14, depth * 0.5 + 0.16);
   g.add(sL, sR, topStrip);
 
-  // Animated roller door (inset cleanly inside the bay opening)
   const doorMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.45, metalness: 0.22 });
   const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.24), doorMat);
   const doorClosedY = doorH * 0.5;
@@ -109,47 +151,64 @@ function buildSingleBay(bay: GarageBaySpec, lang: EpisodeLang, baseY: number): G
   doorMesh.position.set(0, doorClosedY, depth * 0.5 - 0.34);
   g.add(doorMesh);
 
-  // Large crisp signboard right above the doorway
+  // Garage label + icon signboard above doorway
   const signTex = createBaySignTexture(bay, lang);
   const signMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width - 0.4, 2.55),
+    new THREE.PlaneGeometry(width - 0.3, 2.25),
     new THREE.MeshBasicMaterial({ map: signTex }),
   );
-  signMesh.position.set(0, wallH + 1.95, depth * 0.5 + 0.36);
-  const signBack = new THREE.Mesh(new THREE.BoxGeometry(width - 0.1, 2.8, 0.26), trimMat);
-  signBack.position.set(0, wallH + 1.95, depth * 0.5 + 0.2);
+  signMesh.position.set(0, wallH + 1.85, depth * 0.5 + 0.36);
+  const signBack = new THREE.Mesh(new THREE.BoxGeometry(width, 2.5, 0.28), trimMat);
+  signBack.position.set(0, wallH + 1.85, depth * 0.5 + 0.2);
   g.add(signBack, signMesh);
 
-  return { bayIndex: bay.bayIndex, group: g, doorMesh, doorClosedY, doorOpenY, stripMat, padMat, signTex };
+  // Bold LIKE / COMMENT / SHARE badge right below the Reklame billboard (no A/B/C)
+  const ctaTex = createCtaBadgeTexture(bay);
+  const ctaFront = new THREE.Mesh(
+    new THREE.PlaneGeometry(width - 1.0, 1.55),
+    new THREE.MeshBasicMaterial({ map: ctaTex }),
+  );
+  ctaFront.position.set(0, wallH + 3.9, depth * 0.5 + 0.38);
+  const ctaBack = new THREE.Mesh(new THREE.BoxGeometry(width - 0.7, 1.75, 0.24), trimMat);
+  ctaBack.position.set(0, wallH + 3.9, depth * 0.5 + 0.24);
+  g.add(ctaBack, ctaFront);
+
+  // Double-sided Reklame billboard right on top of EVERY freestanding garage roof
+  const adParent = new THREE.Group();
+  adParent.position.set(0, wallH + 4.95, 0);
+  g.add(adParent);
+  const adRig = attachTunnelAdBillboard(adParent, adItem, 0);
+
+  return {
+    bayIndex: bay.bayIndex,
+    group: g,
+    doorMesh,
+    doorClosedY,
+    doorOpenY,
+    stripMat,
+    padMat,
+    signTex,
+    ctaTex,
+    adRig,
+  };
 }
 
-export function buildGarageBayRow(
+/**
+ * Builds the 3 freestanding garage landmarks spread across the map for one round.
+ */
+export function buildAdventureGarageStops(
   round: GarageMatchRound,
   lang: EpisodeLang,
-  baseY: number,
+  groundSampler: (x: number, z: number) => number,
   adItems?: readonly AdBillboardItem[],
-): GarageRowBuild {
+): GarageStopsBuild {
   const group = new THREE.Group();
-  const bays = round.bays.map((b) => buildSingleBay(b, lang, baseY));
+  group.name = `garage_adventure_stops_r${round.roundIndex}`;
+  const bays = round.bays.map((b) => {
+    const gy = groundSampler(b.bayX, b.bayZ);
+    const adItem = resolveTunnelAdItem(adItems, b.adSlotIndex);
+    return buildSingleBay(b, lang, gy, adItem);
+  });
   bays.forEach((b) => group.add(b.group));
-
-  // Wide asphalt apron connecting all 3 bays to the starting zone
-  const apronW = GARAGE_BAY_SPACING * round.bays.length + 3.0;
-  const apron = new THREE.Mesh(
-    new THREE.BoxGeometry(apronW, 0.12, 30.0),
-    new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.92, metalness: 0.04 }),
-  );
-  apron.position.set(0, baseY + 0.03, 2.5);
-  apron.receiveShadow = true;
-  group.add(apron);
-
-  // Double-sided Reklame billboard centered above the garage row canopy
-  const maxRoofY = Math.max(...round.bays.map((b) => 4.9 * b.doorHeightScale + 1.2));
-  const adParent = new THREE.Group();
-  adParent.position.set(0, baseY, -10.5);
-  group.add(adParent);
-  const adItem = resolveTunnelAdItem(adItems, round.adSlotIndex);
-  const adRig = attachTunnelAdBillboard(adParent, adItem, maxRoofY + 3.4);
-
-  return { group, bays, adRig };
+  return { group, bays };
 }

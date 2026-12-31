@@ -31,7 +31,7 @@ export function GarageMatchPanel({
     <div className="space-y-2 rounded-lg border border-sky-400/35 bg-slate-900/70 p-2">
       <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
         <Warehouse className="h-3.5 w-3.5" />
-        <span>Parkir Garasi (E3)</span>
+        <span>Petualangan Parkir (E3)</span>
       </div>
 
       <div className="space-y-1">
@@ -87,7 +87,7 @@ export function GarageMatchPanel({
                   : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800'
               }`}
             >
-              4
+              2
             </button>
             <button
               type="button"
@@ -98,11 +98,17 @@ export function GarageMatchPanel({
                   : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800'
               }`}
             >
-              6
+              4
             </button>
           </div>
         </div>
       </div>
+
+      <p className="rounded-md bg-slate-800/60 px-2 py-1 text-[9.5px] leading-snug text-slate-300">
+        3 garasi terpisah lintas peta dengan papan <span className="font-bold text-sky-300">LIKE</span>,{' '}
+        <span className="font-bold text-rose-300">COMMENT</span>,{' '}
+        <span className="font-bold text-amber-300">SHARE</span> &amp; Reklame bersih di atas setiap atap garasi.
+      </p>
 
       <button
         type="button"

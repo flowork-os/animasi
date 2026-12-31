@@ -181,8 +181,13 @@ export class StudioAudioEngine {
     playNumberVoice(this.rt, this.ensureReady, rawNum, lang, opts);
   }
   public playAnimalVoice(assetId: string, lang: 'en' | 'id' = 'en'): void { playAnimalVoice(this.rt, this.ensureReady, this.vocal, assetId, lang); }
-  public playPhraseVoice(text: string, lang: 'en' | 'id' = 'en', mode: EduVoiceMode = 'clip'): void {
-    if (!this.rt.muted && text.trim()) speakEdu(this.rt, text, lang, mode);
+  public playPhraseVoice(
+    text: string,
+    lang: 'en' | 'id' = 'en',
+    mode: EduVoiceMode = 'tts-only',
+    opts?: { rate?: number; pitch?: number; minDuckMs?: number; allowEvenIfNoTts?: boolean },
+  ): void {
+    if (!this.rt.muted && text.trim()) speakEdu(this.rt, text, lang, mode, opts);
   }
   public playColoredVehicleVoice(assetId: string, colorHex: string, fallbackPhrase: string, lang: GlobalLangCode = 'en'): void {
     playColoredVehicleVoice(this.rt, this.ensureReady, assetId, colorHex, fallbackPhrase, lang);

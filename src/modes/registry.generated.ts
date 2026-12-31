@@ -505,10 +505,10 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
   "edu_garage_match": {
     "schemaVersion": 1,
     "id": "edu_garage_match",
-    "label": "Parkir Garasi (Warna / Ukuran / Fungsi)",
+    "label": "Petualangan Parkir Garasi (LIKE / COMMENT / SHARE)",
     "category": "edu",
     "status": "active",
-    "description": "Kendaraan otomatis memilih & parkir di bay garasi yang tepat sesuai fungsi, warna, atau ukuran dengan animasi pintu, mental lucu jika salah, dan pujian spesifik.",
+    "description": "Kendaraan berpetualang melintasi jalan melengkung menuju 3 garasi terpisah lintas peta (LIKE / COMMENT / SHARE) lengkap dengan suara interaktif, hitung mundur 3-2-1, reklame double-sided di setiap atap dan pinggir jalan, serta pujian spesifik.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",

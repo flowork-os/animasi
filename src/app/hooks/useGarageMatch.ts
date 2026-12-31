@@ -13,6 +13,7 @@ import type { RandomModeKey } from '../defaults.ts';
 
 interface UseGarageMatchParams {
   audioEngine: StudioAudioEngine;
+  terrain: TerrainState;
   setMode: Dispatch<SetStateAction<AppMode>>;
   setCameraMode: Dispatch<SetStateAction<CameraMode>>;
   deactivateAllModesExcept: (keep: ModeId | 'none') => void;
@@ -40,7 +41,8 @@ export function useGarageMatch(p: UseGarageMatchParams) {
   const launchEpisode = useCallback(
     (opts: { nextTheme: GarageMatchTheme; nextLang: EpisodeLang; nextFormat: EpisodeFormatPreset; shuffleMap: boolean }) => {
       p.audioEngine.unlock();
-      if (opts.shuffleMap) p.prepareRandomMapAndActor('quiz');
+      const mapPrep = opts.shuffleMap ? p.prepareRandomMapAndActor('quiz') : null;
+      const terrainSize = mapPrep?.nextTerrain.size ?? p.terrain.size;
       p.deactivateAllModesExcept('edu_garage_match');
       p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_garage_match').audio);
       const nextPlan = buildGarageMatchEpisodePlan({
@@ -48,6 +50,7 @@ export function useGarageMatch(p: UseGarageMatchParams) {
         theme: opts.nextTheme,
         lang: opts.nextLang,
         format: opts.nextFormat,
+        terrainSize,
       });
       seqRef.current += 1;
       setRunSeq(seqRef.current);
@@ -61,7 +64,7 @@ export function useGarageMatch(p: UseGarageMatchParams) {
 
   const handleStartGarageMatch = useCallback(() => {
     launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
-    p.showToast(`Parkir Garasi dimulai (${format === 'short_9_16' ? '4 ronde' : '6 ronde'})!`);
+    p.showToast(`Petualangan Parkir dimulai (${format === 'short_9_16' ? '2 ronde' : '4 ronde'})!`);
   }, [format, lang, launchEpisode, p, theme]);
 
   const handleStopGarageMatch = useCallback(() => {
@@ -73,13 +76,13 @@ export function useGarageMatch(p: UseGarageMatchParams) {
 
   const handleGarageMatchLoopNext = useCallback(() => {
     if (!autoLoopRef.current) {
-      p.showToast('Semua ronde Parkir Garasi selesai!');
+      p.showToast('Semua ronde Petualangan Parkir selesai!');
       setPlan(null);
       setHud(null);
       p.setMode('editor');
       return;
     }
-    launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: false });
+    launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
   }, [format, lang, launchEpisode, p, theme]);
 
   return {

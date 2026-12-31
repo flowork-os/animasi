@@ -1,6 +1,63 @@
 import type { EngineSoundClass } from '../types/primitives.ts';
 import type { GarageSizeKey } from './catalog.ts';
 
+export type GarageCtaKey = 'like' | 'comment' | 'share';
+
+export interface GarageCtaDef {
+  key: GarageCtaKey;
+  labelId: string;
+  labelEn: string;
+  badgeColor: string;
+  badgeAccent: string;
+  icon: string;
+  voicePromptId: string;
+  voicePromptEn: string;
+  displayPromptId: string;
+  displayPromptEn: string;
+}
+
+/**
+ * Interactive Shorts CTAs replacing A / B / C choices across the 3 adventure garages.
+ */
+export const GARAGE_CTA_DEFS: readonly GarageCtaDef[] = [
+  {
+    key: 'like',
+    labelId: 'LIKE',
+    labelEn: 'LIKE',
+    badgeColor: '#38bdf8',
+    badgeAccent: '#0369a1',
+    icon: '👍',
+    voicePromptId: 'Like kalau kamu anggap ini benar!',
+    voicePromptEn: 'Like if you think this is right!',
+    displayPromptId: 'LIKE kalau kamu anggap ini benar!',
+    displayPromptEn: 'LIKE if you think this is right!',
+  },
+  {
+    key: 'comment',
+    labelId: 'COMMENT',
+    labelEn: 'COMMENT',
+    badgeColor: '#fb7185',
+    badgeAccent: '#be123c',
+    icon: '💬',
+    voicePromptId: 'Komen ya kalau kamu pikir ini yang benar!',
+    voicePromptEn: 'Comment if you think this is right!',
+    displayPromptId: 'COMMENT ya kalau kamu pikir ini yang benar!',
+    displayPromptEn: 'COMMENT if you think this is right!',
+  },
+  {
+    key: 'share',
+    labelId: 'SHARE',
+    labelEn: 'SHARE',
+    badgeColor: '#fbbf24',
+    badgeAccent: '#b45309',
+    icon: '🔁',
+    voicePromptId: 'Share kalau kamu anggap ini benar!',
+    voicePromptEn: 'Share if you think this is right!',
+    displayPromptId: 'SHARE kalau kamu anggap ini benar!',
+    displayPromptEn: 'SHARE if you think this is right!',
+  },
+] as const;
+
 export interface RoleDef {
   key: string;
   assetId: string;

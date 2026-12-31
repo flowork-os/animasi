@@ -1,6 +1,7 @@
 import { pickFallbackMainActor, pickPlayMainCharacter, resolveTourMainActor } from '../../sim/actorModes.ts';
 import { getEcoConfig } from '../../sim/edu.ts';
 import { sampleColorTourCenterline } from '../../sim/colorMode/index.ts';
+import { sampleGarageAdventureCenterline } from '../../sim/garageMatch/index.ts';
 import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
 import { stepAmbientObjects } from './ambientObjectsStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
@@ -98,13 +99,20 @@ export function runTickModeAndSync(
   if (shouldHideBackgroundMovers(activeModeProfile)) {
     const colorPlan = colorTunnelActive ? cur.colorModePlan : null;
     const colorPts = colorPlan ? sampleColorTourCenterline(colorPlan) : null;
+    const garagePlan = garageMatchActive ? cur.garageMatchPlan : null;
+    const garageRoundIdx = garagePlan ? Math.min(st.garageMatchMachine?.roundIndex ?? 0, garagePlan.rounds.length - 1) : 0;
+    const garageRound = garagePlan ? garagePlan.rounds[garageRoundIdx] : null;
+    const garagePts = garagePlan ? sampleGarageAdventureCenterline(garagePlan, garageRoundIdx) : null;
     st.rigMap.forEach((entry, id) => {
       const p = entry.meta.position;
       const blocksColorStation =
         Boolean(colorPlan && colorPts) &&
         (colorPlan!.stations.some((stPt) => Math.hypot(p.x - stPt.x, p.z - stPt.z) < 13.0) ||
           colorPts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 8.5));
-      const blocksGarageStage = garageMatchActive && Math.abs(p.x) < 42 && p.z > -28 && p.z < 48;
+      const blocksGarageStage =
+        Boolean(garageRound && garagePts) &&
+        (garageRound!.bays.some((b) => Math.hypot(p.x - b.bayX, p.z - b.bayZ) < 14.0 || Math.hypot(p.x - b.inspectX, p.z - b.inspectZ) < 10.5) ||
+          garagePts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 7.8));
       if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {

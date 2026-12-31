@@ -75,8 +75,9 @@ export function syncAdBillboardEntries(
   const cfg = cur.adBillboardsConfig;
   const effFormat = resolveEffectiveAdVideoFormat(cfg?.videoFormat, cur.recordAspect);
   const { ctx: eduCtx, sig: eduSig } = buildEduStrategicContext(cur, activeSpellingLayout);
+  const garageMatchActive = Boolean(cur.garageMatchPlan && cur.mode === 'play');
   const sig = cfg
-    ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|${eduSig}|${JSON.stringify(cfg)}`
+    ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|gm:${garageMatchActive ? 1 : 0}|${eduSig}|${JSON.stringify(cfg)}`
     : 'none';
   if (!force && sig === state.lastSig) {
     return {
@@ -87,7 +88,7 @@ export function syncAdBillboardEntries(
     };
   }
   clearAdBillboardEntries(deps.adBillboardsGroup, deps.adBillboardEntries);
-  if (!cfg || !cfg.enabled) {
+  if (!cfg || !cfg.enabled || garageMatchActive) {
     return {
       changed: true,
       sig,
@@ -115,6 +116,7 @@ export function syncAdBillboardEntries(
       avoidPoints.push({ x: o.position.x, z: o.position.z, radius: 8.5 });
     }
   }
+
   const placements = computeAdBillboardPlacements(
     cfg,
     cur.terrain.size,

@@ -4,7 +4,8 @@ import type { EpisodeLang } from '../sim/eduAutoDirector.ts';
 import type { GarageMatchPose, GarageMatchRound } from '../sim/garageMatch/index.ts';
 import type { SceneObject } from '../sim/types.ts';
 import { disposeColorObjectTree } from './colorTunnel/archBuilder.ts';
-import { buildGarageBayRow, type GarageRowBuild } from './garageMatch/bayBuilder.ts';
+import { buildAdventureGarageStops, type GarageStopsBuild } from './garageMatch/bayBuilder.ts';
+import { buildGarageAdventureRoad, type GarageRoadBuild } from './garageMatch/roadBuilder.ts';
 import { buildSceneObjectRig, type ModelRig } from './models.ts';
 
 export interface GarageMatchStageHandle {
@@ -12,17 +13,18 @@ export interface GarageMatchStageHandle {
   populateRound: (
     round: GarageMatchRound,
     lang: EpisodeLang,
-    baseY: number,
+    groundSampler: (x: number, z: number) => number,
     adItems?: readonly AdBillboardItem[],
   ) => void;
   updatePose: (
     round: GarageMatchRound,
     pose: GarageMatchPose,
-    baseY: number,
+    groundSampler: (x: number, z: number) => number,
     clockSec: number,
     dt: number,
   ) => void;
   getActorWorldPos: () => THREE.Vector3;
+  getBayWorldPos: (bayIndex: number) => THREE.Vector3;
   dispose: () => void;
 }
 
@@ -36,7 +38,7 @@ function makeHostObject(round: GarageMatchRound): SceneObject {
     category: 'kendaraan',
     interaction: 'vehicle',
     position: { x: round.startX, y: 0, z: round.startZ },
-    rotationY: 0,
+    rotationY: round.startHeadingRad,
     scale: round.vehicle.scale,
     color: round.vehicle.tintHex ?? '#ffffff',
     visible: true,
@@ -85,24 +87,35 @@ export function createGarageMatchStage(): GarageMatchStageHandle {
   root.name = 'garage_match_stage';
   root.visible = false;
 
-  const rowHolder = new THREE.Group();
+  const stopsHolder = new THREE.Group();
+  const roadHolder = new THREE.Group();
   const actorHolder = new THREE.Group();
-  root.add(rowHolder, actorHolder);
+  root.add(roadHolder, stopsHolder, actorHolder);
 
-  let rowBuild: GarageRowBuild | null = null;
+  let stopsBuild: GarageStopsBuild | null = null;
+  let roadBuild: GarageRoadBuild | null = null;
   let actorRig: ModelRig | null = null;
   let tintedMats: TintableMat[] = [];
   let wheelSpin = 0;
   const hostPos = new THREE.Vector3();
 
   const clearStage = () => {
-    if (rowBuild) {
-      rowBuild.adRig.group.parent?.remove(rowBuild.adRig.group);
-      rowBuild.adRig.dispose();
-      rowBuild.bays.forEach((b) => b.signTex.dispose());
-      disposeColorObjectTree(rowBuild.group);
-      rowHolder.remove(rowBuild.group);
-      rowBuild = null;
+    if (stopsBuild) {
+      stopsBuild.bays.forEach((b) => {
+        b.adRig.group.parent?.remove(b.adRig.group);
+        b.adRig.dispose();
+        b.signTex.dispose();
+        b.ctaTex.dispose();
+      });
+      disposeColorObjectTree(stopsBuild.group);
+      stopsHolder.remove(stopsBuild.group);
+      stopsBuild = null;
+    }
+    if (roadBuild) {
+      roadBuild.dispose();
+      disposeColorObjectTree(roadBuild.group);
+      roadHolder.remove(roadBuild.group);
+      roadBuild = null;
     }
     if (actorRig) {
       actorHolder.remove(actorRig.root);
@@ -116,12 +129,15 @@ export function createGarageMatchStage(): GarageMatchStageHandle {
   const populateRound = (
     round: GarageMatchRound,
     lang: EpisodeLang,
-    baseY: number,
+    groundSampler: (x: number, z: number) => number,
     adItems?: readonly AdBillboardItem[],
   ) => {
     clearStage();
-    rowBuild = buildGarageBayRow(round, lang, baseY, adItems);
-    rowHolder.add(rowBuild.group);
+    roadBuild = buildGarageAdventureRoad(round, groundSampler);
+    roadHolder.add(roadBuild.group);
+
+    stopsBuild = buildAdventureGarageStops(round, lang, groundSampler, adItems);
+    stopsHolder.add(stopsBuild.group);
 
     let rig: ModelRig;
     try {
@@ -134,7 +150,8 @@ export function createGarageMatchStage(): GarageMatchStageHandle {
       tintedMats = applyVehicleTint(rig.bodyGroup, round.vehicle.tintHex);
     }
     actorHolder.add(rig.root);
-    hostPos.set(round.startX, baseY + 0.14, round.startZ);
+    const startGy = groundSampler(round.startX, round.startZ);
+    hostPos.set(round.startX, startGy + 0.14, round.startZ);
     rig.root.position.copy(hostPos);
     rig.root.rotation.set(0, round.startHeadingRad, 0);
   };
@@ -142,42 +159,49 @@ export function createGarageMatchStage(): GarageMatchStageHandle {
   const updatePose = (
     round: GarageMatchRound,
     pose: GarageMatchPose,
-    baseY: number,
+    groundSampler: (x: number, z: number) => number,
     clockSec: number,
     dt: number,
   ) => {
-    if (!actorRig || !rowBuild) return;
-    hostPos.set(pose.x, baseY + 0.14 + pose.hopY, pose.z);
+    if (!actorRig || !stopsBuild) return;
+    const gy = groundSampler(pose.x, pose.z);
+    hostPos.set(pose.x, gy + 0.14 + pose.hopY, pose.z);
     actorRig.root.position.copy(hostPos);
     actorRig.root.rotation.set(0, pose.rotY, 0);
 
-    wheelSpin += pose.speedNorm * dt * 11.0;
+    wheelSpin += pose.speedNorm * dt * 11.5;
     actorRig.wheels.forEach((w) => {
       w.rotation.x = -wheelSpin;
     });
-    const bob = pose.parked ? Math.sin(clockSec * 5.0) * 0.05 : Math.sin(clockSec * 9.0) * 0.02 * pose.speedNorm;
+    const bob = pose.parked
+      ? Math.sin(clockSec * 5.0) * 0.05
+      : Math.sin(clockSec * 9.0) * 0.025 * pose.speedNorm;
     actorRig.bodyGroup.position.y = bob;
     actorRig.bodyGroup.rotation.x = pose.pitchRad;
     actorRig.bodyGroup.rotation.z = pose.rollRad;
 
-    for (const bay of rowBuild.bays) {
+    for (const bay of stopsBuild.bays) {
       const f = pose.doorOpenFactors[bay.bayIndex] ?? 0;
       bay.doorMesh.position.y = bay.doorClosedY + (bay.doorOpenY - bay.doorClosedY) * f;
       const spec = round.bays[bay.bayIndex];
       if (pose.bayAlertIndex === bay.bayIndex) {
-        const flash = 1.4 + Math.sin(clockSec * 22) * 0.7;
         bay.stripMat.emissive.set('#ef4444');
-        bay.stripMat.emissiveIntensity = flash;
+        bay.stripMat.emissiveIntensity = 1.4 + Math.sin(clockSec * 22) * 0.7;
         bay.padMat.emissive.set('#ef4444');
         bay.padMat.emissiveIntensity = 0.85;
       } else if (pose.baySuccessIndex === bay.bayIndex) {
         bay.stripMat.emissive.set(spec.colorHex);
-        bay.stripMat.emissiveIntensity = pose.parked ? 1.55 : 1.15;
+        bay.stripMat.emissiveIntensity = pose.parked ? 1.65 : 1.25;
         bay.padMat.emissive.set(spec.colorHex);
-        bay.padMat.emissiveIntensity = pose.parked ? 0.95 : 0.6;
+        bay.padMat.emissiveIntensity = pose.parked ? 0.98 : 0.65;
+      } else if (pose.visitingBayIndex === bay.bayIndex) {
+        bay.stripMat.emissive.set(spec.ctaBadgeColor);
+        bay.stripMat.emissiveIntensity = 1.25 + Math.sin(clockSec * 8) * 0.35;
+        bay.padMat.emissive.set(spec.ctaBadgeColor);
+        bay.padMat.emissiveIntensity = 0.62;
       } else {
         bay.stripMat.emissive.set(spec.colorHex);
-        bay.stripMat.emissiveIntensity = 0.5;
+        bay.stripMat.emissiveIntensity = 0.45;
         bay.padMat.emissive.set(spec.colorHex);
         bay.padMat.emissiveIntensity = 0.2;
       }
@@ -189,6 +213,10 @@ export function createGarageMatchStage(): GarageMatchStageHandle {
     populateRound,
     updatePose,
     getActorWorldPos: () => hostPos.clone(),
+    getBayWorldPos: (bayIndex: number) => {
+      const b = stopsBuild?.bays[bayIndex];
+      return b ? b.group.position.clone() : new THREE.Vector3();
+    },
     dispose: clearStage,
   };
 }
