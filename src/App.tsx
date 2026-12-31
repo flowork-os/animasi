@@ -32,6 +32,9 @@ import { StudioViewportSection } from './app/components/StudioViewportSection.ts
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
 import { StudioPanelsHost } from './app/components/StudioPanelsHost.tsx';
 import { StudioModalsHost } from './app/components/StudioModalsHost.tsx';
+import { useVideoGenController } from './app/hooks/useVideoGenController.ts';
+import { VideoGeneratorModal } from './components/videoGen/VideoGeneratorModal.tsx';
+import { VideoGenProgressCard } from './components/videoGen/VideoGenProgressCard.tsx';
 
 export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const viewportRef = useRef<SimulatorViewportHandle | null>(null);
@@ -92,6 +95,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const convoyOrderActive = Boolean(convoyOrder.plan && st.mode === 'play');
   const shadowQuiz = useShadowQuiz({ audioEngine, terrain: st.terrain, objects: st.objects, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
   const shadowQuizActive = Boolean(shadowQuiz.plan && st.mode === 'play');
+  const videoGen = useVideoGenController(showToast);
 
   deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud });
   useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
@@ -192,7 +196,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         setTouchInput={st.setTouchInput} setStudioModeState={st.setStudioModeState} studioSubMode={st.studioModeState.sub} audioEngine={audioEngine} viewportRef={viewportRef}
         deactivateAllModesExcept={deactivateAllModesExcept} prepareRandomMapAndActor={maps.prepareRandomMapAndActor} showToast={showToast}
         handleQuickSave={maps.handleQuickSave} handleResetMap={maps.handleResetMap} handleResetLayout={handleResetLayout}
-        handleToggleRecordVideo={rec.handleToggleRecordVideo} handleOpenThumbnailStudio={() => rec.handleOpenThumbnailStudio()}
+        handleToggleRecordVideo={rec.handleToggleRecordVideo} handleOpenThumbnailStudio={() => rec.handleOpenThumbnailStudio()} onOpenVideoGen={() => videoGen.setOpen(true)}
         handleChangeWeaponForObject={objOps.handleChangeWeaponForObject} handleUndoTrackPoint={objOps.handleUndoTrackPoint} handleClearTrack={objOps.handleClearTrack}
         handleSavePlaylist={edu.handleSavePlaylist} handleDeletePlaylist={edu.handleDeletePlaylist} handleStartAutoTour={edu.handleStartAutoTour} handleToggleQuiz={edu.handleToggleQuiz}
         handleStartBattle={battle.handleStartBattle} handleStopBattle={battle.handleStopBattle} handleUseRobloxHero={spawners.handleUseRobloxHero}
@@ -266,6 +270,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleRefreshRuntimePlugins={extras.handleRefreshRuntimePlugins} handleLoadRuntimePlugin={extras.handleLoadRuntimePlugin}
         handleConfirmImportWizard={library.handleConfirmImportWizard} handleSaveMapSlot={maps.handleSaveMapSlot}
       />
+      <VideoGeneratorModal
+        open={videoGen.open}
+        defaultAspect={st.recordAspect}
+        defaultLang={extras.globalLang === 'id' ? 'id' : 'en'}
+        isGenerating={videoGen.running}
+        onStart={(cfg) => void videoGen.start(cfg)}
+        onClose={() => videoGen.setOpen(false)}
+      />
+      <VideoGenProgressCard progress={videoGen.progress} onCancel={videoGen.cancel} onDismiss={videoGen.dismiss} />
     </div>
   );
 }

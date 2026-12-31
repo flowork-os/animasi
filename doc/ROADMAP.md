@@ -141,10 +141,10 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 ### 3. Tahapan Eksekusi
 | Fase | Deliverable Utama | Detail Implementasi | Status |
 |---|---|---|---|
-| **VG-1** | **Pure Sim Timeline & Planner** | Buat `src/sim/videoGen/{types,planner,audioTimeline,videoGen.test}.ts` + pastikan determinisme `dt` tetap & loop anti-repeat lintas putaran. | `[ ]` Rencana |
-| **VG-2** | **Engine Video-Only MP4 (MVP)** | Tambah paket `mp4-muxer` (+ `webm-muxer` opsional), bangun `capabilities.ts`, `frameDriver.ts`, `muxer.ts`, & `runner.ts`. Render WebGL + `drawAllRecordOverlays()` dengan fixed `dt` → encode H.264 → auto-download `.mp4` tanpa frame drop. | `[ ]` Rencana |
-| **VG-3** | **Offline Audio Mixing (SFX + Musik + Aset Edu)** | Bangun `offlineAudioMixer.ts` dengan `OfflineAudioContext`, sinkronkan musik latar (*auto-loop* + *ducking*), efek SFX, dan aset suara `.mp3`/`.wav` ke timeline frame, lalu mux AAC bersama video. | `[ ]` Rencana |
-| **VG-4** | **UI Panel Generator & Progress** | Tambah tombol **"Generate Video"** di panel studio → `VideoGeneratorModal.tsx` & `VideoGenProgressCard.tsx` (preset `30s`, `60s Shorts`, `3m`, `5m`, `10m`, custom detik; tombol Batal; info estimasi ukuran & peringatan kompatibilitas browser). | `[ ]` Rencana |
+| **VG-1** | **Pure Sim Timeline & Planner** | Buat `src/sim/videoGen/{types,planner,audioTimeline,videoGen.test}.ts` + pastikan determinisme `dt` tetap & loop anti-repeat lintas putaran. | `[x]` Selesai |
+| **VG-2** | **Engine Video-Only MP4 (MVP)** | Tambah paket `mp4-muxer` (+ `webm-muxer` opsional), bangun `capabilities.ts`, `frameDriver.ts`, `muxer.ts`, & `runner.ts`. Render WebGL + `drawAllRecordOverlays()` dengan fixed `dt` → encode H.264 → auto-download `.mp4` tanpa frame drop. | `[x]` Selesai |
+| **VG-3** | **Offline Audio Mixing (SFX + Musik + Aset Edu)** | Bangun `offlineAudioMixer.ts` dengan `OfflineAudioContext`, sinkronkan musik latar (*auto-loop* + *ducking*), efek SFX, dan aset suara `.mp3`/`.wav` ke timeline frame, lalu mux AAC bersama video. | `[x]` Selesai |
+| **VG-4** | **UI Panel Generator & Progress** | Tambah tombol **"Generate Video"** di panel studio → `VideoGeneratorModal.tsx` & `VideoGenProgressCard.tsx` (preset `30s`, `60s Shorts`, `3m`, `5m`, `10m`, custom detik; tombol Batal; info estimasi ukuran & peringatan kompatibilitas browser). | `[x]` Selesai |
 | **VG-5** | **Batch Queue & Hardening Memori** | Antrean render berurutan (mis. generate 3–5 video beda map/seed otomatis), manajemen `VideoFrame.close()` + **File System Access API / chunk streaming** untuk video panjang 1080p `> 5` menit agar RAM browser tetap rendah, dan tes end-to-end di browser nyata (`16:9` & `9:16`). | `[ ]` Rencana |
 
 ### 4. Risiko, Batasan & Mitigasi (Cloudflare Pages)

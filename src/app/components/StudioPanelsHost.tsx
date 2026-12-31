@@ -46,7 +46,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
               return { ...b, recordAspect: next, recordDurationSec: nextDur };
             });
           }}
-          onChangeResolution={p.setRecordResolution} onOpenClips={() => p.setClipsOpen(true)} onOpenThumbnailStudio={p.handleOpenThumbnailStudio} onLogout={p.onLogout}
+          onChangeResolution={p.setRecordResolution} onOpenClips={() => p.setClipsOpen(true)} onOpenThumbnailStudio={p.handleOpenThumbnailStudio} onOpenVideoGen={p.onOpenVideoGen} onLogout={p.onLogout}
         />
       )}
 

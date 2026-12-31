@@ -64,7 +64,7 @@ export interface StudioPanelsHostProps {
   prepareRandomMapAndActor: (subMode: RandomModeKey) => { pickedActor: SceneObject | null };
   showToast: (msg: string, durationMs?: number) => void;
   handleQuickSave: () => void; handleResetMap: () => void; handleResetLayout: () => void;
-  handleToggleRecordVideo: () => void; handleOpenThumbnailStudio: () => void;
+  handleToggleRecordVideo: () => void; handleOpenThumbnailStudio: () => void; onOpenVideoGen?: () => void;
   handleChangeWeaponForObject: (objectId: string, weaponId: string) => void;
   handleUndoTrackPoint: () => void; handleClearTrack: () => void;
   handleSavePlaylist: (name: string, rawInput: string) => void; handleDeletePlaylist: (id: string) => void;

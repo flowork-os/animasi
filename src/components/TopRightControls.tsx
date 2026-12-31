@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Clapperboard,
   Eye,
   EyeOff,
   Film,
@@ -39,6 +40,7 @@ interface TopRightControlsProps {
   onChangeResolution: (res: RecordResolution) => void;
   onOpenClips: () => void;
   onOpenThumbnailStudio?: () => void;
+  onOpenVideoGen?: () => void;
   onLogout?: () => void;
 }
 
@@ -70,6 +72,7 @@ export function TopRightControls({
   onChangeResolution,
   onOpenClips,
   onOpenThumbnailStudio,
+  onOpenVideoGen,
   onLogout,
 }: TopRightControlsProps) {
   const [visMenuOpen, setVisMenuOpen] = useState(false);
@@ -213,6 +216,19 @@ export function TopRightControls({
             <Volume2 className="w-3.5 h-3.5 text-sky-400" />
           )}
         </button>
+
+        {onOpenVideoGen && (
+          <button
+            type="button"
+            onClick={onOpenVideoGen}
+            title="Generate Video MP4 Offline (Tanpa Rekam Real-Time)"
+            aria-label="Generate Video"
+            className="flex items-center gap-1 px-2 py-1.5 rounded-md text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/25"
+          >
+            <Clapperboard className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span>MP4</span>
+          </button>
+        )}
 
         <button
           type="button"
