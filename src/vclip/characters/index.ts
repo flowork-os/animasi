@@ -6,6 +6,7 @@ import type {
   VClipPropId,
   VClipShoeId,
 } from '../../sim/vclip/types.ts';
+import type { VClipCharacterActingState } from '../../sim/vclip/storyArc.ts';
 import { createHatPlugin, type VClipHatMount } from '../hats/index.ts';
 import { mountOutfitPlugin, type VClipOutfitMount } from '../outfits/index.ts';
 import { mountPropPlugin, type VClipActiveProp } from '../props/index.ts';
@@ -38,6 +39,7 @@ export interface VClipCharacterRig {
   coatTail?: THREE.Mesh;
   updateStyle: (style: VClipCharacterStyle) => void;
   setInVehicle: (inVehicle: boolean) => void;
+  applyActing: (acting: VClipCharacterActingState) => void;
   updatePropOrientation: () => void;
   dispose: () => void;
 }
@@ -148,6 +150,31 @@ export function createVClipCharacterRig(
       inVehicle = flag;
       if (activeProp) {
         activeProp.mount.group.visible = !(flag && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
+      }
+    },
+    applyActing: (acting: VClipCharacterActingState) => {
+      const eyeY = Math.max(0.12, 1 - acting.blink01 * 0.88);
+      core.leftEye.scale.y = eyeY;
+      core.rightEye.scale.y = eyeY;
+      const browY = acting.expression === 'sad' ? 0.214 : acting.expression === 'happy' ? 0.223 : 0.218;
+      core.leftBrow.position.y = browY;
+      core.rightBrow.position.y = browY;
+      core.leftBrow.rotation.z = acting.browTiltRad;
+      core.rightBrow.rotation.z = -acting.browTiltRad;
+      const mouthW = acting.expression === 'happy' ? 1.24 : acting.expression === 'singing' ? 0.88 + acting.mouthOpen01 * 0.42 : acting.expression === 'sad' ? 0.84 : 1.0;
+      const mouthH = acting.expression === 'singing' ? 0.45 + acting.mouthOpen01 * 1.45 : acting.expression === 'happy' ? 0.62 : 0.3;
+      core.mouth.scale.set(mouthW, mouthH, 1);
+      const t = acting.timeSec;
+      const wind = acting.windStrength01;
+      const gust = Math.sin(t * 2.8) * 0.1 + Math.sin(t * 6.1) * 0.04;
+      core.bangs.rotation.x = 0.36 + wind * 0.1 + gust * wind * 0.6;
+      if (rig.hairTail) {
+        rig.hairTail.rotation.x = 0.14 + wind * 0.28 + gust * wind * 1.1;
+        rig.hairTail.rotation.z = Math.cos(t * 2.2) * 0.14 * wind;
+      }
+      if (rig.coatTail) {
+        rig.coatTail.rotation.x = 0.16 + wind * 0.26 + Math.sin(t * 3.1) * 0.09 * wind;
+        rig.coatTail.rotation.z = Math.sin(t * 2.0) * 0.1 * wind;
       }
     },
     updatePropOrientation: () => {

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  buildDefaultVClipStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
+  buildDefaultVClipStoryboard, buildStoryArcStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
   DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS,
   evaluatePreExportQc, evaluateVClipFrameState, getColorGradeSpec, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_ACTIONS, VCLIP_MOOD_PRESETS,
-  type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings,
+  type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings, type VClipStoryArcId,
 } from '../../sim/vclip/index.ts';
 import { MAP_MANIFESTS } from '../../maps/registry.generated.ts';
 import type { VideoGenAspect, VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
@@ -83,6 +83,11 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     setConfig((prev) => ({ ...prev, sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS, ...(prev.sponsor ?? {}), ...patch } }));
   const handleUpdateDirector = (patch: Partial<VClipDirectorSettings>) =>
     setConfig((prev) => ({ ...prev, director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(prev.director ?? {}), ...patch } }));
+  const handleApplyStoryArc = (arcId: VClipStoryArcId) => setConfig((prev) => ({
+    ...prev, storyArcId: arcId,
+    director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(prev.director ?? {}), chaosMode4s: false },
+    segments: arcId === 'none' ? buildDefaultVClipStoryboard(prev.durationSec, prev.moodId, prev.cast, decodedAudio?.analysis) : buildStoryArcStoryboard(arcId, prev.durationSec, prev.moodId, prev.cast, decodedAudio?.analysis),
+  }));
   const handleRollUnique = () =>
     setConfig((prev) => {
       const seedBase = (((prev.director?.seed ?? 202601) * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
@@ -103,18 +108,11 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     onFingerprintRecorded: () => setFpHistory(loadVClipFingerprintHistory()),
   });
 
-  useEffect(() => {
-    void fetchBuiltInMusicTracks().then(setBuiltInTracks);
-    return () => { if (abortRef.current) abortRef.current.abort(); };
-  }, []);
-
+  useEffect(() => { void fetchBuiltInMusicTracks().then(setBuiltInTracks); return () => { if (abortRef.current) abortRef.current.abort(); }; }, []);
   useEffect(() => () => { if (decodedAudio?.isBlobUrl) URL.revokeObjectURL(decodedAudio.objectUrl); }, [decodedAudio]);
-
   useEffect(() => {
-    const el = audioElRef.current;
-    if (!el || !decodedAudio) return;
-    if (playing) { el.currentTime = Math.min(decodedAudio.analysis.durationSec, timeRef.current); void el.play().catch(() => undefined); }
-    else el.pause();
+    const el = audioElRef.current; if (!el || !decodedAudio) return;
+    if (playing) { el.currentTime = Math.min(decodedAudio.analysis.durationSec, timeRef.current); void el.play().catch(() => undefined); } else el.pause();
   }, [playing, decodedAudio, timeRef]);
 
   const applyDecodedAudio = useCallback((decoded: DecodedVClipAudio) => {
@@ -234,7 +232,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
           onChangeExportClipMode={setExportClipMode} onChangeExportResolution={setExportResolution} onChangeExportFps={setExportFps}
           onToggleDiskStream={() => setUseDiskStream((v) => !v)} onStartExport={() => void handleStartExport()} exporting={exporting}
           adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor}
-          onUpdateDirector={handleUpdateDirector} onRollUnique={handleRollUnique} onClearHistory={handleClearFpHistory}
+          onUpdateDirector={handleUpdateDirector} onApplyStoryArc={handleApplyStoryArc} onRollUnique={handleRollUnique} onClearHistory={handleClearFpHistory}
           onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}
           batchEntries={batch.entries} batchOutputPreset={batch.outputPreset} batchRunning={batch.running}
           onChangeBatchPreset={batch.changeOutputPreset} onAddBatchFiles={batch.addFiles}

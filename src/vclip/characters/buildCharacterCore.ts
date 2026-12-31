@@ -29,6 +29,12 @@ export interface VClipCoreRig extends VClipCharacterSockets {
   gender: VClipGender;
   root: THREE.Group;
   hairTail?: THREE.Mesh;
+  leftEye: THREE.Mesh;
+  rightEye: THREE.Mesh;
+  leftBrow: THREE.Mesh;
+  rightBrow: THREE.Mesh;
+  mouth: THREE.Mesh;
+  bangs: THREE.Mesh;
   skinMat: THREE.MeshStandardMaterial;
   hairMat: THREE.MeshStandardMaterial;
   outfitMat: THREE.MeshStandardMaterial;
@@ -100,6 +106,17 @@ export function buildCharacterCore(
   const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
   rightEye.position.set(0.04, 0.19, 0.108);
 
+  const browGeo = tg(new THREE.BoxGeometry(0.032, 0.006, 0.008));
+  const leftBrow = new THREE.Mesh(browGeo, hairMat);
+  leftBrow.position.set(-0.04, 0.218, 0.108);
+  const rightBrow = new THREE.Mesh(browGeo, hairMat);
+  rightBrow.position.set(0.04, 0.218, 0.108);
+
+  const mouthMat = tm(new THREE.MeshStandardMaterial({ color: '#7f3a3a', roughness: 0.45, metalness: 0.02 }));
+  const mouth = new THREE.Mesh(tg(new THREE.BoxGeometry(0.034, 0.011, 0.009)), mouthMat);
+  mouth.position.set(0, 0.142, 0.109);
+  mouth.scale.set(1, 0.35, 1);
+
   const hairCap = new THREE.Mesh(tg(new THREE.SphereGeometry(0.128, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.6)), hairMat);
   hairCap.scale.set(0.98, 1.07, 1.04);
   hairCap.position.set(0, 0.19, -0.012);
@@ -107,7 +124,7 @@ export function buildCharacterCore(
   const bangs = new THREE.Mesh(tg(new THREE.BoxGeometry(0.18, 0.055, 0.036)), hairMat);
   bangs.position.set(0, 0.258, 0.072);
   bangs.rotation.x = 0.36;
-  head.add(neck, skull, leftEye, rightEye, hairCap, bangs);
+  head.add(neck, skull, leftEye, rightEye, leftBrow, rightBrow, mouth, hairCap, bangs);
 
   let hairTail: THREE.Mesh | undefined;
   if (isGirl) {
@@ -179,7 +196,8 @@ export function buildCharacterCore(
     leftHip: ll.hip, leftKnee: ll.knee, footLSocket: ll.footSocket,
     rightHip: rl.hip, rightKnee: rl.knee, footRSocket: rl.footSocket,
     torsoDims: { w: torsoW, h: torsoH, d: torsoD },
-    hairTail, skinMat, hairMat, outfitMat, accentMat, hairTopMeshes: [hairCap],
+    hairTail, leftEye, rightEye, leftBrow, rightBrow, mouth, bangs,
+    skinMat, hairMat, outfitMat, accentMat, hairTopMeshes: [hairCap],
     dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
   };
 }

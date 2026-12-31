@@ -2,7 +2,7 @@ import { BadgeDollarSign, Film, Layers, Music, Palette, Sparkles, Wand2 } from '
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type {
   VClipBatchEntry, VClipBatchOutputPreset, VClipCastMode, VClipDirectorSettings,
-  VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings,
+  VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings, VClipStoryArcId,
 } from '../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import type { BuiltInMusicTrack, VClipExportResult } from '../../engine/vclip/index.ts';
@@ -54,6 +54,7 @@ interface VClipDockTabsProps {
   lastExport: VClipExportResult | null;
   onUpdateSponsor: (patch: Partial<VClipSponsorSettings>) => void;
   onUpdateDirector: (patch: Partial<VClipDirectorSettings>) => void;
+  onApplyStoryArc: (arcId: VClipStoryArcId) => void;
   onRollUnique: () => void;
   onClearHistory: () => void;
   onRefreshAds: () => void;
@@ -146,6 +147,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             config={p.config}
             qcReport={p.qcReport}
             onUpdateDirector={p.onUpdateDirector}
+            onApplyStoryArc={p.onApplyStoryArc}
             onRollUnique={p.onRollUnique}
             onClearHistory={p.onClearHistory}
           />

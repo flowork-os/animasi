@@ -1,5 +1,6 @@
 import type { VClipSetpieceId } from './worldCatalog.ts';
 import type { VClipDirectorSettings, VClipFabricPatternId } from './director.ts';
+import type { VClipStoryArcId } from './storyArc.ts';
 
 export type VClipCastMode = 'girl' | 'boy' | 'duo';
 
@@ -154,6 +155,7 @@ export interface VClipProjectConfig {
   audioReactive?: boolean;
   kineticLyrics?: boolean;
   visualizerStyle?: VClipVisualizerStyleId;
+  storyArcId?: VClipStoryArcId;
   sponsor?: {
     enabled: boolean;
     exclusiveCampaignId: string;

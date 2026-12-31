@@ -588,4 +588,57 @@ test('VClip scenic filter excludes ABC/123/edu blocks, foreign characters, anima
   }
 });
 
+import {
+  buildStoryArcStoryboard,
+  evaluateCharacterActing,
+  evaluateStoryArcFrame,
+  VCLIP_STORY_ARCS,
+} from './storyArc.ts';
 
+test('VC-14 Story Arc templates structure song pacing, speed ramp, split-screen memory, and character acting', () => {
+  assert.equal(VCLIP_STORY_ARCS.length, 4);
+
+  const arcSegs = buildStoryArcStoryboard('classic_ballad', 120, 'galau_hujan', 'duo');
+  assert.equal(arcSegs.length, 6);
+  assert.equal(arcSegs[0].sectionKind, 'intro');
+  assert.equal(arcSegs[0].startSec, 0);
+  assert.equal(arcSegs[arcSegs.length - 1].sectionKind, 'outro');
+  assert.equal(arcSegs[arcSegs.length - 1].endSec, 120);
+  assert.ok(arcSegs.some((s) => s.action === 'duo_walk' || s.action === 'duo_apart'));
+
+  const driveSegs = buildStoryArcStoryboard('night_drive_arc', 90, 'night_drive_neon', 'girl');
+  assert.ok(driveSegs.some((s) => s.action === 'drive_cruise'));
+
+  // No arc -> neutral ramp & zero split-screen
+  const offFrame = evaluateStoryArcFrame('none', arcSegs[2], 0.5);
+  assert.equal(offFrame.speedRampMul, 1);
+  assert.equal(offFrame.splitScreenAlpha, 0);
+
+  // Chorus peak triggers slow-mo speed ramp & split-screen memory inset
+  const chorusPeak = evaluateStoryArcFrame('classic_ballad', arcSegs[2], 0.5);
+  assert.ok(chorusPeak.speedRampMul < 0.8);
+  assert.ok(chorusPeak.splitScreenAlpha > 0.9);
+  assert.equal(chorusPeak.memoryCaption, 'MEMORI · CHORUS');
+
+  const bridgePeak = evaluateStoryArcFrame('classic_ballad', arcSegs[3], 0.5);
+  assert.equal(bridgePeak.memoryCaption, 'MEMORI · BRIDGE');
+
+  const outroRamp = evaluateStoryArcFrame('classic_ballad', arcSegs[5], 0.5);
+  assert.ok(outroRamp.speedRampMul < 0.85);
+  assert.equal(outroRamp.splitScreenAlpha, 0);
+
+  // Character acting: blinking, expression, lip-sync, wind sway
+  const singing = evaluateCharacterActing(3.64, 'chorus', 'sway_sing', true, 0.85, 0);
+  assert.equal(singing.expression, 'singing');
+  assert.ok(singing.blink01 > 0.5, `expected blink near 3.64s, got ${singing.blink01}`);
+  assert.ok(singing.mouthOpen01 >= 0.14);
+  assert.ok(singing.windStrength01 > 0.4);
+
+  const sadIntro = evaluateCharacterActing(1.0, 'intro', 'sit_think', false, 0.1, 0);
+  assert.equal(sadIntro.expression, 'sad');
+  assert.ok(sadIntro.browTiltRad > 0.15);
+  assert.equal(sadIntro.mouthOpen01, 0);
+
+  const fastDrive = evaluateCharacterActing(1.0, 'verse', 'drive_cruise', false, 0.3, 0);
+  assert.ok(fastDrive.windStrength01 > sadIntro.windStrength01);
+});

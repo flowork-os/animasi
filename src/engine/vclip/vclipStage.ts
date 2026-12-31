@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
-import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateDirectorFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
+import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
 import { applyVClipCharacterPose } from '../../vclip/actions/index.ts';
 import { updateVClipCamera } from '../../vclip/cameras/index.ts';
 import { createVClipCharacterRig } from '../../vclip/characters/index.ts';
@@ -193,8 +193,10 @@ export function createVClipStage(
         boyRig.root.position.set(0, 0, 0); boyRig.root.rotation.set(0, 0, 0);
         girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0);
       }
-      applyVClipCharacterPose(girlRig, action, frame.timeSec, frame.beatPulse01, 0);
-      applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 0.4);
+      const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
+      const actT = frame.timeSec * arc.speedRampMul;
+      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid);
+      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
       const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
@@ -213,14 +215,14 @@ export function createVClipStage(
         boyRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, anchors.actorOrigin.z);
         girlRig.root.rotation.set(0, -Math.PI * 0.32, 0); boyRig.root.rotation.set(0, -Math.PI * 0.32, 0);
       }
-      applyVClipCharacterPose(girlRig, action, frame.timeSec, frame.beatPulse01, 0, bands.mid);
-      applyVClipCharacterPose(boyRig, action, frame.timeSec, frame.beatPulse01, 1.35, bands.mid);
+      const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
+      const actT = frame.timeSec * arc.speedRampMul;
+      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid);
+      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }
-
-    const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather;
-    weatherSys.group.visible = showWeather;
-    if (showWeather) weatherSys.update(seg.weather, frame.timeSec, bands.treble);
+    const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather; weatherSys.group.visible = showWeather;
+    if (showWeather) weatherSys.update(seg.weather, frame.timeSec * evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01).speedRampMul, bands.treble);
     updateVClipCamera(camera, dir.activeCamera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors, bands.bass);
     latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece);
     renderer.render(scene, camera);

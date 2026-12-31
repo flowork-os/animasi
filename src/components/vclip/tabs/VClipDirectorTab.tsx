@@ -3,6 +3,7 @@ import {
   DEFAULT_VCLIP_DIRECTOR_SETTINGS,
   VCLIP_FABRIC_PATTERNS,
   VCLIP_SETPIECE_OPTIONS,
+  VCLIP_STORY_ARCS,
   VCLIP_TRANSITION_STYLES,
   VCLIP_TYPOGRAPHY_STYLES,
   VCLIP_VISUAL_STYLES,
@@ -11,6 +12,7 @@ import {
   type VClipPreExportQcReport,
   type VClipProjectConfig,
   type VClipSetpieceId,
+  type VClipStoryArcId,
   type VClipTransitionStyleId,
   type VClipTypographyStyleId,
   type VClipVisualStyleId,
@@ -20,11 +22,12 @@ interface Props {
   config: VClipProjectConfig;
   qcReport: VClipPreExportQcReport;
   onUpdateDirector: (patch: Partial<VClipDirectorSettings>) => void;
+  onApplyStoryArc: (arcId: VClipStoryArcId) => void;
   onRollUnique: () => void;
   onClearHistory: () => void;
 }
 
-export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUnique, onClearHistory }: Props) {
+export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplyStoryArc, onRollUnique, onClearHistory }: Props) {
   const dir = config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS;
   const scoreColor = qcReport.level === 'risk' ? 'text-rose-300' : qcReport.level === 'warn' ? 'text-amber-300' : 'text-emerald-300';
 
@@ -37,6 +40,11 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUni
           <div className="text-[11px] text-slate-400">Riwayat {qcReport.historyCount} export</div>
           {dir.chaosMode4s && (
             <div className="text-[11px] font-medium text-sky-300">Acak 4 dtk aktif</div>
+          )}
+          {config.storyArcId && config.storyArcId !== 'none' && (
+            <div className="text-[11px] font-medium text-amber-200">
+              Alur: {VCLIP_STORY_ARCS.find((a) => a.id === config.storyArcId)?.label ?? config.storyArcId}
+            </div>
           )}
           {qcReport.level !== 'pass' && (
             <div className={`text-[11px] ${scoreColor} truncate max-w-[280px]`}>{qcReport.message}</div>
@@ -65,7 +73,15 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUni
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <select
+          aria-label="Alur Cerita (Story Arc)"
+          value={config.storyArcId ?? 'none'}
+          onChange={(e) => onApplyStoryArc(e.target.value as VClipStoryArcId)}
+          className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-amber-400/40 text-xs text-amber-100"
+        >
+          {VCLIP_STORY_ARCS.map((a) => <option key={a.id} value={a.id}>Alur: {a.label}</option>)}
+        </select>
         <select
           aria-label="Gaya Visual / Shader"
           value={dir.visualStyle}

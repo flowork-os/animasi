@@ -24,10 +24,6 @@ Dokumen ini khusus menyimpan daftar **fitur & peningkatan yang belum dieksekusi*
 
 ## 2. Roadmap VClip Studio — Sisa Item Belum Dieksekusi
 
-### VC-14 — Story Arc Templates & Detail Akting Karakter
-- **Story Arc Templates:** susun alur otomatis (`Intro` sepi → `Verse` → `Chorus` dramatis / *split-screen* memori → `Outro` resolusi) lengkap dengan *speed ramp*.
-- **Detail Akting Karakter:** kedip mata, ekspresi wajah, lip-sync sederhana, dan rambut tertiup angin dinamis.
-
 ### VC-15 — Smart Multi-Shorts Musik & AI Director (Opsional)
 - **Multi-Window Auto-Shorts:** adaptasi konsep Hook/CTA `seriesFactory.ts` khusus nuansa channel musik (2–3 potongan hook/chorus/bridge berbeda per lagu, *lyric teaser* 1,5 detik di awal, *outro bridge* halus ke full MV + badge sponsor).
 - **(Opsional) AI Lyric-to-Storyboard Director:** manfaatkan `@google/genai` + `server.ts` untuk menyusun emosi, lokasi, dan pergantian scene otomatis dari isi lirik.

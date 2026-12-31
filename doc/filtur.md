@@ -299,7 +299,7 @@ Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vcli
 
 ## 12. VClip Studio — Fase 2 (Fitur Selesai Dieksekusi)
 
-Item yang belum dieksekusi (`VC-14`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
+Item yang belum dieksekusi (`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
 
 > **Arsitektur:** Seluruh fitur di bawah dibangun sebagai plugin nano-modular dengan pemisahan `src/sim/vclip/` (murni + unit test `node:test`) ↔ `src/vclip/` ↔ `src/engine/vclip/` ↔ `src/components/vclip/`.
 
@@ -343,6 +343,11 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - **Analisis 3 Pita Frekuensi (`src/sim/vclip/audioBands.ts` + `audioAnalysis.ts`):** memisahkan sampel PCM mono menjadi kurva energi **`bass`** (~20–220 Hz), **`mid`** (~220–2200 Hz vokal), dan **`treble`** (>2200 Hz) pada 4Hz (`multiBand`), dengan *fallback* sintetis terkunci BPM/ketukan saat belum ada file audio unggahan.
 - **Reaktivitas Adegan 3D (`vclipStage.ts`, `cameras/index.ts`, `weather/index.ts`, `actions/sway_sing/index.ts`):** *bass* menggerakkan *micro-zoom* FOV kamera & denyut cahaya lampu jalan/key light; *treble* menggerakkan kilau/ukuran/opasitas partikel cuaca & rim light; *mid-vokal* menguatkan gestur bernyanyi (ayunan bahu, kepala, pinggul).
 - **Kinetic Lyric Karaoke & Visualizer Audio (`overlays/kineticLyrics.ts`, `overlays/audioVisualizer.ts`, `VClipLyricsExportTab.tsx`):** sorot kata-per-kata halus (*sweep* emas kiri ke kanan dengan outline kontras tinggi), visualizer **`Bars`** minimalis simetris maupun **`Ring`** radial mengikuti batas *letterbox* `16:9` & `9:16`, serta toggle **Lirik Karaoke**, **Reaktif 3-Band**, dan pilihan visualizer di tab **Lirik & Export**.
+
+### VC-14 — Story Arc Templates & Detail Akting Karakter (**Selesai**)
+- **Story Arc Templates & Speed Ramp (`src/sim/vclip/storyArc.ts` + `VClipDirectorTab.tsx`):** 3 templat alur cerita penuh (`Ballad Melankolis`, `Perjalanan Malam`, `Klimaks Sinematik` + `Bebas`) yang menyusun transisi `Intro` sepi → `Verse` → `Chorus` → `Bridge Memori` → `Final Chorus` → `Outro Resolusi` lintas peta asli & setpiece, lengkap dengan *speed ramp* sinematik (*slow-mo* `0.68×` di puncak chorus, `0.74×` di outro).
+- **Split-Screen Memori Editorial (`src/vclip/overlays/splitScreenMemory.ts`):** panel memori hangat di sisi kanan dengan garis pemisah emas, *scan strip* tipis, label `MEMORI · CHORUS`/`BRIDGE`, dan tag `SLOW-MO`/`BURST` otomatis pada puncak segmen.
+- **Akting Karakter (`buildCharacterCore.ts`, `characters/index.ts`, `vclipStage.ts`):** kedip mata alami berkala (~3,85 dtk), ekspresi alis & mulut (`neutral`, `happy`, `sad`, `singing`), *lip-sync* sederhana mengikuti `audioMid01` + keberadaan lirik aktif, serta ayunan angin dinamis pada poni (`bangs`), rambut panjang (`hairTail`), dan ekor mantel (`coatTail`).
 
 ### VC-16 — Director Unik (7 Pilar Orisinalitas MV) (**Selesai**)
 Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan aman dari kesan konten repetitif:
