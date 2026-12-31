@@ -1,3 +1,4 @@
+import { buildEndCtaText, buildGuessPrompt } from '../showEngagement.ts';
 import type { TugHudSnapshot, TugPlan, TugState } from './types.ts';
 
 export const TUG_COUNTDOWN_SEC = 2.6;
@@ -52,6 +53,21 @@ export function buildTugHudSnapshot(plan: TugPlan, state: TugState): TugHudSnaps
     calloutColor: state.calloutColor,
     championLabel: champSpec?.label ?? null,
     championColor: champSpec?.colorHex ?? null,
+    guessPrompt:
+      state.phase === 'intro_guess'
+        ? buildGuessPrompt(
+            [
+              { label: lSpec.label, colorHex: lSpec.colorHex },
+              { label: rSpec.label, colorHex: rSpec.colorHex },
+            ],
+            plan.lang,
+            'win',
+          )
+        : null,
+    endCta:
+      state.phase === 'champion' || state.phase === 'match_over'
+        ? buildEndCtaText(plan.lang)
+        : null,
     bracket: state.matches.map((m) => ({
       index: m.index,
       stage: m.stage,

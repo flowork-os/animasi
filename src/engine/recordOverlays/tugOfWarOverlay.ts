@@ -1,4 +1,5 @@
 import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
+import { drawEndCtaOverlay, drawGuessPromptOverlay } from './engagementOverlay.ts';
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
@@ -67,17 +68,23 @@ export function drawTugOfWarOverlay(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(splitX - 2 * s, trackY - 3 * s, 4 * s, trackH + 6 * s);
 
-  if (hud.countdownValue > 0 || hud.calloutText) {
+  if (hud.guessPrompt) {
+    drawGuessPromptOverlay(ctx, w, h, hud.guessPrompt, isPortrait);
+  } else if (hud.countdownValue > 0 || hud.calloutText) {
     const label = hud.countdownValue > 0 ? String(hud.countdownValue) : hud.calloutText;
     const isNum = hud.countdownValue > 0;
     ctx.textAlign = 'center';
     ctx.font = `900 ${Math.round((isNum ? 104 : isPortrait ? 30 : 40) * s)}px system-ui, sans-serif`;
-    const cy = isNum ? h * 0.44 : h * 0.2;
+    const cy = isNum ? h * 0.4 : h * 0.2;
     ctx.lineWidth = Math.max(4, (isNum ? 10 : 7) * s);
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
     ctx.strokeText(label, w * 0.5, cy);
     ctx.fillStyle = hud.calloutColor || '#facc15';
     ctx.fillText(label, w * 0.5, cy);
+  }
+
+  if (hud.endCta) {
+    drawEndCtaOverlay(ctx, w, h, hud.endCta, isPortrait);
   }
 
   ctx.restore();

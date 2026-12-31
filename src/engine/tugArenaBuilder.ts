@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import type { AdBillboardItem } from '../sim/adBillboards.ts';
+import { DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem } from '../sim/adBillboards.ts';
 import { sampleTerrainHeight } from '../sim/physics.ts';
 import type { TerrainState } from '../sim/types.ts';
 import type { TugPlan } from '../sim/tugOfWar/index.ts';
+import { createAdBillboardRig, type AdBillboardRig } from './adBillboards3d.ts';
 
 export interface BuiltTugArena {
   cableMesh: THREE.Mesh;
@@ -175,21 +176,21 @@ export function buildTugArena(
   pushBarMesh.visible = plan.clashStyle === 'push';
   arena.add(pushBarMesh);
 
-  // Decorative roadside sponsor banners if configured
-  const bannerGeo = track(new THREE.BoxGeometry(0.35, 3.6, 7.6));
-  const bannerBaseMat = track(makeStripeMat(0x0f172a, 0.75));
-  if (adItems.length > 0) {
-    for (const [idx, zPos] of [-18, 18].entries()) {
-      const board = new THREE.Mesh(bannerGeo, bannerBaseMat);
-      board.position.set(-w * 0.5 - 3.6, baseY + 2.8, zPos);
-      const accent = new THREE.Mesh(
-        track(new THREE.BoxGeometry(0.12, 0.45, 7.2)),
-        idx === 0 ? leftLightMat : rightLightMat,
-      );
-      accent.position.set(-w * 0.5 - 3.38, baseY + 4.4, zPos);
-      arena.add(board, accent);
-    }
-  }
+  // Mandatory textured sponsor billboards on far side (+X) facing the -X camera
+  const activeAds = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
+  const adRigs: AdBillboardRig[] = [];
+  const billboardSlots: Array<{ x: number; y: number; z: number; scale: number }> = [
+    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: -15.2, scale: 0.94 },
+    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: 15.2, scale: 0.94 },
+  ];
+  billboardSlots.forEach((slot, idx) => {
+    const item = { ...activeAds[idx % activeAds.length], style: 'billboard' as const, scale: slot.scale };
+    const rig = createAdBillboardRig(item, true, false, 'side');
+    rig.group.position.set(slot.x, slot.y, slot.z);
+    rig.group.rotation.y = -Math.PI * 0.5;
+    arena.add(rig.group);
+    adRigs.push(rig);
+  });
 
   parent.add(arena);
 
@@ -201,6 +202,7 @@ export function buildTugArena(
     rightLight,
     dispose: () => {
       parent.remove(arena);
+      for (const rig of adRigs) rig.dispose();
       for (const d of disposables) d.dispose();
     },
   };

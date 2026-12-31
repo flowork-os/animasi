@@ -1,3 +1,4 @@
+import { SHOW_INTRO_GUESS_SEC } from '../showEngagement.ts';
 import { TUG_COUNTDOWN_SEC } from './hud.ts';
 import type {
   TugBracketMatch,
@@ -35,7 +36,7 @@ export function createTugState(plan: TugPlan, round = 1): TugState {
   const matches = plan.matches.map((m) => ({ ...m, winnerIdx: null }));
   const first = matches[0];
   return {
-    phase: 'countdown',
+    phase: 'intro_guess',
     elapsedSec: 0,
     phaseElapsedSec: 0,
     countdownTick: 4,
@@ -49,7 +50,7 @@ export function createTugState(plan: TugPlan, round = 1): TugState {
     right: makeSide(first.rightIdx, 'right', plan.clashStyle),
     lastWinnerSide: null,
     championIdx: null,
-    calloutText: plan.lang === 'id' ? first.stageLabelId : first.stageLabelEn,
+    calloutText: '',
     calloutColor: '#facc15',
     round,
   };
@@ -88,6 +89,22 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
   const curMatch = next.matches[next.matchCursor];
   const leftSpec = plan.contenders[next.left.contenderIdx];
   const rightSpec = plan.contenders[next.right.contenderIdx];
+
+  if (next.phase === 'intro_guess') {
+    const idleSpin = dt * 2.2;
+    next.left.wheelSpin += idleSpin;
+    next.right.wheelSpin += idleSpin;
+    next.left.slip01 = 0.08;
+    next.right.slip01 = 0.08;
+    if (next.phaseElapsedSec >= SHOW_INTRO_GUESS_SEC) {
+      next.phase = 'countdown';
+      next.phaseElapsedSec = 0;
+      next.countdownTick = 4;
+      next.calloutText = plan.lang === 'id' ? curMatch.stageLabelId : curMatch.stageLabelEn;
+      next.calloutColor = '#facc15';
+    }
+    return { state: next, events };
+  }
 
   if (next.phase === 'countdown') {
     const rem = Math.max(0, COUNTDOWN_SEC - next.phaseElapsedSec);
@@ -211,7 +228,7 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
       const nextIdx = next.matchCursor + 1;
       const nextMatch = next.matches[nextIdx];
       next.matchCursor = nextIdx;
-      next.phase = 'countdown';
+      next.phase = 'intro_guess';
       next.phaseElapsedSec = 0;
       next.countdownTick = 4;
       next.markerZ = 0;
@@ -219,7 +236,7 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
       next.left = makeSide(nextMatch.leftIdx, 'left', plan.clashStyle);
       next.right = makeSide(nextMatch.rightIdx, 'right', plan.clashStyle);
       next.lastWinnerSide = null;
-      next.calloutText = plan.lang === 'id' ? nextMatch.stageLabelId : nextMatch.stageLabelEn;
+      next.calloutText = '';
       next.calloutColor = '#facc15';
       events.push({ type: 'next_match', matchIndex: nextIdx, stage: nextMatch.stage });
     }

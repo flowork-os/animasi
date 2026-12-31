@@ -1,15 +1,6 @@
-import type {
-  EscapeEvent,
-  EscapeHazardState,
-  EscapeRacerState,
-  EscapeRunPlan,
-  EscapeRunState,
-} from './types.ts';
-import {
-  applyHazardInteractions,
-  resolveChaserCrushedCallout,
-  stepKnockedHazards,
-} from './hazards.ts';
+import { SHOW_INTRO_GUESS_SEC } from '../showEngagement.ts';
+import type { EscapeEvent, EscapeHazardState, EscapeRacerState, EscapeRunPlan, EscapeRunState } from './types.ts';
+import { applyHazardInteractions, resolveChaserCrushedCallout, stepKnockedHazards } from './hazards.ts';
 
 const GRAVITY = 24;
 const COUNTDOWN_SEC = 3.0;
@@ -48,25 +39,21 @@ export function createEscapeRunState(plan: EscapeRunPlan, round = 1): EscapeRunS
 
   return {
     round,
-    phase: 'countdown',
+    phase: 'intro_guess',
     elapsedSec: 0,
+    introLeft: SHOW_INTRO_GUESS_SEC,
     countdownLeft: COUNTDOWN_SEC,
     lastCountdownTick: 4,
     timeScale: 1,
     slowMoTimer: 0,
     cameraShake: 0,
     chaserCloseCooldown: 0,
-    calloutText: plan.lang === 'id' ? 'SIAP LARI!' : 'GET READY!',
+    calloutText: '',
     calloutColor: '#facc15',
-    calloutTimer: 1.4,
+    calloutTimer: 0,
     racers,
     hazardStates,
-    chaser: {
-      z: -14.5,
-      speed: 0,
-      spinAngle: 0,
-      bounceY: 0,
-    },
+    chaser: { z: -14.5, speed: 0, spinAngle: 0, bounceY: 0 },
   };
 }
 
@@ -90,6 +77,17 @@ export function stepEscapeRun(
   };
   if (next.calloutTimer <= 0 && next.phase !== 'finale') {
     next.calloutText = '';
+  }
+
+  if (next.phase === 'intro_guess') {
+    next.introLeft = Math.max(0, next.introLeft - dt);
+    if (next.introLeft <= 0) {
+      next.phase = 'countdown';
+      next.calloutText = plan.lang === 'id' ? 'SIAP LARI!' : 'GET READY!';
+      next.calloutColor = '#facc15';
+      next.calloutTimer = 1.1;
+    }
+    return { state: next, events };
   }
 
   if (next.phase === 'countdown') {

@@ -1,6 +1,8 @@
+import type { EndCtaText, ShowGuessPrompt } from '../showEngagement.ts';
+
 export type TugMatchFormat = 'duel' | 'tournament';
 export type TugClashStyle = 'tug' | 'push';
-export type TugPhase = 'countdown' | 'clashing' | 'ko_slowmo' | 'match_over' | 'champion';
+export type TugPhase = 'intro_guess' | 'countdown' | 'clashing' | 'ko_slowmo' | 'match_over' | 'champion';
 export type TugRoundStage = 'duel' | 'qf' | 'sf' | 'final';
 
 export interface TugContenderSpec {
@@ -125,5 +127,7 @@ export interface TugHudSnapshot {
   calloutColor: string;
   championLabel: string | null;
   championColor: string | null;
+  guessPrompt: ShowGuessPrompt | null;
+  endCta: EndCtaText | null;
   bracket: TugHudBracketItem[];
 }

@@ -102,7 +102,7 @@ export function stepTugOfWarStage(
           baseY = Math.max(baseY, estTop + 2.2);
         }
       }
-      const adItems = cur.adBillboardsConfig?.enabled ? cur.adBillboardsConfig.items : [];
+      const adItems = cur.adBillboardsConfig?.items ?? [];
       deps.stage.populate(plan, baseY, adItems);
       deps.syncAdBillboards(true);
 

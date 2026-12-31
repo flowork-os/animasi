@@ -1,3 +1,4 @@
+import { buildEndCtaText, buildGuessPrompt } from '../showEngagement.ts';
 import type { EscapeRunHudSnapshot, EscapeRunPlan, EscapeRunState } from './types.ts';
 
 export function interpolateEscapeRunState(
@@ -75,6 +76,15 @@ export function buildEscapeRunHudSnapshot(
     survivors: state.racers.filter((r) => r.status === 'escaped').length,
     calloutText: state.calloutText,
     calloutColor: state.calloutColor,
+    guessPrompt:
+      state.phase === 'intro_guess'
+        ? buildGuessPrompt(
+            plan.racers.map((r) => ({ label: r.label, colorHex: r.colorHex })),
+            plan.lang,
+            'escape',
+          )
+        : null,
+    endCta: state.phase === 'finale' ? buildEndCtaText(plan.lang) : null,
     standings,
   };
 }

@@ -22,16 +22,22 @@ test('buildTugPlan creates 1v1 duel and 8-contender knockout bracket determinist
   assert.equal(tour.matches[6].stage, 'final');
 });
 
-test('stepTugState runs 1v1 duel from countdown through clash, KO slow-mo, and champion', () => {
+test('stepTugState runs 1v1 duel from intro_guess through countdown, clash, KO slow-mo, and champion', () => {
   const plan = buildTugPlan({ seed: 777, format: 'duel', clashStyle: 'tug', heroAssetId: 'tank_abrams', rivalAssetId: 'dump_truck' });
   let state = createTugState(plan);
-  const seen = new Set<string>();
-  for (let i = 0; i < 60 * 35; i++) {
+  assert.equal(state.phase, 'intro_guess');
+  const introHud = buildTugHudSnapshot(plan, state);
+  assert.equal(introHud.guessPrompt?.choices.length, 2);
+  assert.equal(introHud.guessPrompt?.choices[0].action, 'comment');
+  assert.equal(introHud.guessPrompt?.choices[1].action, 'like');
+  const seen = new Set<string>([state.phase]);
+  for (let i = 0; i < 60 * 40; i++) {
     const res = stepTugState(state, plan, 1 / 60);
     state = res.state;
     seen.add(state.phase);
     if (state.phase === 'champion') break;
   }
+  assert.ok(seen.has('intro_guess'));
   assert.ok(seen.has('countdown'));
   assert.ok(seen.has('clashing'));
   assert.ok(seen.has('ko_slowmo'));
@@ -40,6 +46,7 @@ test('stepTugState runs 1v1 duel from countdown through clash, KO slow-mo, and c
 
   const hud = buildTugHudSnapshot(plan, state);
   assert.ok(hud.championLabel !== null);
+  assert.ok(hud.endCta !== null && /subscribe/i.test(hud.endCta.subline));
   assert.ok(hud.balance01 >= 0 && hud.balance01 <= 1);
 });
 

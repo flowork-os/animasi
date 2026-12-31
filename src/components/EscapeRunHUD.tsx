@@ -1,5 +1,6 @@
 import { Pause, Play, Repeat, RotateCcw, Square, Volume2, VolumeX, Zap } from 'lucide-react';
 import type { EscapeRunHudSnapshot } from '../sim/escapeRun/index.ts';
+import { ShowEndCtaBanner, ShowGuessCard } from './ShowEngagementBanner.tsx';
 
 interface EscapeRunHUDProps {
   hud: EscapeRunHudSnapshot;
@@ -144,7 +145,9 @@ export function EscapeRunHUD({
         </div>
       </div>
 
-      {(hud.countdownValue > 0 || hud.calloutText) && (
+      {hud.guessPrompt ? (
+        <ShowGuessCard prompt={hud.guessPrompt} shortMode={shortMode} compactTop={compactTop} />
+      ) : (hud.countdownValue > 0 || hud.calloutText) && (
         <div className="pointer-events-none mx-auto my-auto text-center">
           <div
             className={`font-black tracking-wide drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)] ${
@@ -159,6 +162,8 @@ export function EscapeRunHUD({
           </div>
         </div>
       )}
+
+      {hud.endCta && <ShowEndCtaBanner cta={hud.endCta} shortMode={shortMode} />}
 
       <div className="flex items-end justify-between gap-2">
         <div className="w-[228px] rounded-xl border border-slate-500/45 bg-[#0d131c]/90 px-3 py-2 shadow-xl backdrop-blur-sm">

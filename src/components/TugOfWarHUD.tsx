@@ -1,5 +1,6 @@
 import { Pause, Play, Repeat, RotateCcw, Square, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import type { TugHudSnapshot } from '../sim/tugOfWar/index.ts';
+import { ShowEndCtaBanner, ShowGuessCard } from './ShowEngagementBanner.tsx';
 
 interface TugOfWarHUDProps {
   hud: TugHudSnapshot;
@@ -128,7 +129,9 @@ export function TugOfWarHUD({
         </div>
       </div>
 
-      {(hud.countdownValue > 0 || hud.calloutText) && (
+      {hud.guessPrompt ? (
+        <ShowGuessCard prompt={hud.guessPrompt} shortMode={shortMode} compactTop={compactTop} />
+      ) : (hud.countdownValue > 0 || hud.calloutText) && (
         <div className="pointer-events-none mx-auto my-auto text-center">
           <div
             className={`font-black tracking-wide drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)] ${
@@ -143,6 +146,8 @@ export function TugOfWarHUD({
           </div>
         </div>
       )}
+
+      {hud.endCta && <ShowEndCtaBanner cta={hud.endCta} shortMode={shortMode} />}
 
       <div className="flex flex-col items-center gap-2">
         <div className={`w-full rounded-xl border border-slate-500/45 bg-[#0d131c]/92 px-3.5 py-2.5 shadow-xl backdrop-blur-sm ${shortMode ? 'max-w-[360px]' : 'max-w-[620px]'}`}>

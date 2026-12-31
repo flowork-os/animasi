@@ -1,4 +1,5 @@
 import type { EscapeRunHudSnapshot } from '../../sim/escapeRun/index.ts';
+import { drawEndCtaOverlay, drawGuessPromptOverlay } from './engagementOverlay.ts';
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
@@ -111,7 +112,9 @@ export function drawEscapeRunOverlay(
   roundRect(ctx, barX + 12 * s, barY + 26 * s, fillW, 11 * s, 5 * s);
   ctx.fill();
 
-  if (hud.countdownValue > 0 || hud.calloutText) {
+  if (hud.guessPrompt) {
+    drawGuessPromptOverlay(ctx, w, h, hud.guessPrompt, isPortrait);
+  } else if (hud.countdownValue > 0 || hud.calloutText) {
     const label = hud.countdownValue > 0 ? String(hud.countdownValue) : hud.calloutText;
     const isNum = hud.countdownValue > 0;
     ctx.textAlign = 'center';
@@ -122,6 +125,10 @@ export function drawEscapeRunOverlay(
     ctx.strokeText(label, w * 0.5, cy);
     ctx.fillStyle = hud.calloutColor || '#facc15';
     ctx.fillText(label, w * 0.5, cy);
+  }
+
+  if (hud.endCta) {
+    drawEndCtaOverlay(ctx, w, h, hud.endCta, isPortrait);
   }
 
   ctx.restore();

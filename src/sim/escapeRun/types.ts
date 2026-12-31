@@ -1,3 +1,5 @@
+import type { EndCtaText, ShowGuessPrompt } from '../showEngagement.ts';
+
 export type EscapeChaserKind = 'boulder' | 'physics_ball';
 
 export type EscapeHazardKind =
@@ -7,7 +9,7 @@ export type EscapeHazardKind =
   | 'barrel_pack'
   | 'ring_gate';
 
-export type EscapePhase = 'countdown' | 'running' | 'slowmo' | 'finale';
+export type EscapePhase = 'intro_guess' | 'countdown' | 'running' | 'slowmo' | 'finale';
 
 export type EscapeRacerStatus = 'running' | 'crushed' | 'escaped';
 
@@ -98,6 +100,7 @@ export interface EscapeRunState {
   round: number;
   phase: EscapePhase;
   elapsedSec: number;
+  introLeft: number;
   countdownLeft: number;
   lastCountdownTick: number;
   timeScale: number;
@@ -136,5 +139,7 @@ export interface EscapeRunHudSnapshot {
   survivors: number;
   calloutText: string;
   calloutColor: string;
+  guessPrompt: ShowGuessPrompt | null;
+  endCta: EndCtaText | null;
   standings: EscapeRunHudStanding[];
 }

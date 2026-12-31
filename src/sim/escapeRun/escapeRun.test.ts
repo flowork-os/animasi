@@ -22,13 +22,17 @@ test('buildEscapeRunPlan generates 3 deterministic racers with ramp, trampoline,
   assert.ok(p1.hazards.some((h) => h.kind === 'wobble_bridge'));
 });
 
-test('stepEscapeRun transitions countdown -> running -> finale with countdown ticks and finish event', () => {
+test('stepEscapeRun transitions intro_guess -> countdown -> running -> finale with engagement prompts', () => {
   const plan = buildEscapeRunPlan({ seed: 77, mapId: 'padang', chaserKind: 'boulder', durationSec: 30 });
   let state = createEscapeRunState(plan);
+  assert.equal(state.phase, 'intro_guess');
+  const introHud = buildEscapeRunHudSnapshot(plan, state);
+  assert.equal(introHud.guessPrompt?.choices.length, 3);
+  assert.deepEqual(introHud.guessPrompt?.choices.map((c) => c.action), ['like', 'subscribe', 'comment']);
   assert.ok(state.chaser.z >= -16, `chaser should start close behind cars, got ${state.chaser.z}`);
   const seen = new Set<string>();
   let maxGap = 0;
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 1900; i++) {
     const out = stepEscapeRun(state, plan, 1 / 60);
     state = out.state;
     for (const ev of out.events) seen.add(ev.type);
@@ -46,6 +50,7 @@ test('stepEscapeRun transitions countdown -> running -> finale with countdown ti
   const hud = buildEscapeRunHudSnapshot(plan, state);
   assert.equal(hud.countdownValue, 0);
   assert.equal(hud.standings.length, 3);
+  assert.ok(hud.endCta !== null && /subscribe/i.test(hud.endCta.subline));
 });
 
 test('chaser catching a racer triggers slow-mo and marks racer crushed', () => {

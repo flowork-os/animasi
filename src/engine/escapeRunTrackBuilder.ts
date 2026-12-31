@@ -200,21 +200,22 @@ export function buildEscapeRunTrack(
   banner.position.set(0, baseY + 7.6, plan.finishZ);
   trackGroup.add(banner);
 
-  // Roadside ads & lamps
+  // Mandatory roadside & rear sponsor ads visible from frame 0
   const activeAds = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
   let adIdx = 0;
-  for (let z = 36; z < plan.finishZ - 18; z += 60) {
+  const rearRig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], style: 'billboard', scale: 0.96 }, true, false, 'side');
+  rearRig.group.position.set(0, baseY + 3.4, -30);
+  trackGroup.add(rearRig.group);
+  adRigs.push(rearRig);
+  for (let z = -22; z < plan.finishZ - 12; z += 64) {
     for (const side of [-1, 1]) {
-      const rig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], scale: 0.96 }, true, false, 'side');
-      rig.group.position.set(side * (deckW * 0.5 + 6.8), baseY - 0.4, z);
-      rig.group.rotation.y = side * -0.36;
+      const rig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], scale: 0.92 }, true, false, 'side');
+      rig.group.position.set(side * (deckW * 0.5 + 4.8), baseY - 0.5, z);
+      rig.group.rotation.y = side * -0.42;
       trackGroup.add(rig.group);
       adRigs.push(rig);
       const lamp = spawnPluginPropMesh('street_lamp', { x: side * (deckW * 0.5 + 0.8), y: baseY, z });
-      if (lamp) {
-        lamp.root.position.set(side * (deckW * 0.5 + 0.8), baseY, z);
-        trackGroup.add(lamp.root);
-      }
+      if (lamp) { lamp.root.position.set(side * (deckW * 0.5 + 0.8), baseY, z); trackGroup.add(lamp.root); }
     }
   }
 

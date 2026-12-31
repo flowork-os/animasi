@@ -29,7 +29,7 @@ export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: Video
   const isPortrait = config.aspect === '9:16';
   const { canvas: composite, ctx } = createOverlayCanvas(plan.width, plan.height);
   const adCfg = loadAdBillboardsConfig();
-  const adItems = adCfg.enabled ? adCfg.items : [];
+  const adItems = adCfg.items ?? [];
 
   const stage = createEscapeRunStage();
   world.scene.add(stage.root);

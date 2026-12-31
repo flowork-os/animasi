@@ -97,7 +97,7 @@ export function stepEscapeRunStage(
 
       const minWaterY = deps.waterMesh.visible ? deps.waterMesh.position.y : -999;
       const baseY = computeSafeEscapeTrackBaseY(cur.terrain, plan, minWaterY);
-      const adItems = cur.adBillboardsConfig?.enabled ? cur.adBillboardsConfig.items : [];
+      const adItems = cur.adBillboardsConfig?.items ?? [];
       deps.stage.populate(plan, baseY, cur.terrain, adItems);
       deps.syncAdBillboards(true);
 
