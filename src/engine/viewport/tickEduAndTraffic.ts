@@ -14,6 +14,8 @@ import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrash
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepShadowQuizStage } from './shadowQuizStep.ts';
 import { stepCrashRaceStage } from './crashRaceStageStep.ts';
+import { stepEscapeRunStage } from './escapeRunStageStep.ts';
+import { stepTugOfWarStage } from './tugOfWarStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -253,6 +255,81 @@ export function runTickEduAndTraffic(
   st.crashRaceSmLookAhead = crState.smLookAhead;
   st.latestCrashRaceOverlayHud = crState.latestHud;
 
+  const escapeRunActiveNow = activeModeProfile.id === 'challenge_escape_run' && Boolean(cur.escapeRunPlan);
+  const erState = {
+    prevState: st.escapeRunPrevState,
+    currState: st.escapeRunCurrState,
+    accum: st.escapeRunAccum,
+    boundSeq: st.escapeRunBoundSeq,
+    lastHudPushAt: st.escapeRunLastHudPushAt,
+    audio: st.escapeRunAudio,
+    smoothFocus: st.escapeRunSmoothFocus,
+    smoothLook: st.escapeRunSmoothLook,
+    latestHud: st.latestEscapeRunOverlayHud,
+    finaleHoldSec: st.escapeRunFinaleHoldSec,
+    loopFiredForSeq: st.escapeRunLoopFiredForSeq,
+  };
+  stepEscapeRunStage(
+    {
+      stage: s.escapeRunStage,
+      waterMesh: s.waterMesh,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      syncAdBillboards: h.syncAdBillboards,
+    },
+    erState,
+    cur,
+    escapeRunActiveNow ? (cur.escapeRunPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.escapeRunPrevState = erState.prevState;
+  st.escapeRunCurrState = erState.currState;
+  st.escapeRunAccum = erState.accum;
+  st.escapeRunBoundSeq = erState.boundSeq;
+  st.escapeRunLastHudPushAt = erState.lastHudPushAt;
+  st.escapeRunAudio = erState.audio;
+  st.latestEscapeRunOverlayHud = erState.latestHud;
+  st.escapeRunFinaleHoldSec = erState.finaleHoldSec;
+  st.escapeRunLoopFiredForSeq = erState.loopFiredForSeq;
+
+  const tugOfWarActiveNow = activeModeProfile.id === 'challenge_tug_of_war' && Boolean(cur.tugOfWarPlan);
+  const twState = {
+    currState: st.tugOfWarCurrState,
+    accum: st.tugOfWarAccum,
+    boundSeq: st.tugOfWarBoundSeq,
+    lastHudPushAt: st.tugOfWarLastHudPushAt,
+    audio: st.tugOfWarAudio,
+    smoothLook: st.tugOfWarSmoothLook,
+    latestHud: st.latestTugOfWarOverlayHud,
+    champHoldSec: st.tugOfWarChampHoldSec,
+    loopFiredForSeq: st.tugOfWarLoopFiredForSeq,
+  };
+  stepTugOfWarStage(
+    {
+      stage: s.tugOfWarStage,
+      waterMesh: s.waterMesh,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      syncAdBillboards: h.syncAdBillboards,
+    },
+    twState,
+    cur,
+    tugOfWarActiveNow ? (cur.tugOfWarPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.tugOfWarCurrState = twState.currState;
+  st.tugOfWarAccum = twState.accum;
+  st.tugOfWarBoundSeq = twState.boundSeq;
+  st.tugOfWarLastHudPushAt = twState.lastHudPushAt;
+  st.tugOfWarAudio = twState.audio;
+  st.latestTugOfWarOverlayHud = twState.latestHud;
+  st.tugOfWarChampHoldSec = twState.champHoldSec;
+  st.tugOfWarLoopFiredForSeq = twState.loopFiredForSeq;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -264,7 +341,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -311,7 +388,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -326,7 +403,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
       activePlan: st.tourMomentsActivePlan,
@@ -486,7 +563,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -504,6 +581,8 @@ export function runTickEduAndTraffic(
     garageMatchActiveNow, garageMatchHostCandidate,
     convoyOrderActiveNow, convoyOrderHostCandidate,
     crashRaceActiveNow,
+    escapeRunActiveNow,
+    tugOfWarActiveNow,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,

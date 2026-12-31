@@ -13,6 +13,10 @@ import type { TourMomentHudSnapshot, TourMomentRuntimeState, TourMomentsPlan } f
 import type { ShadowQuizHudSnapshot, ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
 import type { CrashRaceHudSnapshot, CrashRaceState } from '../../sim/crashRace/index.ts';
 import type { CrashRaceAudioController } from '../crashRaceAudio.ts';
+import type { EscapeRunHudSnapshot, EscapeRunState } from '../../sim/escapeRun/index.ts';
+import type { EscapeRunAudioController } from '../escapeRunAudio.ts';
+import type { TugHudSnapshot, TugState } from '../../sim/tugOfWar/index.ts';
+import type { TugAudioController } from '../tugOfWarAudio.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
@@ -133,6 +137,24 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     crashRaceSmBack: 17.5,
     crashRaceSmHeight: 7.8,
     crashRaceSmLookAhead: 11.5,
+    escapeRunPrevState: null as EscapeRunState | null,
+    escapeRunCurrState: null as EscapeRunState | null,
+    escapeRunAccum: 0,
+    escapeRunBoundSeq: -1,
+    escapeRunLastHudPushAt: 0,
+    escapeRunAudio: null as EscapeRunAudioController | null,
+    escapeRunSmoothFocus: new THREE.Vector3(),
+    escapeRunSmoothLook: new THREE.Vector3(),
+    escapeRunFinaleHoldSec: 0,
+    escapeRunLoopFiredForSeq: -1,
+    tugOfWarCurrState: null as TugState | null,
+    tugOfWarAccum: 0,
+    tugOfWarBoundSeq: -1,
+    tugOfWarLastHudPushAt: 0,
+    tugOfWarAudio: null as TugAudioController | null,
+    tugOfWarSmoothLook: new THREE.Vector3(),
+    tugOfWarChampHoldSec: 0,
+    tugOfWarLoopFiredForSeq: -1,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',
@@ -278,6 +300,8 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     latestShadowQuizOverlayHud: null as ShadowQuizHudSnapshot | null,
     latestTourMomentOverlayHud: null as TourMomentHudSnapshot | null,
     latestCrashRaceOverlayHud: null as CrashRaceHudSnapshot | null,
+    latestEscapeRunOverlayHud: null as EscapeRunHudSnapshot | null,
+    latestTugOfWarOverlayHud: null as TugHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,

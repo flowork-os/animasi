@@ -111,6 +111,22 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     needsWords: false,
   },
   {
+    id: 'escape_run',
+    group: 'action',
+    labelId: 'Escape Run (Dikejar Bola / Batu Raksasa)',
+    labelEn: 'Escape Run (Giant Ball / Boulder Chase)',
+    fileSlug: 'escape-run',
+    needsWords: false,
+  },
+  {
+    id: 'tug_of_war',
+    group: 'action',
+    labelId: 'Adu Kuat & Tarik Tambang (VS / Turnamen)',
+    labelEn: 'Tug of War & Power Clash (VS / Tournament)',
+    fileSlug: 'tarik-tambang',
+    needsWords: false,
+  },
+  {
     id: 'track',
     group: 'action',
     labelId: 'Jalur / Tur Panorama',

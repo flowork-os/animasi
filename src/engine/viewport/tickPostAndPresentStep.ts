@@ -80,6 +80,12 @@ export function runTickPostAndPresent(
   if (!eduRes.crashRaceActiveNow && s.crashRaceStage.root.visible) {
     s.crashRaceStage.root.visible = false;
   }
+  if (!eduRes.escapeRunActiveNow && s.escapeRunStage.root.visible) {
+    s.escapeRunStage.root.visible = false;
+  }
+  if (!eduRes.tugOfWarActiveNow && s.tugOfWarStage.root.visible) {
+    s.tugOfWarStage.root.visible = false;
+  }
   if ((!cur.tourMomentsPlan || cur.mode !== 'play' || !cur.runSettings.active) && s.tourMomentsStage.root.visible) {
     s.tourMomentsStage.root.visible = false;
   }
@@ -103,7 +109,7 @@ export function runTickPostAndPresent(
     autoRunMovers: autoRunEngineMovers,
     manualVehicle: manualEngineCandidate,
   });
-  if (eduRes.crashRaceActiveNow) {
+  if (eduRes.crashRaceActiveNow || eduRes.escapeRunActiveNow || eduRes.tugOfWarActiveNow) {
     cur.audioEngine.updateEngine(false, 0, 20, 0);
   } else {
     cur.audioEngine.setEngineAsset(engDecision.assetId, engDecision.soundClass);

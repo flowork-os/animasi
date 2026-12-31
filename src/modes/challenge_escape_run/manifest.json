@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_escape_run",
+  "label": "Escape Run (Dikejar Bola / Batu Raksasa)",
+  "category": "challenge",
+  "status": "active",
+  "description": "3 kendaraan ngebut melompati ramp, trampolin, dan jembatan goyang sambil dikejar bola atau batu raksasa yang makin cepat.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true,
+    "siren": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

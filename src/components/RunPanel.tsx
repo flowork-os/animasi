@@ -4,7 +4,7 @@ import { BattleControls } from './BattlePanel.tsx';
 import { ColorModePanel } from './ColorModePanel.tsx';
 import { GarageMatchPanel } from './GarageMatchPanel.tsx';
 import { ConvoyOrderPanel } from './ConvoyOrderPanel.tsx';
-import { CrashRacePanel } from './crashRace/CrashRacePanel.tsx';
+import { ShowStudioPanel } from './crashRace/ShowStudioPanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import { ShadowQuizPanel } from './ShadowQuizPanel.tsx';
 import {
@@ -67,6 +67,16 @@ export function RunPanel(props: RunPanelProps) {
     crashRaceAspect = '16:9', crashRaceLang = 'id',
     onCrashRaceHero, onCrashRaceMap, onCrashRaceAspect, onCrashRaceLang,
     onStartCrashRace, onStopCrashRace,
+    escapeRunActive = false, escapeRunHeroAssetId = 'supercar_svj', escapeRunMapId,
+    escapeRunChaserKind = 'random', escapeRunAspect = '16:9', escapeRunLang = 'id',
+    escapeRunAutoLoop = true,
+    onEscapeRunHero, onEscapeRunMap, onEscapeRunChaser, onEscapeRunAspect, onEscapeRunLang,
+    onToggleEscapeRunAutoLoop, onStartEscapeRun, onStopEscapeRun,
+    tugOfWarActive = false, tugOfWarHeroAssetId = 'monster_truck', tugOfWarRivalAssetId = 'tank_abrams',
+    tugOfWarMapId, tugOfWarFormat = 'tournament', tugOfWarClashStyle = 'tug',
+    tugOfWarAspect = '16:9', tugOfWarLang = 'id', tugOfWarAutoLoop = true,
+    onTugOfWarHero, onTugOfWarRival, onTugOfWarMap, onTugOfWarFormat, onTugOfWarClashStyle,
+    onTugOfWarAspect, onTugOfWarLang, onToggleTugOfWarAutoLoop, onStartTugOfWar, onStopTugOfWar,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -157,18 +167,52 @@ export function RunPanel(props: RunPanelProps) {
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {activeTab === 'crash_race' && onCrashRaceHero && onCrashRaceMap && onCrashRaceAspect && onCrashRaceLang && onStartCrashRace && onStopCrashRace && (
-            <CrashRacePanel
-              active={crashRaceActive}
-              heroAssetId={crashRaceHeroAssetId}
-              mapId={crashRaceMapId ?? (currentMapPresetId || 'mega_ramp')}
-              aspect={crashRaceAspect}
-              lang={crashRaceLang}
-              onChangeHero={onCrashRaceHero}
-              onChangeMap={onCrashRaceMap}
-              onChangeAspect={onCrashRaceAspect}
-              onChangeLang={onCrashRaceLang}
-              onStart={onStartCrashRace}
-              onStop={onStopCrashRace}
+            <ShowStudioPanel
+              crashRaceActive={crashRaceActive}
+              crashRaceHeroAssetId={crashRaceHeroAssetId}
+              crashRaceMapId={crashRaceMapId ?? (currentMapPresetId || 'mega_ramp')}
+              crashRaceAspect={crashRaceAspect}
+              crashRaceLang={crashRaceLang}
+              onCrashRaceHero={onCrashRaceHero}
+              onCrashRaceMap={onCrashRaceMap}
+              onCrashRaceAspect={onCrashRaceAspect}
+              onCrashRaceLang={onCrashRaceLang}
+              onStartCrashRace={onStartCrashRace}
+              onStopCrashRace={onStopCrashRace}
+              escapeRunActive={escapeRunActive}
+              escapeRunHeroAssetId={escapeRunHeroAssetId}
+              escapeRunMapId={escapeRunMapId ?? (currentMapPresetId || 'mega_ramp')}
+              escapeRunChaserKind={escapeRunChaserKind}
+              escapeRunAspect={escapeRunAspect}
+              escapeRunLang={escapeRunLang}
+              escapeRunAutoLoop={escapeRunAutoLoop}
+              onEscapeRunHero={onEscapeRunHero}
+              onEscapeRunMap={onEscapeRunMap}
+              onEscapeRunChaser={onEscapeRunChaser}
+              onEscapeRunAspect={onEscapeRunAspect}
+              onEscapeRunLang={onEscapeRunLang}
+              onToggleEscapeRunAutoLoop={onToggleEscapeRunAutoLoop}
+              onStartEscapeRun={onStartEscapeRun}
+              onStopEscapeRun={onStopEscapeRun}
+              tugOfWarActive={tugOfWarActive}
+              tugOfWarHeroAssetId={tugOfWarHeroAssetId}
+              tugOfWarRivalAssetId={tugOfWarRivalAssetId}
+              tugOfWarMapId={tugOfWarMapId ?? (currentMapPresetId || 'mega_ramp')}
+              tugOfWarFormat={tugOfWarFormat}
+              tugOfWarClashStyle={tugOfWarClashStyle}
+              tugOfWarAspect={tugOfWarAspect}
+              tugOfWarLang={tugOfWarLang}
+              tugOfWarAutoLoop={tugOfWarAutoLoop}
+              onTugOfWarHero={onTugOfWarHero}
+              onTugOfWarRival={onTugOfWarRival}
+              onTugOfWarMap={onTugOfWarMap}
+              onTugOfWarFormat={onTugOfWarFormat}
+              onTugOfWarClashStyle={onTugOfWarClashStyle}
+              onTugOfWarAspect={onTugOfWarAspect}
+              onTugOfWarLang={onTugOfWarLang}
+              onToggleTugOfWarAutoLoop={onToggleTugOfWarAutoLoop}
+              onStartTugOfWar={onStartTugOfWar}
+              onStopTugOfWar={onStopTugOfWar}
             />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (

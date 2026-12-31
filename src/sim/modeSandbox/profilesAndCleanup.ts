@@ -102,6 +102,8 @@ export function resolveActiveModeProfile(flags: {
   garageMatchActive?: boolean;
   convoyOrderActive?: boolean;
   crashRaceActive?: boolean;
+  escapeRunActive?: boolean;
+  tugOfWarActive?: boolean;
   countingDropActive?: boolean;
   rescueActive?: boolean;
   runActive?: boolean;
@@ -112,6 +114,8 @@ export function resolveActiveModeProfile(flags: {
   if (flags.guessSoundActive) return getModeProfile('edu_guess_sound');
   if (flags.shadowQuizActive) return getModeProfile('edu_shadow_quiz');
   if (flags.crashRaceActive) return getModeProfile('challenge_crash_race');
+  if (flags.escapeRunActive) return getModeProfile('challenge_escape_run');
+  if (flags.tugOfWarActive) return getModeProfile('challenge_tug_of_war');
   if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
   if (flags.quizActive) return getModeProfile('edu_quiz');
   if (flags.colorTunnelActive) return getModeProfile('edu_colors');

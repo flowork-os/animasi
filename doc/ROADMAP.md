@@ -14,8 +14,8 @@
 
 | ID | Ide / Mode Konten | Tipe | Prioritas | Status |
 |---|---|---|---|---|
-| **CT-1** | **Escape Run — Dikejar Bola / Batu Raksasa** | Aksi & Shorts | Tinggi | `[ ]` Rencana |
-| **CT-2** | **Adu Kuat & Tarik Tambang (VS / Turnamen)** | Aksi & Seri | Tinggi | `[ ]` Rencana |
+| **CT-1** | **Escape Run — Dikejar Bola / Batu Raksasa** | Aksi & Shorts | Tinggi | `[x]` Selesai |
+| **CT-2** | **Adu Kuat & Tarik Tambang (VS / Turnamen)** | Aksi & Seri | Tinggi | `[x]` Selesai |
 | **CT-3** | **Domino Chain Reaction Ekstrem** | Aksi & ASMR Fisika | Tinggi | `[ ]` Rencana |
 | **CT-4** | **Tantangan "Bisa Lewat Nggak?" (Ukuran & Celah Sempit)** | Aksi & Tebak-Tebakan | Sedang | `[ ]` Rencana |
 | **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[ ]` Rencana |

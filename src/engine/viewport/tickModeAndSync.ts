@@ -6,6 +6,8 @@ import { sampleGarageAdventureCenterline } from '../../sim/garageMatch/index.ts'
 import { computeModeTransitionCleanup, isBackgroundMoverInteraction, resolveActiveModeProfile, shouldHideBackgroundMovers } from '../../sim/modeSandbox.ts';
 import { stepAmbientObjects } from './ambientObjectsStep.ts';
 import { disposeCrashRaceRuntime } from './crashRaceStageStep.ts';
+import { disposeEscapeRunRuntime } from './escapeRunStageStep.ts';
+import { disposeTugOfWarRuntime } from './tugOfWarStageStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
 import { createPlaygroundTriggers } from './playgroundTriggers.ts';
 import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
@@ -36,12 +38,16 @@ export function runTickModeAndSync(
   const convoyOrderActive = Boolean(cur.convoyOrderPlan && cur.mode === 'play');
   const shadowQuizActive = Boolean(cur.shadowQuizPlan && cur.mode === 'play');
   const crashRaceActive = Boolean(cur.crashRacePlan && cur.mode === 'play');
+  const escapeRunActive = Boolean(cur.escapeRunPlan && cur.mode === 'play');
+  const tugOfWarActive = Boolean(cur.tugOfWarPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
     guessSoundActive,
     shadowQuizActive,
     crashRaceActive,
+    escapeRunActive,
+    tugOfWarActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -144,6 +150,53 @@ export function runTickModeAndSync(
       st.crashRaceLastHudPushAt = crState.lastHudPushAt;
       st.crashRaceAudio = crState.audio;
       st.latestCrashRaceOverlayHud = crState.latestHud;
+    }
+    if (!escapeRunActive && st.escapeRunBoundSeq !== -1) {
+      const erState = {
+        prevState: st.escapeRunPrevState,
+        currState: st.escapeRunCurrState,
+        accum: st.escapeRunAccum,
+        boundSeq: st.escapeRunBoundSeq,
+        lastHudPushAt: st.escapeRunLastHudPushAt,
+        audio: st.escapeRunAudio,
+        smoothFocus: st.escapeRunSmoothFocus,
+        smoothLook: st.escapeRunSmoothLook,
+        latestHud: st.latestEscapeRunOverlayHud,
+        finaleHoldSec: st.escapeRunFinaleHoldSec,
+        loopFiredForSeq: st.escapeRunLoopFiredForSeq,
+      };
+      disposeEscapeRunRuntime(s.escapeRunStage, erState, cur, h.syncAdBillboards);
+      st.escapeRunPrevState = erState.prevState;
+      st.escapeRunCurrState = erState.currState;
+      st.escapeRunAccum = erState.accum;
+      st.escapeRunBoundSeq = erState.boundSeq;
+      st.escapeRunLastHudPushAt = erState.lastHudPushAt;
+      st.escapeRunAudio = erState.audio;
+      st.latestEscapeRunOverlayHud = erState.latestHud;
+      st.escapeRunFinaleHoldSec = erState.finaleHoldSec;
+      st.escapeRunLoopFiredForSeq = erState.loopFiredForSeq;
+    }
+    if (!tugOfWarActive && st.tugOfWarBoundSeq !== -1) {
+      const twState = {
+        currState: st.tugOfWarCurrState,
+        accum: st.tugOfWarAccum,
+        boundSeq: st.tugOfWarBoundSeq,
+        lastHudPushAt: st.tugOfWarLastHudPushAt,
+        audio: st.tugOfWarAudio,
+        smoothLook: st.tugOfWarSmoothLook,
+        latestHud: st.latestTugOfWarOverlayHud,
+        champHoldSec: st.tugOfWarChampHoldSec,
+        loopFiredForSeq: st.tugOfWarLoopFiredForSeq,
+      };
+      disposeTugOfWarRuntime(s.tugOfWarStage, twState, cur, h.syncAdBillboards);
+      st.tugOfWarCurrState = twState.currState;
+      st.tugOfWarAccum = twState.accum;
+      st.tugOfWarBoundSeq = twState.boundSeq;
+      st.tugOfWarLastHudPushAt = twState.lastHudPushAt;
+      st.tugOfWarAudio = twState.audio;
+      st.latestTugOfWarOverlayHud = twState.latestHud;
+      st.tugOfWarChampHoldSec = twState.champHoldSec;
+      st.tugOfWarLoopFiredForSeq = twState.loopFiredForSeq;
     }
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
@@ -250,7 +303,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

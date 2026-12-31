@@ -36,7 +36,7 @@ export function runTickCameraAndWorld(
   clockElapsed: number,
 ) {
   const { objs, boundsHalf, activeModeProfile, destructibles, propCol, triggerSmashLaunch, playground } = modeRes;
-  const { guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
+  const { guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, escapeRunActiveNow, tugOfWarActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
   const { battleCfg, battleActiveNow, battleHeroEntry, battleHeroTargetEntry, battleHeroId } = battleRes;
   const { activeEntry, activeBasePitch, activeBaseRoll } = playerRes;
   const live = cur.liveSettings;
@@ -58,8 +58,8 @@ export function runTickCameraAndWorld(
     camDesired: st.camDesired, lookTarget: st.lookTarget, spellingCamLook: st.spellingCamLook,
     frameBaseLook: st.frameBaseLook, sampleWorldGround: h.sampleWorldGround, isShortRecording: h.isShortRecording,
   };
-  if (guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow) {
-    // Camera is owned by stage director for Tebak Suara! / Tebak Bayangan 3D / Belajar Warna / Parkir Garasi / Konvoi Rakit / Crash Race
+  if (guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow) {
+    // Camera is owned by stage director for Tebak Suara! / Tebak Bayangan 3D / Belajar Warna / Parkir Garasi / Konvoi Rakit / Crash Race / Escape Run / Tarik Tambang
   } else if (spellingActiveNow && spellingFocusEntry) {
     stepSpellingCamera(camSharedDeps, st, cur, objs, spellingFocusEntry, spellingZoomFactor, st.spellingWordIdx, dt, clockElapsed);
   } else if (battleActiveNow && battleHeroEntry && cur.cameraMode !== 'orbit') {
@@ -84,7 +84,7 @@ export function runTickCameraAndWorld(
     );
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow) {
     stepAdZoomPass(
       {
         camera: s.camera, adBillboardEntries: st.adBillboardEntries, frameBaseLook: st.frameBaseLook,

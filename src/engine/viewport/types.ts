@@ -16,6 +16,8 @@ import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/c
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
+import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
+import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -162,6 +164,18 @@ export interface SimulatorViewportProps {
   crashRacePaused?: boolean;
   crashRaceMuted?: boolean;
   onCrashRaceHud?: (hud: CrashRaceHudSnapshot | null) => void;
+  escapeRunPlan?: EscapeRunPlan | null;
+  escapeRunRunSeq?: number;
+  escapeRunPaused?: boolean;
+  escapeRunMuted?: boolean;
+  onEscapeRunHud?: (hud: EscapeRunHudSnapshot | null) => void;
+  onEscapeRunLoopNext?: () => void;
+  tugOfWarPlan?: TugPlan | null;
+  tugOfWarRunSeq?: number;
+  tugOfWarPaused?: boolean;
+  tugOfWarMuted?: boolean;
+  onTugOfWarHud?: (hud: TugHudSnapshot | null) => void;
+  onTugOfWarLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

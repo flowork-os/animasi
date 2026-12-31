@@ -15,6 +15,8 @@ import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/c
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
+import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
+import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -147,5 +149,31 @@ export interface StudioViewportSectionProps {
   onToggleCrashRaceMuted: () => void;
   handleRestartCrashRace: () => void;
   handleStopCrashRace: () => void;
+  escapeRunPlan: EscapeRunPlan | null;
+  escapeRunRunSeq: number;
+  escapeRunPaused: boolean;
+  escapeRunMuted: boolean;
+  escapeRunAutoLoop: boolean;
+  escapeRunHud: EscapeRunHudSnapshot | null;
+  setEscapeRunHud: Dispatch<SetStateAction<EscapeRunHudSnapshot | null>>;
+  onToggleEscapeRunAutoLoop: () => void;
+  onToggleEscapeRunPaused: () => void;
+  onToggleEscapeRunMuted: () => void;
+  handleRestartEscapeRun: () => void;
+  handleStopEscapeRun: () => void;
+  handleEscapeRunLoopNext: () => void;
+  tugOfWarPlan: TugPlan | null;
+  tugOfWarRunSeq: number;
+  tugOfWarPaused: boolean;
+  tugOfWarMuted: boolean;
+  tugOfWarAutoLoop: boolean;
+  tugOfWarHud: TugHudSnapshot | null;
+  setTugOfWarHud: Dispatch<SetStateAction<TugHudSnapshot | null>>;
+  onToggleTugOfWarAutoLoop: () => void;
+  onToggleTugOfWarPaused: () => void;
+  onToggleTugOfWarMuted: () => void;
+  handleRestartTugOfWar: () => void;
+  handleStopTugOfWar: () => void;
+  handleTugOfWarLoopNext: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

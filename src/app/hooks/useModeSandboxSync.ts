@@ -15,6 +15,8 @@ interface UseModeSandboxSyncParams {
   garageMatchActive: boolean;
   convoyOrderActive: boolean;
   crashRaceActive: boolean;
+  escapeRunActive: boolean;
+  tugOfWarActive: boolean;
   spellingActive: boolean;
   quizActive: boolean;
   countingDropActive: boolean;
@@ -35,6 +37,8 @@ export function useModeSandboxSync({
   garageMatchActive,
   convoyOrderActive,
   crashRaceActive,
+  escapeRunActive,
+  tugOfWarActive,
   spellingActive,
   quizActive,
   countingDropActive,
@@ -55,6 +59,8 @@ export function useModeSandboxSync({
       garageMatchActive,
       convoyOrderActive,
       crashRaceActive,
+      escapeRunActive,
+      tugOfWarActive,
       countingDropActive,
       rescueActive,
       battleActive,
@@ -86,6 +92,8 @@ export function useModeSandboxSync({
     garageMatchActive,
     convoyOrderActive,
     crashRaceActive,
+    escapeRunActive,
+    tugOfWarActive,
     spellingActive,
     quizActive,
     countingDropActive,

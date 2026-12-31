@@ -208,6 +208,40 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onCrashRaceLang={p.onCrashRaceLang}
           onStartCrashRace={p.onStartCrashRace}
           onStopCrashRace={p.onStopCrashRace}
+          escapeRunActive={p.escapeRunActive}
+          escapeRunHeroAssetId={p.escapeRunHeroAssetId}
+          escapeRunMapId={p.escapeRunMapId}
+          escapeRunChaserKind={p.escapeRunChaserKind}
+          escapeRunAspect={p.escapeRunAspect}
+          escapeRunLang={p.escapeRunLang}
+          escapeRunAutoLoop={p.escapeRunAutoLoop}
+          onEscapeRunHero={p.onEscapeRunHero}
+          onEscapeRunMap={p.onEscapeRunMap}
+          onEscapeRunChaser={p.onEscapeRunChaser}
+          onEscapeRunAspect={p.onEscapeRunAspect}
+          onEscapeRunLang={p.onEscapeRunLang}
+          onToggleEscapeRunAutoLoop={p.onToggleEscapeRunAutoLoop}
+          onStartEscapeRun={p.onStartEscapeRun}
+          onStopEscapeRun={p.onStopEscapeRun}
+          tugOfWarActive={p.tugOfWarActive}
+          tugOfWarHeroAssetId={p.tugOfWarHeroAssetId}
+          tugOfWarRivalAssetId={p.tugOfWarRivalAssetId}
+          tugOfWarMapId={p.tugOfWarMapId}
+          tugOfWarFormat={p.tugOfWarFormat}
+          tugOfWarClashStyle={p.tugOfWarClashStyle}
+          tugOfWarAspect={p.tugOfWarAspect}
+          tugOfWarLang={p.tugOfWarLang}
+          tugOfWarAutoLoop={p.tugOfWarAutoLoop}
+          onTugOfWarHero={p.onTugOfWarHero}
+          onTugOfWarRival={p.onTugOfWarRival}
+          onTugOfWarMap={p.onTugOfWarMap}
+          onTugOfWarFormat={p.onTugOfWarFormat}
+          onTugOfWarClashStyle={p.onTugOfWarClashStyle}
+          onTugOfWarAspect={p.onTugOfWarAspect}
+          onTugOfWarLang={p.onTugOfWarLang}
+          onToggleTugOfWarAutoLoop={p.onToggleTugOfWarAutoLoop}
+          onStartTugOfWar={p.onStartTugOfWar}
+          onStopTugOfWar={p.onStopTugOfWar}
         />
       )}
 
@@ -224,7 +258,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}
