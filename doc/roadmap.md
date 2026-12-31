@@ -22,8 +22,6 @@ Dokumen ini khusus menyimpan daftar **fitur & peningkatan yang belum dieksekusi*
 
 ---
 
-## 2. Roadmap VClip Studio — Sisa Item Belum Dieksekusi
+## 2. Roadmap VClip Studio — Selesai Seluruhnya (VC-0 s/d VC-16)
 
-### VC-15 — Smart Multi-Shorts Musik & AI Director (Opsional)
-- **Multi-Window Auto-Shorts:** adaptasi konsep Hook/CTA `seriesFactory.ts` khusus nuansa channel musik (2–3 potongan hook/chorus/bridge berbeda per lagu, *lyric teaser* 1,5 detik di awal, *outro bridge* halus ke full MV + badge sponsor).
-- **(Opsional) AI Lyric-to-Storyboard Director:** manfaatkan `@google/genai` + `server.ts` untuk menyusun emosi, lokasi, dan pergantian scene otomatis dari isi lirik.
+Seluruh fitur VClip Studio (`VC-0` s/d `VC-16`, termasuk `VC-15` Multi-Shorts & Sutradara Lirik offline) telah selesai dibangun, diuji, dan didokumentasikan di **`/doc/filtur.md`**. Integrasi `@google/genai` server-side tetap tercatat opsional di Bagian 1 (#3).

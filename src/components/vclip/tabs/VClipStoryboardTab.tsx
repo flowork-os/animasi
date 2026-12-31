@@ -1,4 +1,5 @@
 import {
+  VCLIP_CAMERAS,
   VCLIP_COLOR_GRADES,
   VCLIP_SETPIECE_OPTIONS,
   type VClipProjectConfig,
@@ -8,7 +9,6 @@ import {
 import { MAP_IDS, MAP_MANIFESTS } from '../../../maps/registry.generated.ts';
 import {
   VCLIP_ACTIONS_PLUGINS,
-  VCLIP_CAMERAS_PLUGINS,
   VCLIP_STAGES_PLUGINS,
   VCLIP_WEATHER_PLUGINS,
 } from '../../../vclip/registry.generated.ts';
@@ -108,7 +108,7 @@ export function VClipStoryboardTab({ config, activeSegmentIndex, onSeekToSegment
               onChange={(e) => onUpdateSegment(activeSeg.id, { camera: e.target.value as VClipSegment['camera'] })}
               className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-white/15 text-xs text-slate-100"
             >
-              {VCLIP_CAMERAS_PLUGINS.map((c) => <option key={c.id} value={c.id}>Kam: {c.label}</option>)}
+              {VCLIP_CAMERAS.map((c) => <option key={c.id} value={c.id}>Kam: {c.label}</option>)}
             </select>
           </div>
           {!activeSeg.worldMapId && (

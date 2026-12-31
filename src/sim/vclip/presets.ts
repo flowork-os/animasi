@@ -164,12 +164,16 @@ export const VCLIP_COLOR_GRADES: readonly {
 ];
 
 export const VCLIP_CAMERAS: readonly { id: VClipCameraStyle; label: string }[] = [
-  { id: 'wide_establishing', label: 'Wide Sinematik' },
-  { id: 'side_track', label: 'Side Tracking' },
-  { id: 'over_shoulder', label: 'Over Shoulder' },
-  { id: 'low_hero', label: 'Low Angle Hero' },
-  { id: 'orbit_chorus', label: 'Orbit Chorus' },
+  { id: 'wide_establishing', label: 'Wide Crane Sweep' },
+  { id: 'side_track', label: 'Steadicam Tracking' },
+  { id: 'over_shoulder', label: 'Over Shoulder Drift' },
+  { id: 'low_hero', label: 'Low Hero Rise' },
+  { id: 'orbit_chorus', label: 'Half-Arc Chorus' },
   { id: 'car_side_rig', label: 'Side Rig Mobil' },
+  { id: 'dolly_push', label: 'Dolly Push-In' },
+  { id: 'crane_reveal', label: 'Crane Boom Reveal' },
+  { id: 'cockpit_hood', label: 'POV Kaca Depan' },
+  { id: 'diagonal_flyby', label: 'Diagonal Flyby' },
 ];
 
 export const VCLIP_MOOD_PRESETS: Readonly<Record<VClipMoodPresetId, VClipMoodPreset>> = {

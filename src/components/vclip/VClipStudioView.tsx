@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  buildDefaultVClipStoryboard, buildStoryArcStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
+  analyzeLyricsToStoryboard, buildDefaultVClipStoryboard, buildStoryArcStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
   DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS,
   evaluatePreExportQc, evaluateVClipFrameState, getColorGradeSpec, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_ACTIONS, VCLIP_MOOD_PRESETS,
-  type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings, type VClipStoryArcId,
+  type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipMultiShortPlan, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings, type VClipStoryArcId,
 } from '../../sim/vclip/index.ts';
 import { MAP_MANIFESTS } from '../../maps/registry.generated.ts';
 import type { VideoGenAspect, VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
@@ -180,19 +180,16 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     setConfig((prev) => ({ ...prev, lyrics: parseVClipLyrics(text, prev.durationSec) }));
   };
 
-  const handleStartExport = async () => {
+  const handleDirectFromLyrics = () => setConfig((prev) => ({ ...prev, storyArcId: 'none', director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(prev.director ?? {}), chaosMode4s: false }, segments: analyzeLyricsToStoryboard(rawLyrics, prev.durationSec, prev.cast) }));
+  const handleStartExport = async (shortPlan?: VClipMultiShortPlan) => {
     setPlaying(false); setExportError(null); setExportResult(null); setExporting(true);
     setExportProgress({ frame: 0, totalFrames: 1, percent: 0, storageMode: useDiskStream && supportsStream ? 'stream' : 'memory', codecLabel: 'H.264' });
     const controller = new AbortController(); abortRef.current = controller;
+    const isShort = Boolean(shortPlan) || exportClipMode === 'chorus_shorts';
+    const expCfg: VClipProjectConfig = shortPlan ? { ...config, title: `${config.title} — ${shortPlan.title}`, director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(config.director ?? {}), seed: shortPlan.uniqueSeed }, activeShortOverlay: { startSec: shortPlan.startSec, endSec: shortPlan.endSec, teaserText: shortPlan.teaserText, ctaText: shortPlan.ctaText } } : config;
     try {
-      const res = await exportVClipToMp4({
-        config, audioBuffer: decodedAudio?.audioBuffer ?? null,
-        aspect: exportClipMode === 'chorus_shorts' ? '9:16' : '16:9',
-        resolution: exportResolution, fps: exportFps, clipMode: exportClipMode,
-        chorusStartSec: chorusWindow.startSec, chorusEndSec: chorusWindow.endSec, useDiskStream,
-      }, (p) => setExportProgress(p), controller.signal);
-      setExportResult(res);
-      setFpHistory(recordVClipExportFingerprint(config));
+      const res = await exportVClipToMp4({ config: expCfg, audioBuffer: decodedAudio?.audioBuffer ?? null, aspect: isShort ? '9:16' : '16:9', resolution: exportResolution, fps: exportFps, clipMode: isShort ? 'chorus_shorts' : 'full', chorusStartSec: shortPlan ? shortPlan.startSec : chorusWindow.startSec, chorusEndSec: shortPlan ? shortPlan.endSec : chorusWindow.endSec, useDiskStream }, (p) => setExportProgress(p), controller.signal);
+      setExportResult(res); setFpHistory(recordVClipExportFingerprint(expCfg));
     } catch (err) { setExportError(err instanceof Error ? err.message : 'Export MP4 gagal.'); }
     finally { setExporting(false); abortRef.current = null; }
   };
@@ -230,7 +227,7 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
           onSelectCast={handleSelectCast} onUpdateSegment={handleUpdateSegment} onSeekToSegment={(seg) => handleSeek(seg.startSec + 0.1)}
           onChangeRawLyrics={handleChangeRawLyrics} onImportLyricFile={async (f) => handleChangeRawLyrics(await f.text())}
           onChangeExportClipMode={setExportClipMode} onChangeExportResolution={setExportResolution} onChangeExportFps={setExportFps}
-          onToggleDiskStream={() => setUseDiskStream((v) => !v)} onStartExport={() => void handleStartExport()} exporting={exporting}
+          onToggleDiskStream={() => setUseDiskStream((v) => !v)} onStartExport={() => void handleStartExport()} onDirectFromLyrics={handleDirectFromLyrics} onExportShortPlan={(pl) => void handleStartExport(pl)} exporting={exporting}
           adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor}
           onUpdateDirector={handleUpdateDirector} onApplyStoryArc={handleApplyStoryArc} onRollUnique={handleRollUnique} onClearHistory={handleClearFpHistory}
           onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}

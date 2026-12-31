@@ -11,18 +11,11 @@ import type {
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
 export const CHAOS_CUT_INTERVAL_SEC = 4;
+export const CHAOS_CUT_CHOICES: readonly number[] = [4, 8, 12, 16, 20, 24];
 
 export const VCLIP_CHAOS_CAR_COLORS: readonly string[] = [
-  '#e11d48', // crimson rose
-  '#2563eb', // cobalt blue
-  '#f59e0b', // amber gold
-  '#10b981', // emerald
-  '#a855f7', // vivid violet
-  '#06b6d4', // cyan
-  '#f97316', // burnt orange
-  '#f8fafc', // pearl white
-  '#ec4899', // neon pink
-  '#84cc16', // lime
+  '#e11d48', '#2563eb', '#f59e0b', '#10b981', '#a855f7',
+  '#06b6d4', '#f97316', '#f8fafc', '#ec4899', '#84cc16',
 ];
 
 const MAP_POOL: readonly VClipMapId[] = [
@@ -45,10 +38,14 @@ const DUO_ACTIONS: readonly VClipAction[] = [
   'duo_walk', 'drive_cruise', 'sit_bench', 'duo_apart', 'car_window_view', 'sway_sing', 'walk_normal', 'run_dramatic',
 ];
 const BUILTIN_VEHICLES: readonly VClipVehicleId[] = ['sedan', 'coupe', 'suv', 'van'];
-const WALK_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'side_track', 'low_hero', 'over_shoulder', 'orbit_chorus'];
-const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'wide_establishing', 'low_hero', 'orbit_chorus'];
+const WALK_CAMS: readonly VClipCameraStyle[] = [
+  'dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus',
+];
+const CAR_CAMS: readonly VClipCameraStyle[] = [
+  'car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal',
+];
 const VISUAL_STYLES = ['cinematic_clean', 'film_35mm', 'vhs_90s', 'anime_soft', 'watercolor_pastel', 'noir_film'] as const;
-const TRANSITION_STYLES = ['light_leak', 'shutter_flash', 'whip_blur', 'dip_black'] as const;
+const TRANSITION_STYLES = ['light_leak', 'dip_black', 'whip_blur', 'shutter_flash'] as const;
 
 export type ChaosVisualStyle = (typeof VISUAL_STYLES)[number];
 export type ChaosTransitionStyle = (typeof TRANSITION_STYLES)[number];
@@ -57,6 +54,8 @@ export interface VClipChaosSlotState {
   active: boolean;
   slotIndex: number;
   intervalSec: number;
+  slotStartSec: number;
+  slotEndSec: number;
   slotProgress01: number;
   cutFlash01: number;
   mapId: VClipMapId;
@@ -116,15 +115,8 @@ function pickShuffleBag<T>(arr: readonly T[], seed: number, slot: number, salt: 
   const cycle = Math.floor(slot / n);
   const pos = slot % n;
   const deck = shuffleAt(cycle);
-  // Ensure cycle boundary never places the same item back-to-back
-  if (cycle > 0 && pos === 0) {
-    const prevLast = shuffleAt(cycle - 1)[n - 1];
-    if (deck[0] === prevLast) return arr[deck[1]];
-  }
-  if (cycle > 0 && pos === 1) {
-    const prevLast = shuffleAt(cycle - 1)[n - 1];
-    if (deck[0] === prevLast) return arr[deck[0]];
-  }
+  if (cycle > 0 && pos === 0 && deck[0] === shuffleAt(cycle - 1)[n - 1]) return arr[deck[1]];
+  if (cycle > 0 && pos === 1 && deck[0] === shuffleAt(cycle - 1)[n - 1]) return arr[deck[0]];
   return arr[deck[pos]];
 }
 
@@ -133,10 +125,32 @@ function isCarAction(a: VClipAction): boolean {
 }
 
 /**
- * Deterministic 4-second tempo-grid randomizer: guarantees each cut switches
- * map/setpiece, action (e.g. sitting -> driving), color grade, visual style,
- * vehicle/car color, weather, and camera angle while keeping scrub === MP4.
+ * Resolves the active variable-duration slot using random non-repeating multiples of 4s:
+ * 4s, 8s, 12s, 16s, 20s, or 24s (100% deterministic per seed so scrub === MP4).
  */
+export function resolveChaosCutWindow(seed: number, rawTimeSec: number): {
+  slotIndex: number; intervalSec: number; slotStartSec: number; slotEndSec: number;
+} {
+  const t = Math.max(0, rawTimeSec);
+  let cursor = 0;
+  let slotIndex = 0;
+  let prevDur = -1;
+  while (slotIndex < 200) {
+    let idx = hashSlot(seed, slotIndex, 107) % CHAOS_CUT_CHOICES.length;
+    if (CHAOS_CUT_CHOICES[idx] === prevDur) {
+      idx = (idx + 1 + (hashSlot(seed, slotIndex, 113) % (CHAOS_CUT_CHOICES.length - 1))) % CHAOS_CUT_CHOICES.length;
+    }
+    const dur = CHAOS_CUT_CHOICES[idx];
+    prevDur = dur;
+    if (t < cursor + dur) {
+      return { slotIndex, intervalSec: dur, slotStartSec: cursor, slotEndSec: cursor + dur };
+    }
+    cursor += dur;
+    slotIndex++;
+  }
+  return { slotIndex, intervalSec: 4, slotStartSec: cursor, slotEndSec: cursor + 4 };
+}
+
 export function resolveVClipChaosSlot(
   config: VClipProjectConfig,
   rawTimeSec: number,
@@ -144,17 +158,18 @@ export function resolveVClipChaosSlot(
   const dir = config.director;
   if (!dir?.chaosMode4s) return null;
 
-  const intervalSec = Math.max(2, Math.min(12, Math.round(dir.chaosIntervalSec ?? CHAOS_CUT_INTERVAL_SEC)));
-  const t = Math.max(0, rawTimeSec);
-  const slotIndex = Math.floor(t / intervalSec);
-  const localSec = t - slotIndex * intervalSec;
+  const seed = (dir.seed >>> 0) || 202601;
+  const win = resolveChaosCutWindow(seed, rawTimeSec);
+  const { slotIndex, intervalSec, slotStartSec, slotEndSec } = win;
+  const localSec = Math.max(0, rawTimeSec - slotStartSec);
   const slotProgress01 = Math.max(0, Math.min(1, localSec / intervalSec));
-  const flashWindow = 0.28;
-  const cutFlash01 = slotIndex > 0 && localSec < flashWindow
-    ? Math.max(0, (1 - localSec / flashWindow) * 0.72)
+
+  // Gentle soft cross-transition at cut boundaries (avoids harsh strobe blink)
+  const fadeWin = 0.34;
+  const cutFlash01 = slotIndex > 0 && localSec < fadeWin
+    ? Math.max(0, (1 - localSec / fadeWin) * 0.42)
     : 0;
 
-  const seed = (dir.seed >>> 0) || 202601;
   const actionPool = config.cast === 'duo' ? DUO_ACTIONS : SOLO_ACTIONS;
   const computeSlotAction = (s: number): VClipAction => {
     let a = pickDistinct(actionPool, seed, s, 11);
@@ -167,12 +182,10 @@ export function resolveVClipChaosSlot(
   const action = computeSlotAction(slotIndex);
 
   const carMode = isCarAction(action);
-  // 22% hero interior setpieces for dramatic contrast; 78% cycle through ALL 25 real maps (zero repeats per cycle!)
   const useSetpiece = !carMode && (hashSlot(seed, slotIndex, 23) % 100) < 22;
   const setpieceId: VClipSetpieceId | undefined = useSetpiece
     ? pickShuffleBag(SETPIECE_POOL, seed, slotIndex, 29)
     : undefined;
-
   const worldMapId = !useSetpiece && MAP_IDS.length > 0
     ? pickShuffleBag(MAP_IDS, seed, slotIndex, 37)
     : undefined;
@@ -184,8 +197,6 @@ export function resolveVClipChaosSlot(
   const weather = pickDistinct(WEATHER_POOL, seed, slotIndex, 59);
   const carColor = pickDistinct(VCLIP_CHAOS_CAR_COLORS, seed, slotIndex, 61);
   const vehicleId = pickDistinct(BUILTIN_VEHICLES, seed, slotIndex, 67);
-  // Hero vehicles strictly use VClip Studio's own stylized cars (no bulky external game trucks/ambulances)
-  const entityVehicleId: string | undefined = undefined;
   const camPool = carMode ? CAR_CAMS : WALK_CAMS;
   let camera = pickDistinct(camPool, seed, slotIndex, 79);
   if (slotIndex > 0) {
@@ -198,23 +209,9 @@ export function resolveVClipChaosSlot(
   }
 
   return {
-    active: true,
-    slotIndex,
-    intervalSec,
-    slotProgress01,
-    cutFlash01,
-    mapId,
-    worldMapId,
-    setpieceId,
-    action,
-    weather,
-    colorGrade,
-    visualStyle,
-    transitionStyle,
-    camera,
-    carColor,
-    vehicleId,
-    entityVehicleId,
+    active: true, slotIndex, intervalSec, slotStartSec, slotEndSec, slotProgress01, cutFlash01,
+    mapId, worldMapId, setpieceId, action, weather, colorGrade, visualStyle, transitionStyle,
+    camera, carColor, vehicleId, entityVehicleId: undefined,
   };
 }
 

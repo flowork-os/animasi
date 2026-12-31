@@ -39,7 +39,7 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
           <div className={`text-[11px] font-mono-num ${scoreColor}`}>Skor Unik {qcReport.uniquenessPercent}%</div>
           <div className="text-[11px] text-slate-400">Riwayat {qcReport.historyCount} export</div>
           {dir.chaosMode4s && (
-            <div className="text-[11px] font-medium text-sky-300">Acak 4 dtk aktif</div>
+            <div className="text-[11px] font-medium text-sky-300">Acak 4–24 dtk aktif</div>
           )}
           {config.storyArcId && config.storyArcId !== 'none' && (
             <div className="text-[11px] font-medium text-amber-200">
@@ -133,7 +133,7 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
             checked={Boolean(dir.chaosMode4s)}
             onChange={(e) => onUpdateDirector({ chaosMode4s: e.target.checked, chaosIntervalSec: 4 })}
           />
-          <span>Acak Tiap 4 Detik (Map/Adegan/Warna)</span>
+          <span>Acak Dinamis (4/8/12/16/20/24 dtk)</span>
         </label>
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={dir.timeProgression} onChange={(e) => onUpdateDirector({ timeProgression: e.target.checked })} />

@@ -299,7 +299,7 @@ Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vcli
 
 ## 12. VClip Studio — Fase 2 (Fitur Selesai Dieksekusi)
 
-Item yang belum dieksekusi (`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
+Seluruh item Fase 2 (`VC-0` s/d `VC-16`) sudah selesai dibangun dan terverifikasi:
 
 > **Arsitektur:** Seluruh fitur di bawah dibangun sebagai plugin nano-modular dengan pemisahan `src/sim/vclip/` (murni + unit test `node:test`) ↔ `src/vclip/` ↔ `src/engine/vclip/` ↔ `src/components/vclip/`.
 
@@ -348,6 +348,11 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - **Story Arc Templates & Speed Ramp (`src/sim/vclip/storyArc.ts` + `VClipDirectorTab.tsx`):** 3 templat alur cerita penuh (`Ballad Melankolis`, `Perjalanan Malam`, `Klimaks Sinematik` + `Bebas`) yang menyusun transisi `Intro` sepi → `Verse` → `Chorus` → `Bridge Memori` → `Final Chorus` → `Outro Resolusi` lintas peta asli & setpiece, lengkap dengan *speed ramp* sinematik (*slow-mo* `0.68×` di puncak chorus, `0.74×` di outro).
 - **Split-Screen Memori Editorial (`src/vclip/overlays/splitScreenMemory.ts`):** panel memori hangat di sisi kanan dengan garis pemisah emas, *scan strip* tipis, label `MEMORI · CHORUS`/`BRIDGE`, dan tag `SLOW-MO`/`BURST` otomatis pada puncak segmen.
 - **Akting Karakter (`buildCharacterCore.ts`, `characters/index.ts`, `vclipStage.ts`):** kedip mata alami berkala (~3,85 dtk), ekspresi alis & mulut (`neutral`, `happy`, `sad`, `singing`), *lip-sync* sederhana mengikuti `audioMid01` + keberadaan lirik aktif, serta ayunan angin dinamis pada poni (`bangs`), rambut panjang (`hairTail`), dan ekor mantel (`coatTail`).
+
+### VC-15 — Smart Multi-Shorts Musik & Sutradara Lirik Offline (**Selesai**)
+- **Multi-Window Auto-Shorts (`src/sim/vclip/multiShorts.ts`, `overlays/shortsHookOutro.ts`, `VClipMultiShortsSection.tsx`):** otomatis menyiapkan 3 potongan vertikal `9:16` unik per lagu (`Hook Teaser`, `Peak Chorus`, `Bridge & Outro`) dengan `#seed` berbeda, pembuka *lyric teaser* 1,6 dtk, dan *outro CTA bridge* 2,2 dtk yang ter-bake langsung ke MP4.
+- **Sutradara Lirik Offline (`analyzeLyricsToStoryboard`):** menyusun emosi, lokasi peta asli, cuaca, *color grade*, aksi, dan gerak kamera otomatis dari kata kunci lirik Indonesia/Inggris (100% *client-side*, tanpa perlu API key).
+- **Perbaikan Realisme & Anti-Flicker:** memperbaiki bug *resize buffer reallocation* pada layar `devicePixelRatio > 1` di `useVClipPreviewLoop.ts`, menambah **10 gerak kamera sinematik bervariasi** (`dolly_push`, `crane_reveal`, `cockpit_hood`, `diagonal_flyby`, dll.), membangun ulang **4 mobil *open-cabin* realistis** dengan lantai bawah tertutup & kaca jernih sehingga tubuh atas/kepala karakter terlihat jelas (kaki rapi di dalam kabin), serta mengubah interval cut dinamis menjadi kelipatan acak **`4 / 8 / 12 / 16 / 20 / 24` detik**.
 
 ### VC-16 — Director Unik (7 Pilar Orisinalitas MV) (**Selesai**)
 Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan aman dari kesan konten repetitif:

@@ -14,72 +14,114 @@ export interface VClipCameraContext {
 
 type CameraFn = (ctx: VClipCameraContext, pos: THREE.Vector3, target: THREE.Vector3) => void;
 
+const ease = (p: number) => p * p * (3 - 2 * p);
+
+function focusFor(action: VClipAction, anchors: VClipStageAnchors): { x: number; y: number; z: number; isCar: boolean } {
+  const isCar = action === 'drive_cruise' || action === 'car_window_view';
+  if (isCar) return { x: anchors.vehicleOrigin.x, y: 1.24, z: anchors.vehicleOrigin.z, isCar: true };
+  const isSit = action === 'sit_bench' || action === 'sit_think';
+  return { x: isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x, y: isSit ? 1.02 : 1.26, z: -0.3, isCar: false };
+}
+
 const CAMERA_PLUGINS: Record<VClipCameraStyle, CameraFn> = {
-  wide_establishing: ({ action, segProgress01: p, timeSec: t, isPortrait, anchors }, pos, target) => {
-    const isCar = action === 'drive_cruise' || action === 'car_window_view';
-    const isSit = action === 'sit_bench' || action === 'sit_think';
-    const d = isPortrait ? 1.32 : 1.0;
-    const bob = Math.sin(t * 1.15) * 0.14;
-    if (isCar) {
-      target.set(anchors.vehicleOrigin.x + Math.sin(t * 0.8) * 0.2, 1.35, anchors.vehicleOrigin.z);
-      pos.set(anchors.vehicleOrigin.x + (-6.6 + p * 3.0) * d, 2.7 - p * 0.45 + bob, (7.8 - p * 1.6) * d);
+  // High-to-low descending crane sweep revealing the map down onto the hero
+  wide_establishing: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.3 : 1.0;
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y, f.z);
+    if (f.isCar) {
+      pos.set(f.x + (-5.8 + e * 2.2) * d, 2.3 - e * 0.95, (7.0 - e * 2.1) * d);
     } else {
-      const baseY = isSit ? 0.96 : 1.24;
-      const fx = isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x;
-      target.set(fx + Math.sin(t * 0.7) * 0.16, baseY + 0.14, -0.35 + Math.cos(t * 0.6) * 0.15);
-      pos.set((-3.6 + p * 2.2) * d, baseY + 0.8 - p * 0.35 + bob, (4.1 - p * 1.5) * d);
+      pos.set(f.x + (-3.4 + e * 1.4) * d, 3.1 - e * 1.55, (4.8 - e * 1.9) * d);
     }
   },
-  side_track: ({ action, segProgress01: p, timeSec: t, isPortrait, anchors }, pos, target) => {
-    const isSit = action === 'sit_bench' || action === 'sit_think';
-    const d = isPortrait ? 1.32 : 1.0;
-    const baseY = isSit ? 0.96 : 1.24;
-    const fx = isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x;
-    target.set(fx, baseY + 0.14 + Math.sin(t * 0.9) * 0.08, -0.35);
-    pos.set((-3.0 + Math.sin(t * 0.95) * 0.75) * d, baseY + 0.42 + Math.cos(t * 0.85) * 0.28, -2.1 + p * 3.8);
+  // True parallel horizontal Steadicam dolly slide along the actor/road axis
+  side_track: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.3 : 1.0;
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y + 0.08, f.z - 0.6 + e * 1.2);
+    pos.set(f.x - 3.3 * d, f.y + 0.16, -2.2 + e * 4.4);
   },
-  over_shoulder: ({ action, segProgress01: p, timeSec: t, isPortrait, anchors }, pos, target) => {
-    const isSit = action === 'sit_bench' || action === 'sit_think';
-    const baseY = isSit ? 0.96 : 1.24;
-    const fx = isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x;
-    const d = isPortrait ? 1.32 : 1.0;
-    pos.set((2.9 - p * 1.5) * d, baseY + 0.72 - p * 0.22 + Math.sin(t * 1.1) * 0.12, (-3.4 + p * 1.5) * d);
-    target.set(fx - 1.2, baseY + 0.14, 0.6 + Math.sin(t * 0.8) * 0.4);
+  // Tight intimate over-shoulder push-in looking past hero toward horizon
+  over_shoulder: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.28 : 1.0;
+    const f = focusFor(action, anchors);
+    pos.set(f.x + (1.9 - e * 0.75) * d, f.y + 0.56 - e * 0.2, f.z - (2.9 - e * 1.1) * d);
+    target.set(f.x - 0.6, f.y + 0.06, f.z + 1.8);
   },
-  low_hero: ({ action, segProgress01: p, timeSec: t, isPortrait, anchors }, pos, target) => {
-    const isCar = action === 'drive_cruise' || action === 'car_window_view';
-    const d = isPortrait ? 1.32 : 1.0;
-    const arc = (p - 0.5) * 1.3;
-    if (isCar) {
-      target.set(anchors.vehicleOrigin.x, 1.38, anchors.vehicleOrigin.z);
-      pos.set(anchors.vehicleOrigin.x + Math.sin(arc) * -5.8 * d, 0.95 + p * 0.75, Math.cos(arc) * 6.8 * d);
+  // Dramatic upward pedestal rise from ground asphalt tilting up at the hero
+  low_hero: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.3 : 1.0;
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y + 0.18 + e * 0.14, f.z);
+    if (f.isCar) {
+      pos.set(f.x - 3.6 * d, 0.52 + e * 1.15, (5.8 - e * 1.6) * d);
     } else {
-      const isSit = action === 'sit_bench' || action === 'sit_think';
-      const baseY = isSit ? 0.96 : 1.24;
-      const fx = isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x;
-      target.set(fx, baseY + 0.28, -0.25);
-      pos.set(fx - (2.6 - p * 2.1) * d, 0.62 + p * 0.58 + Math.sin(t * 1.3) * 0.08, (3.2 - p * 1.1) * d);
+      pos.set(f.x - 1.9 * d, 0.48 + e * 1.18, (3.2 - e * 0.9) * d);
     }
   },
-  orbit_chorus: ({ action, segProgress01: p, timeSec: t, beatPulse01, isPortrait, anchors }, pos, target) => {
-    const isCar = action === 'drive_cruise' || action === 'car_window_view';
-    const isSit = action === 'sit_bench' || action === 'sit_think';
-    const baseY = isCar ? 1.32 : isSit ? 0.96 : 1.24;
-    const fx = isCar ? anchors.vehicleOrigin.x : isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x;
+  // Half-arc sweeping boom (rises mid-shot, NOT a flat endless spinning circle)
+  orbit_chorus: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
     const d = isPortrait ? 1.32 : 1.0;
-    const ang = -1.75 + p * 2.8 + t * 0.42;
-    const rad = (isCar ? 7.2 : 3.95) * d - beatPulse01 * 0.26 - p * 0.55;
-    target.set(fx, baseY + 0.14, isCar ? anchors.vehicleOrigin.z : -0.35);
-    pos.set(fx + Math.sin(ang) * rad, baseY + (isCar ? 1.25 : 0.68) + Math.sin(t * 1.1) * 0.28, -0.25 + Math.cos(ang) * rad);
+    const f = focusFor(action, anchors);
+    const ang = -1.15 + e * 2.1;
+    const rad = (f.isCar ? 6.2 : 3.5) * d - Math.sin(e * Math.PI) * 0.5;
+    target.set(f.x, f.y + 0.08, f.z);
+    pos.set(f.x + Math.sin(ang) * rad, f.y + (f.isCar ? 0.55 : 0.32) + Math.sin(e * Math.PI) * 1.25, f.z + Math.cos(ang) * rad);
   },
-  car_side_rig: ({ segProgress01: p, timeSec: t, beatPulse01, isPortrait, anchors }, pos, target) => {
+  // Authentic low rolling-shot rig aimed straight through the open side window at driver's torso & face
+  car_side_rig: ({ segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.24 : 1.0;
+    const vx = anchors.vehicleOrigin.x;
+    const vz = anchors.vehicleOrigin.z;
+    target.set(vx - 0.34, 1.28, vz - 0.08);
+    pos.set(vx - (3.45 - e * 0.4) * d, 1.3 + Math.sin(e * Math.PI) * 0.08, vz + (1.25 - e * 1.9) * d);
+  },
+  // Pure straight frontal dolly push-in into hero close-up
+  dolly_push: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.28 : 1.0;
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y + 0.14, f.z);
+    if (f.isCar) {
+      pos.set(f.x - 1.1 * d, 1.56 - e * 0.16, f.z + (7.0 - e * 3.1) * d);
+    } else {
+      pos.set(f.x - 0.35 * d, f.y + 0.18 - e * 0.08, f.z + (4.2 - e * 2.15) * d);
+    }
+  },
+  // Dramatic boom-up & pull-back crane reveal soaring above the street/map
+  crane_reveal: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
     const d = isPortrait ? 1.32 : 1.0;
-    target.set(anchors.vehicleOrigin.x + Math.sin(t * 0.55) * 0.12, 1.32, anchors.vehicleOrigin.z - 0.1);
-    pos.set(
-      anchors.vehicleOrigin.x - (5.8 * d - p * 1.2 + beatPulse01 * 0.12),
-      2.1 - p * 0.36 + Math.sin(t * 0.72) * 0.08,
-      (3.8 - p * 5.0) * d,
-    );
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y - e * 0.18, f.z);
+    pos.set(f.x + (1.2 + e * 2.8) * d, f.y + 0.25 + e * 3.4, f.z + (2.6 + e * 4.4) * d);
+  },
+  // Hood / windshield cockpit POV peering straight inside at driver & passenger upper body
+  cockpit_hood: ({ segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.18 : 1.0;
+    const vx = anchors.vehicleOrigin.x;
+    const vz = anchors.vehicleOrigin.z;
+    target.set(vx - 0.3 + e * 0.22, 1.28, vz - 0.14);
+    pos.set(vx - 0.42 + e * 0.56, 1.34 - e * 0.04, vz + (2.4 - e * 0.22) * d);
+  },
+  // Dynamic diagonal flyby sweeping at cabin height for cars, higher arc for pedestrians
+  diagonal_flyby: ({ action, segProgress01, isPortrait, anchors }, pos, target) => {
+    const e = ease(segProgress01);
+    const d = isPortrait ? 1.32 : 1.0;
+    const f = focusFor(action, anchors);
+    target.set(f.x, f.y + 0.06, f.z);
+    const span = f.isCar ? 6.0 : 4.2;
+    const topH = f.isCar ? 0.95 : 2.35;
+    const drop = f.isCar ? 0.55 : 1.7;
+    pos.set(f.x + (span * 0.85 - e * span * 1.65) * d, f.y + topH - e * drop, f.z + (span * 0.75 - e * span * 1.4) * d);
   },
 };
 
@@ -88,6 +130,7 @@ const _camTarget = new THREE.Vector3();
 const _smoothPos = new THREE.Vector3();
 const _smoothTarget = new THREE.Vector3();
 let _camPrimed = false;
+let _lastShotKey = '';
 
 const DEFAULT_ANCHORS: VClipStageAnchors = {
   actorOrigin: { x: 1.05, y: 0.08, z: -0.2 },
@@ -113,22 +156,24 @@ export function updateVClipCamera(
   bassPulse01 = beatPulse01,
 ): void {
   const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
-  fn({ camera, action, segProgress01, timeSec, beatPulse01: Math.max(beatPulse01 * 0.65, bassPulse01 * 0.5), isPortrait, anchors }, _camPos, _camTarget);
-  // Silky slow organic drift (no high-frequency jitter or stepped quantization)
-  _camPos.x += Math.sin(timeSec * 0.62) * 0.04;
-  _camPos.y += Math.cos(timeSec * 0.48) * 0.025;
-  const targetFov = 42 - bassPulse01 * 1.8 - beatPulse01 * 0.45 + Math.sin(timeSec * 0.55) * 0.65;
-  camera.fov += (targetFov - camera.fov) * 0.16;
+  fn({ camera, action, segProgress01, timeSec, beatPulse01, isPortrait, anchors }, _camPos, _camTarget);
+  // Subtle organic handheld breathe (zero jitter or stepped threshold)
+  _camPos.x += Math.sin(timeSec * 0.52) * 0.028;
+  _camPos.y += Math.cos(timeSec * 0.44) * 0.018;
+  const targetFov = 42 - bassPulse01 * 1.4 + Math.sin(timeSec * 0.45) * 0.45;
+  camera.fov += (targetFov - camera.fov) * 0.14;
   camera.updateProjectionMatrix();
 
-  // Smooth damping during continuous shots; instant snap on hard cuts / scrubs (> 2.2m jump)
-  if (!_camPrimed || _smoothPos.distanceToSquared(_camPos) > 4.8) {
+  const shotKey = `${style}|${action}|${isPortrait ? 'P' : 'L'}`;
+  const isNewShot = !_camPrimed || shotKey !== _lastShotKey || _smoothPos.distanceToSquared(_camPos) > 80;
+  if (isNewShot) {
     _smoothPos.copy(_camPos);
     _smoothTarget.copy(_camTarget);
     _camPrimed = true;
+    _lastShotKey = shotKey;
   } else {
-    _smoothPos.lerp(_camPos, 0.24);
-    _smoothTarget.lerp(_camTarget, 0.24);
+    _smoothPos.lerp(_camPos, 0.22);
+    _smoothTarget.lerp(_camTarget, 0.22);
   }
   camera.position.copy(_smoothPos);
   camera.lookAt(_smoothTarget);

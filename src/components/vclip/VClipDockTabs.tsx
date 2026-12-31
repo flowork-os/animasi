@@ -2,7 +2,7 @@ import { BadgeDollarSign, Film, Layers, Music, Palette, Sparkles, Wand2 } from '
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type {
   VClipBatchEntry, VClipBatchOutputPreset, VClipCastMode, VClipDirectorSettings,
-  VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings, VClipStoryArcId,
+  VClipMoodPresetId, VClipMultiShortPlan, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings, VClipStoryArcId,
 } from '../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import type { BuiltInMusicTrack, VClipExportResult } from '../../engine/vclip/index.ts';
@@ -49,6 +49,8 @@ interface VClipDockTabsProps {
   onChangeExportFps: (fps: VideoGenFps) => void;
   onToggleDiskStream: () => void;
   onStartExport: () => void;
+  onDirectFromLyrics: () => void;
+  onExportShortPlan: (plan: VClipMultiShortPlan) => void;
   exporting: boolean;
   adConfig: AdBillboardsConfig;
   lastExport: VClipExportResult | null;
@@ -183,6 +185,8 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             onToggleDiskStream={p.onToggleDiskStream}
             onRollUnique={p.onRollUnique}
             onStartExport={p.onStartExport}
+            onDirectFromLyrics={p.onDirectFromLyrics}
+            onExportShortPlan={p.onExportShortPlan}
           />
         )}
         {p.tab === 'batch' && (

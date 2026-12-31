@@ -49,6 +49,11 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
     let rafId = 0;
     let timerId = 0;
     let lastUiSync = 0;
+    let lastGlW = Math.round(glCanvas.clientWidth || 960);
+    let lastGlH = Math.round(glCanvas.clientHeight || 540);
+    let lastDpr = stage.isSoftwareGl ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    let lastOvW = ovCanvas.width;
+    let lastOvH = ovCanvas.height;
 
     const renderOnce = (now: number) => {
       if (disposed) return;
@@ -64,10 +69,17 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
         timeRef.current = t;
         if (now - lastUiSync > 120) { lastUiSync = now; syncCbRef.current(t); }
       }
-      const w = glCanvas.clientWidth || 960;
-      const h = glCanvas.clientHeight || 540;
-      if (glCanvas.width !== Math.round(w) || glCanvas.height !== Math.round(h)) stage.resize(w, h, window.devicePixelRatio || 1);
-      if (ovCanvas.width !== Math.round(w) || ovCanvas.height !== Math.round(h)) { ovCanvas.width = Math.round(w); ovCanvas.height = Math.round(h); }
+      const w = Math.max(2, Math.round(glCanvas.clientWidth || 960));
+      const h = Math.max(2, Math.round(glCanvas.clientHeight || 540));
+      const dpr = stage.isSoftwareGl ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      if (lastGlW !== w || lastGlH !== h || lastDpr !== dpr) {
+        lastGlW = w; lastGlH = h; lastDpr = dpr;
+        stage.resize(w, h, dpr);
+      }
+      if (lastOvW !== w || lastOvH !== h) {
+        lastOvW = w; lastOvH = h;
+        ovCanvas.width = w; ovCanvas.height = h;
+      }
       const frame = evaluateVClipFrameState(cfg, t);
       const dirState = evaluateDirectorFrame(cfg, frame);
       stage.renderAt(cfg, frame);

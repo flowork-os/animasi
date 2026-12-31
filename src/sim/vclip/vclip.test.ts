@@ -285,7 +285,7 @@ test('VClip director produces deterministic seeded styles, multi-cam cuts, flash
     girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
     letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
     lyrics: [], segments: segs, durationSec: 100, bpm: 90, beatTimesSec: buildSyntheticBeatGrid(100, 90),
-    director: { ...buildUniqueDirectorSettings(s1), flashbackEnabled: true, flashbackSetpieceId: 'night_cafe', multiCamCuts: true, microEventsEnabled: true },
+    director: { ...buildUniqueDirectorSettings(s1), chaosMode4s: false, flashbackEnabled: true, flashbackSetpieceId: 'night_cafe', multiCamCuts: true, microEventsEnabled: true },
   };
 
   const dIntro = evaluateDirectorFrame(cfg, evaluateVClipFrameState(cfg, 2));
@@ -428,11 +428,13 @@ test('VC-12 batch adapter pairs audio/lyric files, tracks queue summaries, and b
 });
 
 import {
+  CHAOS_CUT_CHOICES,
   getVClipVisualFilterCss,
+  resolveChaosCutWindow,
   resolveVClipChaosSlot,
 } from './chaosDirector.ts';
 
-test('4-second chaos director switches maps across all 25 real maps, actions, colors, and transitions deterministically', () => {
+test('variable 4/8/12/16/20/24s chaos director switches maps across all 25 real maps, actions, colors, and varied cameras', () => {
   const segs = buildDefaultVClipStoryboard(120, 'galau_hujan', 'girl');
   const cfg: VClipProjectConfig = {
     title: 'Chaos Test', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
@@ -442,40 +444,47 @@ test('4-second chaos director switches maps across all 25 real maps, actions, co
     director: { ...buildUniqueDirectorSettings(777123), chaosMode4s: true, chaosIntervalSec: 4 },
   };
 
-  // Off switch returns null
   assert.equal(resolveVClipChaosSlot({ ...cfg, director: { ...cfg.director!, chaosMode4s: false } }, 5), null);
-
-  // Deterministic per time
   assert.deepEqual(resolveVClipChaosSlot(cfg, 4.5), resolveVClipChaosSlot(cfg, 4.5));
 
-  const slots = [0.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((t) => resolveVClipChaosSlot(cfg, t)!);
-  for (let i = 1; i < slots.length; i++) {
-    assert.notEqual(slots[i].action, slots[i - 1].action, 'action must change every 4s');
-    assert.notEqual(slots[i].colorGrade, slots[i - 1].colorGrade, 'colorGrade must change every 4s');
-    assert.notEqual(slots[i].carColor, slots[i - 1].carColor, 'carColor must change every 4s');
-    assert.notEqual(slots[i].camera, slots[i - 1].camera, 'camera must change every 4s');
-    assert.notEqual(slots[i].mapId, slots[i - 1].mapId, 'mapId must change every 4s');
+  // Verify consecutive slot cuts are random non-repeating multiples of 4s in [4, 8, 12, 16, 20, 24]
+  const slots: ReturnType<typeof resolveVClipChaosSlot>[] = [];
+  const durations = new Set<number>();
+  let cursor = 0.5;
+  for (let i = 0; i < 25; i++) {
+    const win = resolveChaosCutWindow(777123, cursor);
+    assert.ok(CHAOS_CUT_CHOICES.includes(win.intervalSec), `unexpected cut duration: ${win.intervalSec}`);
+    assert.equal(win.intervalSec % 4, 0);
+    if (i > 0) assert.notEqual(win.intervalSec, slots[i - 1]!.intervalSec, 'cut duration must not repeat back-to-back');
+    durations.add(win.intervalSec);
+    const slot = resolveVClipChaosSlot(cfg, cursor)!;
+    slots.push(slot);
+    cursor = win.slotEndSec + 0.5;
+  }
+  assert.ok(durations.size >= 4, `expected varied multiples of 4s, got ${durations.size}`);
+
+  for (let i = 1; i < 6; i++) {
+    assert.notEqual(slots[i]!.action, slots[i - 1]!.action);
+    assert.notEqual(slots[i]!.colorGrade, slots[i - 1]!.colorGrade);
+    assert.notEqual(slots[i]!.carColor, slots[i - 1]!.carColor);
+    assert.notEqual(slots[i]!.camera, slots[i - 1]!.camera);
+    assert.notEqual(slots[i]!.mapId, slots[i - 1]!.mapId);
   }
 
-  // Cut flash peaks right at 4s boundary and settles to 0 mid-slot
-  assert.ok(resolveVClipChaosSlot(cfg, 4.02)!.cutFlash01 > 0.5);
-  assert.equal(resolveVClipChaosSlot(cfg, 6.0)!.cutFlash01, 0);
+  // Cut fade starts gently at boundary (> 0.25) and settles to 0 mid-slot
+  const w0 = resolveChaosCutWindow(777123, 0.1);
+  assert.ok(resolveVClipChaosSlot(cfg, w0.slotEndSec + 0.02)!.cutFlash01 > 0.25);
+  assert.equal(resolveVClipChaosSlot(cfg, w0.slotEndSec + 1.5)!.cutFlash01, 0);
 
-  // Shuffle bag across 25 slots covers many distinct real world maps (zero duplicates per cycle!)
+  // Shuffle bag across 25 slots covers many distinct real world maps
   const seenWorldMaps = new Set<string>();
-  for (let s = 0; s < 25; s++) {
-    const slot = resolveVClipChaosSlot(cfg, s * 4 + 1)!;
-    if (slot.worldMapId) seenWorldMaps.add(slot.worldMapId);
-  }
+  for (const slot of slots) if (slot!.worldMapId) seenWorldMaps.add(slot!.worldMapId);
   assert.ok(seenWorldMaps.size >= 14, `expected wide coverage across 25 real maps, got ${seenWorldMaps.size}`);
 
-  // Frame state reflects 4s progress & overrides
-  const f1 = evaluateVClipFrameState(cfg, 1.0);
-  const f5 = evaluateVClipFrameState(cfg, 5.0);
-  assert.equal(f1.segmentProgress01, 0.25);
-  assert.equal(f5.segmentProgress01, 0.25);
-  assert.notEqual(f1.segment.colorGrade, f5.segment.colorGrade);
-  assert.notEqual(f1.segment.action, f5.segment.action);
+  const fStart = evaluateVClipFrameState(cfg, w0.slotStartSec + 0.5);
+  const fNext = evaluateVClipFrameState(cfg, w0.slotEndSec + 0.5);
+  assert.notEqual(fStart.segment.colorGrade, fNext.segment.colorGrade);
+  assert.notEqual(fStart.segment.action, fNext.segment.action);
 
   // Shared filter string varies across grades while keeping vivid grades colorful
   assert.notEqual(getVClipVisualFilterCss('cinematic_clean', 'warm_sunset'), getVClipVisualFilterCss('cinematic_clean', 'cyber_neon'));
@@ -642,3 +651,35 @@ test('VC-14 Story Arc templates structure song pacing, speed ramp, split-screen 
   const fastDrive = evaluateCharacterActing(1.0, 'verse', 'drive_cruise', false, 0.3, 0);
   assert.ok(fastDrive.windStrength01 > sadIntro.windStrength01);
 });
+
+import { analyzeLyricsToStoryboard, generateMultiShortsPlans } from './multiShorts.ts';
+
+test('VC-15 Multi-Shorts generates 3 distinct 9:16 windows and offline Lyric-to-Storyboard Director maps moods accurately', () => {
+  const lyrics = 'Hujan turun di malam sunyi\nMobil melaju di kota neon\nSenja sakura terasa hangat\nPagi cerah bebas berlari';
+  const cfg: VClipProjectConfig = {
+    title: 'Senja Neon', artist: 'VClip', moodId: 'night_drive_neon', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#2563eb',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: parseVClipLyrics(lyrics, 120),
+    segments: buildDefaultVClipStoryboard(120, 'night_drive_neon', 'girl'),
+    durationSec: 120, bpm: 112, beatTimesSec: buildSyntheticBeatGrid(120, 112),
+  };
+
+  const plans = generateMultiShortsPlans(cfg, 40, 72);
+  assert.equal(plans.length, 3);
+  assert.deepEqual(plans.map((p) => p.kind), ['hook', 'chorus', 'bridge']);
+  assert.equal(new Set(plans.map((p) => p.uniqueSeed)).size, 3);
+  for (const p of plans) {
+    assert.ok(p.endSec > p.startSec && p.teaserText.length > 0 && p.ctaText.length > 0);
+  }
+
+  const directed = analyzeLyricsToStoryboard(lyrics, 100, 'girl');
+  assert.equal(directed.length, 4);
+  assert.equal(directed[0].weather, 'rain_soft');
+  assert.equal(directed[1].action, 'drive_cruise');
+  assert.equal(directed[1].camera, 'cockpit_hood');
+  assert.equal(directed[2].colorGrade, 'warm_sunset');
+  assert.equal(directed[3].action, 'run_dramatic');
+  assert.equal(directed[3].endSec, 100);
+});
+

@@ -12,3 +12,4 @@ export * from './chaosDirector.ts';
 export * from './fingerprintHistory.ts';
 export * from './batchAdapter.ts';
 export * from './storyArc.ts';
+export * from './multiShorts.ts';

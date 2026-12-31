@@ -60,8 +60,8 @@ export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {
 };
 
 const FLASHBACK_POOL: readonly VClipSetpieceId[] = ['night_cafe', 'train_sunset', 'bedroom_window', 'wooden_pier', 'acoustic_stage', 'rooftop_rain'];
-const WALK_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'side_track', 'low_hero', 'over_shoulder', 'orbit_chorus'];
-const CAR_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'car_side_rig', 'low_hero'];
+const WALK_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'side_track', 'dolly_push', 'low_hero', 'crane_reveal', 'over_shoulder', 'diagonal_flyby', 'orbit_chorus'];
+const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'wide_establishing', 'low_hero', 'diagonal_flyby', 'crane_reveal'];
 
 export function hashSongSeed(input: string): number {
   let h = 2166136261 >>> 0;
@@ -173,9 +173,9 @@ export function evaluateDirectorFrame(
       birdFlock01 = (frame.timeSec - birdStart) / birdDur;
     }
     const flStart = dur * 0.12;
-    if (frame.timeSec >= flStart && frame.timeSec <= flStart + 0.9) {
-      const p = Math.sin((frame.timeSec - flStart) * 32);
-      lampFlickerMul = p > 0.35 ? 0.32 : 1;
+    if (frame.timeSec >= flStart && frame.timeSec <= flStart + 1.8) {
+      const p = (frame.timeSec - flStart) / 1.8;
+      lampFlickerMul = 1 - Math.sin(p * Math.PI) * 0.28;
     }
     const flareStart = dur * 0.48;
     const flareDur = 2.6;

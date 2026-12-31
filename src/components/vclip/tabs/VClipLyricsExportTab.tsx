@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Shuffle } from 'lucide-react';
-import type { VClipLyricPosition, VClipPreExportQcReport, VClipProjectConfig, VClipVisualizerStyleId } from '../../../sim/vclip/index.ts';
+import type { VClipLyricPosition, VClipMultiShortPlan, VClipPreExportQcReport, VClipProjectConfig, VClipVisualizerStyleId } from '../../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../../sim/videoGen/index.ts';
+import { VClipMultiShortsSection } from './VClipMultiShortsSection.tsx';
 
 interface Props {
   config: VClipProjectConfig;
@@ -23,6 +24,8 @@ interface Props {
   onToggleDiskStream: () => void;
   onRollUnique: () => void;
   onStartExport: () => void;
+  onDirectFromLyrics: () => void;
+  onExportShortPlan: (plan: VClipMultiShortPlan) => void;
 }
 
 function fmtSec(sec: number): string {
@@ -184,6 +187,14 @@ export function VClipLyricsExportTab(p: Props) {
           {p.exporting ? 'Sedang Merender Video…' : p.exportClipMode === 'chorus_shorts' ? 'Render Shorts Chorus 9:16 MP4' : `Render Full MV ${p.exportResolution.toUpperCase()} MP4`}
         </button>
       </div>
+      <VClipMultiShortsSection
+        config={p.config}
+        chorusStartSec={p.chorusStartSec}
+        chorusEndSec={p.chorusEndSec}
+        exporting={p.exporting}
+        onDirectFromLyrics={p.onDirectFromLyrics}
+        onExportShortPlan={p.onExportShortPlan}
+      />
     </div>
   );
 }

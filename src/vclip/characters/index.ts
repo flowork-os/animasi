@@ -145,9 +145,11 @@ export function createVClipCharacterRig(
       if (activeProp) {
         activeProp.mount.group.visible = !(inVehicle && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
       }
+      if (rig.coatTail) rig.coatTail.visible = !inVehicle;
     },
     setInVehicle: (flag: boolean) => {
       inVehicle = flag;
+      if (rig.coatTail) rig.coatTail.visible = !flag;
       if (activeProp) {
         activeProp.mount.group.visible = !(flag && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
       }

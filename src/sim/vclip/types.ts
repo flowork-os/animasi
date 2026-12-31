@@ -38,7 +38,11 @@ export type VClipCameraStyle =
   | 'over_shoulder'
   | 'low_hero'
   | 'orbit_chorus'
-  | 'car_side_rig';
+  | 'car_side_rig'
+  | 'dolly_push'
+  | 'crane_reveal'
+  | 'cockpit_hood'
+  | 'diagonal_flyby';
 
 export type VClipMoodPresetId =
   | 'galau_hujan'
@@ -163,6 +167,12 @@ export interface VClipProjectConfig {
     showEndSlate: boolean;
   };
   director?: VClipDirectorSettings;
+  activeShortOverlay?: {
+    startSec: number;
+    endSec: number;
+    teaserText: string;
+    ctaText: string;
+  };
 }
 
 export interface VClipActiveFrameState {
