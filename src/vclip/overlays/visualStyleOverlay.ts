@@ -27,7 +27,7 @@ function getGrainCanvas(): HTMLCanvasElement {
  */
 export function drawVisualStyleFX(ov: VClipOverlayContext): void {
   const { ctx, width, height, config, frame, director } = ov;
-  const style = (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).visualStyle;
+  const style = director?.visualStyle ?? (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).visualStyle;
 
   if (style === 'film_35mm') {
     ctx.save();

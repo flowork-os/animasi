@@ -1,16 +1,20 @@
-import { BadgeDollarSign, Film, Music, Palette, Sparkles, Wand2 } from 'lucide-react';
+import { BadgeDollarSign, Film, Layers, Music, Palette, Sparkles, Wand2 } from 'lucide-react';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
-import type { VClipCastMode, VClipDirectorSettings, VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings } from '../../sim/vclip/index.ts';
+import type {
+  VClipBatchEntry, VClipBatchOutputPreset, VClipCastMode, VClipDirectorSettings,
+  VClipMoodPresetId, VClipPreExportQcReport, VClipProjectConfig, VClipSegment, VClipSponsorSettings,
+} from '../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import type { BuiltInMusicTrack, VClipExportResult } from '../../engine/vclip/index.ts';
 import { VClipAudioTab } from './tabs/VClipAudioTab.tsx';
+import { VClipBatchTab } from './tabs/VClipBatchTab.tsx';
 import { VClipCastTab } from './tabs/VClipCastTab.tsx';
 import { VClipDirectorTab } from './tabs/VClipDirectorTab.tsx';
 import { VClipLyricsExportTab } from './tabs/VClipLyricsExportTab.tsx';
 import { VClipSponsorTab } from './tabs/VClipSponsorTab.tsx';
 import { VClipStoryboardTab } from './tabs/VClipStoryboardTab.tsx';
 
-export type VClipDockTab = 'audio' | 'cast' | 'storyboard' | 'director' | 'sponsor' | 'lyrics';
+export type VClipDockTab = 'audio' | 'cast' | 'storyboard' | 'director' | 'sponsor' | 'lyrics' | 'batch';
 
 interface VClipDockTabsProps {
   tab: VClipDockTab;
@@ -20,6 +24,7 @@ interface VClipDockTabsProps {
   rawLyrics: string;
   builtInTracks: BuiltInMusicTrack[];
   activeTrackName: string;
+  savedLabel?: string;
   isDecoding: boolean;
   activeSegmentIndex: number;
   chorusStartSec: number;
@@ -33,6 +38,7 @@ interface VClipDockTabsProps {
   onSelectBuiltInTrack: (track: BuiltInMusicTrack) => void;
   onUpdateConfig: (patch: Partial<VClipProjectConfig>) => void;
   onSelectMood: (moodId: VClipMoodPresetId) => void;
+  onResetProject?: () => void;
   onSelectCast: (cast: VClipCastMode) => void;
   onUpdateSegment: (segmentId: string, patch: Partial<VClipSegment>) => void;
   onSeekToSegment: (seg: VClipSegment) => void;
@@ -51,6 +57,14 @@ interface VClipDockTabsProps {
   onRollUnique: () => void;
   onClearHistory: () => void;
   onRefreshAds: () => void;
+  batchEntries: VClipBatchEntry[];
+  batchOutputPreset: VClipBatchOutputPreset;
+  batchRunning: boolean;
+  onChangeBatchPreset: (preset: VClipBatchOutputPreset) => void;
+  onAddBatchFiles: (files: FileList) => void;
+  onStartBatch: () => void;
+  onCancelBatch: () => void;
+  onClearBatch: () => void;
 }
 
 function fmtSec(sec: number): string {
@@ -67,6 +81,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
     { id: 'director', label: 'Direktur', icon: Wand2 },
     { id: 'sponsor', label: 'Sponsor', icon: BadgeDollarSign },
     { id: 'lyrics', label: 'Lirik & Export', icon: Palette },
+    { id: 'batch', label: 'Batch', icon: Layers },
   ];
 
   return (
@@ -100,11 +115,13 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             config={p.config}
             builtInTracks={p.builtInTracks}
             activeTrackName={p.activeTrackName}
+            savedLabel={p.savedLabel}
             isDecoding={p.isDecoding}
             onUploadAudio={p.onUploadAudio}
             onSelectBuiltInTrack={p.onSelectBuiltInTrack}
             onUpdateConfig={p.onUpdateConfig}
             onSelectMood={p.onSelectMood}
+            onResetProject={p.onResetProject}
           />
         )}
         {p.tab === 'cast' && (
@@ -164,6 +181,18 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             onToggleDiskStream={p.onToggleDiskStream}
             onRollUnique={p.onRollUnique}
             onStartExport={p.onStartExport}
+          />
+        )}
+        {p.tab === 'batch' && (
+          <VClipBatchTab
+            entries={p.batchEntries}
+            outputPreset={p.batchOutputPreset}
+            running={p.batchRunning}
+            onChangeOutputPreset={p.onChangeBatchPreset}
+            onAddFiles={p.onAddBatchFiles}
+            onStartBatch={p.onStartBatch}
+            onCancelBatch={p.onCancelBatch}
+            onClearBatch={p.onClearBatch}
           />
         )}
       </div>

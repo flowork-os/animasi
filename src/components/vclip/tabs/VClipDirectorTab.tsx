@@ -35,6 +35,9 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUni
           <div className="text-xs font-semibold text-amber-300">Seed #{dir.seed}</div>
           <div className={`text-[11px] font-mono-num ${scoreColor}`}>Skor Unik {qcReport.uniquenessPercent}%</div>
           <div className="text-[11px] text-slate-400">Riwayat {qcReport.historyCount} export</div>
+          {dir.chaosMode4s && (
+            <div className="text-[11px] font-medium text-sky-300">Acak 4 dtk aktif</div>
+          )}
           {qcReport.level !== 'pass' && (
             <div className={`text-[11px] ${scoreColor} truncate max-w-[280px]`}>{qcReport.message}</div>
           )}
@@ -108,6 +111,14 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onRollUni
       </div>
 
       <div className="flex flex-wrap gap-4 text-xs text-slate-300">
+        <label className="flex items-center gap-1.5 cursor-pointer text-amber-200 font-medium">
+          <input
+            type="checkbox"
+            checked={Boolean(dir.chaosMode4s)}
+            onChange={(e) => onUpdateDirector({ chaosMode4s: e.target.checked, chaosIntervalSec: 4 })}
+          />
+          <span>Acak Tiap 4 Detik (Map/Adegan/Warna)</span>
+        </label>
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={dir.timeProgression} onChange={(e) => onUpdateDirector({ timeProgression: e.target.checked })} />
           <span>Perpindahan Waktu</span>

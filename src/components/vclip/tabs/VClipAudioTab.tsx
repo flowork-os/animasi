@@ -7,10 +7,12 @@ interface Props {
   builtInTracks: BuiltInMusicTrack[];
   activeTrackName: string;
   isDecoding: boolean;
+  savedLabel?: string;
   onUploadAudio: (file: File) => void;
   onSelectBuiltInTrack: (track: BuiltInMusicTrack) => void;
   onUpdateConfig: (patch: Partial<VClipProjectConfig>) => void;
   onSelectMood: (moodId: VClipMoodPresetId) => void;
+  onResetProject?: () => void;
 }
 
 export function VClipAudioTab(p: Props) {
@@ -33,6 +35,18 @@ export function VClipAudioTab(p: Props) {
             />
           </label>
           <span className="text-xs text-slate-300 truncate">{p.activeTrackName || 'Mode Simulasi Beat'}</span>
+          {p.savedLabel && (
+            <span className="ml-auto text-[10px] text-emerald-300/80 whitespace-nowrap shrink-0">{p.savedLabel}</span>
+          )}
+          {p.savedLabel && p.onResetProject && (
+            <button
+              type="button"
+              onClick={p.onResetProject}
+              className="text-[10px] text-slate-400 hover:text-rose-300 whitespace-nowrap cursor-pointer shrink-0"
+            >
+              Reset
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2">

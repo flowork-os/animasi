@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Clapperboard, Download, X } from 'lucide-react';
 import {
   buildDefaultVClipStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
   DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS,
-  evaluatePreExportQc, evaluateVClipFrameState, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_MOOD_PRESETS,
+  evaluatePreExportQc, evaluateVClipFrameState, getColorGradeSpec, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_ACTIONS, VCLIP_MOOD_PRESETS,
   type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings,
 } from '../../sim/vclip/index.ts';
+import { MAP_MANIFESTS } from '../../maps/registry.generated.ts';
 import type { VideoGenAspect, VideoGenFps, VideoGenResolution } from '../../sim/videoGen/index.ts';
 import { loadAdBillboardsConfig } from '../../engine/adMediaStore.ts';
 import {
@@ -14,29 +14,34 @@ import {
   type BuiltInMusicTrack, type DecodedVClipAudio, type VClipExportProgress, type VClipExportResult,
 } from '../../engine/vclip/index.ts';
 import { supportsFileSystemStreaming } from '../../engine/videoGen/streamTarget.ts';
+import { useVClipBatch } from './useVClipBatch.ts';
+import { useVClipPersistence } from './useVClipPersistence.ts';
 import { useVClipPreviewLoop } from './useVClipPreviewLoop.ts';
 import { VClipDockTabs, type VClipDockTab } from './VClipDockTabs.tsx';
 import { VClipExportBar } from './VClipExportBar.tsx';
+import { VClipStudioHeader } from './VClipStudioHeader.tsx';
 import { VClipTimelineBar } from './VClipTimelineBar.tsx';
 
 interface VClipStudioViewProps { onClose: () => void; }
 const INITIAL_DURATION = 120;
 
+function createDefaultProjectConfig(): VClipProjectConfig {
+  const mood = VCLIP_MOOD_PRESETS.galau_hujan;
+  return {
+    title: 'Senja di Ujung Malam', artist: 'VClip Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: { ...DEFAULT_GIRL_STYLE }, boyStyle: { ...DEFAULT_BOY_STYLE },
+    vehicleId: 'sedan', carColor: mood.carColor, letterbox: true, lyricPosition: 'bottom_center',
+    showTitleCard: true, lyrics: parseVClipLyrics(DEFAULT_SAMPLE_LYRICS_ID, INITIAL_DURATION),
+    segments: buildDefaultVClipStoryboard(INITIAL_DURATION, 'galau_hujan', 'girl'),
+    durationSec: INITIAL_DURATION, bpm: mood.defaultBpm,
+    beatTimesSec: buildSyntheticBeatGrid(INITIAL_DURATION, mood.defaultBpm),
+    sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS },
+    director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS },
+  };
+}
+
 export function VClipStudioView({ onClose }: VClipStudioViewProps) {
-  const [config, setConfig] = useState<VClipProjectConfig>(() => {
-    const mood = VCLIP_MOOD_PRESETS.galau_hujan;
-    return {
-      title: 'Senja di Ujung Malam', artist: 'VClip Studio', moodId: 'galau_hujan', cast: 'girl',
-      girlStyle: { ...DEFAULT_GIRL_STYLE }, boyStyle: { ...DEFAULT_BOY_STYLE },
-      vehicleId: 'sedan', carColor: mood.carColor, letterbox: true, lyricPosition: 'bottom_center',
-      showTitleCard: true, lyrics: parseVClipLyrics(DEFAULT_SAMPLE_LYRICS_ID, INITIAL_DURATION),
-      segments: buildDefaultVClipStoryboard(INITIAL_DURATION, 'galau_hujan', 'girl'),
-      durationSec: INITIAL_DURATION, bpm: mood.defaultBpm,
-      beatTimesSec: buildSyntheticBeatGrid(INITIAL_DURATION, mood.defaultBpm),
-      sponsor: { ...DEFAULT_VCLIP_SPONSOR_SETTINGS },
-      director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS },
-    };
-  });
+  const [config, setConfig] = useState<VClipProjectConfig>(() => createDefaultProjectConfig());
 
   const [rawLyrics, setRawLyrics] = useState(DEFAULT_SAMPLE_LYRICS_ID);
   const [previewAspect, setPreviewAspect] = useState<VideoGenAspect>('16:9');
@@ -80,9 +85,22 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
   const handleRollUnique = () =>
     setConfig((prev) => {
       const seedBase = (((prev.director?.seed ?? 202601) * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
-      return { ...prev, director: rollUniqueDirectorForQc(prev, fpHistory, seedBase) };
+      return { ...prev, director: { ...rollUniqueDirectorForQc(prev, fpHistory, seedBase), chaosMode4s: true, chaosIntervalSec: 4 } };
     });
   const handleClearFpHistory = () => { clearVClipFingerprintHistory(); setFpHistory([]); };
+  const handleRestoreProject = useCallback((restoredCfg: VClipProjectConfig, restoredLyrics: string, restoredAudio: DecodedVClipAudio | null) => {
+    setConfig(restoredCfg);
+    setRawLyrics(restoredLyrics);
+    if (restoredAudio) {
+      setDecodedAudio(restoredAudio);
+      setChorusWindow({ startSec: restoredAudio.analysis.peakChorusStartSec, endSec: restoredAudio.analysis.peakChorusEndSec });
+    }
+  }, []);
+  const persistence = useVClipPersistence({ config, rawLyrics, decodedAudio, onRestore: handleRestoreProject });
+  const batch = useVClipBatch({
+    config, resolution: exportResolution, fps: exportFps, useDiskStream,
+    onFingerprintRecorded: () => setFpHistory(loadVClipFingerprintHistory()),
+  });
 
   useEffect(() => {
     void fetchBuiltInMusicTracks().then(setBuiltInTracks);
@@ -114,9 +132,19 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
 
   const handleUploadAudio = async (file: File) => {
     setIsDecoding(true); setExportError(null);
-    try { applyDecodedAudio(await decodeVClipAudioFile(file)); }
-    catch (err) { setExportError(err instanceof Error ? err.message : 'Gagal membaca file audio.'); }
+    try {
+      const decoded = await decodeVClipAudioFile(file);
+      persistence.setUploadedAudioBlob(file, file.name);
+      applyDecodedAudio(decoded);
+    } catch (err) { setExportError(err instanceof Error ? err.message : 'Gagal membaca file audio.'); }
     finally { setIsDecoding(false); }
+  };
+
+  const handleResetProject = async () => {
+    await persistence.resetSavedProject();
+    setDecodedAudio(null);
+    setRawLyrics(DEFAULT_SAMPLE_LYRICS_ID);
+    setConfig(createDefaultProjectConfig());
   };
 
   const handleSelectBuiltInTrack = async (track: BuiltInMusicTrack) => {
@@ -173,28 +201,15 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
   const activeFrame = evaluateVClipFrameState(config, timeSec);
   const activeSegIdx = Math.max(0, config.segments.findIndex((s) => s.id === activeFrame.segment.id));
 
+  const activeActionLabel = VCLIP_ACTIONS.find((a) => a.id === activeFrame.segment.action)?.label ?? activeFrame.segment.action;
+  const activeGradeLabel = getColorGradeSpec(activeFrame.segment.colorGrade).label;
+  const spId = activeFrame.segment.setpieceId;
+  const wmId = activeFrame.segment.worldMapId;
+  const activeLocLabel = spId && spId !== 'none' ? spId.replace(/_/g, ' ') : wmId ? (MAP_MANIFESTS[wmId]?.name ?? wmId) : activeFrame.segment.mapId;
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0b0d12] text-slate-100 select-none">
       <audio ref={audioElRef} src={decodedAudio?.objectUrl} onEnded={() => setPlaying(false)} className="hidden" />
-      <header className="h-12 shrink-0 px-4 flex items-center justify-between gap-3 bg-[#10141c] border-b border-white/10">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-md bg-amber-500 text-slate-950 flex items-center justify-center shrink-0"><Clapperboard className="w-4 h-4" /></div>
-          <div className="min-w-0">
-            <div className="text-sm font-semibold leading-tight tracking-tight whitespace-nowrap">VClip Studio</div>
-            <div className="text-[11px] text-slate-400 truncate font-mono-num">{activeFrame.segment.label} · {config.bpm} BPM · {VCLIP_MOOD_PRESETS[config.moodId].label}</div>
-          </div>
-        </div>
-        <div className="hidden sm:flex items-center gap-1.5">
-          {(['16:9', '9:16'] as const).map((asp) => (
-            <button key={asp} type="button" onClick={() => setPreviewAspect(asp)} className={`px-2.5 py-1 rounded text-xs font-mono-num border cursor-pointer ${previewAspect === asp ? 'bg-amber-500/20 text-amber-300 border-amber-400/50' : 'bg-white/5 text-slate-400 border-white/10 hover:text-slate-200'}`}>{asp}</button>
-          ))}
-          <button type="button" onClick={() => setConfig((prev) => ({ ...prev, letterbox: !prev.letterbox }))} className={`px-2.5 py-1 rounded text-xs border cursor-pointer whitespace-nowrap ${config.letterbox ? 'bg-white/12 text-slate-100 border-white/25' : 'bg-white/5 text-slate-400 border-white/10'}`}>21:9</button>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button type="button" disabled={exporting} onClick={() => { setDockOpen(true); setDockTab('lyrics'); void handleStartExport(); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-semibold cursor-pointer whitespace-nowrap"><Download className="w-3.5 h-3.5" /><span>Export MP4</span></button>
-          <button type="button" onClick={onClose} aria-label="Tutup VClip" className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 text-slate-300 cursor-pointer"><X className="w-4 h-4" /></button>
-        </div>
-      </header>
+      <VClipStudioHeader segmentLabel={`${activeLocLabel} · ${activeActionLabel} · ${activeGradeLabel}`} bpm={config.bpm} moodId={config.moodId} previewAspect={previewAspect} letterbox={config.letterbox} exporting={exporting} onChangeAspect={setPreviewAspect} onToggleLetterbox={() => setConfig((prev) => ({ ...prev, letterbox: !prev.letterbox }))} onExportClick={() => { setDockOpen(true); setDockTab('lyrics'); void handleStartExport(); }} onClose={onClose} />
       <VClipExportBar exporting={exporting} progress={exportProgress} lastResult={exportResult} error={exportError} onCancel={() => abortRef.current?.abort()} onDismiss={() => { setExportError(null); setExportResult(null); }} />
       <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-3 gap-2.5 overflow-hidden">
         <div className={`relative overflow-hidden rounded-lg border border-white/12 bg-black shadow-2xl ${previewAspect === '9:16' ? 'h-full max-h-[calc(100%-40px)] aspect-[9/16]' : 'w-full max-w-[1040px] max-h-[calc(100%-40px)] aspect-video'}`}>
@@ -207,11 +222,12 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
       {dockOpen && (
         <VClipDockTabs
           tab={dockTab} onChangeTab={setDockTab} config={config} qcReport={qcReport} rawLyrics={rawLyrics} builtInTracks={builtInTracks}
-          activeTrackName={decodedAudio?.name ?? ''} isDecoding={isDecoding} activeSegmentIndex={activeSegIdx}
+          activeTrackName={decodedAudio?.name ?? ''} savedLabel={persistence.savedLabel} isDecoding={isDecoding} activeSegmentIndex={activeSegIdx}
           chorusStartSec={chorusWindow.startSec} chorusEndSec={chorusWindow.endSec} exportClipMode={exportClipMode}
           exportResolution={exportResolution} exportFps={exportFps} useDiskStream={useDiskStream} supportsStream={supportsStream}
           onUploadAudio={(f) => void handleUploadAudio(f)} onSelectBuiltInTrack={(tr) => void handleSelectBuiltInTrack(tr)}
           onUpdateConfig={(patch) => setConfig((prev) => ({ ...prev, ...patch }))} onSelectMood={handleSelectMood}
+          onResetProject={() => void handleResetProject()}
           onSelectCast={handleSelectCast} onUpdateSegment={handleUpdateSegment} onSeekToSegment={(seg) => handleSeek(seg.startSec + 0.1)}
           onChangeRawLyrics={handleChangeRawLyrics} onImportLyricFile={async (f) => handleChangeRawLyrics(await f.text())}
           onChangeExportClipMode={setExportClipMode} onChangeExportResolution={setExportResolution} onChangeExportFps={setExportFps}
@@ -219,6 +235,9 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
           adConfig={adConfig} lastExport={exportResult} onUpdateSponsor={handleUpdateSponsor}
           onUpdateDirector={handleUpdateDirector} onRollUnique={handleRollUnique} onClearHistory={handleClearFpHistory}
           onRefreshAds={() => setAdConfig(loadAdBillboardsConfig())}
+          batchEntries={batch.entries} batchOutputPreset={batch.outputPreset} batchRunning={batch.running}
+          onChangeBatchPreset={batch.changeOutputPreset} onAddBatchFiles={batch.addFiles}
+          onStartBatch={() => void batch.startBatch()} onCancelBatch={batch.cancelBatch} onClearBatch={batch.clearBatch}
         />
       )}
     </div>

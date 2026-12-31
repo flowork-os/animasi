@@ -28,8 +28,11 @@ export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
 
   ctx.save();
   ctx.globalAlpha = frame.titleCardAlpha;
-  ctx.shadowColor = 'rgba(0,0,0,0.68)';
-  ctx.shadowBlur = Math.round(base * 0.35);
+  ctx.shadowColor = 'rgba(0,0,0,0.85)';
+  ctx.shadowBlur = Math.round(base * 0.48);
+  ctx.strokeStyle = 'rgba(5,7,12,0.55)';
+  ctx.lineWidth = Math.max(2, Math.round(base * 0.08));
+  ctx.lineJoin = 'round';
 
   if (typo === 'editorial_mag') {
     const x = Math.round(width * 0.075);
@@ -85,6 +88,7 @@ export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
       ? `800 ${Math.round(base * 1.12)}px "Inter", system-ui, sans-serif`
       : `600 ${base}px "Fraunces", "Georgia", serif`;
     ctx.fillStyle = '#f8f5ef';
+    ctx.strokeText(title, cx, cy, width * 0.82);
     ctx.fillText(title, cx, cy, width * 0.82);
     if (artist) {
       ctx.font = `500 ${Math.round(base * 0.34)}px "Inter", system-ui, sans-serif`;

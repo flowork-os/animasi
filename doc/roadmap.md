@@ -24,10 +24,6 @@ Dokumen ini khusus menyimpan daftar **fitur & peningkatan yang belum dieksekusi*
 
 ## 2. Roadmap VClip Studio — Sisa Item Belum Dieksekusi
 
-### VC-12 — Pabrik Batch VClip & Persistensi Lokal
-- **Batch VClip Adapter → `VG-5` `batchQueue.ts`:** impor banyak pasangan `.mp3`/`.wav` + `.LRC`/`.SRT` sekaligus untuk antre export otomatis `16:9` penuh + potongan Shorts `9:16` + CSV/PNG Proof-of-Play.
-- **Persistensi IndexedDB:** simpan upload lagu, lirik, dan konfigurasi storyboard agar tidak hilang saat refresh browser.
-
 ### VC-13 — Multi-Band Audio Reactivity & Kinetic Lyric
 - Perluas `audioAnalysis.ts` dari energi 1Hz menjadi pemisahan pita frekuensi **bass / mid-vokal / treble**: bass untuk *micro-zoom* & denyut cahaya, treble untuk partikel/bokeh, mid-vokal untuk gestur bernyanyi.
 - Tambah **Kinetic Lyric Typography** (sorot kata-per-kata ala karaoke halus) dan opsi visualizer *waveform*/ring audio minimalis di overlay.

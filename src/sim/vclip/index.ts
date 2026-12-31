@@ -7,4 +7,6 @@ export * from './storyboard.ts';
 export * from './sponsor.ts';
 export * from './worldCatalog.ts';
 export * from './director.ts';
+export * from './chaosDirector.ts';
 export * from './fingerprintHistory.ts';
+export * from './batchAdapter.ts';

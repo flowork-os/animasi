@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
-import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateDirectorFrame, getColorGradeSpec, getVClipSetpieceMeta } from '../../sim/vclip/index.ts';
+import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateDirectorFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
 import { applyVClipCharacterPose } from '../../vclip/actions/index.ts';
 import { updateVClipCamera } from '../../vclip/cameras/index.ts';
 import { createVClipCharacterRig } from '../../vclip/characters/index.ts';
@@ -129,29 +129,29 @@ export function createVClipStage(
     const effSetpiece = dir.effectiveSetpieceId;
     const setpieceActive = setpiecesHost.update(effSetpiece, frame.timeSec, frame.beatPulse01, seg.colorGrade);
     const setpieceMeta = getVClipSetpieceMeta(effSetpiece);
-    const realMapActive = !setpieceActive && Boolean(seg.worldMapId) && realMapHost.mount(seg.worldMapId!, seg.colorGrade).active;
+    const mapVariantSeed = (dir.slotIndex * 7 + ((config.director?.seed ?? 0) % 11)) >>> 0;
+    const realMapActive = !setpieceActive && Boolean(seg.worldMapId) && realMapHost.mount(seg.worldMapId!, seg.colorGrade, mapVariantSeed).active;
     if (!realMapActive) realMapHost.clear();
 
     keyLight.position.set(Math.cos(dir.sunAzimuthRad) * 10, dir.sunElevY, Math.sin(dir.sunAzimuthRad) * 10);
 
+    const chaos = resolveVClipChaosSlot(config, frame.timeSec);
     if (appliedMap !== seg.mapId || appliedGrade !== seg.colorGrade) {
       appliedMap = seg.mapId; appliedGrade = seg.colorGrade;
       const g = getColorGradeSpec(seg.colorGrade);
       backdrop.applyMap(seg.mapId, seg.colorGrade);
-      fog.color.set(g.fogHex); fog.density = setpieceActive ? 0.012 : g.isNight ? 0.025 : 0.014;
+      fog.color.set(g.fogHex);
       keyLight.color.set(g.keyHex); keyLight.intensity = g.keyIntensity;
       hemiLight.color.set(g.hemiSkyHex); hemiLight.groundColor.set(g.hemiGroundHex); hemiLight.intensity = g.hemiIntensity;
       rimLight.color.set(g.rimHex); rimLight.intensity = g.rimIntensity;
       renderer.toneMappingExposure = g.exposure;
     }
+    fog.density = setpieceActive ? 0.012 : getColorGradeSpec(seg.colorGrade).isNight ? 0.022 : 0.013;
 
     backdrop.group.visible = !setpieceActive && !realMapActive;
     if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01);
 
-    const vehicle = vehicleHost.ensureVehicle(
-      (config.vehicleId ?? 'sedan') as VClipVehicleId, config.entityVehicleId, config.carColor, anchors.vehicleOrigin,
-      () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); },
-    );
+    const vehicle = vehicleHost.ensureVehicle((chaos ? chaos.vehicleId : (config.vehicleId ?? 'sedan')) as VClipVehicleId, chaos ? chaos.entityVehicleId : config.entityVehicleId, chaos ? chaos.carColor : config.carColor, anchors.vehicleOrigin, () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); });
     const pat = config.director?.wardrobePattern;
     girlRig.updateStyle({ ...config.girlStyle, pattern: config.girlStyle.pattern ?? pat });
     boyRig.updateStyle({ ...config.boyStyle, pattern: config.boyStyle.pattern ?? pat });
@@ -171,7 +171,7 @@ export function createVClipStage(
       if (l.light) l.light.intensity = (16 + frame.beatPulse01 * 12) * dir.microEvent.lampFlickerMul;
     }
 
-    bench.visible = !isCar && !setpieceActive;
+    bench.visible = isSit && !setpieceActive;
     busStop.visible = !isCar && !setpieceActive && !realMapActive;
     vehicle.group.visible = isCar;
     vehicleHost.animate(frame.timeSec, isCar);

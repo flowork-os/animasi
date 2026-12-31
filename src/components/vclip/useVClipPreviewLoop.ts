@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { evaluateVClipFrameState, type VClipProjectConfig } from '../../sim/vclip/index.ts';
+import { evaluateDirectorFrame, evaluateVClipFrameState, getVClipVisualFilterCss, type VClipProjectConfig } from '../../sim/vclip/index.ts';
 import { createVClipStage, drawVClipOverlay, type VClipStageHandle } from '../../engine/vclip/index.ts';
 
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
@@ -67,8 +67,9 @@ export function useVClipPreviewLoop(opts: PreviewLoopOpts) {
       if (glCanvas.width !== Math.round(w) || glCanvas.height !== Math.round(h)) stage.resize(w, h, window.devicePixelRatio || 1);
       if (ovCanvas.width !== Math.round(w) || ovCanvas.height !== Math.round(h)) { ovCanvas.width = Math.round(w); ovCanvas.height = Math.round(h); }
       const frame = evaluateVClipFrameState(cfg, t);
+      const dirState = evaluateDirectorFrame(cfg, frame);
       stage.renderAt(cfg, frame);
-      glCanvas.style.filter = cfg.director?.visualStyle === 'noir_film' ? 'grayscale(1) contrast(1.24)' : 'none';
+      glCanvas.style.filter = getVClipVisualFilterCss(dirState.visualStyle, frame.segment.colorGrade);
       const ovCtx = ovCanvas.getContext('2d');
       if (ovCtx) drawVClipOverlay(ovCtx, ovCanvas.width, ovCanvas.height, cfg, frame, stage.getActiveSponsorInfo());
     };

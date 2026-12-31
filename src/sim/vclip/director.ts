@@ -1,3 +1,4 @@
+import { resolveVClipChaosSlot } from './chaosDirector.ts';
 import type { VClipActiveFrameState, VClipCameraStyle, VClipProjectConfig } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
@@ -17,6 +18,8 @@ export interface VClipDirectorSettings {
   flashbackSetpieceId: VClipSetpieceId;
   microEventsEnabled: boolean;
   wardrobePattern: VClipFabricPatternId;
+  chaosMode4s?: boolean;
+  chaosIntervalSec?: number;
 }
 
 export const VCLIP_VISUAL_STYLES: readonly { id: VClipVisualStyleId; label: string }[] = [
@@ -53,7 +56,7 @@ export const VCLIP_FABRIC_PATTERNS: readonly { id: VClipFabricPatternId; label: 
 export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {
   seed: 202601, visualStyle: 'cinematic_clean', typographyStyle: 'cinema_serif', transitionStyle: 'light_leak',
   timeProgression: true, multiCamCuts: true, flashbackEnabled: true, flashbackSetpieceId: 'night_cafe',
-  microEventsEnabled: true, wardrobePattern: 'solid',
+  microEventsEnabled: true, wardrobePattern: 'solid', chaosMode4s: true, chaosIntervalSec: 4,
 };
 
 const FLASHBACK_POOL: readonly VClipSetpieceId[] = ['night_cafe', 'train_sunset', 'bedroom_window', 'wooden_pier', 'acoustic_stage', 'rooftop_rain'];
@@ -93,6 +96,8 @@ export function buildUniqueDirectorSettings(seed: number): VClipDirectorSettings
     flashbackSetpieceId: pick(FLASHBACK_POOL),
     microEventsEnabled: true,
     wardrobePattern: pick(VCLIP_FABRIC_PATTERNS).id,
+    chaosMode4s: true,
+    chaosIntervalSec: 4,
   };
 }
 
@@ -110,6 +115,11 @@ export interface VClipDirectorFrameState {
     flareSweep01: number; // 0..1 warm lens flare sweep during peak moment
   };
   licensePlateCode: string;
+  visualStyle: VClipVisualStyleId;
+  transitionStyle: VClipTransitionStyleId;
+  chaosActive: boolean;
+  slotIndex: number;
+  slotProgress01: number;
 }
 
 export function evaluateDirectorFrame(
@@ -120,12 +130,14 @@ export function evaluateDirectorFrame(
   const rng = createSeededRng(dir.seed);
   const dur = Math.max(10, config.durationSec);
   const songP = Math.max(0, Math.min(1, frame.timeSec / dur));
+  const chaos = resolveVClipChaosSlot(config, frame.timeSec);
   const seg = frame.segment;
   const isCar = seg.action === 'drive_cruise' || seg.action === 'car_window_view';
 
   // 1) Multi-cam human-edited cut rhythm synced to ~6s / beat-aware window inside segments
-  let activeCamera: VClipCameraStyle = seg.camera;
-  if (dir.multiCamCuts) {
+  // When 4-second Chaos mode is active, the chaos slot already picks a fresh distinct camera every 4s.
+  let activeCamera: VClipCameraStyle = chaos ? chaos.camera : seg.camera;
+  if (!chaos && dir.multiCamCuts) {
     const cutLen = seg.energy01 > 0.7 ? 3.8 : 5.6;
     const subIdx = Math.floor(Math.max(0, frame.timeSec - seg.startSec) / cutLen);
     if (subIdx > 0) {
@@ -188,6 +200,11 @@ export function evaluateDirectorFrame(
     effectiveSetpieceId: fbSetpiece,
     microEvent: { birdFlock01, lampFlickerMul, flareSweep01 },
     licensePlateCode: `${c1}${c2}-${digits}`,
+    visualStyle: chaos ? chaos.visualStyle : dir.visualStyle,
+    transitionStyle: chaos ? chaos.transitionStyle : dir.transitionStyle,
+    chaosActive: Boolean(chaos),
+    slotIndex: chaos ? chaos.slotIndex : 0,
+    slotProgress01: chaos ? chaos.slotProgress01 : frame.segmentProgress01,
   };
 }
 

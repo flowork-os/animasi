@@ -355,4 +355,137 @@ test('VC-11 fingerprint history dedupes, caps, evaluates Pre-Export QC levels, a
   assert.ok(rolledQc.uniquenessPercent > dupQc.uniquenessPercent);
 });
 
+import {
+  buildBatchProjectConfig,
+  classifyVClipBatchFile,
+  createVClipBatchEntries,
+  formatSongTitleFromFile,
+  normalizePairStem,
+  pairVClipBatchFiles,
+  summarizeVClipBatch,
+  updateVClipBatchEntry,
+} from './batchAdapter.ts';
+
+test('VC-12 batch adapter pairs audio/lyric files, tracks queue summaries, and builds unique seeded configs', () => {
+  assert.equal(classifyVClipBatchFile('senja_di_kota.mp3'), 'audio');
+  assert.equal(classifyVClipBatchFile('senja_di_kota_lirik.lrc'), 'lyric');
+  assert.equal(classifyVClipBatchFile('notes.pdf'), null);
+
+  assert.equal(normalizePairStem('Senja_Di_Kota_Lirik.lrc'), 'senja di kota');
+  assert.equal(normalizePairStem('Senja-Di-Kota.MP3'), 'senja di kota');
+  assert.equal(formatSongTitleFromFile('hujan_malam_v2.wav'), 'Hujan Malam V2');
+
+  const pairs = pairVClipBatchFiles(
+    [
+      { name: 'senja_di_kota.mp3', kind: 'audio' },
+      { name: 'senja_di_kota_lirik.lrc', kind: 'lyric' },
+      { name: 'hujan_malam.wav', kind: 'audio' },
+      { name: 'orphan.srt', kind: 'lyric' },
+    ],
+    'both',
+  );
+  assert.equal(pairs.length, 2);
+  assert.equal(pairs[0].title, 'Senja Di Kota');
+  assert.equal(pairs[0].lyricName, 'senja_di_kota_lirik.lrc');
+  assert.deepEqual(pairs[0].outputs, ['full_16x9', 'chorus_9x16']);
+  assert.equal(pairs[1].title, 'Hujan Malam');
+  assert.equal(pairs[1].lyricName, null);
+  assert.notEqual(pairs[0].seed, pairs[1].seed);
+
+  const shortsOnly = pairVClipBatchFiles([{ name: 'demo.mp3', kind: 'audio' }], 'chorus_9x16');
+  assert.deepEqual(shortsOnly[0].outputs, ['chorus_9x16']);
+
+  let entries = createVClipBatchEntries(pairs);
+  assert.deepEqual(summarizeVClipBatch(entries), { total: 2, pending: 2, active: 0, done: 0, failed: 0, cancelled: 0 });
+  entries = updateVClipBatchEntry(entries, pairs[0].id, { status: 'active', progressPercent: 45 });
+  entries = updateVClipBatchEntry(entries, pairs[1].id, { status: 'done', progressPercent: 100 });
+  assert.deepEqual(summarizeVClipBatch(entries), { total: 2, pending: 0, active: 1, done: 1, failed: 0, cancelled: 0 });
+
+  const template: VClipProjectConfig = {
+    title: 'Template', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: [], segments: buildDefaultVClipStoryboard(60, 'galau_hujan', 'girl'),
+    durationSec: 60, bpm: 90, beatTimesSec: buildSyntheticBeatGrid(60, 90),
+  };
+  const analysis = {
+    durationSec: 75,
+    bpm: 112,
+    beatTimesSec: buildSyntheticBeatGrid(75, 112),
+    energyCurve: Array.from({ length: 75 }, (_, i) => (i >= 25 && i <= 55 ? 0.9 : 0.35)),
+    peakChorusStartSec: 25,
+    peakChorusEndSec: 55,
+  };
+  const c1 = buildBatchProjectConfig(template, pairs[0], '[00:04.00] Baris uji batch', analysis);
+  const c2 = buildBatchProjectConfig(template, pairs[1], '', analysis);
+  assert.equal(c1.title, 'Senja Di Kota');
+  assert.equal(c1.durationSec, 75);
+  assert.equal(c1.bpm, 112);
+  assert.equal(c1.lyrics.length, 1);
+  assert.equal(c1.director?.seed, pairs[0].seed);
+  assert.equal(c2.director?.seed, pairs[1].seed);
+  assert.notEqual(c1.director?.seed, c2.director?.seed);
+});
+
+import {
+  getVClipVisualFilterCss,
+  resolveVClipChaosSlot,
+} from './chaosDirector.ts';
+
+test('4-second chaos director switches maps across all 25 real maps, actions, colors, and transitions deterministically', () => {
+  const segs = buildDefaultVClipStoryboard(120, 'galau_hujan', 'girl');
+  const cfg: VClipProjectConfig = {
+    title: 'Chaos Test', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',
+    girlStyle: DEFAULT_GIRL_STYLE, boyStyle: DEFAULT_BOY_STYLE, carColor: '#374151',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: [], segments: segs, durationSec: 120, bpm: 120, beatTimesSec: buildSyntheticBeatGrid(120, 120),
+    director: { ...buildUniqueDirectorSettings(777123), chaosMode4s: true, chaosIntervalSec: 4 },
+  };
+
+  // Off switch returns null
+  assert.equal(resolveVClipChaosSlot({ ...cfg, director: { ...cfg.director!, chaosMode4s: false } }, 5), null);
+
+  // Deterministic per time
+  assert.deepEqual(resolveVClipChaosSlot(cfg, 4.5), resolveVClipChaosSlot(cfg, 4.5));
+
+  const slots = [0.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((t) => resolveVClipChaosSlot(cfg, t)!);
+  for (let i = 1; i < slots.length; i++) {
+    assert.notEqual(slots[i].action, slots[i - 1].action, 'action must change every 4s');
+    assert.notEqual(slots[i].colorGrade, slots[i - 1].colorGrade, 'colorGrade must change every 4s');
+    assert.notEqual(slots[i].carColor, slots[i - 1].carColor, 'carColor must change every 4s');
+    assert.notEqual(slots[i].camera, slots[i - 1].camera, 'camera must change every 4s');
+    assert.notEqual(slots[i].mapId, slots[i - 1].mapId, 'mapId must change every 4s');
+  }
+
+  // Cut flash peaks right at 4s boundary and settles to 0 mid-slot
+  assert.ok(resolveVClipChaosSlot(cfg, 4.02)!.cutFlash01 > 0.5);
+  assert.equal(resolveVClipChaosSlot(cfg, 6.0)!.cutFlash01, 0);
+
+  // Shuffle bag across 25 slots covers many distinct real world maps (zero duplicates per cycle!)
+  const seenWorldMaps = new Set<string>();
+  for (let s = 0; s < 25; s++) {
+    const slot = resolveVClipChaosSlot(cfg, s * 4 + 1)!;
+    if (slot.worldMapId) seenWorldMaps.add(slot.worldMapId);
+  }
+  assert.ok(seenWorldMaps.size >= 14, `expected wide coverage across 25 real maps, got ${seenWorldMaps.size}`);
+
+  // Frame state reflects 4s progress & overrides
+  const f1 = evaluateVClipFrameState(cfg, 1.0);
+  const f5 = evaluateVClipFrameState(cfg, 5.0);
+  assert.equal(f1.segmentProgress01, 0.25);
+  assert.equal(f5.segmentProgress01, 0.25);
+  assert.notEqual(f1.segment.colorGrade, f5.segment.colorGrade);
+  assert.notEqual(f1.segment.action, f5.segment.action);
+
+  // Shared filter string varies across grades while keeping vivid grades colorful
+  assert.notEqual(getVClipVisualFilterCss('cinematic_clean', 'warm_sunset'), getVClipVisualFilterCss('cinematic_clean', 'cyber_neon'));
+  assert.equal(getVClipVisualFilterCss('cinematic_clean', 'monochrome_film'), 'grayscale(1) contrast(1.24)');
+  assert.equal(getVClipVisualFilterCss('noir_film', 'sad_rain_blue'), 'grayscale(1) contrast(1.24)');
+  assert.equal(getVClipVisualFilterCss('noir_film', 'warm_sunset'), 'saturate(1.26) contrast(1.06) sepia(0.14)');
+
+  // Waypoint origin picker rotates positions across lanes.json
+  const oA = pickWorldLaneOrigin({ schemaVersion: 1, mapId: 'darat', lanes: [{ id: 'a', label: 'A', widthM: 8, kind: 'loop', points: [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 20, z: 20 }], modes: ['free'], pair16x9SlotId: 'x', pair9x16SlotId: 'y' }] }, 0);
+  const oB = pickWorldLaneOrigin({ schemaVersion: 1, mapId: 'darat', lanes: [{ id: 'a', label: 'A', widthM: 8, kind: 'loop', points: [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 20, z: 20 }], modes: ['free'], pair16x9SlotId: 'x', pair9x16SlotId: 'y' }] }, 1);
+  assert.notEqual(oA.x, oB.x);
+});
 

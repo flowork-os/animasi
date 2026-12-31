@@ -140,15 +140,15 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
   const applyMap = (mapId: VClipMapId, gradeId: VClipColorGrade) => {
     const g = getColorGradeSpec(gradeId);
     const manifest = stageById.get(mapId) ?? VCLIP_STAGES_PLUGINS[0];
-    const top = gradeId === 'clean_daylight' ? g.skyHex : (manifest?.defaultSkyTop ?? g.skyHex);
-    const mid = gradeId === 'clean_daylight' ? g.fogHex : (manifest?.defaultSkyMid ?? g.fogHex);
-    groundMat.color.set(manifest?.theme === 'snow' ? manifest.defaultGround : g.groundTint);
-    ridgeMat.color.set(g.isNight ? '#1b2232' : '#536275');
+    const top = gradeId === 'sad_rain_blue' ? (manifest?.defaultSkyTop ?? g.skyHex) : g.skyHex;
+    const mid = gradeId === 'sad_rain_blue' ? (manifest?.defaultSkyMid ?? g.fogHex) : g.fogHex;
+    groundMat.color.set(manifest?.theme === 'snow' && gradeId === 'clean_daylight' ? manifest.defaultGround : g.groundTint);
+    ridgeMat.color.set(g.isNight ? (gradeId === 'cyber_neon' ? '#2e1a4a' : '#1b2232') : gradeId === 'warm_sunset' ? '#6b3e3f' : '#536275');
     roadMat.color.set(g.isNight ? '#161a23' : '#2d333d');
-    sidewalkMat.color.set(g.isNight ? '#343c4a' : '#737982');
+    sidewalkMat.color.set(g.isNight ? '#343c4a' : gradeId === 'warm_sunset' ? '#7c625c' : '#737982');
 
     if (activeSkyTex) activeSkyTex.dispose();
-    activeSkyTex = makeSkyTexture(top, mid, manifest?.defaultGround ?? g.groundTint);
+    activeSkyTex = makeSkyTexture(top, mid, g.groundTint);
     skyMat.map = activeSkyTex; skyMat.needsUpdate = true;
 
     cityGroup.visible = Boolean(manifest?.hasCityTowers);

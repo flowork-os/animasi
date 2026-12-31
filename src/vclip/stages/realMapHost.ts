@@ -10,7 +10,7 @@ import { disposeObject3D } from '../disposeObject.ts';
 
 export interface VClipRealMapHostHandle {
   group: THREE.Group;
-  mount: (worldMapId: string, gradeId: VClipColorGrade) => {
+  mount: (worldMapId: string, gradeId: VClipColorGrade, variantSeed?: number) => {
     active: boolean;
     adSlots: RelativeAdSlot[];
   };
@@ -103,8 +103,8 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
     return null;
   };
 
-  const mount = (worldMapId: string, gradeId: VClipColorGrade) => {
-    const key = `${worldMapId}|${gradeId}`;
+  const mount = (worldMapId: string, gradeId: VClipColorGrade, variantSeed = 0) => {
+    const key = `${worldMapId}|${gradeId}|${variantSeed}`;
     if (activeKey === key && contentGroup) {
       group.visible = true;
       return { active: true, adSlots: cachedAdSlots };
@@ -119,16 +119,16 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
 
     const grade = getColorGradeSpec(gradeId);
     const lanesFile = getMapLanesFile(worldMapId);
-    const origin = pickWorldLaneOrigin(lanesFile);
+    const origin = pickWorldLaneOrigin(lanesFile, variantSeed);
     const originGroundY = sampleTerrainHeight(data.terrain, origin.x, origin.z);
     cachedAdSlots = pickNearbyWorldAdSlots(getMapAdSlotsFile(worldMapId), origin, 95, 4);
 
-    // Sky dome matched to map palette + active color grade mood
+    // Sky dome blends real map horizon with distinct color grade mood so colors never look uniform
     const isDark = grade.isNight;
     skyTex = makeSkyGradientTex(
-      isDark ? grade.skyHex : data.skyTop,
-      isDark ? grade.fogHex : data.skyHorizon,
+      gradeId === 'clean_daylight' ? data.skyTop : grade.skyHex,
       grade.fogHex,
+      gradeId === 'warm_sunset' ? '#f59e6c' : gradeId === 'cyber_neon' ? '#a855f7' : data.skyHorizon,
     );
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(96, 20, 12),

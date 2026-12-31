@@ -1,3 +1,4 @@
+import { resolveVClipChaosSlot } from './chaosDirector.ts';
 import { findActiveLyricLine } from './lyrics.ts';
 import { VCLIP_MOOD_PRESETS } from './presets.ts';
 import {
@@ -159,12 +160,28 @@ export function evaluateVClipFrameState(
     else titleCardAlpha = 1;
   }
 
+  const chaos = resolveVClipChaosSlot(config, timeSec);
+  const effSegment = chaos
+    ? {
+        ...segment,
+        mapId: chaos.mapId,
+        worldMapId: chaos.worldMapId,
+        setpieceId: chaos.setpieceId,
+        action: chaos.action,
+        weather: chaos.weather,
+        colorGrade: chaos.colorGrade,
+        camera: chaos.camera,
+      }
+    : segment;
+  const effProgress01 = chaos ? chaos.slotProgress01 : segmentProgress01;
+  const effFade01 = chaos ? Math.max(fadeBlack01, chaos.cutFlash01) : fadeBlack01;
+
   const sponsorCfg = normalizeVClipSponsorSettings(config.sponsor);
   return {
     timeSec,
-    segment,
-    segmentProgress01,
-    fadeBlack01: Math.max(0, Math.min(1, fadeBlack01)),
+    segment: effSegment,
+    segmentProgress01: effProgress01,
+    fadeBlack01: Math.max(0, Math.min(1, effFade01)),
     beatPulse01: evaluateBeatPulse(config.beatTimesSec, timeSec),
     activeLyric: findActiveLyricLine(config.lyrics, timeSec),
     titleCardAlpha: Math.max(0, Math.min(1, titleCardAlpha)),

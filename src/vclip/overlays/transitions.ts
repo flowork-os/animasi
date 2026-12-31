@@ -5,10 +5,10 @@ import type { VClipOverlayContext } from './atmosphere.ts';
  * Renders the active per-song transition across segment boundaries:
  * dip_black, light_leak, shutter_flash, or whip_blur.
  */
-export function drawTransitionFX({ ctx, width, height, config, frame }: VClipOverlayContext): void {
+export function drawTransitionFX({ ctx, width, height, config, frame, director }: VClipOverlayContext): void {
   const amt = frame.fadeBlack01;
   if (amt <= 0.005) return;
-  const style = (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).transitionStyle;
+  const style = director?.transitionStyle ?? (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).transitionStyle;
   ctx.save();
   if (style === 'light_leak') {
     const grad = ctx.createLinearGradient(0, 0, width, height);

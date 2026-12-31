@@ -6,7 +6,9 @@ import {
   saveProofOfPlayEntries,
 } from '../../sim/adProofOfPlay.ts';
 import {
+  evaluateDirectorFrame,
   evaluateVClipFrameState,
+  getVClipVisualFilterCss,
   pickBestSponsorDeckCandidates,
   type SponsorFrameCandidate,
   type VClipProjectConfig,
@@ -153,10 +155,11 @@ export async function exportVClipToMp4(
 
       const tSec = startSec + f / plan.fps;
       const frameState = evaluateVClipFrameState(req.config, tSec);
+      const dirState = evaluateDirectorFrame(req.config, frameState);
       stage.renderAt(req.config, frameState);
       drawVClipOverlay(ovCtx, plan.width, plan.height, req.config, frameState, stage.getActiveSponsorInfo());
 
-      outCtx.filter = req.config.director?.visualStyle === 'noir_film' ? 'grayscale(1) contrast(1.24)' : 'none';
+      outCtx.filter = getVClipVisualFilterCss(dirState.visualStyle, frameState.segment.colorGrade);
       outCtx.drawImage(glCanvas, 0, 0, plan.width, plan.height);
       outCtx.filter = 'none';
       outCtx.drawImage(ovCanvas, 0, 0, plan.width, plan.height);

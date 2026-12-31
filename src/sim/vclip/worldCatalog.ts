@@ -92,20 +92,26 @@ export interface WorldLaneOrigin {
  * Extracts a safe anchor origin and forward yaw angle from a map's `lanes.json`.
  * Falls back cleanly to world center if lane points are absent.
  */
-export function pickWorldLaneOrigin(lanesFile?: MapLanesFile | null): WorldLaneOrigin {
-  const lane = lanesFile?.lanes?.[0];
+export function pickWorldLaneOrigin(lanesFile?: MapLanesFile | null, variantSeed = 0): WorldLaneOrigin {
+  const lanes = lanesFile?.lanes;
+  if (!lanes || lanes.length === 0) {
+    return { x: 0, z: 0, headingRotY: 0, laneWidthM: 8 };
+  }
+  const laneIdx = variantSeed > 0 ? variantSeed % lanes.length : 0;
+  const lane = lanes[laneIdx];
   const pts = lane?.points;
   if (!pts || pts.length === 0) {
     return { x: 0, z: 0, headingRotY: 0, laneWidthM: 8 };
   }
-  const p0 = pts[0];
-  const p1 = pts[1] ?? p0;
+  const pIdx = pts.length > 2 && variantSeed > 0 ? variantSeed % (pts.length - 1) : 0;
+  const p0 = pts[pIdx];
+  const p1 = pts[(pIdx + 1) % pts.length] ?? p0;
   const dx = p1.x - p0.x;
   const dz = p1.z - p0.z;
   const hasDir = Math.hypot(dx, dz) > 0.05;
   const headingRotY = hasDir ? Math.atan2(dx, dz) : 0;
   // Place actor slightly ahead along the lane so props & horizon open cleanly in front
-  const t = hasDir ? 0.18 : 0;
+  const t = hasDir ? 0.18 + ((variantSeed % 5) * 0.11) : 0;
   return {
     x: p0.x + dx * t,
     z: p0.z + dz * t,

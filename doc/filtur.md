@@ -299,7 +299,7 @@ Dipindahkan dari `ROADMAP.md` lama; seluruh pipeline terisolasi di `src/sim/vcli
 
 ## 12. VClip Studio — Fase 2 (Fitur Selesai Dieksekusi)
 
-Item yang belum dieksekusi (`VC-12`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
+Item yang belum dieksekusi (`VC-13`–`VC-15`) berada di **`/doc/roadmap.md`**. Di bawah ini adalah fitur Fase 2 yang sudah selesai dibangun dan terverifikasi:
 
 > **Arsitektur:** Seluruh fitur di bawah dibangun sebagai plugin nano-modular dengan pemisahan `src/sim/vclip/` (murni + unit test `node:test`) ↔ `src/vclip/` ↔ `src/engine/vclip/` ↔ `src/components/vclip/`.
 
@@ -333,6 +333,11 @@ Pecah blok `switch`/`if-else` di `src/engine/vclip/` mengikuti pola baku repo (`
 - **Pure Sim (`src/sim/vclip/fingerprintHistory.ts`):** normalisasi, deduplikasi, batas 30 riwayat terakhir, evaluasi level `pass` / `warn` / `risk` (`evaluatePreExportQc`), dan *smart seed roller* (`rollUniqueDirectorForQc`).
 - **Penyimpanan Lokal (`src/engine/vclip/fingerprintStore.ts`):** simpan riwayat fingerprint otomatis ke `localStorage` (`flow_animation_vclip_fingerprints_v1`) setiap kali export MP4 berhasil.
 - **UI Pre-Export QC (`VClipDirectorTab.tsx`, `VClipLyricsExportTab.tsx`):** tampilkan skor unik berbasis riwayat nyata, jumlah export tersimpan, peringatan `Mirip`/`Duplikat`, tombol **Acak Unik Baru** 1-klik, dan tombol **Reset Riwayat**.
+
+### VC-12 — Pabrik Batch VClip & Persistensi Lokal (**Selesai**)
+- **Batch Pairing & Queue Adapter (`src/sim/vclip/batchAdapter.ts`, `src/engine/vclip/batchRunner.ts`, `useVClipBatch.ts`):** impor banyak pasangan `.mp3`/`.wav` + `.lrc`/`.srt`/`.txt` sekaligus, otomatis mencocokkan lirik berdasarkan nama dasar file, memberi `#seed` Direktur unik per lagu, mendukung preset output (`16:9 Full + Shorts 9:16` / `16:9 Full saja` / `Shorts 9:16 saja`), merekam fingerprint setiap export, dan mengunduh CSV Proof-of-Play per lagu.
+- **Persistensi Lokal IndexedDB (`src/engine/vclip/projectStore.ts`, `useVClipPersistence.ts`):** auto-save debounced (`850 ms`) & auto-restore konfigurasi proyek, storyboard, lirik, dan `Blob` audio unggahan agar tidak hilang saat refresh browser (`flow_vclip_studio_v1`), lengkap dengan indikator `Tersimpan lokal` dan tombol `Reset` di tab **Lagu & Mood**.
+- **UI Tab `Batch` (`VClipBatchTab.tsx`):** pemilih multi-file, preset output, daftar antrean dengan status lirik & `#seed`, tombol `Mulai Batch` / `Batal` / `Kosongkan`.
 
 ### VC-16 — Director Unik (7 Pilar Orisinalitas MV) (**Selesai**)
 Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan aman dari kesan konten repetitif:
