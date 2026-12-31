@@ -118,6 +118,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         guessSoundPlan={p.guessSoundPlan}
         guessSoundFormat={p.guessSoundFormat}
         guessSoundRunSeq={p.guessSoundRunSeq}
+        guessSoundHud={p.guessSoundHud}
         onGuessSoundHud={p.setGuessSoundHud}
         onGuessSoundLoopNext={p.handleGuessSoundLoopNext}
         colorModePlan={p.colorModePlan}

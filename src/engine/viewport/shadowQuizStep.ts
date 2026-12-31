@@ -30,6 +30,7 @@ export interface ShadowQuizStageDeps {
   camLookTarget: THREE.Vector3;
   syncAdBillboards: (force?: boolean) => void;
   triggerPartyEffects: (pos: THREE.Vector3, grand: boolean) => void;
+  onOverlayHud?: (hud: import('../../sim/shadowQuiz/index.ts').ShadowQuizHudSnapshot | null) => void;
 }
 
 function playRevealAuthenticSound(
@@ -102,7 +103,9 @@ export function stepShadowQuizStage(
       state.machine = started.state;
       deps.stage.populateEpisode(plan, sampleGround);
       deps.syncAdBillboards(true);
-      cur.onShadowQuizHud?.(buildShadowQuizHudSnapshot(started.state));
+      const initHud = buildShadowQuizHudSnapshot(started.state);
+      deps.onOverlayHud?.(initHud);
+      cur.onShadowQuizHud?.(initHud);
       state.lastHudPushAt = clockElapsed;
     }
 
@@ -202,9 +205,11 @@ export function stepShadowQuizStage(
         }
         deps.camera.lookAt(deps.controls.target);
 
+        const liveHud = buildShadowQuizHudSnapshot(state.machine);
+        deps.onOverlayHud?.(liveHud);
         if (clockElapsed - state.lastHudPushAt >= 0.08 || stepped.events.length > 0) {
           state.lastHudPushAt = clockElapsed;
-          cur.onShadowQuizHud?.(buildShadowQuizHudSnapshot(state.machine));
+          cur.onShadowQuizHud?.(liveHud);
         }
       }
     }
@@ -214,6 +219,7 @@ export function stepShadowQuizStage(
     state.machine = null;
     deps.stage.root.visible = false;
     deps.stage.clearActor();
+    deps.onOverlayHud?.(null);
     cur.onShadowQuizHud?.(null);
     deps.syncAdBillboards(true);
   }

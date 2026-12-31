@@ -131,6 +131,7 @@ export interface SimulatorViewportProps {
   guessSoundPlan?: GuessSoundEpisodePlan | null;
   guessSoundFormat?: EpisodeFormatPreset;
   guessSoundRunSeq?: number;
+  guessSoundHud?: GuessSoundHudSnapshot | null;
   onGuessSoundHud?: (hud: GuessSoundHudSnapshot | null) => void;
   onGuessSoundLoopNext?: () => void;
   colorModePlan?: ColorEpisodePlan | null;

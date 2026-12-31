@@ -98,11 +98,21 @@ export function GuessSoundHUD({ hud, shortMode = false, compactTop = false, onSt
         )}
       </div>
 
-      {/* Centered countdown inside the 9:16 Shorts safe zone */}
-      <div className="flex flex-1 items-center justify-center">
+      {/* BIG center question headline + glowing countdown matching recorded video overlay */}
+      <div className="flex flex-1 flex-col items-center justify-start gap-3 pt-2 sm:pt-4">
+        {isMystery && (
+          <div className="rounded-2xl border-2 border-amber-300 bg-[#0d131c]/90 px-5 py-2 text-center shadow-[0_0_32px_rgba(251,191,36,0.45)] backdrop-blur-sm sm:px-7 sm:py-2.5">
+            <div className={`font-black tracking-wide text-amber-200 ${shortMode ? 'text-lg' : 'text-xl sm:text-3xl'}`}>
+              {isId ? 'SUARA APA INI?' : 'WHAT SOUND IS THIS?'}
+            </div>
+            <div className="mt-0.5 text-[11px] font-bold text-slate-100 sm:text-xs">
+              {hud.winnerSoundHint || (isId ? 'Dengarkan suara dari garasi!' : 'Listen closely to the garage!')}
+            </div>
+          </div>
+        )}
         {showCountdown && (
           <div
-            className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-amber-300 bg-[#0d131c]/88 text-6xl font-black text-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.55)] backdrop-blur-sm sm:h-28 sm:w-28 sm:text-7xl"
+            className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-amber-300 bg-[#0d131c]/92 text-6xl font-black text-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.65)] backdrop-blur-sm sm:h-28 sm:w-28 sm:text-7xl"
             aria-label="Countdown"
           >
             {hud.countdownValue}

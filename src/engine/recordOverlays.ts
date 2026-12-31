@@ -9,6 +9,7 @@ import { drawGarageMatchOverlay } from './recordOverlays/garageMatchOverlay.ts';
 import { drawConvoyOrderOverlay } from './recordOverlays/convoyOrderOverlay.ts';
 import { drawTourMomentOverlay } from './recordOverlays/tourMomentOverlay.ts';
 import { drawShadowQuizOverlay } from './recordOverlays/shadowQuizOverlay.ts';
+import { drawGuessSoundOverlay } from './recordOverlays/guessSoundOverlay.ts';
 import { drawFinaleAndCtaOverlays } from './recordOverlays/finaleAndCta.ts';
 import { drawBattleTopAndCompass } from './recordOverlays/battleTopBar.ts';
 import { drawBattleRadarMinimap } from './recordOverlays/battleRadar.ts';
@@ -48,6 +49,9 @@ export function drawStudioOverlaysOnCanvas(
   }
   if (state.shadowQuizHud) {
     drawShadowQuizOverlay(ctx, w, h, state.shadowQuizHud, m, state.isPortrait);
+  }
+  if (state.guessSoundHud) {
+    drawGuessSoundOverlay(ctx, w, h, state.guessSoundHud, m, state.isPortrait);
   }
   drawFinaleAndCtaOverlays(ctx, state, m);
 

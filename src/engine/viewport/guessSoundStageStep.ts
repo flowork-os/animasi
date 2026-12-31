@@ -30,6 +30,7 @@ export interface GuessSoundStageDeps {
   camLookTarget: THREE.Vector3;
   syncAdBillboards: (force?: boolean) => void;
   triggerPartyEffects: (pos: THREE.Vector3, grand: boolean) => void;
+  onOverlayHud?: (hud: import('../../sim/eduModes/guessSound.ts').GuessSoundHudSnapshot | null) => void;
 }
 
 export function stepGuessSoundStage(
@@ -245,34 +246,36 @@ export function stepGuessSoundStage(
         }
         deps.camera.lookAt(deps.controls.target);
 
+        const liveHud = {
+          active: true,
+          phase: state.machine.phase,
+          lang: gsPlan.lang,
+          seedCode: gsPlan.seedCode,
+          title: gsPlan.title,
+          badge: gsPlan.badge,
+          mapId: gsPlan.mapId,
+          lanePreset: gsPlan.lanePreset,
+          roundIndex: state.machine.roundIndex,
+          roundCount: gsPlan.rounds.length,
+          countdownValue: state.countdownVal,
+          winnerSlot: activeRound.winnerSlot,
+          winnerLabel: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
+          winnerEmoji: activeRound.winner.emoji,
+          winnerSoundHint: gsPlan.lang === 'en' ? activeRound.winner.soundHintEn : activeRound.winner.soundHintId,
+          stoppedAtGarage: dPose.stoppedAtGarage,
+          gates: activeRound.gates.map((gt) => ({
+            slotIndex: gt.slotIndex,
+            hex: gt.color.hex,
+            label: getSoundQuizLabel(gt.actor, gsPlan.lang),
+            emoji: gt.actor.emoji,
+            isWinner: gt.isWinner,
+          })),
+          progress: getEpisodeProgress(state.machine),
+        };
+        deps.onOverlayHud?.(liveHud);
         if (clockElapsed - state.lastHudPushAt >= 0.1 || stepped.events.length > 0) {
           state.lastHudPushAt = clockElapsed;
-          cur.onGuessSoundHud?.({
-            active: true,
-            phase: state.machine.phase,
-            lang: gsPlan.lang,
-            seedCode: gsPlan.seedCode,
-            title: gsPlan.title,
-            badge: gsPlan.badge,
-            mapId: gsPlan.mapId,
-            lanePreset: gsPlan.lanePreset,
-            roundIndex: state.machine.roundIndex,
-            roundCount: gsPlan.rounds.length,
-            countdownValue: state.countdownVal,
-            winnerSlot: activeRound.winnerSlot,
-            winnerLabel: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
-            winnerEmoji: activeRound.winner.emoji,
-            winnerSoundHint: gsPlan.lang === 'en' ? activeRound.winner.soundHintEn : activeRound.winner.soundHintId,
-            stoppedAtGarage: dPose.stoppedAtGarage,
-            gates: activeRound.gates.map((gt) => ({
-              slotIndex: gt.slotIndex,
-              hex: gt.color.hex,
-              label: getSoundQuizLabel(gt.actor, gsPlan.lang),
-              emoji: gt.actor.emoji,
-              isWinner: gt.isWinner,
-            })),
-            progress: getEpisodeProgress(state.machine),
-          });
+          cur.onGuessSoundHud?.(liveHud);
         }
       }
     }
@@ -284,6 +287,7 @@ export function stepGuessSoundStage(
     deps.stage.root.visible = false;
     deps.stage.disposeActors();
     cur.audioEngine.stopGuessSoundAudio();
+    deps.onOverlayHud?.(null);
     cur.onGuessSoundHud?.(null);
     deps.syncAdBillboards(true);
   }

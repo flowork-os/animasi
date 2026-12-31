@@ -59,25 +59,54 @@ export function drawShadowQuizOverlay(
   ctx.fillStyle = hud.revealed ? '#34d399' : '#fbbf24';
   ctx.fill();
 
-  // 2. Centered countdown 3-2-1 badge
-  if (showCountdown) {
-    const boxSz = Math.round((isPortrait ? 185 : 165) * s);
-    const bx = m.centerX - boxSz / 2;
-    const by = Math.round(h * 0.28) - boxSz / 2;
-    ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
-    ctx.shadowBlur = Math.round(40 * s);
-    drawRoundedRect(ctx, bx, by, boxSz, boxSz, Math.round(36 * s));
-    ctx.fillStyle = 'rgba(13, 19, 28, 0.94)';
+  // 2. BIG center headline + glowing countdown 3-2-1 (burned directly into recording canvas!)
+  if (hud.stoppedAtStage && !hud.revealed) {
+    const headline = isId ? 'TEBAK BAYANGAN APA INI?' : 'WHAT SHADOW IS THIS?';
+    const maxCardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 920 : 980) * s));
+    const headFont = Math.max(22, Math.round((isPortrait ? 52 : 50) * s));
+    ctx.font = `900 ${headFont}px sans-serif`;
+    const headW = Math.min(maxCardW, ctx.measureText(headline).width + Math.round(74 * s));
+    const headH = Math.round((isPortrait ? 108 : 100) * s);
+    const headCenterY = Math.round(h * (isPortrait ? 0.24 : 0.21));
+    const headX = m.centerX - headW / 2;
+    const headY = headCenterY - headH / 2;
+
+    ctx.shadowColor = 'rgba(251, 191, 36, 0.5)';
+    ctx.shadowBlur = Math.round(30 * s);
+    drawRoundedRect(ctx, headX, headY, headW, headH, Math.round(28 * s));
+    ctx.fillStyle = 'rgba(13, 19, 28, 0.90)';
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = Math.max(3, Math.round(8 * s));
-    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = Math.max(3, Math.round(6 * s));
+    ctx.strokeStyle = '#fbbf24';
     ctx.stroke();
-    ctx.fillStyle = '#fcd34d';
-    ctx.font = `900 ${Math.round(boxSz * 0.62)}px sans-serif`;
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(hud.countdown), m.centerX, by + boxSz / 2 + Math.round(4 * s));
+    ctx.fillStyle = '#fde68a';
+    ctx.font = `900 ${headFont}px sans-serif`;
+    ctx.fillText(headline, m.centerX, headY + Math.round(headH * 0.40), headW - Math.round(40 * s));
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `700 ${Math.max(13, Math.round((isPortrait ? 23 : 21) * s))}px sans-serif`;
+    ctx.fillText(hud.hintText, m.centerX, headY + Math.round(headH * 0.77), headW - Math.round(40 * s));
+
+    if (showCountdown) {
+      const boxSz = Math.round((isPortrait ? 196 : 172) * s);
+      const bx = m.centerX - boxSz / 2;
+      const by = headY + headH + Math.round(22 * s);
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+      ctx.shadowBlur = Math.round(44 * s);
+      drawRoundedRect(ctx, bx, by, boxSz, boxSz, Math.round(38 * s));
+      ctx.fillStyle = 'rgba(13, 19, 28, 0.94)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = Math.max(4, Math.round(9 * s));
+      ctx.strokeStyle = '#fcd34d';
+      ctx.stroke();
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = `900 ${Math.round(boxSz * 0.64)}px sans-serif`;
+      ctx.fillText(String(hud.countdown), m.centerX, by + boxSz / 2 + Math.round(4 * s));
+    }
   }
 
   // 3. Reveal praise banner

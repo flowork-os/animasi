@@ -43,7 +43,12 @@ export function mountViewportEngine({
 
   const h = createViewportHelpers(s, st, getProps, () => recordingController, () => { syncRefs.objects.dirty = true; });
 
-  const { drawAllRecordOverlays } = createRecordOverlayHost(getProps, () => st.latestBattleOverlayHud);
+  const { drawAllRecordOverlays } = createRecordOverlayHost(
+    getProps,
+    () => st.latestBattleOverlayHud,
+    () => st.latestGuessSoundOverlayHud,
+    () => st.latestShadowQuizOverlayHud,
+  );
   recordingController = createRecordingController({
     renderer: s.renderer, scene: s.scene, camera: s.camera, canvas: s.canvas,
     isSoftwareGl: s.isSoftwareGl, getProps, drawAllRecordOverlays,

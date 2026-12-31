@@ -31,10 +31,91 @@
 
 ---
 
-## Checklist Verifikasi per Mode (Wajib Sebelum `[x]`)
+## Roadmap Berikutnya — Sistem Plugin Adegan Tur (`src/scenes/<id>/`)
+
+> **Masalah yang Diselesaikan:** Di `src/sim/tourMoments/planner.ts` saat ini, adegan **Auto A→Z** dan **Shape Tour** masih memakai siklus kaku (tiap 4 huruf / 3 bentuk, urut `car_wash → bridge_count → pattern_train`). Agar konten tidak terbaca sebagai *templated / repetitif*, seluruh adegan diubah menjadi **plugin mandiri yang dipilih oleh Context-Aware Director**.
+
+### 1. Arsitektur Core Plugin (`Everything is Plugin`)
+Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik dengan `src/modes/<id>/`):
+- **`manifest.json`** — kontrak deklaratif:
+  - `id`, `tags` (`edu` | `action` | `surprise` | `recovery`)
+  - `allowedTours` (`['az', 'shapes', 'find_it']`)
+  - `durationSec`, `cooldownSec`, `maxPerEpisode`, `weight`
+  - `requiresContext` (`water_gap` | `long_straight` | `slope` | `wide_flat` | `after:<sceneId>`)
+  - `adExclusionRadiusM` (otomatis dikirim ke `brandingZones` agar **reklame** ada di samping panggung, tidak pernah menutup objek)
+- **`planner.ts`** *(pure sim)* — skor kelayakan `scoreSpawn(ctx)` + pembuat payload acak (warna/angka/soal kustom).
+- **`runtime.ts`** *(pure sim)* — state machine pendek (`enter → active → resolve → exit`), kontrol kecepatan kendaraan (`slow` / `stop` / `boost`), event audio, dan data HUD.
+- **`stage3d.ts`** *(engine)* — mount prop 3D secara *lazy* saat mendekat & cleanup setelah lewat.
+- **`overlay.ts`** *(engine, opsional)* — gambar headline besar, countdown `3-2-1`, dan badge CTA langsung ke kanvas rekaman `16:9` & `9:16`.
+
+### 2. Pengganti Pola Kaku (Anti-Duplikat YouTube)
+- **Context-Aware Auto-Director (`src/sim/sceneDirector/`):**
+  - **Prioritas Konteks Peta:** lewat sungai/jurang → `bridge_count`; tanah miring/lumpur → `mud_pit`; jalan lurus lapang → `shadow_stop` / `traffic_light` / `jump_ramp_ring` / `garage_match`.
+  - **Jitter Interval & Pacing Budget:** ganti modulus tetap dengan rentang acak `2–6` target + jeda waktu minimum antar adegan besar.
+  - **Shuffle Bag + Anti-Repeat History:** simpan riwayat urutan adegan di `localStorage` supaya 2 episode berurutan tidak pernah punya pembuka/kombinasi yang sama.
+  - **Rantai Sebab-Akibat (*Scene Chains*):** adegan dapat memicu adegan lanjutan masuk akal — contoh: **`mud_pit` → `car_wash`**, **`animal_crossing` → `sound_mystery`**, **`rail_crossing` → `sound_mystery`**.
+  - **Preset Mood Episode:** mis. *Petualangan Kota*, *Safari Alam*, *Misi Warna & Suara* yang otomatis menggeser bobot plugin, cuaca/waktu hari, dan kendaraan host.
+  - **Reusable Standalone Modes:** mode mandiri (`edu_colors`, `edu_garage_match`, `edu_shadow_quiz`, `edu_guess_sound`, `edu_traffic_light`) membungkus engine/runtime yang sama termasuk **Bank Soal Kustom** (`IndexedDB`).
+
+### 3. Daftar Lengkap Adegan Plugin
+
+#### Batch 1 — Port dari Mode Existing (Prioritas Tinggi, Retensi Cepat)
+| ID Plugin | Sumber | Mekanik di Rute A–Z / Shape / Find It | Status |
+|---|---|---|---|
+| `car_wash` | `tourMoments` | Cuci mobil busa + kilau *(upgrade: dipicu natural setelah `mud_pit`)* | `[ ]` Migrasi plugin |
+| `bridge_count` | `tourMoments` | Bangun & hitung papan jembatan 1–5 *(upgrade: dipicu saat melintasi sungai/celah)* | `[ ]` Migrasi plugin |
+| `pattern_train` | `tourMoments` | Susun pola warna/bentuk (`ABAB`/`AABB`/`ABC`) | `[ ]` Migrasi plugin |
+| `color_splash` | `edu_colors` | Terowongan cat kilat ganti warna bodi + semprotan partikel + sebut warna | `[ ]` Rencana |
+| `garage_match` | `edu_garage_match` | 3 garasi tematik pinggir jalur, pilih warna/bentuk/fungsi yang cocok | `[ ]` Rencana |
+| `shadow_stop` | `edu_shadow_quiz` | Panggung sorot samping jalur, siluet 3D / gambar kustom + countdown 3-2-1 | `[ ]` Rencana |
+| `sound_mystery` | `edu_guess_sound` | Garasi/kotak misteri pinggir rute, bunyi dulu (termasuk audio kustom) baru reveal | `[ ]` Rencana |
+| `traffic_light` | `edu_traffic_light` | Lampu merah hitung 1-2-3 → hijau melesat + bonus tiang reklame | `[ ]` Rencana |
+
+#### Batch 2 — Adegan Fisika & Momen Unik Baru
+| ID Plugin | Mekanik Utama | Rantai / Konteks Ideal | Status |
+|---|---|---|---|
+| `mud_pit` | Lewat kubangan lumpur bikin mobil kotor/pelan | Tanah rendah/miring; memicu **`car_wash`** | `[ ]` Rencana |
+| `animal_crossing` | Sapi/domba/bebek menyeberang sambil bunyi; berhenti & hitung | Padang/desa; dapat memicu **`sound_mystery`** | `[ ]` Rencana |
+| `rail_crossing` | Palang kereta turun, kereta mainan lewat sambil hitung gerbong 1–5 | Jalan lurus; dapat memicu **`sound_mystery`** | `[ ]` Rencana |
+| `jump_ramp_ring` | Ramp lompat melewati cincin bintang/pelangi + *slow-mo* tipis | Lurus panjang & lapang | `[ ]` Rencana |
+| `toll_gate_count` | Gerbang tol hitung 1–3 / koin warna sebelum palang terbuka (spot reklame emas) | Jalan utama | `[ ]` Rencana |
+| `crane_drop` | Crane menurunkan balok huruf/bentuk berikutnya tepat di depan kendaraan | Area lapang / konstruksi | `[ ]` Rencana |
+| `pit_stop_refuel` | Isi energi / ganti ban cepat di jalur panjang | Rute panjang | `[ ]` Rencana |
+| `tunnel_surprise` | Masuk terowongan gelap → lampu sorot nyala → keluar ganti suasana/warna/kejutan | Tengah/akhir tur | `[ ]` Rencana |
+
+#### Batch 3 — High-Retention, Aksi Fisika & Emas Reklame
+| ID Plugin | Kategori | Mekanik Utama | Konteks / Monetisasi Ideal | Status |
+|---|---|---|---|---|
+| `mystery_box_smash` | High-Retention *(Top 3)* | 3 kotak kado raksasa di jalur; tabrak 1 kotak bercahaya lalu muncul kejutan (hewan/stiker/kendaraan mini) | Jalan lurus lapang | `[ ]` Rencana |
+| `spot_the_impostor` | High-Retention *(Top 3)* | 4 objek berjajar (3 sama, 1 beda warna/bentuk/ukuran) + countdown `3-2-1` + CTA `LIKE / COMMENT` | Khusus **Find It** & selingan A–Z/Shape | `[ ]` Rencana |
+| `drive_thru_order` | Emas Reklame *(Top 3)* | Mampir loket *Drive-Thru* mini (hitung pesanan 1–3 item); papan menu atap otomatis jadi billboard **reklame** | Jalan utama / kota | `[ ]` Rencana |
+| `hide_and_seek_peek` | High-Retention | Hewan/karakter ngintip dari balik pohon/batu kiri/tengah/kanan (*"Di mana kucingnya?"*) lalu lompat keluar | Padang / hutan / taman | `[ ]` Rencana |
+| `size_gate` | Edukasi & Lucu | 3 gerbang (**Kecil / Sedang / Besar**); pilih gerbang yang muat dengan ukuran kendaraan host | Lurus lapang | `[ ]` Rencana |
+| `ball_pit_drop` | Visual & Warna | Hujan bola warna-warni tumpah di depan rute; mobil menerobos sambil menyembur bola & sebut warna | Tengah tur / penutup | `[ ]` Rencana |
+| `drawbridge_boat` | Kejutan Fisika | Jembatan angkat terbuka → kapal lewat sambil klakson → jembatan turun lagi | Map pantai / laut / sungai | `[ ]` Rencana |
+| `speed_bump_bounce` | Kejutan Fisika | 3–5 polisi tidur pelangi beruntun; mobil membal *boing! boing!* sambil hitung `1 → 5` | Jalan lurus | `[ ]` Rencana |
+| `ice_slide_drift` | Kejutan Fisika | Zona es singkat di jalur; mobil nge-drift pelan & menyenggol pin bowling raksasa | Lurus / tikungan lebar | `[ ]` Rencana |
+| `magnet_collect` | Kejutan Fisika | Efek magnet 6 detik menyedot koin/bintang warna dari pinggir jalan ke atap mobil | Rute panjang | `[ ]` Rencana |
+| `falling_boulder_dodge` | Kejutan Fisika | Bola raksasa menggelinding menyilang jalur; kendaraan menghindar mulus ke samping | Bukit / ngarai / jalan terbuka | `[ ]` Rencana |
+| `rocket_countdown` | Visual & Finale | Roket di pinggir jalur hitung mundur `5 → 1` lalu meluncur dengan kembang api | Tengah / akhir episode | `[ ]` Rencana |
+| `delivery_dropoff` | Emas Reklame | Antar paket/kado ke rumah bertanda huruf/warna tujuan; pagar/papan rumah jadi slot sponsor natural | Rute kota / desa | `[ ]` Rencana |
+| `billboard_flythrough` | Emas Reklame | Lintasan cepat di bawah gerbang **reklame** lebar dengan *slow-mo* tipis + partikel kilau | Koridor lurus utama | `[ ]` Rencana |
+
+### 4. Tahapan Eksekusi
+- **Fase 1 — Fondasi Registry & Batch 1:** buat `src/scenes/` + script sync `registry.generated.ts`, bangun `src/sim/sceneDirector/` (weighted context + jitter + shuffle bag + anti-repeat + scene chains), migrasikan 3 adegan existing (`car_wash`, `bridge_count`, `pattern_train`), lalu port `color_splash`, `garage_match`, `shadow_stop`, `sound_mystery`, dan `traffic_light` (termasuk dukungan **Bank Soal Kustom** di tengah tur).
+- **Fase 2 — Adegan Fisika & Cerita (Batch 2):** implementasi `mud_pit → car_wash`, `animal_crossing`, `rail_crossing`, `jump_ramp_ring`, `toll_gate_count`.
+- **Fase 3 — Polish & Variasi Episode:** implementasi `crane_drop`, `pit_stop_refuel`, `tunnel_surprise`, dan **Preset Mood Episode** untuk variasi visual/cuaca/host otomatis tiap video.
+- **Fase 4 — High-Retention & Monetisasi (Batch 3):** prioritaskan 3 adegan paling berdampak dulu (**`spot_the_impostor`**, **`mystery_box_smash`**, **`drive_thru_order`**), lalu lanjutkan sisa Batch 3 (`hide_and_seek_peek`, `size_gate`, `ball_pit_drop`, `drawbridge_boat`, `speed_bump_bounce`, `ice_slide_drift`, `magnet_collect`, `falling_boulder_dodge`, `rocket_countdown`, `delivery_dropoff`, `billboard_flythrough`).
+
+### 5. Aturan Wajib Overlay Rekaman (Berlaku untuk Semua Mode & Plugin)
+- **Zero-Lag Direct State:** setiap mode/adegan yang memiliki teks, judul tengah besar (*"TEBAK BAYANGAN APA INI?"* / *"SUARA APA INI?"*), countdown `3-2-1`, atau kartu `LIKE / COMMENT / SHARE` **wajib** menyimpan snapshot HUD terbaru langsung di `viewportState` (`latest*OverlayHud`) dan menggambarnya di `drawAllRecordOverlays()` agar **100% ikut terekam** di video `16:9` maupun `9:16` Shorts tanpa bergantung pada delay render React.
+
+---
+
+## Checklist Verifikasi per Mode & Plugin (Wajib Sebelum `[x]`)
 
 - [x] Manifest `src/modes/<id>/manifest.json` lolos sync `registry.generated.ts` & tidak melanggar aturan `goldenrules.md`.
 - [x] File baru/diubah mematuhi batas `<= 150` baris soft cap / `<= 250` baris hard ceiling.
 - [x] Unit test `node:test` di `src/sim/` lulus 100%.
 - [x] `compile_applet` bersih tanpa error baru.
-- [x] Verifikasi visual di browser nyata (16:9 & 9:16, objek utama terlihat & ter-zoom, 0 console error).
+- [x] Verifikasi visual di browser nyata (16:9 & 9:16, objek utama terlihat & ter-zoom, teks + countdown ikut masuk kanvas rekaman, 0 console error).

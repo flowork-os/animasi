@@ -10,7 +10,8 @@ import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentRuntimeState } from '../../sim/tourMoments/index.ts';
-import type { ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
+import type { ShadowQuizHudSnapshot, ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
+import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
 import type { LivingWanderState } from '../../sim/livingWorld.ts';
@@ -256,6 +257,8 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     battleStreak: { count: 0, label: null, lastKoAt: -999 } as BattleStreakState,
     battleGhostHpPct: 100, battleHeroWeaponId: 'bazoka_blok', battleHeroCooldownSec: 1.0, battleHeroLastShotAt: -99,
     latestBattleOverlayHud: null as BattleCanvasHudData | null, activeAirDrop: null as ActiveAirDropState | null,
+    latestGuessSoundOverlayHud: null as GuessSoundHudSnapshot | null,
+    latestShadowQuizOverlayHud: null as ShadowQuizHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,
