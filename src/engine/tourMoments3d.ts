@@ -23,6 +23,11 @@ import {
   buildRailCrossingProp,
   buildTollGateCountProp,
 } from './tourMoments/batch2TrackProps.ts';
+import {
+  buildCraneDropProp,
+  buildPitStopRefuelProp,
+  buildTunnelSurpriseProp,
+} from './tourMoments/batch2bProps.ts';
 
 interface MountedMomentProp {
   id: string;
@@ -155,6 +160,24 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
         b2.group.rotation.y = m.rotY;
         root.add(b2.group);
         handle = { id: m.id, batch1: b2 };
+      } else if (m.kind === 'crane_drop') {
+        const b2b = buildCraneDropProp(m, isId);
+        b2b.group.position.set(m.x, gy, m.z);
+        b2b.group.rotation.y = m.rotY;
+        root.add(b2b.group);
+        handle = { id: m.id, batch1: b2b };
+      } else if (m.kind === 'pit_stop_refuel') {
+        const b2b = buildPitStopRefuelProp(m, isId);
+        b2b.group.position.set(m.x, gy, m.z);
+        b2b.group.rotation.y = m.rotY;
+        root.add(b2b.group);
+        handle = { id: m.id, batch1: b2b };
+      } else if (m.kind === 'tunnel_surprise') {
+        const b2b = buildTunnelSurpriseProp(m, isId);
+        b2b.group.position.set(m.x, gy, m.z);
+        b2b.group.rotation.y = m.rotY;
+        root.add(b2b.group);
+        handle = { id: m.id, batch1: b2b };
       }
       if (handle) mounted.push(handle);
     }

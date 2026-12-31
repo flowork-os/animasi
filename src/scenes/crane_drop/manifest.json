@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "crane_drop",
+  "labelId": "Derek Turunkan Balok",
+  "labelEn": "Crane Block Drop",
+  "tags": ["edu", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.5,
+  "cooldownSec": 28,
+  "maxPerEpisode": 1,
+  "weight": 1.05,
+  "requiresContext": ["wide_flat", "long_straight", "mid_tour"],
+  "chainRules": [
+    { "afterSceneId": "bridge_count", "weightBoost": 2.0 },
+    { "afterSceneId": "toll_gate_count", "weightBoost": 1.8 }
+  ],
+  "adExclusionRadiusM": 10.5,
+  "accentColor": "#f59e0b",
+  "hasCenterOverlay": false
+}

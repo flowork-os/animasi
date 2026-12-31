@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "tunnel_surprise",
+  "labelId": "Terowongan Kejutan",
+  "labelEn": "Surprise Tunnel",
+  "tags": ["surprise", "edu"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 3.6,
+  "cooldownSec": 30,
+  "maxPerEpisode": 1,
+  "weight": 1.15,
+  "requiresContext": ["mid_tour", "late_tour", "long_straight"],
+  "chainRules": [
+    { "afterSceneId": "mud_pit", "weightBoost": 2.2 },
+    { "afterSceneId": "jump_ramp_ring", "weightBoost": 2.0 }
+  ],
+  "adExclusionRadiusM": 11.5,
+  "accentColor": "#a855f7",
+  "hasCenterOverlay": false
+}

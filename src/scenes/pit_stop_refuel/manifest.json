@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pit_stop_refuel",
+  "labelId": "Pit Stop Isi Energi",
+  "labelEn": "Pit Stop Refuel",
+  "tags": ["recovery", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.2,
+  "cooldownSec": 30,
+  "maxPerEpisode": 1,
+  "weight": 1.0,
+  "requiresContext": ["long_straight", "mid_tour", "late_tour"],
+  "chainRules": [
+    { "afterSceneId": "jump_ramp_ring", "weightBoost": 2.1 },
+    { "afterSceneId": "mud_pit", "weightBoost": 1.9 }
+  ],
+  "adExclusionRadiusM": 10.0,
+  "accentColor": "#22c55e",
+  "hasCenterOverlay": false
+}

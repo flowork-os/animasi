@@ -1,10 +1,13 @@
 import type { CustomQuizItemMeta } from '../customQuiz/types.ts';
 import type { EpisodeLang } from '../eduAutoDirector.ts';
-import { getTourSceneManifest } from '../../scenes/index.ts';
+import { getTourSceneManifest, TOUR_SCENE_LIST } from '../../scenes/index.ts';
 import { selectTourScenes, type SceneMoodId, type SceneSegmentContextInput } from '../sceneDirector/index.ts';
 import type { Waypoint } from '../types.ts';
 import { buildBatch1SceneSpec } from './batch1Payloads.ts';
 import { BATCH2_SCENE_IDS, buildBatch2SceneSpec, type Batch2SceneKind } from './batch2Payloads.ts';
+import { BATCH2B_SCENE_IDS, buildBatch2bSceneSpec, type Batch2bSceneKind } from './batch2bPayloads.ts';
+import { buildPatternPayload, mulberry32 } from './reroll.ts';
+import { createVarietyBag, type TourVarietyBag, type TourVarietyHistory } from './variety.ts';
 import {
   BRIDGE_PLANK_COUNT,
   type TourKind,
@@ -12,56 +15,8 @@ import {
   type TourMomentKind,
   type TourMomentSpec,
   type TourMomentsPlan,
-  type TourPatternToken,
   type TourWordRouteInfo,
 } from './defs.ts';
-
-const COLOR_TOKENS: readonly TourPatternToken[] = [
-  { id: 'red', labelId: 'Merah', labelEn: 'Red', colorHex: '#ef4444', shape: 'cube' },
-  { id: 'blue', labelId: 'Biru', labelEn: 'Blue', colorHex: '#3b82f6', shape: 'sphere' },
-  { id: 'yellow', labelId: 'Kuning', labelEn: 'Yellow', colorHex: '#facc15', shape: 'star' },
-  { id: 'green', labelId: 'Hijau', labelEn: 'Green', colorHex: '#22c55e', shape: 'cone' },
-];
-
-const SHAPE_TOKENS: readonly TourPatternToken[] = [
-  { id: 'sphere', labelId: 'Bola', labelEn: 'Sphere', colorHex: '#38bdf8', shape: 'sphere' },
-  { id: 'cube', labelId: 'Kubus', labelEn: 'Cube', colorHex: '#f97316', shape: 'cube' },
-  { id: 'star', labelId: 'Bintang', labelEn: 'Star', colorHex: '#facc15', shape: 'star' },
-  { id: 'cone', labelId: 'Kerucut', labelEn: 'Cone', colorHex: '#ec4899', shape: 'cone' },
-];
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildPatternPayload(kind: TourKind, rng: () => number) {
-  const pool = kind === 'shapes' ? SHAPE_TOKENS : COLOR_TOKENS;
-  const iA = Math.floor(rng() * pool.length);
-  let iB = Math.floor(rng() * pool.length);
-  if (iB === iA) iB = (iA + 1) % pool.length;
-  const iC = (iB + 1 + (iA === (iB + 1) % pool.length ? 1 : 0)) % pool.length;
-  const A = pool[iA];
-  const B = pool[iB];
-  const C = pool[iC];
-  const rule: 'ABAB' | 'AABB' = rng() < 0.65 ? 'ABAB' : 'AABB';
-  const sequence = rule === 'ABAB' ? [A, B, A] : [A, A, B];
-  return {
-    rule,
-    sequence,
-    answer: B,
-    wrong: rule === 'ABAB' ? A : C,
-    promptId: `Lanjutkan pola: ${sequence.map((t) => t.labelId).join(', ')}, apa selanjutnya?`,
-    promptEn: `Finish the pattern: ${sequence.map((t) => t.labelEn).join(', ')}, what comes next?`,
-    doneId: `Hebat! Jawabannya ${B.labelId}!`,
-    doneEn: `Awesome! The answer is ${B.labelEn}!`,
-  };
-}
 
 interface SegInfo extends SceneSegmentContextInput {
   rotY: number;
@@ -111,6 +66,7 @@ function createMomentSpec(
   rng: () => number,
   wordMeta?: { word: string; wordIndex: number; wordTotal: number },
   customItems?: readonly CustomQuizItemMeta[],
+  variety?: TourVarietyBag,
 ): TourMomentSpec {
   const x = seg.ax + (seg.bx - seg.ax) * t;
   const z = seg.az + (seg.bz - seg.az) * t;
@@ -166,9 +122,12 @@ function createMomentSpec(
     };
   }
   if (BATCH2_SCENE_IDS.has(kind)) {
-    return buildBatch2SceneSpec(idSuffix, kind as Batch2SceneKind, base, rng);
+    return buildBatch2SceneSpec(idSuffix, kind as Batch2SceneKind, base, rng, variety);
   }
-  return buildBatch1SceneSpec(idSuffix, kind as Extract<TourMomentKind, 'color_splash' | 'garage_match' | 'shadow_stop' | 'sound_mystery' | 'traffic_light'>, base, rng, customItems);
+  if (BATCH2B_SCENE_IDS.has(kind)) {
+    return buildBatch2bSceneSpec(idSuffix, kind as Batch2bSceneKind, tourKind, base, rng, variety);
+  }
+  return buildBatch1SceneSpec(idSuffix, kind as Extract<TourMomentKind, 'color_splash' | 'garage_match' | 'shadow_stop' | 'sound_mystery' | 'traffic_light'>, base, rng, customItems, variety);
 }
 
 /**
@@ -190,11 +149,14 @@ export function buildTourMomentsPlan(input: {
   seq?: number;
   moodId?: SceneMoodId;
   recentOpeningIds?: readonly string[];
+  initialColorHex?: string;
+  varietyHistory?: TourVarietyHistory;
   customItems?: readonly CustomQuizItemMeta[];
   sampleHeight?: (x: number, z: number) => number;
 }): TourMomentsPlan {
   const seed = input.seed ?? 2026;
   const rng = mulberry32(seed);
+  const variety = createVarietyBag(input.varietyHistory, input.initialColorHex);
   const loopClosed = input.loopClosed ?? true;
   const { segs, totalDist } = measureSegments(input.waypoints, loopClosed, input.sampleHeight);
   const moments: TourMomentSpec[] = [];
@@ -202,7 +164,9 @@ export function buildTourMomentsPlan(input: {
   let jitteredHint = input.triggerEveryNObjects;
 
   if (input.wordRoutes && input.wordRoutes.length > 0) {
+    const interludeSegIndices = new Set<number>();
     for (const wr of input.wordRoutes) {
+      interludeSegIndices.add(wr.interludeSegmentIndex);
       const seg = segs[wr.interludeSegmentIndex];
       if (!seg) continue;
       const ratios = wr.interludeKinds.length >= 4 ? [0.06, 0.30, 0.58, 0.86] : [0.07, 0.42, 0.78];
@@ -210,8 +174,35 @@ export function buildTourMomentsPlan(input: {
         const t = ratios[Math.min(kIdx, ratios.length - 1)];
         moments.push(createMomentSpec(`${wr.wordIndex}_${kIdx}`, kind, input.kind, seg, t, rng, {
           word: wr.word, wordIndex: wr.wordIndex, wordTotal: wr.wordTotal,
-        }, input.customItems));
+        }, input.customItems, variety));
       });
+    }
+    if (input.customWords && input.customWords.length > 0) {
+      const usedKinds = new Set(moments.map((m) => m.kind));
+      const missingManifests = TOUR_SCENE_LIST.filter(
+        (m) => m.allowedTours.includes(input.kind) && !usedKinds.has(m.id as TourMomentKind),
+      );
+      const freeSegs = segs.filter((s) => !interludeSegIndices.has(s.index));
+      const targetSegs = freeSegs.length > 0 ? freeSegs : segs;
+      if (missingManifests.length > 0 && targetSegs.length > 0) {
+        const extra = selectTourScenes({
+          tourKind: input.kind,
+          segments: targetSegs,
+          availableManifests: missingManifests,
+          targetCount: missingManifests.length,
+          seed: seed ^ 0x5f3759df,
+          moodId: input.moodId,
+          recentOpeningIds: input.recentOpeningIds,
+          minIntervalGapM: targetSegs.length <= 4 ? 10 : 32,
+        });
+        chosenMood = extra.moodId;
+        jitteredHint = extra.jitteredStepHint;
+        extra.picks.forEach((pick, idx) => {
+          const seg = segs[pick.segmentIndex];
+          if (!seg) return;
+          moments.push(createMomentSpec(`cw${pick.segmentIndex}_${idx}`, pick.sceneId as TourMomentKind, input.kind, seg, pick.t, rng, undefined, input.customItems, variety));
+        });
+      }
     }
   } else {
     const directed = selectTourScenes({
@@ -228,7 +219,7 @@ export function buildTourMomentsPlan(input: {
     directed.picks.forEach((pick, idx) => {
       const seg = segs[pick.segmentIndex];
       if (!seg) return;
-      moments.push(createMomentSpec(`d${pick.segmentIndex}_${idx}`, pick.sceneId as TourMomentKind, input.kind, seg, pick.t, rng, undefined, input.customItems));
+      moments.push(createMomentSpec(`d${pick.segmentIndex}_${idx}`, pick.sceneId as TourMomentKind, input.kind, seg, pick.t, rng, undefined, input.customItems, variety));
     });
   }
 

@@ -120,6 +120,8 @@ export function runTickModeAndSync(
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
       st.tourMomentsRuntime = null;
+      st.tourMomentsActivePlan = null;
+      st.tourMomentsBuiltLoopCount = 0;
       st.tourMomentsLastHudSig = '';
       st.tourMomentsSpeedMult = 1;
       st.tourMomentsWashWiggle = 0;

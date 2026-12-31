@@ -1,6 +1,7 @@
 import { TOUR_SCENE_LIST } from '../../scenes/registry.generated.ts';
 import type { TourSceneContextTag, TourSceneManifest } from '../../scenes/types.ts';
 import { SCENE_MOOD_PRESETS, pickSceneMoodBySeed } from './moods.ts';
+import { allocateSceneSlots } from './slotAllocator.ts';
 import type {
   SceneDirectorOptions,
   SceneDirectorPick,
@@ -74,8 +75,8 @@ function pickWeightedIndex(weights: readonly number[], rng: () => number): numbe
 }
 
 /**
- * Selects non-repeating, context-aware tour scenes with jittered spacing,
- * shuffle bag fairness, anti-repeat episode history, and scene chain boosts.
+ * Selects context-aware tour scenes across the full route so every completed scene plugin
+ * enters every map by default, while preserving mood weights, chain boosts, and anti-repeat openings.
  */
 export function selectTourScenes(opts: SceneDirectorOptions): SceneDirectorResult {
   const rng = mulberry32(opts.seed || 2026);
@@ -91,39 +92,11 @@ export function selectTourScenes(opts: SceneDirectorOptions): SceneDirectorResul
   const eligibleSegs = opts.segments.filter((s) => s.len >= 12);
   const workingSegs = eligibleSegs.length > 0 ? eligibleSegs : [...opts.segments].sort((a, b) => b.len - a.len).slice(0, 3);
   const minGapM = opts.minIntervalGapM ?? 42;
-  const maxDefault = opts.tourKind === 'az' ? 6 : 4;
-  const desiredCount = Math.max(1, Math.min(opts.targetCount ?? Math.min(maxDefault, Math.max(2, Math.floor(workingSegs.length / 2))), 8));
+  const maxAllowed = Math.max(manifests.length, opts.targetCount ?? manifests.length);
+  const desiredCount = Math.max(1, Math.min(opts.targetCount ?? manifests.length, maxAllowed));
+  const jitteredStepHint = Math.max(1, Math.round(workingSegs.length / desiredCount));
 
-  // Jittered segment slots instead of rigid modulus cycle (step 2..6)
-  const chosenSlots: Array<{ seg: SceneSegmentContextInput; t: number }> = [];
-  const usedSegIds = new Set<number>();
-  let lastDist = -999;
-  const jitteredStepHint = 2 + Math.floor(rng() * 4);
-  let cursor = Math.min(workingSegs.length - 1, Math.max(0, 1 + Math.floor(rng() * 2)));
-
-  while (chosenSlots.length < desiredCount && cursor < workingSegs.length) {
-    const seg = workingSegs[cursor];
-    const centerDist = seg.startDist + seg.len * 0.5;
-    if (!usedSegIds.has(seg.index) && centerDist - lastDist >= minGapM) {
-      usedSegIds.add(seg.index);
-      chosenSlots.push({ seg, t: 0.42 + rng() * 0.16 });
-      lastDist = centerDist;
-      cursor += 2 + Math.floor(rng() * 4);
-    } else {
-      cursor += 1;
-    }
-  }
-
-  if (chosenSlots.length === 0) {
-    const fallbackSeg = [...workingSegs].sort((a, b) => b.len - a.len)[0];
-    if (fallbackSeg) {
-      const ratios = fallbackSeg.len >= 60 ? [0.24, 0.52, 0.78] : [0.35, 0.72];
-      for (const t of ratios.slice(0, Math.min(desiredCount, ratios.length))) {
-        chosenSlots.push({ seg: fallbackSeg, t });
-      }
-    }
-  }
-
+  const chosenSlots = allocateSceneSlots(workingSegs, desiredCount, minGapM, rng);
   const usedCounts = new Map<string, number>();
   let shuffleBag = new Set(manifests.map((m) => m.id));
   const recentOpen = new Set(opts.recentOpeningIds ?? []);
@@ -135,8 +108,14 @@ export function selectTourScenes(opts: SceneDirectorOptions): SceneDirectorResul
     const contextTags = detectSegmentContext(slot.seg);
     if (shuffleBag.size === 0) shuffleBag = new Set(manifests.map((m) => m.id));
 
-    const candidates = manifests.filter((m) => (usedCounts.get(m.id) ?? 0) < m.maxPerEpisode);
-    const pool = candidates.length > 0 ? candidates : manifests;
+    const remainingSlots = chosenSlots.length - i;
+    const eligible = manifests.filter((m) => (usedCounts.get(m.id) ?? 0) < m.maxPerEpisode);
+    const bagEligible = eligible.filter((m) => shuffleBag.has(m.id));
+    // Guarantee every completed scene appears at least once before any repeat within the episode.
+    const pool = remainingSlots <= shuffleBag.size && bagEligible.length > 0
+      ? bagEligible
+      : (eligible.length > 0 ? eligible : manifests);
+
     const weights = pool.map((m) =>
       scoreSceneForContext(
         m,

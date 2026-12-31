@@ -1,5 +1,7 @@
 import { stepBatch1Moment } from './batch1Runtime.ts';
 import { stepBatch2Moment } from './batch2Runtime.ts';
+import { stepBatch2bMoment } from './batch2bRuntime.ts';
+import { willTourLoopWrap } from './variety.ts';
 import {
   BRIDGE_PLANK_COUNT,
   BRIDGE_PLANK_INTERVAL_SEC,
@@ -55,11 +57,11 @@ export function stepTourMoments(
   let loopCount = state.loopCount;
 
   const hasLoopDist = plan.totalTourDist > 20;
-  const rawLoopCount = hasLoopDist ? Math.floor(Math.max(0, tourDist) / plan.totalTourDist) : 0;
   const loopDist = hasLoopDist ? ((tourDist % plan.totalTourDist) + plan.totalTourDist) % plan.totalTourDist : tourDist;
+  const wrap = willTourLoopWrap(plan.totalTourDist, state.loopCount, state.lastLoopDist, tourDist);
 
-  if (rawLoopCount > state.loopCount || (hasLoopDist && state.lastLoopDist >= 0 && loopDist + 12 < state.lastLoopDist)) {
-    loopCount = Math.max(loopCount + 1, rawLoopCount);
+  if (wrap.wrapped) {
+    loopCount = wrap.nextLoopCount;
     for (const m of plan.moments) nextEntries[m.id] = freshEntry();
     spokenLetterIndices = [];
   }
@@ -201,12 +203,22 @@ export function stepTourMoments(
         }
       } else {
         const b2 = stepBatch2Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-        if (b2.active) {
-          activeMomentId = m.id;
-          hud = b2.hud;
-          speedMult = b2.speedMult === 0 ? 0 : (b2.speedMult > 1 ? b2.speedMult : Math.min(speedMult, b2.speedMult));
-          washWiggle = Math.max(washWiggle, b2.mudWiggle);
-          jumpY = Math.max(jumpY, b2.jumpY);
+        if (b2.handled) {
+          if (b2.active) {
+            activeMomentId = m.id;
+            hud = b2.hud;
+            speedMult = b2.speedMult === 0 ? 0 : (b2.speedMult > 1 ? b2.speedMult : Math.min(speedMult, b2.speedMult));
+            washWiggle = Math.max(washWiggle, b2.mudWiggle);
+            jumpY = Math.max(jumpY, b2.jumpY);
+          }
+        } else {
+          const b2b = stepBatch2bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events);
+          if (b2b.active) {
+            activeMomentId = m.id;
+            hud = b2b.hud;
+            speedMult = b2b.speedMult === 0 ? 0 : (b2b.speedMult > 1 ? b2b.speedMult : Math.min(speedMult, b2b.speedMult));
+            washWiggle = Math.max(washWiggle, b2b.wiggle);
+          }
         }
       }
     }

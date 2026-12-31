@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { updatePaintBoothColor } from '../../props/facilities/color_tunnel/model.ts';
 import {
+  BUILTIN_COLOR_TUNNEL_PALETTE,
   buildColorExitPhrase,
   computeTunnelSprayProgress,
   formatPaintTunnelDecal,
@@ -87,7 +88,7 @@ export function stepPaintTunnels(
       if (!st || st.phase === 'driving') {
         const centeredInBooth = Math.abs(pass.localZ) < 2.85 * sc && Math.abs(pass.localX) < 3.95 * sc;
         if (centeredInBooth && clockElapsed - lastExitAt > 4.5) {
-          const palette = ctCfg ? resolveActiveColorList(ctCfg) : [];
+          const palette = ctCfg ? resolveActiveColorList(ctCfg) : BUILTIN_COLOR_TUNNEL_PALETTE;
           const curIdx = Math.max(0, palette.findIndex((c) => c.hex.toLowerCase() === pt.spec.hex.toLowerCase()));
           st = {
             phase: 'washing',
@@ -158,9 +159,10 @@ export function stepPaintTunnels(
             });
             cur.onPaintTunnelExit?.(aid, st.activeSpec, phrase);
           }
-          if (isSingleBooth && ctCfg) {
-            const palette = resolveActiveColorList(ctCfg);
-            const { color: nextOpt, nextIndex } = pickNextBoothColor(palette, st.colorIndex, st.activeSpec.hex, ctCfg.order);
+          if (isSingleBooth) {
+            const palette = ctCfg ? resolveActiveColorList(ctCfg) : BUILTIN_COLOR_TUNNEL_PALETTE;
+            const order = ctCfg?.order ?? 'sequential';
+            const { color: nextOpt, nextIndex } = pickNextBoothColor(palette, st.colorIndex, st.activeSpec.hex, order);
             const nextSpec: PaintTunnelSpec = { id: nextOpt.id, hex: nextOpt.hex, nameEn: nextOpt.nameEn, nameId: nextOpt.nameId };
             updatePaintBoothColor(pt.entry.rig, nextSpec, activeLang === 'id' ? nextSpec.nameId : nextSpec.nameEn);
             pt.entry.meta.color = nextSpec.hex;

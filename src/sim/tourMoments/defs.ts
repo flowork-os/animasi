@@ -15,7 +15,10 @@ export type TourMomentKind =
   | 'animal_crossing'
   | 'rail_crossing'
   | 'jump_ramp_ring'
-  | 'toll_gate_count';
+  | 'toll_gate_count'
+  | 'crane_drop'
+  | 'pit_stop_refuel'
+  | 'tunnel_surprise';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -44,7 +47,13 @@ export type TourMomentPhase =
   | 'jump_airborne'
   | 'jump_landed'
   | 'toll_counting'
-  | 'toll_open';
+  | 'toll_open'
+  | 'crane_dropping'
+  | 'crane_landed'
+  | 'pit_servicing'
+  | 'pit_ready'
+  | 'tunnel_inside'
+  | 'tunnel_reveal';
 
 export interface TourPatternToken {
   id: string;
@@ -125,6 +134,7 @@ export interface TourMomentSpec {
   crossingCount?: number;
   wagonCount?: number;
   coinCount?: number;
+  dropLabel?: string;
 }
 
 export interface TourMomentsPlan {
@@ -197,7 +207,15 @@ export type TourMomentEvent =
   | { type: 'jump_ring_pass'; moment: TourMomentSpec }
   | { type: 'toll_arrive'; moment: TourMomentSpec }
   | { type: 'toll_coin_count'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'toll_gate_open'; moment: TourMomentSpec };
+  | { type: 'toll_gate_open'; moment: TourMomentSpec }
+  | { type: 'crane_drop_start'; moment: TourMomentSpec }
+  | { type: 'crane_drop_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'crane_drop_land'; moment: TourMomentSpec }
+  | { type: 'pit_stop_enter'; moment: TourMomentSpec }
+  | { type: 'pit_stop_step'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'pit_stop_ready'; moment: TourMomentSpec }
+  | { type: 'tunnel_enter'; moment: TourMomentSpec }
+  | { type: 'tunnel_reveal'; moment: TourMomentSpec; colorHex: string };
 
 export interface TourMomentHudSnapshot {
   momentId: string;
@@ -225,27 +243,4 @@ export interface TourMomentHudSnapshot {
   customItemId?: string;
 }
 
-export const WORD_COMPLETE_HOLD_SEC = 2.6;
-export const BRIDGE_PLANK_COUNT = 5;
-export const BRIDGE_PLANK_INTERVAL_SEC = 0.72;
-export const BRIDGE_READY_HOLD_SEC = 0.65;
-export const CAR_WASH_MIN_HOLD_SEC = 2.6;
-export const PATTERN_HOLD_DONE_SEC = 2.2;
-export const COLOR_SPLASH_HOLD_SEC = 2.4;
-export const GARAGE_PROMPT_SEC = 2.8;
-export const GARAGE_DONE_SEC = 2.1;
-export const QUIZ_COUNTDOWN_SEC = 3.5;
-export const SOUND_LISTEN_INTRO_SEC = 1.6;
-export const SOUND_COUNTDOWN_SEC = 4.6;
-export const QUIZ_REVEAL_HOLD_SEC = 3.4;
-export const LIGHT_RED_SEC = 3.0;
-export const LIGHT_GREEN_HOLD_SEC = 1.6;
-export const MUD_PIT_HOLD_SEC = 2.6;
-export const ANIMAL_CROSS_INTERVAL_SEC = 0.85;
-export const ANIMAL_CLEAR_HOLD_SEC = 1.2;
-export const RAIL_WAGON_INTERVAL_SEC = 0.68;
-export const RAIL_CLEAR_HOLD_SEC = 1.1;
-export const JUMP_AIR_SEC = 1.55;
-export const JUMP_LAND_HOLD_SEC = 1.1;
-export const TOLL_COIN_INTERVAL_SEC = 0.82;
-export const TOLL_OPEN_HOLD_SEC = 1.4;
+export * from './constants.ts';

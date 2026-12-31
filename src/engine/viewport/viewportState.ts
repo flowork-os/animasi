@@ -9,7 +9,7 @@ import type { CarWashState } from '../../sim/carwash.ts';
 import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
-import type { TourMomentHudSnapshot, TourMomentRuntimeState } from '../../sim/tourMoments/index.ts';
+import type { TourMomentHudSnapshot, TourMomentRuntimeState, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
 import type { ShadowQuizHudSnapshot, ShadowQuizMachineState } from '../../sim/shadowQuiz/index.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
@@ -105,6 +105,8 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     convoyOrderQuietGapSec: 0,
     convoyOrderQuietWaitTotalSec: 0,
     tourMomentsRuntime: null as TourMomentRuntimeState | null,
+    tourMomentsActivePlan: null as TourMomentsPlan | null,
+    tourMomentsBuiltLoopCount: 0,
     tourMomentsBoundSeq: -1,
     tourMomentsLastHudSig: '',
     tourMomentsLastWashFxAt: -10,

@@ -2,9 +2,37 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = ["bridge_count", "car_wash", "color_splash", "garage_match", "pattern_train", "shadow_stop", "sound_mystery", "traffic_light"];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "bridge_count", "car_wash", "color_splash", "crane_drop", "garage_match", "jump_ramp_ring", "mud_pit", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "sound_mystery", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
+  "animal_crossing": {
+    "schemaVersion": 1,
+    "id": "animal_crossing",
+    "labelId": "Hewan Menyeberang",
+    "labelEn": "Animal Crossing",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.8,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#eab308",
+    "hasCenterOverlay": false
+  },
   "bridge_count": {
     "schemaVersion": 1,
     "id": "bridge_count",
@@ -56,7 +84,7 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [
       {
         "afterSceneId": "mud_pit",
-        "weightBoost": 3.5
+        "weightBoost": 6.5
       }
     ],
     "adExclusionRadiusM": 9.5,
@@ -89,6 +117,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#fb7185",
     "hasCenterOverlay": false
   },
+  "crane_drop": {
+    "schemaVersion": 1,
+    "id": "crane_drop",
+    "labelId": "Derek Turunkan Balok",
+    "labelEn": "Crane Block Drop",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.5,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.05,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
   "garage_match": {
     "schemaVersion": 1,
     "id": "garage_match",
@@ -114,6 +179,62 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#60a5fa",
     "hasCenterOverlay": true
   },
+  "jump_ramp_ring": {
+    "schemaVersion": 1,
+    "id": "jump_ramp_ring",
+    "labelId": "Ramp Lompat Bintang",
+    "labelEn": "Jump Ramp Ring",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "late_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
+  "mud_pit": {
+    "schemaVersion": 1,
+    "id": "mud_pit",
+    "labelId": "Kubangan Lumpur",
+    "labelEn": "Mud Pit",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 2.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "slope",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 9.5,
+    "accentColor": "#92400e",
+    "hasCenterOverlay": false
+  },
   "pattern_train": {
     "schemaVersion": 1,
     "id": "pattern_train",
@@ -136,6 +257,72 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     ],
     "adExclusionRadiusM": 9.5,
     "accentColor": "#e879f9",
+    "hasCenterOverlay": false
+  },
+  "pit_stop_refuel": {
+    "schemaVersion": 1,
+    "id": "pit_stop_refuel",
+    "labelId": "Pit Stop Isi Energi",
+    "labelEn": "Pit Stop Refuel",
+    "tags": [
+      "recovery",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1,
+    "requiresContext": [
+      "long_straight",
+      "mid_tour",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2.1
+      },
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#22c55e",
+    "hasCenterOverlay": false
+  },
+  "rail_crossing": {
+    "schemaVersion": 1,
+    "id": "rail_crossing",
+    "labelId": "Perlintasan Kereta",
+    "labelEn": "Rail Crossing",
+    "tags": [
+      "edu",
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.2,
+    "cooldownSec": 32,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#ef4444",
     "hasCenterOverlay": false
   },
   "shadow_stop": {
@@ -192,17 +379,45 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [
       {
         "afterSceneId": "animal_crossing",
-        "weightBoost": 3
+        "weightBoost": 6.5
       },
       {
         "afterSceneId": "rail_crossing",
-        "weightBoost": 2.5
+        "weightBoost": 4.5
       }
     ],
     "adExclusionRadiusM": 11,
     "accentColor": "#fbbf24",
     "hasCenterOverlay": true,
     "supportsCustomQuiz": true
+  },
+  "toll_gate_count": {
+    "schemaVersion": 1,
+    "id": "toll_gate_count",
+    "labelId": "Gerbang Tol Hitung",
+    "labelEn": "Toll Gate Count",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.05,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#10b981",
+    "hasCenterOverlay": false
   },
   "traffic_light": {
     "schemaVersion": 1,
@@ -228,6 +443,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "adExclusionRadiusM": 9,
     "accentColor": "#34d399",
     "hasCenterOverlay": true
+  },
+  "tunnel_surprise": {
+    "schemaVersion": 1,
+    "id": "tunnel_surprise",
+    "labelId": "Terowongan Kejutan",
+    "labelEn": "Surprise Tunnel",
+    "tags": [
+      "surprise",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "mid_tour",
+      "late_tour",
+      "long_straight"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#a855f7",
+    "hasCenterOverlay": false
   },
 };
 

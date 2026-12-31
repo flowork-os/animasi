@@ -7,6 +7,7 @@ export interface Batch1AudioDeps {
   realisticVfx: RealisticVfxSystem;
   triggerPartyEffects: (pos: THREE.Vector3, rainbow?: boolean) => void;
   spawnBurst: (pos: THREE.Vector3, color: string, count: number) => void;
+  onApplyRunnerColor?: (colorHex: string) => void;
 }
 
 export function handleBatch1TourEvent(
@@ -20,6 +21,7 @@ export function handleBatch1TourEvent(
   const isId = lang === 'id';
 
   if (ev.type === 'color_splash_enter') {
+    deps.onApplyRunnerColor?.(ev.colorHex);
     cur.audioEngine.playPaintSpraySound(1.0);
     deps.realisticVfx.emitMist(new THREE.Vector3(pos.x, pos.y + 1.5, pos.z), ev.colorHex, 10, 1.4);
     deps.spawnBurst(new THREE.Vector3(pos.x, pos.y + 1.8, pos.z), ev.colorHex, 18);

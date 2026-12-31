@@ -1,4 +1,5 @@
 import type { TourMomentKind, TourMomentSpec } from './defs.ts';
+import { pickWithoutRepeat, type TourVarietyBag } from './variety.ts';
 
 export type Batch2SceneKind = Extract<
   TourMomentKind,
@@ -43,6 +44,7 @@ export function buildBatch2SceneSpec(
     adExclusionRadiusM?: number;
   },
   rng: () => number,
+  variety?: TourVarietyBag,
 ): TourMomentSpec {
   const safeHalf = Math.max(4.5, Math.min(7.5, base.segmentLength * 0.18));
 
@@ -64,7 +66,19 @@ export function buildBatch2SceneSpec(
   }
 
   if (kind === 'animal_crossing') {
-    const pick = CROSSING_ANIMALS[Math.floor(rng() * CROSSING_ANIMALS.length)];
+    const pick = variety
+      ? pickWithoutRepeat(
+          CROSSING_ANIMALS,
+          (a) => a.assetId,
+          variety.usedAnimals,
+          new Set(variety.lastAnimalId ? [variety.lastAnimalId] : []),
+          rng,
+        ).item
+      : CROSSING_ANIMALS[Math.floor(rng() * CROSSING_ANIMALS.length)];
+    if (variety) {
+      variety.usedAnimals.add(pick.assetId);
+      variety.lastAnimalId = pick.assetId;
+    }
     const count = 3 + (rng() < 0.45 ? 1 : 0);
     return {
       ...base,

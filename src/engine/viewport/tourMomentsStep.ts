@@ -1,21 +1,28 @@
 import * as THREE from 'three';
 import {
   createTourMomentsRuntimeState,
+  rerollTourMomentsForLoop,
   stepTourMoments,
+  willTourLoopWrap,
   type TourMomentHudSnapshot,
   type TourMomentRuntimeState,
   type TourMomentsPlan,
 } from '../../sim/tourMoments/index.ts';
 import type { SceneObject, TerrainState } from '../../sim/types.ts';
+import { getCachedCustomQuizItems } from '../customQuizStore.ts';
+import { updateRigColor } from '../models.ts';
 import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { TourMomentsStageHandle } from '../tourMoments3d.ts';
 import type { SceneRigEntry } from './objectSync.ts';
 import { handleBatch1TourEvent } from './tourMomentsBatch1Audio.ts';
 import { handleBatch2TourEvent } from './tourMomentsBatch2Audio.ts';
+import { handleBatch2bTourEvent } from './tourMomentsBatch2bAudio.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
 export interface TourMomentsStepState {
   runtime: TourMomentRuntimeState | null;
+  activePlan: TourMomentsPlan | null;
+  builtLoopCount: number;
   boundSeq: number;
   lastHudSig: string;
   lastWashFxAt: number;
@@ -53,6 +60,8 @@ export function stepTourMomentsStage(
     if (state.boundSeq !== -1) {
       state.boundSeq = -1;
       state.runtime = null;
+      state.activePlan = null;
+      state.builtLoopCount = 0;
       state.lastHudSig = '';
       deps.stage.dispose();
       deps.onOverlayHud?.(null);
@@ -61,23 +70,39 @@ export function stepTourMomentsStage(
     return;
   }
 
-  if (state.boundSeq !== activePlan.seq || !state.runtime) {
+  if (state.boundSeq !== activePlan.seq || !state.runtime || !state.activePlan) {
     state.boundSeq = activePlan.seq;
+    state.activePlan = activePlan;
+    state.builtLoopCount = 0;
     state.runtime = createTourMomentsRuntimeState(activePlan);
     state.lastHudSig = '';
     deps.stage.build(activePlan, cur.terrain, objs, deps.sampleWorldGround);
   }
 
-  const runner = deps.rigMap.get(activePlan.runnerId);
+  const runner = deps.rigMap.get(state.activePlan.runnerId);
   if (!runner) {
     deps.stage.update(state.runtime, clockElapsed, dt);
     return;
   }
 
   const pos = runner.rig.root.position;
-  const tourDist = deps.runDistMap.get(activePlan.runnerId) ?? 0;
+  const tourDist = deps.runDistMap.get(state.activePlan.runnerId) ?? 0;
   const stepDt = cur.runSettings.paused ? 0 : dt;
-  const res = stepTourMoments(activePlan, state.runtime, { x: pos.x, z: pos.z }, tourDist, stepDt);
+
+  // Refresh dynamic colors, shadow silhouettes, mystery sounds, garages, patterns & animals before each new lap
+  const wrap = willTourLoopWrap(state.activePlan.totalTourDist, state.runtime.loopCount, state.runtime.lastLoopDist, tourDist);
+  if (wrap.wrapped && wrap.nextLoopCount !== state.builtLoopCount) {
+    state.activePlan = rerollTourMomentsForLoop(state.activePlan, wrap.nextLoopCount, {
+      currentColorHex: runner.meta.color,
+      customItems: getCachedCustomQuizItems(),
+    });
+    state.builtLoopCount = wrap.nextLoopCount;
+    state.lastHudSig = '';
+    deps.stage.build(state.activePlan, cur.terrain, objs, deps.sampleWorldGround);
+  }
+
+  const livePlan = state.activePlan;
+  const res = stepTourMoments(livePlan, state.runtime, { x: pos.x, z: pos.z }, tourDist, stepDt);
   state.runtime = res.state;
   state.speedMult = res.speedMult;
   state.washWiggle = res.washWiggle;
@@ -85,7 +110,7 @@ export function stepTourMomentsStage(
 
   deps.stage.update(state.runtime, clockElapsed, stepDt);
 
-  const isId = activePlan.lang === 'id';
+  const isId = livePlan.lang === 'id';
 
   for (const ev of res.events) {
     if (ev.type === 'letter_checkpoint') {
@@ -160,14 +185,23 @@ export function stepTourMomentsStage(
         { rate: 0.94, pitch: 1.08, minDuckMs: 1900, allowEvenIfNoTts: true },
       );
     } else {
-      if (!handleBatch1TourEvent(ev, cur, pos, activePlan.lang, activePlan.runnerId, deps)) {
-        handleBatch2TourEvent(ev, cur, pos, activePlan.lang, deps);
+      const b1Deps = {
+        ...deps,
+        onApplyRunnerColor: (colorHex: string) => {
+          runner.meta.color = colorHex;
+          updateRigColor(runner.rig, colorHex);
+        },
+      };
+      if (!handleBatch1TourEvent(ev, cur, pos, livePlan.lang, livePlan.runnerId, b1Deps)) {
+        if (!handleBatch2TourEvent(ev, cur, pos, livePlan.lang, deps)) {
+          handleBatch2bTourEvent(ev, cur, pos, livePlan.lang, b1Deps);
+        }
       }
     }
   }
 
-  // Continuous water mist (car_wash) or brown mud splash (mud_pit)
-  if (state.washWiggle > 0.05 && !cur.runSettings.paused) {
+  // Continuous water mist (car_wash) or brown mud splash (mud_pit) only
+  if (state.washWiggle > 0.05 && !cur.runSettings.paused && (res.hud?.kind === 'car_wash' || res.hud?.kind === 'mud_pit')) {
     const isMud = res.hud?.kind === 'mud_pit';
     if (clockElapsed - state.lastWashFxAt > 0.11) {
       state.lastWashFxAt = clockElapsed;

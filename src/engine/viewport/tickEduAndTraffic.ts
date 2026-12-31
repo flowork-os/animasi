@@ -285,6 +285,8 @@ export function runTickEduAndTraffic(
   if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
+      activePlan: st.tourMomentsActivePlan,
+      builtLoopCount: st.tourMomentsBuiltLoopCount,
       boundSeq: st.tourMomentsBoundSeq,
       lastHudSig: st.tourMomentsLastHudSig,
       lastWashFxAt: st.tourMomentsLastWashFxAt,
@@ -312,6 +314,8 @@ export function runTickEduAndTraffic(
       clockElapsed,
     );
     st.tourMomentsRuntime = tmState.runtime;
+    st.tourMomentsActivePlan = tmState.activePlan;
+    st.tourMomentsBuiltLoopCount = tmState.builtLoopCount;
     st.tourMomentsBoundSeq = tmState.boundSeq;
     st.tourMomentsLastHudSig = tmState.lastHudSig;
     st.tourMomentsLastWashFxAt = tmState.lastWashFxAt;

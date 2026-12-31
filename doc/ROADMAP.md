@@ -79,9 +79,9 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 | `rail_crossing` | Palang kereta turun, kereta mainan lewat sambil hitung gerbong 1–5 | Jalan lurus; dapat memicu **`sound_mystery`** | `[x]` Selesai (Fase 2) |
 | `jump_ramp_ring` | Ramp lompat melewati cincin bintang/pelangi + *slow-mo* tipis | Lurus panjang & lapang | `[x]` Selesai (Fase 2) |
 | `toll_gate_count` | Gerbang tol hitung 1–3 / koin warna sebelum palang terbuka (spot reklame emas) | Jalan utama | `[x]` Selesai (Fase 2) |
-| `crane_drop` | Crane menurunkan balok huruf/bentuk berikutnya tepat di depan kendaraan | Area lapang / konstruksi | `[ ]` Rencana |
-| `pit_stop_refuel` | Isi energi / ganti ban cepat di jalur panjang | Rute panjang | `[ ]` Rencana |
-| `tunnel_surprise` | Masuk terowongan gelap → lampu sorot nyala → keluar ganti suasana/warna/kejutan | Tengah/akhir tur | `[ ]` Rencana |
+| `crane_drop` | Crane menurunkan balok huruf/bentuk berikutnya tepat di depan kendaraan | Area lapang / konstruksi | `[x]` Selesai (Fase 3) |
+| `pit_stop_refuel` | Isi energi / ganti ban cepat di jalur panjang | Rute panjang | `[x]` Selesai (Fase 3) |
+| `tunnel_surprise` | Masuk terowongan gelap → lampu sorot nyala → keluar ganti suasana/warna/kejutan | Tengah/akhir tur | `[x]` Selesai (Fase 3) |
 
 #### Batch 3 — High-Retention, Aksi Fisika & Emas Reklame
 | ID Plugin | Kategori | Mekanik Utama | Konteks / Monetisasi Ideal | Status |

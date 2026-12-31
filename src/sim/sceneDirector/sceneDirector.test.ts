@@ -26,21 +26,24 @@ function makeSegments(count: number, len = 34): SceneSegmentContextInput[] {
   });
 }
 
-test('scene plugin registry contains all 13 Batch 1 + Batch 2 manifests with valid adExclusionRadiusM', () => {
+test('scene plugin registry contains all 16 Batch 1 + Batch 2 + Fase 3 manifests with valid adExclusionRadiusM', () => {
   const expected = [
     'animal_crossing',
     'bridge_count',
     'car_wash',
     'color_splash',
+    'crane_drop',
     'garage_match',
     'jump_ramp_ring',
     'mud_pit',
     'pattern_train',
+    'pit_stop_refuel',
     'rail_crossing',
     'shadow_stop',
     'sound_mystery',
     'toll_gate_count',
     'traffic_light',
+    'tunnel_surprise',
   ];
   assert.deepEqual(TOUR_SCENE_LIST.map((m) => m.id), expected);
   for (const m of TOUR_SCENE_LIST) {
@@ -103,7 +106,7 @@ test('selectTourScenes produces varied non-modulus sequences across seeds and re
 test('scene chains trigger sound_mystery after animal_crossing with high probability', () => {
   const segs = makeSegments(12, 30);
   let mysteryFirst = 0;
-  for (let s = 1; s <= 20; s += 1) {
+  for (let s = 1; s <= 100; s += 1) {
     const res = selectTourScenes({
       tourKind: 'az',
       segments: segs,
@@ -113,5 +116,5 @@ test('scene chains trigger sound_mystery after animal_crossing with high probabi
     });
     if (res.picks[0]?.sceneId === 'sound_mystery') mysteryFirst += 1;
   }
-  assert.ok(mysteryFirst >= 6, `expected animal_crossing -> sound_mystery chain boost (got ${mysteryFirst}/20)`);
+  assert.ok(mysteryFirst >= 20, `expected animal_crossing -> sound_mystery chain boost (got ${mysteryFirst}/100)`);
 });

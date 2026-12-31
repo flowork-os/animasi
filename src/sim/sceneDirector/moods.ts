@@ -9,6 +9,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       car_wash: 1.0, bridge_count: 1.0, pattern_train: 1.0, color_splash: 1.05,
       garage_match: 1.0, shadow_stop: 1.1, sound_mystery: 1.1, traffic_light: 1.0,
       mud_pit: 1.05, animal_crossing: 1.1, rail_crossing: 1.05, jump_ramp_ring: 1.1, toll_gate_count: 1.0,
+      crane_drop: 1.05, pit_stop_refuel: 1.0, tunnel_surprise: 1.15,
     },
   },
   city_adventure: {
@@ -19,6 +20,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       traffic_light: 1.9, garage_match: 1.6, car_wash: 1.4, bridge_count: 1.15,
       color_splash: 1.1, shadow_stop: 1.0, sound_mystery: 0.9, pattern_train: 0.85,
       toll_gate_count: 1.75, rail_crossing: 1.55, jump_ramp_ring: 1.35, mud_pit: 0.85, animal_crossing: 0.75,
+      crane_drop: 1.65, pit_stop_refuel: 1.55, tunnel_surprise: 1.25,
     },
   },
   safari_nature: {
@@ -29,6 +31,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       sound_mystery: 1.9, shadow_stop: 1.75, bridge_count: 1.5, car_wash: 1.2,
       pattern_train: 0.95, color_splash: 0.9, traffic_light: 0.75, garage_match: 0.8,
       animal_crossing: 1.95, mud_pit: 1.65, jump_ramp_ring: 1.15, rail_crossing: 0.8, toll_gate_count: 0.7,
+      crane_drop: 0.9, pit_stop_refuel: 1.15, tunnel_surprise: 1.4,
     },
   },
   color_sound_party: {
@@ -39,6 +42,7 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       color_splash: 1.9, sound_mystery: 1.7, shadow_stop: 1.55, pattern_train: 1.35,
       garage_match: 1.2, car_wash: 1.0, traffic_light: 0.85, bridge_count: 0.85,
       jump_ramp_ring: 1.6, animal_crossing: 1.3, rail_crossing: 1.2, toll_gate_count: 1.15, mud_pit: 0.9,
+      crane_drop: 1.25, pit_stop_refuel: 1.2, tunnel_surprise: 1.85,
     },
   },
 };
