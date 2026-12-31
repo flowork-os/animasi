@@ -12,13 +12,13 @@ import { createModeManager } from './manager.ts';
 import type { ModePlugin } from './types.ts';
 import { getModeProfile } from '../sim/modeSandbox.ts';
 
-describe('All 26 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
-  it('registers 26 active + 0 planned = 26 isolated mode folders', () => {
+describe('All 27 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
+  it('registers 27 active + 0 planned = 27 isolated mode folders', () => {
     const all = listModeFolderIds();
     const active = listActiveModeIds();
     const planned = listPlannedModeIds();
-    assert.equal(all.length, 26);
-    assert.equal(active.length, 26);
+    assert.equal(all.length, 27);
+    assert.equal(active.length, 27);
     assert.equal(planned.length, 0);
 
     for (const id of all) {
@@ -65,10 +65,17 @@ describe('All 26 Isolated Mode Bundles (`src/modes/<id>/`)', () => {
       'edu_math_race',
       'edu_compare_race',
       'edu_habitat_sort',
+      'edu_shadow_quiz',
     ]) {
       assert.equal(getModeFolderManifest(id)?.category, 'edu');
       assert.equal(getModeFolderManifest(id)?.status, 'active');
     }
+    const sq = getResolvedModeFolderProfile('edu_shadow_quiz')!;
+    assert.equal(sq.world.autoTraffic, false);
+    assert.equal(sq.world.backgroundMovers, 'hide');
+    assert.equal(sq.audio.eduQuiz, true);
+    assert.equal(sq.audio.siren, true);
+    assert.equal(sq.recording.defaultAspect, '9:16');
   });
 });
 

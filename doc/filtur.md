@@ -10,8 +10,8 @@
   - **79 Plugin Objek** (`src/objects/registry.ts`) = **51** entitas bergerak (`src/entities/`) + **28** objek mati/edukasi/fasilitas (`src/props/`, **56 varian JSON** `A–Z` / `1–20` / 10 bentuk)
   - **35 Senjata Unik + 10 Preset Ledakan** (`src/weapons/`, **105 MP3 Mixkit unik**, nol `null`)
   - **25 Peta** (`src/maps/<id>/`: **21** standar + **4** preset YouTube Kids Live, **150 slot reklame presisi** `16:9` & `9:16`, **25 `lanes.json`**)
-  - **26 Folder Mode** (`src/modes/<id>/`: **26** aktif + **0** rencana, *Exclusive Single-Active-Mode Lock* di `src/modes/manager.ts`)
-- **Unit Test:** **51** file `*.test.ts` di `src/` (`node:test` + `tsx`) + `scripts/desktop-server.test.mjs`
+  - **27 Folder Mode** (`src/modes/<id>/`: **27** aktif + **0** rencana, *Exclusive Single-Active-Mode Lock* di `src/modes/manager.ts`)
+- **Unit Test:** **52** file `*.test.ts` di `src/` (`node:test` + `tsx`) + `scripts/desktop-server.test.mjs`
 - **Framework:** React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + `lucide-react`
 - **3D & Asset:** Three.js (`^0.188.0`), `GLTFLoader`, `OBJLoader`, `FBXLoader`, `JSZip`, procedural `CanvasTexture`, `RealisticVfxSystem`, `WeaponVisualSystem`, `realisticCarParts`, `realisticTankParts`, `neonPlanks`
 - **Audio Nyata & Hybrid:**
@@ -74,15 +74,15 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
   - Hasil: billboard reklame tampil rapi baik di **Tempur (`battle`)**, **Jalur (`track`)**, maupun **Bebas (`free`/`manual`)**, untuk kontrol **manual maupun auto**.
 - **Test:** `src/maps/maps.test.ts`, `src/sim/adBillboards.test.ts`, `src/sim/adPlatform.test.ts`.
 
-### Pilar 5 — Mode Permainan & Mode Lock (`src/modes/`) — **26/26 Folder (26 Aktif + 0 Rencana)**
+### Pilar 5 — Mode Permainan & Mode Lock (`src/modes/`) — **27/27 Folder (27 Aktif + 0 Rencana)**
 - **Struktur:** `src/modes/<id>/{manifest.json,index.ts}`, `src/modes/defaults.json`, `src/modes/types.ts`, `src/modes/loader.ts`, `src/modes/manager.ts` → diindeks oleh `scripts/sync-modes.mjs` ke `src/modes/registry.generated.ts`.
 - **Exclusive Single-Active-Mode Lock (`src/modes/manager.ts`):** memastikan hanya 1 mode aktif pada satu waktu dengan urutan transisi bersih: `onExit → flushTransientAudio → clearTransientCaches → onEnter`.
 - **Integrasi Sandbox (`src/sim/modeSandbox.ts`):** membaca langsung dari `MODE_FOLDER_MANIFESTS` + `defaults.json` dengan alias kompatibilitas lama (`battle → battle_manual`, `edu_spelling → edu_spell`, `edu_color_tunnel → edu_colors`).
-- **26 Mode Aktif:**
+- **27 Mode Aktif:**
   - *Inti (4):* `editor`, `paused`, `play_free`, `play_auto_run`.
   - *Tempur (2, dipisah manual/auto):* `battle_manual` (`manualControl: true`), `battle_auto` (`manualControl: false`).
   - *Tantangan (5 mini-mode):* `challenge_obstacle`, `challenge_police_chase`, `challenge_elim_race`, `challenge_convoy_escape`, `challenge_melee_duel`.
-  - *Edukasi (15 aktif):* `edu_colors`, `edu_spell` (`ads.policyKey: 'spell'`), `edu_az` (`ads.policyKey: 'az'`), `edu_shapes` (`ads.policyKey: 'shapes'`), `edu_quiz`, `edu_counting_drop`, `edu_guess_sound`, `edu_garage_match`, `edu_convoy_order`, `edu_rescue`, `edu_birthday`, `edu_traffic_light`, `edu_math_race`, `edu_compare_race`, `edu_habitat_sort`.
+  - *Edukasi (16 aktif):* `edu_colors`, `edu_spell` (`ads.policyKey: 'spell'`), `edu_az` (`ads.policyKey: 'az'`), `edu_shapes` (`ads.policyKey: 'shapes'`), `edu_quiz`, `edu_counting_drop`, `edu_guess_sound`, `edu_shadow_quiz`, `edu_garage_match`, `edu_convoy_order`, `edu_rescue`, `edu_birthday`, `edu_traffic_light`, `edu_math_race`, `edu_compare_race`, `edu_habitat_sort`.
 - **Test:** `src/modes/modes.test.ts`, `src/sim/modeSandbox.test.ts`.
 
 ---
@@ -176,6 +176,7 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 - **E2 — Belajar Warna (`edu_colors`):** terowongan cat 3D tersebar di semua kuadran peta dengan lintasan lengkung Hermite, billboard reklame double-sided di atas setiap terowongan, perubahan cat bodi penuh + semprotan partikel, suara warna + kendaraan ID/EN (`colorMode.test.ts`).
 - **E3 — Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`):** 3 bay/garasi tematik dengan subtitle tengah 3 detik awal sesi (mis. *"Di manakah garasi Ambulans?"*), ikon vector **LIKE / COMMENT / SHARE** ikut terekam di video Shorts `9:16` & `16:9`, pantulan + klakson saat salah, parkir + konfeti + pujian spesifik saat benar (`garageMatch.test.ts`).
 - **E4 — Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`):** jelajah bebas (free-roam) menyusun `1–10`, `1–20`, `A–Z`, atau **Kustom Kata multi-ronde** dipisah koma (`jeruk,angur,durian`), judul tengah 3 detik awal sesi yang ikut terekam, jeda antar-sesi agar suara tidak tumpang tindih, dan gerbang **Reklame** tembus di checkpoint (`convoyOrder.test.ts`).
+- **E7 — Tebak Bayangan 3D (`edu_shadow_quiz`):** panggung sorot terisolasi di elevasi studio (bebas gangguan terrain/properti peta) menampilkan siluet hitam solid 3D (25 kandidat kendaraan/hewan/karakter) yang berputar selama hitung mundur 3-2-1, lalu mengungkap model 3D berwarna, suara asli/sirine/hewan, konfeti, overlay rekam `LIKE / COMMENT / SHARE`, dan pujian spesifik (`shadowQuiz.test.ts`).
 - **E5 / E6 / E8 Terpadu di Auto A→Z & Shape Tour:**
   - **Cuci Mobil (`car_wash`):** gerbang busa otomatis yang melambatkan kendaraan + semprotan busa/kilau di atas rute.
   - **Hitung & Bangun Jembatan 1–5 (`bridge_count`):** kendaraan berhenti menunggu 5 papan jatuh satu per satu sambil dihitung `1 → 5`, lalu palang terbuka otomatis.
@@ -240,16 +241,15 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 ## 10. Area Pengembangan Berikutnya (Terverifikasi Belum Ada)
 
 1. **Ekstraksi 4 Grup Prop Hardcoded Tersisa ke `src/props/`:** `ad_billboard`, `branding_sign`, `mystery_garage`, dan `perimeter_tree` masih dibangun di luar registry `src/props/`.
-2. **E7 — Tebak Bayangan 3D (`edu_shadow_quiz`):** satu-satunya mode edukasi yang tersisa di `doc/ROADMAP.md` (`[ ] Belum mulai`).
-3. **Deployment Static ke Cloudflare Pages:** konfigurasi deploy (`_redirects`, `_headers`, CI/CD) untuk publikasi `dist/`.
-4. **Integrasi AI Server-Side (`@google/genai` + `server.ts`):** dependensi sudah terpasang, belum ada route API Express maupun fitur AI.
-5. **Relay YouTube Live Chat Real-Time:** saat ini baru *quick-paste* manual & `#operator` berbasis `BroadcastChannel`.
-6. **Cloud Sync / Database / Akun (Firebase / SQL):** seluruh data masih tersimpan lokal di browser.
-7. **Visual Timeline Editor untuk `DirectorScript`:** UI drag-and-drop kamera/cuaca/event belum tersedia.
-8. **Isi Paket Runtime `public/plugins/`:** auto-indexer aktif, tetapi folder belum berisi paket bawaan.
-9. **Refactor Modular Lanjutan:** memecah `SimulatorViewport.tsx` dan `App.tsx` ke sub-modul yang lebih ringkas.
-10. **Ekspor `.MP4` Universal Lintas Browser:** belum ada transcoder fallback (mis. FFmpeg.wasm) saat browser tidak mendukung H.264 `MediaRecorder`.
-11. **Persistensi Upload Musik Lokal ke IndexedDB:** file upload manual masih memakai `URL.createObjectURL` di memori tab.
-12. **Preview Wireframe Slot Reklame Kosong & Cloud Kampanye.**
-13. **(Opsional) Bahasa SFX Tambahan:** `es`, `de`, `fr`, `pt` pada `public/sfx/edu/`.
-14. **(QA Manual) Uji Rekam `9:16` & `16:9`:** keseimbangan volume & jeda *audio stitching* di studio.
+2. **Deployment Static ke Cloudflare Pages:** konfigurasi deploy (`_redirects`, `_headers`, CI/CD) untuk publikasi `dist/`.
+3. **Integrasi AI Server-Side (`@google/genai` + `server.ts`):** dependensi sudah terpasang, belum ada route API Express maupun fitur AI.
+4. **Relay YouTube Live Chat Real-Time:** saat ini baru *quick-paste* manual & `#operator` berbasis `BroadcastChannel`.
+5. **Cloud Sync / Database / Akun (Firebase / SQL):** seluruh data masih tersimpan lokal di browser.
+6. **Visual Timeline Editor untuk `DirectorScript`:** UI drag-and-drop kamera/cuaca/event belum tersedia.
+7. **Isi Paket Runtime `public/plugins/`:** auto-indexer aktif, tetapi folder belum berisi paket bawaan.
+8. **Refactor Modular Lanjutan:** memecah `SimulatorViewport.tsx` dan `App.tsx` ke sub-modul yang lebih ringkas.
+9. **Ekspor `.MP4` Universal Lintas Browser:** belum ada transcoder fallback (mis. FFmpeg.wasm) saat browser tidak mendukung H.264 `MediaRecorder`.
+10. **Persistensi Upload Musik Lokal ke IndexedDB:** file upload manual masih memakai `URL.createObjectURL` di memori tab.
+11. **Preview Wireframe Slot Reklame Kosong & Cloud Kampanye.**
+12. **(Opsional) Bahasa SFX Tambahan:** `es`, `de`, `fr`, `pt` pada `public/sfx/edu/`.
+13. **(QA Manual) Uji Rekam `9:16` & `16:9`:** keseimbangan volume & jeda *audio stitching* di studio.

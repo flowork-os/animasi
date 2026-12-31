@@ -5,6 +5,7 @@ import { ColorModePanel } from './ColorModePanel.tsx';
 import { GarageMatchPanel } from './GarageMatchPanel.tsx';
 import { ConvoyOrderPanel } from './ConvoyOrderPanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
+import { ShadowQuizPanel } from './ShadowQuizPanel.tsx';
 import {
   AUTO_SUB_TABS,
   MANUAL_SUB_TABS,
@@ -57,6 +58,10 @@ export function RunPanel(props: RunPanelProps) {
     convoyOrderFormat = 'short_9_16', convoyOrderAutoLoop = true,
     onConvoyOrderSequenceMode, onConvoyOrderCustomText, onConvoyOrderLang, onConvoyOrderFormat,
     onToggleConvoyOrderAutoLoop, onStartConvoyOrder, onStopConvoyOrder,
+    shadowQuizActive = false, shadowQuizTheme = 'mixed', shadowQuizLang = 'id',
+    shadowQuizFormat = 'short_9_16', shadowQuizAutoLoop = true,
+    onShadowQuizTheme, onShadowQuizLang, onShadowQuizFormat,
+    onToggleShadowQuizAutoLoop, onStartShadowQuiz, onStopShadowQuiz,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -143,7 +148,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'shadow_quiz' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -196,6 +201,15 @@ export function RunPanel(props: RunPanelProps) {
               onToggleAutoLoop={onToggleGuessSoundAutoLoop}
               onStart={onStartGuessSound}
               onStop={onStopGuessSound}
+            />
+          )}
+          {activeTab === 'shadow_quiz' && onShadowQuizTheme && onShadowQuizLang && onShadowQuizFormat && onToggleShadowQuizAutoLoop && onStartShadowQuiz && onStopShadowQuiz && (
+            <ShadowQuizPanel
+              active={shadowQuizActive} theme={shadowQuizTheme} lang={shadowQuizLang}
+              format={shadowQuizFormat} autoLoop={shadowQuizAutoLoop}
+              onChangeTheme={onShadowQuizTheme} onChangeLang={onShadowQuizLang}
+              onChangeFormat={onShadowQuizFormat} onToggleAutoLoop={onToggleShadowQuizAutoLoop}
+              onStart={onStartShadowQuiz} onStop={onStopShadowQuiz}
             />
           )}
           {activeTab === 'colors' && onColorModeLang && onColorModeFormat && onColorModeVehicle && onToggleColorModeAutoLoop && onStartColorMode && onStopColorMode && (

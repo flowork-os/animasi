@@ -7,6 +7,7 @@ import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector
 import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { GarageMatchTheme } from '../../sim/garageMatch/index.ts';
 import type { ConvoySequenceMode } from '../../sim/convoyOrder/index.ts';
+import type { ShadowQuizLang, ShadowQuizTheme } from '../../sim/shadowQuiz/index.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -129,4 +130,15 @@ export interface StudioPanelsHostProps {
   onToggleConvoyOrderAutoLoop: () => void;
   onStartConvoyOrder: () => void;
   onStopConvoyOrder: () => void;
+  shadowQuizActive: boolean;
+  shadowQuizTheme: ShadowQuizTheme;
+  shadowQuizLang: ShadowQuizLang;
+  shadowQuizFormat: EpisodeFormatPreset;
+  shadowQuizAutoLoop: boolean;
+  onShadowQuizTheme: (theme: ShadowQuizTheme) => void;
+  onShadowQuizLang: (lang: ShadowQuizLang) => void;
+  onShadowQuizFormat: (format: EpisodeFormatPreset) => void;
+  onToggleShadowQuizAutoLoop: () => void;
+  onStartShadowQuiz: () => void;
+  onStopShadowQuiz: () => void;
 }

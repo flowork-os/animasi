@@ -12,6 +12,7 @@ import { stepConvoyOrderStage } from './convoyOrderStep.ts';
 import { stepTourMomentsStage } from './tourMomentsStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
+import { stepShadowQuizStage } from './shadowQuizStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -79,6 +80,34 @@ export function runTickEduAndTraffic(
   st.guessSoundLoopTriggeredSeq = gsState.loopTriggeredSeq;
   st.guessSoundLastHudPushAt = gsState.lastHudPushAt;
   st.guessSoundCountdownVal = gsState.countdownVal;
+
+  const shadowQuizActiveNow = activeModeProfile.id === 'edu_shadow_quiz' && Boolean(cur.shadowQuizPlan);
+  const sqState = {
+    machine: st.shadowQuizMachine,
+    boundSeq: st.shadowQuizBoundSeq,
+    loopTriggeredSeq: st.shadowQuizLoopTriggeredSeq,
+    lastHudPushAt: st.shadowQuizLastHudPushAt,
+  };
+  stepShadowQuizStage(
+    {
+      stage: s.shadowQuizStage,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      camLookTarget: st.lookTarget,
+      syncAdBillboards: h.syncAdBillboards,
+      triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+    },
+    sqState,
+    cur,
+    shadowQuizActiveNow ? (cur.shadowQuizPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.shadowQuizMachine = sqState.machine;
+  st.shadowQuizBoundSeq = sqState.boundSeq;
+  st.shadowQuizLoopTriggeredSeq = sqState.loopTriggeredSeq;
+  st.shadowQuizLastHudPushAt = sqState.lastHudPushAt;
 
   const colorModeActiveNow = activeModeProfile.id === 'edu_colors' && Boolean(cur.colorModePlan);
   const cmState = {
@@ -189,7 +218,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -236,7 +265,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -251,7 +280,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
       boundSeq: st.tourMomentsBoundSeq,
@@ -403,7 +432,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -417,7 +446,7 @@ export function runTickEduAndTraffic(
   }
 
   return {
-    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, colorModeActiveNow, colorModeHostCandidate,
+    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, shadowQuizActiveNow, colorModeActiveNow, colorModeHostCandidate,
     garageMatchActiveNow, garageMatchHostCandidate,
     convoyOrderActiveNow, convoyOrderHostCandidate,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,

@@ -13,6 +13,7 @@ import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
+import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -129,5 +130,11 @@ export interface StudioViewportSectionProps {
   tourMomentsPlan: TourMomentsPlan | null;
   tourMomentHud: TourMomentHudSnapshot | null;
   setTourMomentHud: Dispatch<SetStateAction<TourMomentHudSnapshot | null>>;
+  shadowQuizPlan: ShadowQuizEpisodePlan | null;
+  shadowQuizRunSeq: number;
+  shadowQuizHud: ShadowQuizHudSnapshot | null;
+  setShadowQuizHud: Dispatch<SetStateAction<ShadowQuizHudSnapshot | null>>;
+  handleShadowQuizLoopNext: () => void;
+  handleStopShadowQuiz: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

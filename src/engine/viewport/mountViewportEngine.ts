@@ -236,6 +236,7 @@ export function mountViewportEngine({
     s.weatherNeon.neonPlanks.dispose();
     s.colorTunnelStage.dispose();
     s.garageMatchStage.dispose();
+    s.shadowQuizStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

@@ -10,6 +10,7 @@ interface UseModeSandboxSyncParams {
   paused: boolean;
   runActive: boolean;
   guessSoundActive: boolean;
+  shadowQuizActive: boolean;
   colorTunnelActive: boolean;
   garageMatchActive: boolean;
   convoyOrderActive: boolean;
@@ -28,6 +29,7 @@ export function useModeSandboxSync({
   paused,
   runActive,
   guessSoundActive,
+  shadowQuizActive,
   colorTunnelActive,
   garageMatchActive,
   convoyOrderActive,
@@ -44,6 +46,7 @@ export function useModeSandboxSync({
       mode,
       paused,
       guessSoundActive,
+      shadowQuizActive,
       spellingActive,
       quizActive,
       colorTunnelActive,
@@ -63,6 +66,7 @@ export function useModeSandboxSync({
           studioSubMode === 'shapes' ||
           studioSubMode === 'quiz' ||
           studioSubMode === 'guess_sound' ||
+          studioSubMode === 'shadow_quiz' ||
           studioSubMode === 'colors' ||
           studioSubMode === 'garage_match' ||
           studioSubMode === 'convoy_order'));
@@ -74,6 +78,7 @@ export function useModeSandboxSync({
     paused,
     runActive,
     guessSoundActive,
+    shadowQuizActive,
     colorTunnelActive,
     garageMatchActive,
     convoyOrderActive,

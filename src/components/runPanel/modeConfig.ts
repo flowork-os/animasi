@@ -1,4 +1,5 @@
 import {
+  Contrast,
   Gamepad2,
   HelpCircle,
   Palette,
@@ -13,7 +14,7 @@ import {
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors' | 'garage_match' | 'convoy_order';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'shadow_quiz' | 'colors' | 'garage_match' | 'convoy_order';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -125,6 +126,14 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: Volume2,
     activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
     hint: 'Garasi misteri tertutup memutar suara asli, lalu hitung mundur 3-2-1 dan terungkap!',
+  },
+  {
+    id: 'shadow_quiz',
+    label: 'Bayangan 3D',
+    title: 'Tebak Bayangan 3D — Panggung Siluet (E7)',
+    icon: Contrast,
+    activeClass: 'bg-sky-500/25 text-sky-100 border-sky-400/80',
+    hint: 'Panggung sorot siluet hitam 3D berputar dengan hitung mundur 3-2-1 lalu membuka model & suara asli!',
   },
   {
     id: 'colors',

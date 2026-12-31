@@ -104,6 +104,7 @@ export function createRecordOverlayHost(
       garageMatchHud: curP.garageMatchPlan && curP.mode === 'play' ? curP.garageMatchHud ?? null : null,
       convoyOrderHud: curP.convoyOrderPlan && curP.mode === 'play' ? curP.convoyOrderHud ?? null : null,
       tourMomentHud: curP.tourMomentsPlan && curP.mode === 'play' ? curP.tourMomentHud ?? null : null,
+      shadowQuizHud: curP.shadowQuizPlan && curP.mode === 'play' ? curP.shadowQuizHud ?? null : null,
       battleHud:
         curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false
           ? getLatestBattleHud()

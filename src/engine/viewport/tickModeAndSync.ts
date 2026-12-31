@@ -33,10 +33,12 @@ export function runTickModeAndSync(
   const colorTunnelActive = Boolean(cur.colorModePlan && cur.mode === 'play');
   const garageMatchActive = Boolean(cur.garageMatchPlan && cur.mode === 'play');
   const convoyOrderActive = Boolean(cur.convoyOrderPlan && cur.mode === 'play');
+  const shadowQuizActive = Boolean(cur.shadowQuizPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
     guessSoundActive,
+    shadowQuizActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -70,6 +72,16 @@ export function runTickModeAndSync(
       s.guessSoundStage.root.visible = false;
       s.guessSoundStage.disposeActors();
       cur.onGuessSoundHud?.(null);
+      h.syncAdBillboards(true);
+    }
+    if (modeCleanup.teardownShadowQuizStage && st.shadowQuizBoundSeq !== -1) {
+      st.shadowQuizBoundSeq = -1;
+      st.shadowQuizBuiltRoundIndex = -1;
+      st.shadowQuizLoopTriggeredSeq = -1;
+      st.shadowQuizMachine = null;
+      s.shadowQuizStage.root.visible = false;
+      s.shadowQuizStage.clearActor();
+      cur.onShadowQuizHud?.(null);
       h.syncAdBillboards(true);
     }
     if (!colorTunnelActive && st.colorModeBoundSeq !== -1) {
@@ -207,7 +219,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

@@ -21,14 +21,15 @@ import modePlugin_16_edu_habitat_sort from './edu_habitat_sort/index.ts';
 import modePlugin_17_edu_math_race from './edu_math_race/index.ts';
 import modePlugin_18_edu_quiz from './edu_quiz/index.ts';
 import modePlugin_19_edu_rescue from './edu_rescue/index.ts';
-import modePlugin_20_edu_shapes from './edu_shapes/index.ts';
-import modePlugin_21_edu_spell from './edu_spell/index.ts';
-import modePlugin_22_edu_traffic_light from './edu_traffic_light/index.ts';
-import modePlugin_23_paused from './paused/index.ts';
-import modePlugin_24_play_auto_run from './play_auto_run/index.ts';
-import modePlugin_25_play_free from './play_free/index.ts';
+import modePlugin_20_edu_shadow_quiz from './edu_shadow_quiz/index.ts';
+import modePlugin_21_edu_shapes from './edu_shapes/index.ts';
+import modePlugin_22_edu_spell from './edu_spell/index.ts';
+import modePlugin_23_edu_traffic_light from './edu_traffic_light/index.ts';
+import modePlugin_24_paused from './paused/index.ts';
+import modePlugin_25_play_auto_run from './play_auto_run/index.ts';
+import modePlugin_26_play_free from './play_free/index.ts';
 
-export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
+export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shadow_quiz", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
 
 export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>> = {
   "battle_auto": {
@@ -756,6 +757,43 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "showEduBanner": true
     }
   },
+  "edu_shadow_quiz": {
+    "schemaVersion": 1,
+    "id": "edu_shadow_quiz",
+    "label": "Tebak Bayangan 3D! (100% Auto)",
+    "category": "edu",
+    "status": "active",
+    "description": "Panggung sorot siluet 3D hitam pekat dengan hitung mundur 3-2-1, lalu lampu menyala membuka model asli lengkap dengan suara dan pujian.",
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "hide",
+      "staticDecor": "keep",
+      "weatherParticles": false,
+      "destructibles": false,
+      "fireAndDamage": false
+    },
+    "audio": {
+      "eduQuiz": true,
+      "engine": true,
+      "siren": true,
+      "movementStep": true,
+      "worldSfx": true,
+      "music": true,
+      "ui": true
+    },
+    "camera": {
+      "director": "stage_auto",
+      "allowUserOrbit": false
+    },
+    "hud": {
+      "showEduBanner": true
+    },
+    "recording": {
+      "autoStartStop": true,
+      "noTtsSafe": true,
+      "defaultAspect": "9:16"
+    }
+  },
   "edu_shapes": {
     "schemaVersion": 1,
     "id": "edu_shapes",
@@ -994,10 +1032,11 @@ export const MODE_FOLDER_PLUGINS: readonly ModePlugin[] = [
   modePlugin_17_edu_math_race,
   modePlugin_18_edu_quiz,
   modePlugin_19_edu_rescue,
-  modePlugin_20_edu_shapes,
-  modePlugin_21_edu_spell,
-  modePlugin_22_edu_traffic_light,
-  modePlugin_23_paused,
-  modePlugin_24_play_auto_run,
-  modePlugin_25_play_free,
+  modePlugin_20_edu_shadow_quiz,
+  modePlugin_21_edu_shapes,
+  modePlugin_22_edu_spell,
+  modePlugin_23_edu_traffic_light,
+  modePlugin_24_paused,
+  modePlugin_25_play_auto_run,
+  modePlugin_26_play_free,
 ];

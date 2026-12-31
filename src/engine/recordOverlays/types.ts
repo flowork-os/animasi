@@ -8,6 +8,7 @@ import type {
 import type { GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot } from '../../sim/tourMoments/index.ts';
+import type { ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -65,6 +66,7 @@ export interface RecordOverlayState {
   garageMatchHud?: GarageMatchHudSnapshot | null;
   convoyOrderHud?: ConvoyOrderHudSnapshot | null;
   tourMomentHud?: TourMomentHudSnapshot | null;
+  shadowQuizHud?: ShadowQuizHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

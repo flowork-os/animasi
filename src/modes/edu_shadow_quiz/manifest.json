@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_shadow_quiz",
+  "label": "Tebak Bayangan 3D! (100% Auto)",
+  "category": "edu",
+  "status": "active",
+  "description": "Panggung sorot siluet 3D hitam pekat dengan hitung mundur 3-2-1, lalu lampu menyala membuka model asli lengkap dengan suara dan pujian.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep",
+    "weatherParticles": false,
+    "destructibles": false,
+    "fireAndDamage": false
+  },
+  "audio": {
+    "eduQuiz": true,
+    "engine": true,
+    "siren": true,
+    "movementStep": true,
+    "worldSfx": true,
+    "music": true,
+    "ui": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": true,
+    "defaultAspect": "9:16"
+  }
+}

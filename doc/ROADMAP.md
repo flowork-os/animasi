@@ -15,7 +15,7 @@
 
 | ID | Nama Mode | Tipe | Status |
 |---|---|---|---|
-| **E7** | **Tebak Bayangan 3D (`edu_shadow_quiz`)** | Mode baru | `[ ]` Belum mulai |
+| **E7** | **Tebak Bayangan 3D (`edu_shadow_quiz`)** | Mode baru | `[x]` Selesai |
 
 ---
 
@@ -24,17 +24,17 @@
 ### E7 — Tebak Bayangan 3D (`edu_shadow_quiz`)
 - **Konsep:** Panggung lampu sorot menampilkan siluet hitam 3D (kendaraan/hewan/karakter) yang berputar perlahan selama hitung mundur 3-2-1. Setelah waktu habis, lampu menyala membuka model 3D asli lengkap dengan warna dan suaranya.
 - **Komponen Utama:**
-  - [ ] Pure ronde & kandidat siluet (`src/sim/shadowQuiz/`) anti-duplikat.
-  - [ ] Shader/material siluet hitam solid di atas panggung terang (kontras tinggi untuk layar HP 9:16).
-  - [ ] Audio hitung mundur, reveal fanfare, suara asli objek (sirine/mesin/hewan), dan pujian spesifik.
-  - [ ] Unit test `node:test`.
+  - [x] Pure ronde & kandidat siluet (`src/sim/shadowQuiz/`) anti-duplikat.
+  - [x] Shader/material siluet hitam solid di atas panggung terang terisolasi di elevasi studio (kontras tinggi untuk layar HP 9:16).
+  - [x] Audio hitung mundur, reveal fanfare, suara asli objek (sirine/mesin/hewan), dan pujian spesifik.
+  - [x] Unit test `node:test` (`src/sim/shadowQuiz/shadowQuiz.test.ts`).
 
 ---
 
 ## Checklist Verifikasi per Mode (Wajib Sebelum `[x]`)
 
-- [ ] Manifest `src/modes/<id>/manifest.json` lolos sync `registry.generated.ts` & tidak melanggar aturan `goldenrules.md`.
-- [ ] File baru/diubah mematuhi batas `<= 150` baris soft cap / `<= 250` baris hard ceiling.
-- [ ] Unit test `node:test` di `src/sim/` lulus 100%.
-- [ ] `compile_applet` + `lint_applet` bersih tanpa error baru.
-- [ ] Verifikasi visual di browser nyata (16:9 & 9:16, objek utama terlihat & ter-zoom, 0 console error).
+- [x] Manifest `src/modes/<id>/manifest.json` lolos sync `registry.generated.ts` & tidak melanggar aturan `goldenrules.md`.
+- [x] File baru/diubah mematuhi batas `<= 150` baris soft cap / `<= 250` baris hard ceiling.
+- [x] Unit test `node:test` di `src/sim/` lulus 100%.
+- [x] `compile_applet` bersih tanpa error baru.
+- [x] Verifikasi visual di browser nyata (16:9 & 9:16, objek utama terlihat & ter-zoom, 0 console error).

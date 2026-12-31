@@ -10,6 +10,7 @@ import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
 import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 import type { TourMomentHudSnapshot, TourMomentsPlan } from '../../sim/tourMoments/index.ts';
+import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/shadowQuiz/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -37,6 +38,8 @@ interface UseStudioDeactivateParams {
   setConvoyOrderHud: Dispatch<SetStateAction<ConvoyOrderHudSnapshot | null>>;
   setTourMomentsPlan: Dispatch<SetStateAction<TourMomentsPlan | null>>;
   setTourMomentHud: Dispatch<SetStateAction<TourMomentHudSnapshot | null>>;
+  setShadowQuizPlan: Dispatch<SetStateAction<ShadowQuizEpisodePlan | null>>;
+  setShadowQuizHud: Dispatch<SetStateAction<ShadowQuizHudSnapshot | null>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -53,6 +56,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'edu_counting_drop') p.setCountingDropActive(false);
       if (keep !== 'edu_rescue') { p.setRescueModeActive(false); p.setRescueSubtitle(null); }
       if (keep !== 'edu_guess_sound') { p.audioEngine.stopGuessSoundAudio(); p.setGuessSoundPlan(null); p.setGuessSoundHud(null); }
+      if (keep !== 'edu_shadow_quiz') { p.setShadowQuizPlan(null); p.setShadowQuizHud(null); }
       if (keep !== 'edu_colors') { p.setColorModePlan(null); p.setColorModeHud(null); }
       if (keep !== 'edu_garage_match') { p.setGarageMatchPlan(null); p.setGarageMatchHud(null); }
       if (keep !== 'edu_convoy_order') { p.setConvoyOrderPlan(null); p.setConvoyOrderHud(null); }

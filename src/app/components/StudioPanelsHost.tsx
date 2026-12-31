@@ -186,6 +186,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleConvoyOrderAutoLoop={p.onToggleConvoyOrderAutoLoop}
           onStartConvoyOrder={p.onStartConvoyOrder}
           onStopConvoyOrder={p.onStopConvoyOrder}
+          shadowQuizActive={p.shadowQuizActive}
+          shadowQuizTheme={p.shadowQuizTheme}
+          shadowQuizLang={p.shadowQuizLang}
+          shadowQuizFormat={p.shadowQuizFormat}
+          shadowQuizAutoLoop={p.shadowQuizAutoLoop}
+          onShadowQuizTheme={p.onShadowQuizTheme}
+          onShadowQuizLang={p.onShadowQuizLang}
+          onShadowQuizFormat={p.onShadowQuizFormat}
+          onToggleShadowQuizAutoLoop={p.onToggleShadowQuizAutoLoop}
+          onStartShadowQuiz={p.onStartShadowQuiz}
+          onStopShadowQuiz={p.onStopShadowQuiz}
         />
       )}
 
@@ -202,7 +213,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

@@ -24,6 +24,7 @@ export type ModeId =
   | 'edu_math_race'
   | 'edu_quiz'
   | 'edu_rescue'
+  | 'edu_shadow_quiz'
   | 'edu_shapes'
   | 'edu_spell'
   | 'edu_traffic_light'

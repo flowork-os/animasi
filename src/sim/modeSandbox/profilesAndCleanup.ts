@@ -95,6 +95,7 @@ export function resolveActiveModeProfile(flags: {
   battleActive?: boolean;
   battleManual?: boolean;
   guessSoundActive?: boolean;
+  shadowQuizActive?: boolean;
   spellingActive?: boolean;
   quizActive?: boolean;
   colorTunnelActive?: boolean;
@@ -108,6 +109,7 @@ export function resolveActiveModeProfile(flags: {
 }): ModeProfile {
   if (flags.paused) return getModeProfile('paused');
   if (flags.guessSoundActive) return getModeProfile('edu_guess_sound');
+  if (flags.shadowQuizActive) return getModeProfile('edu_shadow_quiz');
   if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
   if (flags.quizActive) return getModeProfile('edu_quiz');
   if (flags.colorTunnelActive) return getModeProfile('edu_colors');
@@ -162,6 +164,7 @@ export function computeModeTransitionCleanup(fromMode: ModeId, toMode: ModeId): 
   restoreSandboxHidden: boolean;
   teardownSpellingScene: boolean;
   teardownGuessSoundStage: boolean;
+  teardownShadowQuizStage: boolean;
   teardownRescueState: boolean;
 } {
   const changed = fromMode !== toMode;
@@ -178,6 +181,7 @@ export function computeModeTransitionCleanup(fromMode: ModeId, toMode: ModeId): 
     restoreSandboxHidden: changed,
     teardownSpellingScene: changed && fromMode === 'edu_spell',
     teardownGuessSoundStage: changed && fromMode === 'edu_guess_sound',
+    teardownShadowQuizStage: changed && fromMode === 'edu_shadow_quiz',
     teardownRescueState: changed && fromMode === 'edu_rescue',
   };
 }
