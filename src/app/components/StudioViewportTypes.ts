@@ -20,6 +20,7 @@ import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
+import type { RescueTeamHudSnapshot, RescueTeamPlan } from '../../sim/rescueTeam/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -146,12 +147,15 @@ export interface StudioViewportSectionProps {
   crashRaceRunSeq: number;
   crashRacePaused: boolean;
   crashRaceMuted: boolean;
+  crashRaceAutoLoop: boolean;
   crashRaceHud: CrashRaceHudSnapshot | null;
   setCrashRaceHud: Dispatch<SetStateAction<CrashRaceHudSnapshot | null>>;
+  onToggleCrashRaceAutoLoop: () => void;
   onToggleCrashRacePaused: () => void;
   onToggleCrashRaceMuted: () => void;
   handleRestartCrashRace: () => void;
   handleStopCrashRace: () => void;
+  handleCrashRaceLoopNext: () => void;
   escapeRunPlan: EscapeRunPlan | null;
   escapeRunRunSeq: number;
   escapeRunPaused: boolean;
@@ -217,5 +221,18 @@ export interface StudioViewportSectionProps {
   handleRestartFragileBridge: () => void;
   handleStopFragileBridge: () => void;
   handleFragileBridgeLoopNext: () => void;
+  rescueTeamPlan: RescueTeamPlan | null;
+  rescueTeamRunSeq: number;
+  rescueTeamPaused: boolean;
+  rescueTeamMuted: boolean;
+  rescueTeamAutoLoop: boolean;
+  rescueTeamHud: RescueTeamHudSnapshot | null;
+  setRescueTeamHud: Dispatch<SetStateAction<RescueTeamHudSnapshot | null>>;
+  onToggleRescueTeamAutoLoop: () => void;
+  onToggleRescueTeamPaused: () => void;
+  onToggleRescueTeamMuted: () => void;
+  handleRestartRescueTeam: () => void;
+  handleStopRescueTeam: () => void;
+  handleRescueTeamLoopNext: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

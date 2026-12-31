@@ -1,3 +1,5 @@
+import { SHOW_INTRO_GUESS_SEC } from '../showEngagement.ts';
+import { buildCrashEduHudPayload, buildCrashEduPromptAndCta } from './eduEngine.ts';
 import type {
   CrashDamageStage,
   CrashEvent,
@@ -116,11 +118,15 @@ export function buildCrashRaceHudSnapshot(
       progress01: Math.max(0, Math.min(1, r.z / Math.max(1, plan.finishZ))),
     }));
 
+  const { guessPrompt, endCta } = buildCrashEduPromptAndCta(plan, state);
+  const edu = buildCrashEduHudPayload(plan, state);
+  const cdOffset = plan.variant === 'edu' ? SHOW_INTRO_GUESS_SEC : 0;
+
   return {
     phase: state.phase,
     trackStyle: plan.trackStyle,
     lang: plan.lang,
-    countdownValue: state.phase === 'countdown' ? Math.max(1, Math.ceil(CRASH_COUNTDOWN_SEC - state.elapsedSec)) : 0,
+    countdownValue: state.phase === 'countdown' ? Math.max(1, Math.ceil(cdOffset + CRASH_COUNTDOWN_SEC - state.elapsedSec)) : 0,
     slowMoActive: state.timeScale < 0.9,
     calloutText: state.calloutTimer > 0 ? state.calloutText : '',
     calloutColor: state.calloutColor,
@@ -130,5 +136,9 @@ export function buildCrashRaceHudSnapshot(
     heroStage: hero?.stage ?? 'intact',
     heroRank: hero?.rank ?? 1,
     standings,
+    variant: plan.variant ?? 'stunt',
+    edu,
+    guessPrompt,
+    endCta,
   };
 }

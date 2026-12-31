@@ -4,14 +4,16 @@ import type { TugClashStyle, TugMatchFormat } from '../../sim/tugOfWar/index.ts'
 import type { DominoPattern } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateStyle } from '../../sim/squeezeGate/index.ts';
 import type { BridgeSurfaceKind } from '../../sim/fragileBridge/index.ts';
+import type { CrashEduCategory, CrashRaceVariant } from '../../sim/crashRace/index.ts';
 import { CrashRacePanel } from './CrashRacePanel.tsx';
 import { EscapeRunPanel } from './EscapeRunPanel.tsx';
 import { TugOfWarPanel } from './TugOfWarPanel.tsx';
 import { DominoChainPanel } from './DominoChainPanel.tsx';
 import { SqueezeGatePanel } from './SqueezeGatePanel.tsx';
 import { FragileBridgePanel } from './FragileBridgePanel.tsx';
+import { RescueTeamPanel } from './RescueTeamPanel.tsx';
 
-export type ShowStudioTab = 'crash_race' | 'escape_run' | 'tug_of_war' | 'domino_chain' | 'squeeze_gate' | 'fragile_bridge';
+export type ShowStudioTab = 'crash_race' | 'escape_run' | 'tug_of_war' | 'domino_chain' | 'squeeze_gate' | 'fragile_bridge' | 'rescue_team';
 
 interface ShowStudioPanelProps {
   crashRaceActive: boolean;
@@ -19,10 +21,16 @@ interface ShowStudioPanelProps {
   crashRaceMapId: string;
   crashRaceAspect: '16:9' | '9:16';
   crashRaceLang: 'id' | 'en';
+  crashRaceVariant?: CrashRaceVariant;
+  crashRaceEduCategory?: CrashEduCategory;
+  crashRaceAutoLoop?: boolean;
   onCrashRaceHero: (assetId: string) => void;
   onCrashRaceMap: (mapId: string) => void;
   onCrashRaceAspect: (aspect: '16:9' | '9:16') => void;
   onCrashRaceLang: (lang: 'id' | 'en') => void;
+  onCrashRaceVariant?: (variant: CrashRaceVariant) => void;
+  onCrashRaceEduCategory?: (category: CrashEduCategory) => void;
+  onToggleCrashRaceAutoLoop?: () => void;
   onStartCrashRace: () => void;
   onStopCrashRace: () => void;
   escapeRunActive?: boolean;
@@ -104,12 +112,24 @@ interface ShowStudioPanelProps {
   onToggleFragileBridgeAutoLoop?: () => void;
   onStartFragileBridge?: () => void;
   onStopFragileBridge?: () => void;
+  rescueTeamActive?: boolean;
+  rescueTeamMapId?: string;
+  rescueTeamAspect?: '16:9' | '9:16';
+  rescueTeamLang?: 'id' | 'en';
+  rescueTeamAutoLoop?: boolean;
+  onRescueTeamMap?: (mapId: string) => void;
+  onRescueTeamAspect?: (aspect: '16:9' | '9:16') => void;
+  onRescueTeamLang?: (lang: 'id' | 'en') => void;
+  onToggleRescueTeamAutoLoop?: () => void;
+  onStartRescueTeam?: () => void;
+  onStopRescueTeam?: () => void;
 }
 
 const SHOW_TAB_KEY = 'flow_show_studio_tab';
 
 export function ShowStudioPanel(p: ShowStudioPanelProps) {
   const [tab, setTab] = useState<ShowStudioTab>(() => {
+    if (p.rescueTeamActive) return 'rescue_team';
     if (p.fragileBridgeActive) return 'fragile_bridge';
     if (p.squeezeGateActive) return 'squeeze_gate';
     if (p.dominoChainActive) return 'domino_chain';
@@ -118,7 +138,7 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
     if (p.crashRaceActive) return 'crash_race';
     try {
       const saved = window.sessionStorage.getItem(SHOW_TAB_KEY);
-      if (saved === 'fragile_bridge' || saved === 'squeeze_gate' || saved === 'domino_chain' || saved === 'tug_of_war' || saved === 'escape_run' || saved === 'crash_race') return saved;
+      if (saved === 'rescue_team' || saved === 'fragile_bridge' || saved === 'squeeze_gate' || saved === 'domino_chain' || saved === 'tug_of_war' || saved === 'escape_run' || saved === 'crash_race') return saved;
     } catch {
       // ignore storage errors
     }
@@ -203,6 +223,17 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
         >
           Jembatan Rapuh
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'rescue_team'}
+          onClick={() => selectTab('rescue_team')}
+          className={`col-span-2 rounded-md py-1.5 text-[10px] font-extrabold transition cursor-pointer leading-tight ${
+            tab === 'rescue_team' ? 'bg-red-500 text-white shadow' : 'text-slate-300 hover:bg-slate-800'
+          }`}
+        >
+          Tim Penyelamat
+        </button>
       </div>
 
       {tab === 'crash_race' ? (
@@ -212,10 +243,16 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
           mapId={p.crashRaceMapId}
           aspect={p.crashRaceAspect}
           lang={p.crashRaceLang}
+          variant={p.crashRaceVariant}
+          eduCategory={p.crashRaceEduCategory}
+          autoLoop={p.crashRaceAutoLoop}
           onChangeHero={p.onCrashRaceHero}
           onChangeMap={p.onCrashRaceMap}
           onChangeAspect={p.onCrashRaceAspect}
           onChangeLang={p.onCrashRaceLang}
+          onChangeVariant={p.onCrashRaceVariant}
+          onChangeEduCategory={p.onCrashRaceEduCategory}
+          onToggleAutoLoop={p.onToggleCrashRaceAutoLoop}
           onStart={p.onStartCrashRace}
           onStop={p.onStopCrashRace}
         />
@@ -332,7 +369,7 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
             onStop={p.onStopSqueezeGate}
           />
         )
-      ) : (
+      ) : tab === 'fragile_bridge' ? (
         p.onFragileBridgeSurface &&
         p.onFragileBridgeMap &&
         p.onFragileBridgeAspect &&
@@ -353,6 +390,26 @@ export function ShowStudioPanel(p: ShowStudioPanelProps) {
             onToggleAutoLoop={p.onToggleFragileBridgeAutoLoop ?? (() => {})}
             onStart={p.onStartFragileBridge}
             onStop={p.onStopFragileBridge}
+          />
+        )
+      ) : (
+        p.onRescueTeamMap &&
+        p.onRescueTeamAspect &&
+        p.onRescueTeamLang &&
+        p.onStartRescueTeam &&
+        p.onStopRescueTeam && (
+          <RescueTeamPanel
+            active={Boolean(p.rescueTeamActive)}
+            mapId={p.rescueTeamMapId ?? 'mega_ramp'}
+            aspect={p.rescueTeamAspect ?? '9:16'}
+            lang={p.rescueTeamLang ?? 'id'}
+            autoLoop={p.rescueTeamAutoLoop ?? true}
+            onChangeMap={p.onRescueTeamMap}
+            onChangeAspect={p.onRescueTeamAspect}
+            onChangeLang={p.onRescueTeamLang}
+            onToggleAutoLoop={p.onToggleRescueTeamAutoLoop ?? (() => {})}
+            onStart={p.onStartRescueTeam}
+            onStop={p.onStopRescueTeam}
           />
         )
       )}

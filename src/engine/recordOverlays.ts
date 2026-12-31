@@ -20,6 +20,7 @@ import { drawTugOfWarOverlay } from './recordOverlays/tugOfWarOverlay.ts';
 import { drawDominoChainOverlay } from './recordOverlays/dominoChainOverlay.ts';
 import { drawSqueezeGateOverlay } from './recordOverlays/squeezeGateOverlay.ts';
 import { drawFragileBridgeOverlay } from './recordOverlays/fragileBridgeOverlay.ts';
+import { drawRescueTeamOverlay } from './recordOverlays/rescueTeamOverlay.ts';
 import type { RecordOverlayState } from './recordOverlays/types.ts';
 
 export type {
@@ -86,5 +87,8 @@ export function drawStudioOverlaysOnCanvas(
   }
   if (state.fragileBridgeHud) {
     drawFragileBridgeOverlay(ctx, w, h, state.fragileBridgeHud, state.isPortrait);
+  }
+  if (state.rescueTeamHud) {
+    drawRescueTeamOverlay(ctx, w, h, state.rescueTeamHud, state.isPortrait);
   }
 }

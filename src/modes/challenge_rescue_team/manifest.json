@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_rescue_team",
+  "label": "Seri Tim Penyelamat (3 Babak)",
+  "category": "challenge",
+  "status": "active",
+  "description": "Cerita 3 babak seru: kecelakaan berasap, tim Pemadam/Ambulans/Polisi berlomba tiba pertama & memadamkan api, lalu mobil dicuci berkilau di Cuci Busa!",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true,
+    "siren": true
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

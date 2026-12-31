@@ -3,6 +3,8 @@ import {
   buildCrashRaceHudSnapshot,
   buildCrashRacePlan,
   createCrashRaceState,
+  resolveEduCtaAudioUrl,
+  resolveEduPraiseAudioUrl,
   stepCrashRace,
 } from '../../sim/crashRace/index.ts';
 import {
@@ -34,6 +36,7 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
   const stage = createCrashRaceStage();
   world.scene.add(stage.root);
 
+  const isEdu = config.mode === 'crash_edu_race';
   const minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
   let racePlan = buildCrashRacePlan({
     seed,
@@ -41,6 +44,8 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
     heroAssetId: config.actorId || 'random',
     lang: config.lang,
     durationSec: Math.min(90, plan.durationSec),
+    variant: isEdu ? 'edu' : 'stunt',
+    eduCategory: 'mixed',
   });
   let baseY = computeSafeCrashTrackBaseY(world.terrain, racePlan, minWaterY);
   stage.populate(racePlan, baseY, world.terrain, adItems);
@@ -89,8 +94,16 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/explosion.mp3', clockSec, cueSeq++, 'sfx'));
       } else if (ev.type === 'rescue_enter') {
         audioCues.push(buildSimpleAudioCue('/entities/fire_truck/siren.mp3', clockSec, cueSeq++, 'sfx'));
+      } else if (ev.type === 'edu_question') {
+        audioCues.push(buildSimpleAudioCue(ev.audioUrl, clockSec, cueSeq++, 'voice'));
+      } else if (ev.type === 'edu_correct') {
+        audioCues.push(buildSimpleAudioCue(ev.audioUrl, clockSec, cueSeq++, 'voice'));
       } else if (ev.type === 'race_finish') {
         audioCues.push(buildSimpleAudioCue('/sfx/aksi/sorak/cheer_01.wav', clockSec, cueSeq++, 'sfx'));
+        if (isEdu) {
+          audioCues.push(buildSimpleAudioCue(resolveEduPraiseAudioUrl(config.lang), clockSec + 0.35, cueSeq++, 'voice'));
+          audioCues.push(buildSimpleAudioCue(resolveEduCtaAudioUrl(config.lang), clockSec + 2.4, cueSeq++, 'voice'));
+        }
       }
     }
 
@@ -105,6 +118,8 @@ export function createCrashRaceOfflineDriver(config: VideoGenConfig, plan: Video
           heroAssetId: config.actorId || 'random',
           lang: config.lang,
           durationSec: Math.min(90, plan.durationSec),
+          variant: isEdu ? 'edu' : 'stunt',
+          eduCategory: 'mixed',
         });
         baseY = computeSafeCrashTrackBaseY(world.terrain, racePlan, minWaterY);
         stage.populate(racePlan, baseY, world.terrain, adItems);

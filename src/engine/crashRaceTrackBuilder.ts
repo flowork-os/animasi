@@ -4,6 +4,7 @@ import { sampleTerrainHeight } from '../sim/physics.ts';
 import type { TerrainState } from '../sim/types.ts';
 import { getHazardLength, type CrashRacePlan } from '../sim/crashRace/index.ts';
 import { createAdBillboardRig, type AdBillboardRig } from './adBillboards3d.ts';
+import { buildCrashEduGatesAndGantry } from './crashRaceEduGates.ts';
 import {
   buildRampWedgeGeo,
   makeCheckerTexture,
@@ -98,16 +99,20 @@ export function buildCrashRaceTrack(
     }
   }
 
-  // 2. Roadside Reklame banners STRICTLY outside guardrails (never in the road!)
+  // 2. Centered overhead sponsor gantry + roadside Reklame banners STRICTLY outside guardrails
+  const eduGateBundle = buildCrashEduGatesAndGantry(trackGroup, plan, baseY, adItems);
+  adRigs.push(...eduGateBundle.adRigs);
   const activeAds: readonly AdBillboardItem[] = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
-  let adIdx = 0;
-  for (let z = 34; z < plan.finishZ - 20; z += 56) {
-    for (const side of [-1, 1]) {
-      const rig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], scale: 0.98 }, true, false, 'side');
-      rig.group.position.set(side * (deckW * 0.5 + 6.8), baseY - 0.4, z);
-      rig.group.rotation.y = side * -0.36;
-      trackGroup.add(rig.group);
-      adRigs.push(rig);
+  let adIdx = 1;
+  if (plan.variant !== 'edu') {
+    for (let z = 62; z < plan.finishZ - 20; z += 56) {
+      for (const side of [-1, 1]) {
+        const rig = createAdBillboardRig({ ...activeAds[adIdx++ % activeAds.length], scale: 0.98 }, true, false, 'side');
+        rig.group.position.set(side * (deckW * 0.5 + 6.8), baseY - 0.4, z);
+        rig.group.rotation.y = side * -0.36;
+        trackGroup.add(rig.group);
+        adRigs.push(rig);
+      }
     }
   }
 
@@ -130,11 +135,13 @@ export function buildCrashRaceTrack(
       }
     }
   }
-  for (let i = 0; i < 4; i++) {
-    const bx = (i % 2 === 0 ? -1 : 1) * (deckW * 0.85 + 15);
-    const bz = 65 + i * (plan.finishZ * 0.22);
-    const balloon = spawnPluginPropMesh('hot_air_balloon', { x: bx, y: baseY + 22, z: bz });
-    if (balloon) { balloon.root.position.set(bx, baseY + 22 + (i % 2) * 5, bz); balloon.root.scale.setScalar(1.8); trackGroup.add(balloon.root); }
+  if (plan.variant !== 'edu') {
+    for (let i = 0; i < 4; i++) {
+      const bx = (i % 2 === 0 ? -1 : 1) * (deckW * 0.85 + 15);
+      const bz = 65 + i * (plan.finishZ * 0.22);
+      const balloon = spawnPluginPropMesh('hot_air_balloon', { x: bx, y: baseY + 22, z: bz });
+      if (balloon) { balloon.root.position.set(bx, baseY + 22 + (i % 2) * 5, bz); balloon.root.scale.setScalar(1.8); trackGroup.add(balloon.root); }
+    }
   }
 
   // 4. Ramps, Steel Bridge Jumps & Dense Real Plugin Obstacles
@@ -218,6 +225,7 @@ export function buildCrashRaceTrack(
     hazardMeshes, swingGates, adRigs,
     dispose: () => {
       for (const rig of adRigs) rig.dispose();
+      for (const tex of eduGateBundle.textures) tex.dispose();
       asphaltTex.dispose(); curbTex.dispose(); checkerTex.dispose();
     },
   };

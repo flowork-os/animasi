@@ -36,7 +36,7 @@ export function runTickCameraAndWorld(
   clockElapsed: number,
 ) {
   const { objs, boundsHalf, activeModeProfile, destructibles, propCol, triggerSmashLaunch, playground } = modeRes;
-  const { guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, escapeRunActiveNow, tugOfWarActiveNow, dominoChainActiveNow, squeezeGateActiveNow, fragileBridgeActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
+  const { guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, escapeRunActiveNow, tugOfWarActiveNow, dominoChainActiveNow, squeezeGateActiveNow, fragileBridgeActiveNow, rescueTeamActiveNow, spellingActiveNow, spellingFocusEntry, spellingZoomFactor, primaryVehicleId, applyVehicleFireDamage } = eduRes;
   const { battleCfg, battleActiveNow, battleHeroEntry, battleHeroTargetEntry, battleHeroId } = battleRes;
   const { activeEntry, activeBasePitch, activeBaseRoll } = playerRes;
   const live = cur.liveSettings;
@@ -58,7 +58,7 @@ export function runTickCameraAndWorld(
     camDesired: st.camDesired, lookTarget: st.lookTarget, spellingCamLook: st.spellingCamLook,
     frameBaseLook: st.frameBaseLook, sampleWorldGround: h.sampleWorldGround, isShortRecording: h.isShortRecording,
   };
-  if (guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow || dominoChainActiveNow || squeezeGateActiveNow || fragileBridgeActiveNow) {
+  if (guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow || dominoChainActiveNow || squeezeGateActiveNow || fragileBridgeActiveNow || rescueTeamActiveNow) {
     // Camera is owned by stage director for Tebak Suara! / Tebak Bayangan 3D / Belajar Warna / Parkir Garasi / Konvoi Rakit / Crash Race / Escape Run / Tarik Tambang / Domino Chain
   } else if (spellingActiveNow && spellingFocusEntry) {
     stepSpellingCamera(camSharedDeps, st, cur, objs, spellingFocusEntry, spellingZoomFactor, st.spellingWordIdx, dt, clockElapsed);
@@ -84,7 +84,7 @@ export function runTickCameraAndWorld(
     );
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow && !rescueTeamActiveNow) {
     stepAdZoomPass(
       {
         camera: s.camera, adBillboardEntries: st.adBillboardEntries, frameBaseLook: st.frameBaseLook,

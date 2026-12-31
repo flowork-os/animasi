@@ -163,8 +163,18 @@ export function createCrashRaceAudio(heroAssetId: string): CrashRaceAudioControl
         playSweep(140, 45, 0.55, 0.22, 'sawtooth');
       } else if (ev.type === 'rescue_enter') {
         playClip('/entities/fire_truck/siren.mp3', 0.62, 1.0);
+      } else if (ev.type === 'edu_question') {
+        playClip(ev.audioUrl, 0.95);
+        playSweep(380, 620, 0.18, 0.08, 'triangle');
+      } else if (ev.type === 'edu_correct') {
+        playClip(ev.audioUrl, 0.88);
+        playSweep(280, 960, 0.34, 0.14, 'triangle');
+      } else if (ev.type === 'edu_wrong') {
+        playClip('/weapons/tank_cannon/impact.mp3', 0.62, 0.85);
+        playSweep(340, 120, 0.28, 0.14, 'sawtooth');
       } else if (ev.type === 'race_finish') {
-        playClip('/sfx/aksi/sorak/cheer_01.wav', 0.8, 1.0);
+        playClip('/sfx/aksi/sorak/cheer_01.wav', 0.78, 1.0);
+        playClip(`/sfx/edu/pujian_${lang}/pujian_${lang}_01.mp3`, 0.9, 1.0);
       }
     }
   };

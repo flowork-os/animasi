@@ -33,6 +33,7 @@ import { useTugOfWar } from './app/hooks/useTugOfWar.ts';
 import { useDominoChain } from './app/hooks/useDominoChain.ts';
 import { useSqueezeGate } from './app/hooks/useSqueezeGate.ts';
 import { useFragileBridge } from './app/hooks/useFragileBridge.ts';
+import { useRescueTeam } from './app/hooks/useRescueTeam.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -101,7 +102,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const convoyOrderActive = Boolean(convoyOrder.plan && st.mode === 'play');
   const shadowQuiz = useShadowQuiz({ audioEngine, terrain: st.terrain, objects: st.objects, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
   const shadowQuizActive = Boolean(shadowQuiz.plan && st.mode === 'play');
-  const crashRace = useCrashRace({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, showToast });
+  const crashRace = useCrashRace({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const crashRaceActive = Boolean(crashRace.plan && st.mode === 'play');
   const escapeRun = useEscapeRun({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const escapeRunActive = Boolean(escapeRun.plan && st.mode === 'play');
@@ -113,10 +114,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const squeezeGateActive = Boolean(squeezeGate.plan && st.mode === 'play');
   const fragileBridge = useFragileBridge({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const fragileBridgeActive = Boolean(fragileBridge.plan && st.mode === 'play');
+  const rescueTeam = useRescueTeam({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
+  const rescueTeamActive = Boolean(rescueTeam.plan && st.mode === 'play');
   const videoGen = useVideoGenController(showToast);
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused, setSqueezeGatePlan: squeezeGate.setPlan, setSqueezeGateHud: squeezeGate.setHud, setSqueezeGatePaused: squeezeGate.setPaused, setFragileBridgePlan: fragileBridge.setPlan, setFragileBridgeHud: fragileBridge.setHud, setFragileBridgePaused: fragileBridge.setPaused });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, squeezeGateActive, fragileBridgeActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused, setSqueezeGatePlan: squeezeGate.setPlan, setSqueezeGateHud: squeezeGate.setHud, setSqueezeGatePaused: squeezeGate.setPaused, setFragileBridgePlan: fragileBridge.setPlan, setFragileBridgeHud: fragileBridge.setHud, setFragileBridgePaused: fragileBridge.setPaused, setRescueTeamPlan: rescueTeam.setPlan, setRescueTeamHud: rescueTeam.setHud, setRescueTeamPaused: rescueTeam.setPaused });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, squeezeGateActive, fragileBridgeActive, rescueTeamActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -183,11 +186,14 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleShadowQuizLoopNext={shadowQuiz.handleShadowQuizLoopNext} handleStopShadowQuiz={shadowQuiz.handleStopShadowQuiz}
         crashRacePlan={crashRace.plan} crashRaceRunSeq={crashRace.runSeq}
         crashRacePaused={crashRace.paused} crashRaceMuted={crashRace.muted}
+        crashRaceAutoLoop={crashRace.autoLoop}
         crashRaceHud={crashRace.hud} setCrashRaceHud={crashRace.setHud}
+        onToggleCrashRaceAutoLoop={() => crashRace.setAutoLoop((v) => !v)}
         onToggleCrashRacePaused={() => crashRace.setPaused((v) => !v)}
         onToggleCrashRaceMuted={() => crashRace.setMuted((v) => !v)}
         handleRestartCrashRace={crashRace.handleRestartCrashRace}
         handleStopCrashRace={crashRace.handleStopCrashRace}
+        handleCrashRaceLoopNext={crashRace.handleCrashRaceLoopNext}
         escapeRunPlan={escapeRun.plan} escapeRunRunSeq={escapeRun.runSeq}
         escapeRunPaused={escapeRun.paused} escapeRunMuted={escapeRun.muted}
         escapeRunAutoLoop={escapeRun.autoLoop}
@@ -238,6 +244,16 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleRestartFragileBridge={fragileBridge.handleRestartFragileBridge}
         handleStopFragileBridge={fragileBridge.handleStopFragileBridge}
         handleFragileBridgeLoopNext={fragileBridge.handleFragileBridgeLoopNext}
+        rescueTeamPlan={rescueTeam.plan} rescueTeamRunSeq={rescueTeam.runSeq}
+        rescueTeamPaused={rescueTeam.paused} rescueTeamMuted={rescueTeam.muted}
+        rescueTeamAutoLoop={rescueTeam.autoLoop}
+        rescueTeamHud={rescueTeam.hud} setRescueTeamHud={rescueTeam.setHud}
+        onToggleRescueTeamAutoLoop={() => rescueTeam.setAutoLoop((v) => !v)}
+        onToggleRescueTeamPaused={() => rescueTeam.setPaused((v) => !v)}
+        onToggleRescueTeamMuted={() => rescueTeam.setMuted((v) => !v)}
+        handleRestartRescueTeam={rescueTeam.handleRestartRescueTeam}
+        handleStopRescueTeam={rescueTeam.handleStopRescueTeam}
+        handleRescueTeamLoopNext={rescueTeam.handleRescueTeamLoopNext}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -312,8 +328,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onStartShadowQuiz={shadowQuiz.handleStartShadowQuiz} onStopShadowQuiz={shadowQuiz.handleStopShadowQuiz}
         crashRaceActive={crashRaceActive} crashRaceHeroAssetId={crashRace.heroAssetId}
         crashRaceMapId={crashRace.mapId} crashRaceAspect={crashRace.aspect} crashRaceLang={crashRace.lang}
+        crashRaceVariant={crashRace.variant} crashRaceEduCategory={crashRace.eduCategory} crashRaceAutoLoop={crashRace.autoLoop}
         onCrashRaceHero={crashRace.setHeroAssetId} onCrashRaceMap={crashRace.setMapId}
         onCrashRaceAspect={crashRace.setAspect} onCrashRaceLang={crashRace.setLang}
+        onCrashRaceVariant={crashRace.setVariant} onCrashRaceEduCategory={crashRace.setEduCategory}
+        onToggleCrashRaceAutoLoop={() => crashRace.setAutoLoop((v) => !v)}
         onStartCrashRace={crashRace.handleStartCrashRace} onStopCrashRace={crashRace.handleStopCrashRace}
         escapeRunActive={escapeRunActive} escapeRunHeroAssetId={escapeRun.heroAssetId}
         escapeRunMapId={escapeRun.mapId} escapeRunChaserKind={escapeRun.chaserKind}
@@ -360,6 +379,13 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onFragileBridgeAspect={fragileBridge.setAspect} onFragileBridgeLang={fragileBridge.setLang}
         onToggleFragileBridgeAutoLoop={() => fragileBridge.setAutoLoop((v) => !v)}
         onStartFragileBridge={fragileBridge.handleStartFragileBridge} onStopFragileBridge={fragileBridge.handleStopFragileBridge}
+        rescueTeamActive={rescueTeamActive}
+        rescueTeamMapId={rescueTeam.mapId} rescueTeamAspect={rescueTeam.aspect}
+        rescueTeamLang={rescueTeam.lang} rescueTeamAutoLoop={rescueTeam.autoLoop}
+        onRescueTeamMap={rescueTeam.setMapId}
+        onRescueTeamAspect={rescueTeam.setAspect} onRescueTeamLang={rescueTeam.setLang}
+        onToggleRescueTeamAutoLoop={() => rescueTeam.setAutoLoop((v) => !v)}
+        onStartRescueTeam={rescueTeam.handleStartRescueTeam} onStopRescueTeam={rescueTeam.handleStopRescueTeam}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}

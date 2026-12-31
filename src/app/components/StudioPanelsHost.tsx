@@ -202,10 +202,16 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           crashRaceMapId={p.crashRaceMapId}
           crashRaceAspect={p.crashRaceAspect}
           crashRaceLang={p.crashRaceLang}
+          crashRaceVariant={p.crashRaceVariant}
+          crashRaceEduCategory={p.crashRaceEduCategory}
+          crashRaceAutoLoop={p.crashRaceAutoLoop}
           onCrashRaceHero={p.onCrashRaceHero}
           onCrashRaceMap={p.onCrashRaceMap}
           onCrashRaceAspect={p.onCrashRaceAspect}
           onCrashRaceLang={p.onCrashRaceLang}
+          onCrashRaceVariant={p.onCrashRaceVariant}
+          onCrashRaceEduCategory={p.onCrashRaceEduCategory}
+          onToggleCrashRaceAutoLoop={p.onToggleCrashRaceAutoLoop}
           onStartCrashRace={p.onStartCrashRace}
           onStopCrashRace={p.onStopCrashRace}
           escapeRunActive={p.escapeRunActive}
@@ -287,6 +293,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleFragileBridgeAutoLoop={p.onToggleFragileBridgeAutoLoop}
           onStartFragileBridge={p.onStartFragileBridge}
           onStopFragileBridge={p.onStopFragileBridge}
+          rescueTeamActive={p.rescueTeamActive}
+          rescueTeamMapId={p.rescueTeamMapId}
+          rescueTeamAspect={p.rescueTeamAspect}
+          rescueTeamLang={p.rescueTeamLang}
+          rescueTeamAutoLoop={p.rescueTeamAutoLoop}
+          onRescueTeamMap={p.onRescueTeamMap}
+          onRescueTeamAspect={p.onRescueTeamAspect}
+          onRescueTeamLang={p.onRescueTeamLang}
+          onToggleRescueTeamAutoLoop={p.onToggleRescueTeamAutoLoop}
+          onStartRescueTeam={p.onStartRescueTeam}
+          onStopRescueTeam={p.onStopRescueTeam}
         />
       )}
 
@@ -303,7 +320,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && !p.dominoChainActive && !p.squeezeGateActive && !p.fragileBridgeActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && !p.dominoChainActive && !p.squeezeGateActive && !p.fragileBridgeActive && !p.rescueTeamActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

@@ -55,6 +55,7 @@ export function mountViewportEngine({
     () => st.latestDominoChainOverlayHud,
     () => st.latestSqueezeGateOverlayHud,
     () => st.latestFragileBridgeOverlayHud,
+    () => st.latestRescueTeamOverlayHud,
   );
   recordingController = createRecordingController({
     renderer: s.renderer, scene: s.scene, camera: s.camera, canvas: s.canvas,
@@ -267,6 +268,9 @@ export function mountViewportEngine({
     st.fragileBridgeAudio?.dispose();
     st.fragileBridgeAudio = null;
     s.fragileBridgeStage.dispose();
+    st.rescueTeamAudio?.dispose();
+    st.rescueTeamAudio = null;
+    s.rescueTeamStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

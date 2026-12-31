@@ -65,7 +65,9 @@ export function RunPanel(props: RunPanelProps) {
     onToggleShadowQuizAutoLoop, onStartShadowQuiz, onStopShadowQuiz,
     crashRaceActive = false, crashRaceHeroAssetId = 'supercar_svj', crashRaceMapId,
     crashRaceAspect = '16:9', crashRaceLang = 'id',
+    crashRaceVariant = 'stunt', crashRaceEduCategory = 'mixed', crashRaceAutoLoop = true,
     onCrashRaceHero, onCrashRaceMap, onCrashRaceAspect, onCrashRaceLang,
+    onCrashRaceVariant, onCrashRaceEduCategory, onToggleCrashRaceAutoLoop,
     onStartCrashRace, onStopCrashRace,
     escapeRunActive = false, escapeRunHeroAssetId = 'supercar_svj', escapeRunMapId,
     escapeRunChaserKind = 'random', escapeRunAspect = '16:9', escapeRunLang = 'id',
@@ -90,6 +92,10 @@ export function RunPanel(props: RunPanelProps) {
     fragileBridgeAspect = '9:16', fragileBridgeLang = 'id', fragileBridgeAutoLoop = true,
     onFragileBridgeSurface, onFragileBridgeMap, onFragileBridgeAspect, onFragileBridgeLang,
     onToggleFragileBridgeAutoLoop, onStartFragileBridge, onStopFragileBridge,
+    rescueTeamActive = false, rescueTeamMapId,
+    rescueTeamAspect = '9:16', rescueTeamLang = 'id', rescueTeamAutoLoop = true,
+    onRescueTeamMap, onRescueTeamAspect, onRescueTeamLang,
+    onToggleRescueTeamAutoLoop, onStartRescueTeam, onStopRescueTeam,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -186,10 +192,16 @@ export function RunPanel(props: RunPanelProps) {
               crashRaceMapId={crashRaceMapId ?? (currentMapPresetId || 'mega_ramp')}
               crashRaceAspect={crashRaceAspect}
               crashRaceLang={crashRaceLang}
+              crashRaceVariant={crashRaceVariant}
+              crashRaceEduCategory={crashRaceEduCategory}
+              crashRaceAutoLoop={crashRaceAutoLoop}
               onCrashRaceHero={onCrashRaceHero}
               onCrashRaceMap={onCrashRaceMap}
               onCrashRaceAspect={onCrashRaceAspect}
               onCrashRaceLang={onCrashRaceLang}
+              onCrashRaceVariant={onCrashRaceVariant}
+              onCrashRaceEduCategory={onCrashRaceEduCategory}
+              onToggleCrashRaceAutoLoop={onToggleCrashRaceAutoLoop}
               onStartCrashRace={onStartCrashRace}
               onStopCrashRace={onStopCrashRace}
               escapeRunActive={escapeRunActive}
@@ -271,6 +283,17 @@ export function RunPanel(props: RunPanelProps) {
               onToggleFragileBridgeAutoLoop={onToggleFragileBridgeAutoLoop}
               onStartFragileBridge={onStartFragileBridge}
               onStopFragileBridge={onStopFragileBridge}
+              rescueTeamActive={rescueTeamActive}
+              rescueTeamMapId={rescueTeamMapId ?? (currentMapPresetId || 'mega_ramp')}
+              rescueTeamAspect={rescueTeamAspect}
+              rescueTeamLang={rescueTeamLang}
+              rescueTeamAutoLoop={rescueTeamAutoLoop}
+              onRescueTeamMap={onRescueTeamMap}
+              onRescueTeamAspect={onRescueTeamAspect}
+              onRescueTeamLang={onRescueTeamLang}
+              onToggleRescueTeamAutoLoop={onToggleRescueTeamAutoLoop}
+              onStartRescueTeam={onStartRescueTeam}
+              onStopRescueTeam={onStopRescueTeam}
             />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (

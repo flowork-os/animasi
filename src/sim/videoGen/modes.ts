@@ -111,6 +111,14 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     needsWords: false,
   },
   {
+    id: 'crash_edu_race',
+    group: 'edu',
+    labelId: 'Crash Race Edukasi (Tebak Angka / Huruf / Warna)',
+    labelEn: 'Edu Crash Race (Numbers / Letters / Colors)',
+    fileSlug: 'crash-edu-race',
+    needsWords: false,
+  },
+  {
     id: 'escape_run',
     group: 'action',
     labelId: 'Escape Run (Dikejar Bola / Batu Raksasa)',
@@ -148,6 +156,14 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     labelId: 'Jembatan Rapuh (Uji Air & Lumpur)',
     labelEn: 'Fragile Bridge (Water & Mud Test)',
     fileSlug: 'jembatan-rapuh',
+    needsWords: false,
+  },
+  {
+    id: 'rescue_team',
+    group: 'action',
+    labelId: 'Tim Penyelamat (Cerita 3 Babak)',
+    labelEn: 'Rescue Team (3-Act Story)',
+    fileSlug: 'tim-penyelamat',
     needsWords: false,
   },
   {

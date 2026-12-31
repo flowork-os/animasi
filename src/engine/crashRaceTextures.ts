@@ -94,11 +94,13 @@ export function spawnPluginPropMesh(
   propId: string,
   pos: { x: number; y: number; z: number },
   variantId?: string,
+  colorHex?: string,
 ): ModelRig | null {
   try {
     const obj = createSceneObjectFromCatalog(propId, pos, {
       visible: true,
-      ...(variantId ? { variantId, label: variantId } : {}),
+      ...(variantId ? { variantId, label: variantId, decalText: variantId } : {}),
+      ...(colorHex ? { color: colorHex } : {}),
     });
     const rig = buildSceneObjectRig(obj);
     rig.root.scale.setScalar(obj.scale || 1);

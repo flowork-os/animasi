@@ -21,6 +21,7 @@ import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
+import type { RescueTeamHudSnapshot, RescueTeamPlan } from '../../sim/rescueTeam/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -167,6 +168,7 @@ export interface SimulatorViewportProps {
   crashRacePaused?: boolean;
   crashRaceMuted?: boolean;
   onCrashRaceHud?: (hud: CrashRaceHudSnapshot | null) => void;
+  onCrashRaceLoopNext?: () => void;
   escapeRunPlan?: EscapeRunPlan | null;
   escapeRunRunSeq?: number;
   escapeRunPaused?: boolean;
@@ -197,6 +199,12 @@ export interface SimulatorViewportProps {
   fragileBridgeMuted?: boolean;
   onFragileBridgeHud?: (hud: FragileBridgeHudSnapshot | null) => void;
   onFragileBridgeLoopNext?: () => void;
+  rescueTeamPlan?: RescueTeamPlan | null;
+  rescueTeamRunSeq?: number;
+  rescueTeamPaused?: boolean;
+  rescueTeamMuted?: boolean;
+  onRescueTeamHud?: (hud: RescueTeamHudSnapshot | null) => void;
+  onRescueTeamLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

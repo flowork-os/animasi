@@ -91,6 +91,47 @@ export function VehicleChoiceIllustration({
           <circle cx="88" cy="46" r="9" fill={wheel} />
           <circle cx="88" cy="46" r="3.8" fill={rim} />
         </g>
+      ) : assetId === 'fire_truck' ? (
+        <g>
+          <rect x="12" y="20" width="76" height="24" rx="4" fill="#ef4444" stroke={dark} strokeWidth="2" />
+          <path d="M88 22 L102 22 L110 32 L110 44 L88 44 Z" fill="#ef4444" stroke={dark} strokeWidth="2" />
+          <polygon points="90,25 100,25 106,32 90,32" fill={glass} />
+          <rect x="16" y="13" width="66" height="5" rx="2" fill="#e2e8f0" stroke={dark} strokeWidth="1.5" />
+          <rect x="92" y="16" width="10" height="5" rx="2" fill="#38bdf8" />
+          <rect x="20" y="28" width="58" height="4" fill="#f8fafc" />
+          <circle cx="32" cy="46" r="8.5" fill={wheel} />
+          <circle cx="32" cy="46" r="3.5" fill={rim} />
+          <circle cx="52" cy="46" r="8.5" fill={wheel} />
+          <circle cx="52" cy="46" r="3.5" fill={rim} />
+          <circle cx="96" cy="46" r="8.5" fill={wheel} />
+          <circle cx="96" cy="46" r="3.5" fill={rim} />
+        </g>
+      ) : assetId === 'ambulance' ? (
+        <g>
+          <rect x="12" y="16" width="68" height="28" rx="4" fill="#f8fafc" stroke={dark} strokeWidth="2" />
+          <path d="M80 24 L98 24 L108 34 L108 44 L80 44 Z" fill="#f8fafc" stroke={dark} strokeWidth="2" />
+          <polygon points="84,27 96,27 103,34 84,34" fill={glass} />
+          <rect x="42" y="21" width="7" height="17" rx="1" fill="#ef4444" />
+          <rect x="37" y="26" width="17" height="7" rx="1" fill="#ef4444" />
+          <rect x="82" y="18" width="10" height="5" rx="2" fill="#ef4444" />
+          <circle cx="32" cy="46" r="8.5" fill={wheel} />
+          <circle cx="32" cy="46" r="3.5" fill={rim} />
+          <circle cx="92" cy="46" r="8.5" fill={wheel} />
+          <circle cx="92" cy="46" r="3.5" fill={rim} />
+        </g>
+      ) : assetId === 'police_car' ? (
+        <g>
+          <path d="M12 32 L28 30 L42 19 L74 19 L88 30 L108 33 L108 43 L12 43 Z" fill="#f8fafc" stroke={dark} strokeWidth="2" />
+          <path d="M12 32 L28 32 L28 43 L12 43 Z" fill="#1e3a8a" />
+          <path d="M88 30 L108 33 L108 43 L88 43 Z" fill="#1e3a8a" />
+          <polygon points="46,22 71,22 81,30 38,30" fill={glass} />
+          <rect x="50" y="14" width="9" height="5" rx="1.5" fill="#ef4444" />
+          <rect x="59" y="14" width="9" height="5" rx="1.5" fill="#3b82f6" />
+          <circle cx="32" cy="45" r="8.5" fill={wheel} />
+          <circle cx="32" cy="45" r="3.6" fill={rim} />
+          <circle cx="88" cy="45" r="8.5" fill={wheel} />
+          <circle cx="88" cy="45" r="3.6" fill={rim} />
+        </g>
       ) : (
         <g>
           {/* Sport Car / Supercar SVJ low wedge silhouette */}

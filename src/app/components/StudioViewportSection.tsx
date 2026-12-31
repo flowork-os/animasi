@@ -12,6 +12,7 @@ import { TugOfWarHUD } from '../../components/TugOfWarHUD.tsx';
 import { DominoChainHUD } from '../../components/DominoChainHUD.tsx';
 import { SqueezeGateHUD } from '../../components/SqueezeGateHUD.tsx';
 import { FragileBridgeHUD } from '../../components/FragileBridgeHUD.tsx';
+import { RescueTeamHUD } from '../../components/RescueTeamHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
 import type { StudioViewportSectionProps } from './StudioViewportTypes.ts';
@@ -48,6 +49,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
   const dominoChainActive = Boolean(p.dominoChainPlan && p.mode === 'play');
   const squeezeGateActive = Boolean(p.squeezeGatePlan && p.mode === 'play');
   const fragileBridgeActive = Boolean(p.fragileBridgePlan && p.mode === 'play');
+  const rescueTeamActive = Boolean(p.rescueTeamPlan && p.mode === 'play');
 
   return (
     <>
@@ -119,8 +121,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         birthdayFinale={p.birthdayFinale}
         driverCtaMsg={p.driverCtaMsg}
         rescueSubtitle={p.rescueSubtitle}
-        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
-        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && !rescueTeamActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && !rescueTeamActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
         battleSettings={p.battleSettings}
         onBattleHud={p.setBattleHud}
         onHeroHitMarker={p.triggerHeroHitMarker}
@@ -161,6 +163,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         crashRacePaused={p.crashRacePaused}
         crashRaceMuted={p.crashRaceMuted}
         onCrashRaceHud={p.setCrashRaceHud}
+        onCrashRaceLoopNext={p.handleCrashRaceLoopNext}
         escapeRunPlan={p.escapeRunPlan}
         escapeRunRunSeq={p.escapeRunRunSeq}
         escapeRunPaused={p.escapeRunPaused}
@@ -191,6 +194,12 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         fragileBridgeMuted={p.fragileBridgeMuted}
         onFragileBridgeHud={p.setFragileBridgeHud}
         onFragileBridgeLoopNext={p.handleFragileBridgeLoopNext}
+        rescueTeamPlan={p.rescueTeamPlan}
+        rescueTeamRunSeq={p.rescueTeamRunSeq}
+        rescueTeamPaused={p.rescueTeamPaused}
+        rescueTeamMuted={p.rescueTeamMuted}
+        onRescueTeamHud={p.setRescueTeamHud}
+        onRescueTeamLoopNext={p.handleRescueTeamLoopNext}
       />
 
       {p.visual.tiltShift && (
@@ -200,8 +209,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         />
       )}
 
-      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && !rescueTeamActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && !rescueTeamActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
       {guessSoundActive && p.guessSoundHud && (
         <GuessSoundHUD
           hud={p.guessSoundHud}
@@ -249,6 +258,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           compactTop={p.hideAllUiForLive || p.isRecordingVideo}
           paused={p.crashRacePaused}
           muted={p.crashRaceMuted}
+          autoLoop={p.crashRaceAutoLoop}
+          onToggleAutoLoop={p.onToggleCrashRaceAutoLoop}
           onTogglePaused={p.onToggleCrashRacePaused}
           onToggleMuted={p.onToggleCrashRaceMuted}
           onRestart={p.handleRestartCrashRace}
@@ -328,6 +339,21 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           onToggleMuted={p.onToggleFragileBridgeMuted}
           onRestart={p.handleRestartFragileBridge}
           onStop={p.handleStopFragileBridge}
+        />
+      )}
+      {rescueTeamActive && p.rescueTeamHud && !p.hideAllUiForLive && !p.isRecordingVideo && (
+        <RescueTeamHUD
+          hud={p.rescueTeamHud}
+          shortMode={p.recordAspect === '9:16'}
+          compactTop={p.hideAllUiForLive || p.isRecordingVideo}
+          paused={p.rescueTeamPaused}
+          muted={p.rescueTeamMuted}
+          autoLoop={p.rescueTeamAutoLoop}
+          onToggleAutoLoop={p.onToggleRescueTeamAutoLoop}
+          onTogglePaused={p.onToggleRescueTeamPaused}
+          onToggleMuted={p.onToggleRescueTeamMuted}
+          onRestart={p.handleRestartRescueTeam}
+          onStop={p.handleStopRescueTeam}
         />
       )}
       {p.tourMomentsPlan && p.tourMomentHud && p.mode === 'play' && (

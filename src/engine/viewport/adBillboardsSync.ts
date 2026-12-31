@@ -77,11 +77,13 @@ export function syncAdBillboardEntries(
   const { ctx: eduCtx, sig: eduSig } = buildEduStrategicContext(cur, activeSpellingLayout);
   const garageMatchActive = Boolean(cur.garageMatchPlan && cur.mode === 'play');
   const convoyOrderActive = Boolean(cur.convoyOrderPlan && cur.mode === 'play');
+  const crashRaceActive = Boolean(cur.crashRacePlan && cur.mode === 'play');
   const dominoChainActive = Boolean(cur.dominoChainPlan && cur.mode === 'play');
   const squeezeGateActive = Boolean(cur.squeezeGatePlan && cur.mode === 'play');
   const fragileBridgeActive = Boolean(cur.fragileBridgePlan && cur.mode === 'play');
+  const rescueTeamActive = Boolean(cur.rescueTeamPlan && cur.mode === 'play');
   const sig = cfg
-    ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|gm:${garageMatchActive ? 1 : 0}|co:${convoyOrderActive ? 1 : 0}|dc:${dominoChainActive ? 1 : 0}|sg:${squeezeGateActive ? 1 : 0}|fb:${fragileBridgeActive ? 1 : 0}|${eduSig}|${JSON.stringify(cfg)}`
+    ? `${cur.terrain.presetId}|${cur.terrain.size}|${cur.adBillboardsResetNonce ?? 0}|${effFormat}|gm:${garageMatchActive ? 1 : 0}|co:${convoyOrderActive ? 1 : 0}|cr:${crashRaceActive ? 1 : 0}|dc:${dominoChainActive ? 1 : 0}|sg:${squeezeGateActive ? 1 : 0}|fb:${fragileBridgeActive ? 1 : 0}|rt:${rescueTeamActive ? 1 : 0}|${eduSig}|${JSON.stringify(cfg)}`
     : 'none';
   if (!force && sig === state.lastSig) {
     return {
@@ -92,7 +94,7 @@ export function syncAdBillboardEntries(
     };
   }
   clearAdBillboardEntries(deps.adBillboardsGroup, deps.adBillboardEntries);
-  if (!cfg || !cfg.enabled || garageMatchActive || convoyOrderActive || dominoChainActive || squeezeGateActive || fragileBridgeActive) {
+  if (!cfg || !cfg.enabled || garageMatchActive || convoyOrderActive || crashRaceActive || dominoChainActive || squeezeGateActive || fragileBridgeActive || rescueTeamActive) {
     return {
       changed: true,
       sig,

@@ -17,6 +17,7 @@ import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot, SqueezeGatePlan } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot, FragileBridgePlan } from '../../sim/fragileBridge/index.ts';
+import type { RescueTeamHudSnapshot, RescueTeamPlan } from '../../sim/rescueTeam/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -64,6 +65,9 @@ interface UseStudioDeactivateParams {
   setFragileBridgePlan: Dispatch<SetStateAction<FragileBridgePlan | null>>;
   setFragileBridgeHud: Dispatch<SetStateAction<FragileBridgeHudSnapshot | null>>;
   setFragileBridgePaused: Dispatch<SetStateAction<boolean>>;
+  setRescueTeamPlan: Dispatch<SetStateAction<RescueTeamPlan | null>>;
+  setRescueTeamHud: Dispatch<SetStateAction<RescueTeamHudSnapshot | null>>;
+  setRescueTeamPaused: Dispatch<SetStateAction<boolean>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -90,6 +94,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'challenge_domino_chain') { p.setDominoChainPlan(null); p.setDominoChainHud(null); p.setDominoChainPaused(false); }
       if (keep !== 'challenge_squeeze_gate') { p.setSqueezeGatePlan(null); p.setSqueezeGateHud(null); p.setSqueezeGatePaused(false); }
       if (keep !== 'challenge_fragile_bridge') { p.setFragileBridgePlan(null); p.setFragileBridgeHud(null); p.setFragileBridgePaused(false); }
+      if (keep !== 'challenge_rescue_team') { p.setRescueTeamPlan(null); p.setRescueTeamHud(null); p.setRescueTeamPaused(false); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

@@ -18,11 +18,13 @@ export type VideoGenMode =
   | 'convoy_order'
   | 'battle'
   | 'crash_race'
+  | 'crash_edu_race'
   | 'escape_run'
   | 'tug_of_war'
   | 'domino_chain'
   | 'squeeze_gate'
   | 'fragile_bridge'
+  | 'rescue_team'
   | 'track';
 
 export interface VideoGenConfig {

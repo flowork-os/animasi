@@ -83,12 +83,12 @@ test('audioTimeline maps real TourMomentEvents to public/sfx/edu URLs and merges
   assert.equal(bounded.length, 1);
 });
 
-test('VIDEO_GEN_MODES covers all 18 Automatic modes with actor filename tag and audio URL helpers', () => {
-  assert.equal(VIDEO_GEN_MODES.length, 18);
+test('VIDEO_GEN_MODES covers all 20 Automatic modes with actor filename tag and audio URL helpers', () => {
+  assert.equal(VIDEO_GEN_MODES.length, 20);
   const ids = new Set(VIDEO_GEN_MODES.map((m) => m.id));
   for (const required of [
     'az', 'custom_az', 'shapes', 'spell', 'quiz', 'guess_sound',
-    'shadow_quiz', 'colors', 'garage_match', 'convoy_order', 'battle', 'crash_race', 'escape_run', 'tug_of_war', 'domino_chain', 'squeeze_gate', 'fragile_bridge', 'track',
+    'shadow_quiz', 'colors', 'garage_match', 'convoy_order', 'battle', 'crash_race', 'crash_edu_race', 'escape_run', 'tug_of_war', 'domino_chain', 'squeeze_gate', 'fragile_bridge', 'rescue_team', 'track',
   ] as const) {
     assert.ok(ids.has(required), `missing mode ${required}`);
     assert.equal(getVideoGenModeMeta(required).id, required);

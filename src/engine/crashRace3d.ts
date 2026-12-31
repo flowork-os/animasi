@@ -116,9 +116,12 @@ export function createCrashRaceStage() {
       if (ev.type === 'crash_flip' || ev.type === 'vehicle_exploded') {
         const r = state.racers[ev.slotIndex];
         if (r) fx.emitBurst(r.x, baseGroundY + r.y + 0.8, r.z, ev.type === 'vehicle_exploded' ? 28 : 16);
-      } else if (ev.type === 'hazard_hit') {
+      } else if (ev.type === 'edu_correct') {
         const r = state.racers[ev.slotIndex];
-        if (r) fx.emitBurst(r.x, baseGroundY + r.y + 0.7, r.z, 8);
+        if (r) fx.emitBurst(r.x, baseGroundY + r.y + 1.2, r.z, 20);
+      } else if (ev.type === 'hazard_hit' || ev.type === 'edu_wrong') {
+        const r = state.racers[ev.slotIndex];
+        if (r) fx.emitBurst(r.x, baseGroundY + r.y + 0.7, r.z, 10);
       }
     }
 
@@ -153,6 +156,9 @@ export function createCrashRaceStage() {
       if (r.wheelsLost > emittedWheels[i]) {
         emittedWheels[i] = r.wheelsLost;
         fx.emitDetachedWheel(r.x, baseGroundY + r.y + 0.6, r.z);
+      }
+      if (r.turboTimer > 0 && Math.random() < 0.75) {
+        fx.emitFire(r.x, baseGroundY + r.y + 0.55, r.z - 2.3, 0.75);
       }
       if (r.stage === 'smoking' && Math.random() < 0.35) {
         fx.emitSmoke(r.x, baseGroundY + r.y + 0.9, r.z, false);

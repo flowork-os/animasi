@@ -1,3 +1,5 @@
+import { buildCrashEduCheckpoints } from './eduBank.ts';
+import type { CrashEduCategory, CrashEduQuestion, CrashRaceVariant } from './eduTypes.ts';
 import type { CrashHazardSpec, CrashRacePlan, CrashRacerPlan, CrashTrackStyle } from './types.ts';
 
 export const CRASH_RAMP_LENGTH = 13.0;
@@ -66,6 +68,8 @@ export interface BuildCrashRacePlanOptions {
   racerCount?: number;
   lang?: 'id' | 'en';
   durationSec?: number;
+  variant?: CrashRaceVariant;
+  eduCategory?: CrashEduCategory;
 }
 
 export function getHazardLength(hz: CrashHazardSpec, plan: CrashRacePlan): number {
@@ -96,7 +100,9 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
     [availableRivals[i], availableRivals[j]] = [availableRivals[j], availableRivals[i]];
   }
 
-  const survivorSlot = rng() < 0.7 ? 0 : Math.floor(rng() * count);
+  const variant: CrashRaceVariant = opts.variant ?? 'stunt';
+  const eduCategory: CrashEduCategory = opts.eduCategory ?? 'mixed';
+  const survivorSlot = variant === 'edu' ? (rng() < 0.72 ? 0 : Math.floor(rng() * count)) : (rng() < 0.7 ? 0 : Math.floor(rng() * count));
   const crashKinds: CrashRacerPlan['crashKind'][] = ['flip_launch', 'barrel_roll', 'side_swipe'];
 
   const racers: CrashRacerPlan[] = [];
@@ -113,73 +119,102 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
     const spread = count === 1 ? 0 : (i / (count - 1) - 0.5) * 2;
     const laneOffset = spread * (count === 3 ? 6.2 : laneHalfWidth - 2.4);
     const isSurvivor = i === survivorSlot;
-    const crashTriggerZ = isSurvivor ? null : crashZSlots[crashCursor++];
+    const crashTriggerZ = variant === 'edu' ? (isSurvivor ? null : finishZ * 0.86) : (isSurvivor ? null : crashZSlots[crashCursor++]);
     const crashKind = isSurvivor ? 'none' : crashKinds[Math.floor(rng() * crashKinds.length)];
     racers.push({
       slotIndex: i,
       assetId: picked.assetId,
       label: picked.label,
-      laneOffset,
+      laneOffset: variant === 'edu' ? [-7.0, 0, 7.0][i] ?? spread * 6.8 : spread * (count === 3 ? 6.2 : laneHalfWidth - 2.4),
       colorHex: picked.colorHex,
       isHero,
-      baseSpeed: (isSurvivor ? 49.5 : 44.5 + rng() * 4.5) + (isHero ? 1.2 : 0),
+      baseSpeed: variant === 'edu' ? 43.5 + (isSurvivor ? 1.8 : rng() * 1.6) : (isSurvivor ? 49.5 : 44.5 + rng() * 4.5) + (isHero ? 1.2 : 0),
       crashTriggerZ,
       crashKind,
     });
   }
 
-  // Dense exciting obstacle course mixing ramps, bridge jumps, trampolines, and many real plugins!
   const hazards: CrashHazardSpec[] = [];
-  const pushPlugin = (id: string, z: number, laneX: number, forcedProp?: string) => {
-    const pick = forcedProp
-      ? (PLUGIN_OBSTACLE_POOL.find((p) => p.propId === forcedProp) ?? PLUGIN_OBSTACLE_POOL[0])
-      : PLUGIN_OBSTACLE_POOL[Math.floor(rng() * PLUGIN_OBSTACLE_POOL.length)];
-    const variantId = pick.variants ? pick.variants[Math.floor(rng() * pick.variants.length)] : undefined;
-    const safeX = (pick.propId === 'swing_gate' || pick.propId === 'color_tunnel') ? 0 : laneX;
-    hazards.push({
-      id, z, laneX: safeX, kind: 'plugin_prop', propId: pick.propId, variantId,
-      width: pick.width, height: pick.height, knockable: pick.knockable, heavy: pick.heavy,
-    });
-  };
+  let eduQuestions: CrashEduQuestion[] | undefined;
 
-  let idx = 0;
-  for (let z = 34; z < finishZ - 42; z += 22) {
-    if (idx % 4 === 0) {
-      // Full-lane jump ramp or steel bridge jump so racers launch sky-high!
-      const isBridge = idx % 8 === 4;
-      const len = isBridge ? 17.0 : CRASH_RAMP_LENGTH;
-      hazards.push({
-        id: `hz_${isBridge ? 'bridge' : 'ramp'}_${idx}`,
-        z: z + len,
-        laneX: ((idx / 4) % 3 - 1) * 5.2,
-        kind: isBridge ? 'bridge_jump' : 'ramp',
-        width: isBridge ? 9.2 : 8.8,
-        height: isBridge ? 3.9 : (trackStyle === 'mega_ramp' ? 4.1 : 3.2),
-        length: len,
-      });
-      // Add an explosive side barrel cluster beside the ramp for extra drama
-      if (z + 6 < finishZ - 42) {
-        const oppSide = ((idx / 4) % 3 - 1) >= 0 ? -6.5 : 6.5;
-        hazards.push({ id: `hz_barrel_r_${idx}`, z: z + 5, laneX: oppSide, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
+  if (variant === 'edu') {
+    eduQuestions = buildCrashEduCheckpoints(eduCategory, finishZ, rng);
+    for (const q of eduQuestions) {
+      for (const g of q.gates) {
+        if (!g.isCorrect) {
+          hazards.push({
+            id: `hz_edu_barrel_${q.index}_${g.laneIndex}`,
+            z: q.z + 2.8,
+            laneX: g.laneX,
+            kind: 'barrel_pack',
+            width: 3.8,
+            height: 1.7,
+            knockable: true,
+            heavy: true,
+          });
+        }
       }
-    } else if (idx % 4 === 1) {
-      // Pair of smashable plugin obstacles across lanes
-      pushPlugin(`hz_pa_${idx}`, z, -5.8);
-      pushPlugin(`hz_pb_${idx}`, z + 4, 5.8);
-    } else if (idx % 4 === 2) {
-      // Trampoline jump pad or explosive barrel pack in center lane
-      if (idx % 8 === 2) {
-        pushPlugin(`hz_tramp_${idx}`, z, (rng() < 0.5 ? -1 : 1) * 2.5, 'trampoline');
-      } else {
-        hazards.push({ id: `hz_barrel_${idx}`, z, laneX: 0, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
-      }
-      pushPlugin(`hz_pc_${idx}`, z + 8, (rng() < 0.5 ? -6.4 : 6.4));
-    } else {
-      // Dramatic gates, tunnels, domino chains & mud hazards
-      const lanePick = idx % 12 === 3 ? 'swing_gate' : idx % 12 === 7 ? 'color_tunnel' : 'domino_block';
-      pushPlugin(`hz_pd_${idx}`, z, lanePick === 'domino_block' ? (rng() - 0.5) * 8 : 0, lanePick);
     }
-    idx += 1;
+    // Add one scenic jump ramp between checkpoints far past the first gate for thrill
+    const rampZ = eduQuestions.length > 0 ? Math.round((eduQuestions[0].z + (eduQuestions[1]?.z ?? finishZ - 40)) * 0.5) : 160;
+    if (rampZ < finishZ - 55) {
+      hazards.push({
+        id: 'hz_edu_ramp_mid',
+        z: rampZ + CRASH_RAMP_LENGTH,
+        laneX: 0,
+        kind: 'ramp',
+        width: 19.5,
+        height: 2.6,
+        length: CRASH_RAMP_LENGTH,
+      });
+    }
+  } else {
+    const pushPlugin = (id: string, z: number, laneX: number, forcedProp?: string) => {
+      const pick = forcedProp
+        ? (PLUGIN_OBSTACLE_POOL.find((p) => p.propId === forcedProp) ?? PLUGIN_OBSTACLE_POOL[0])
+        : PLUGIN_OBSTACLE_POOL[Math.floor(rng() * PLUGIN_OBSTACLE_POOL.length)];
+      const variantId = pick.variants ? pick.variants[Math.floor(rng() * pick.variants.length)] : undefined;
+      const safeX = (pick.propId === 'swing_gate' || pick.propId === 'color_tunnel') ? 0 : laneX;
+      hazards.push({
+        id, z, laneX: safeX, kind: 'plugin_prop', propId: pick.propId, variantId,
+        width: pick.width, height: pick.height, knockable: pick.knockable, heavy: pick.heavy,
+      });
+    };
+
+    let idx = 0;
+    for (let z = 34; z < finishZ - 42; z += 22) {
+      if (idx % 4 === 0) {
+        const isBridge = idx % 8 === 4;
+        const len = isBridge ? 17.0 : CRASH_RAMP_LENGTH;
+        hazards.push({
+          id: `hz_${isBridge ? 'bridge' : 'ramp'}_${idx}`,
+          z: z + len,
+          laneX: ((idx / 4) % 3 - 1) * 5.2,
+          kind: isBridge ? 'bridge_jump' : 'ramp',
+          width: isBridge ? 9.2 : 8.8,
+          height: isBridge ? 3.9 : (trackStyle === 'mega_ramp' ? 4.1 : 3.2),
+          length: len,
+        });
+        if (z + 6 < finishZ - 42) {
+          const oppSide = ((idx / 4) % 3 - 1) >= 0 ? -6.5 : 6.5;
+          hazards.push({ id: `hz_barrel_r_${idx}`, z: z + 5, laneX: oppSide, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
+        }
+      } else if (idx % 4 === 1) {
+        pushPlugin(`hz_pa_${idx}`, z, -5.8);
+        pushPlugin(`hz_pb_${idx}`, z + 4, 5.8);
+      } else if (idx % 4 === 2) {
+        if (idx % 8 === 2) {
+          pushPlugin(`hz_tramp_${idx}`, z, (rng() < 0.5 ? -1 : 1) * 2.5, 'trampoline');
+        } else {
+          hazards.push({ id: `hz_barrel_${idx}`, z, laneX: 0, kind: 'barrel_pack', width: 3.8, height: 1.7, knockable: true, heavy: true });
+        }
+        pushPlugin(`hz_pc_${idx}`, z + 8, (rng() < 0.5 ? -6.4 : 6.4));
+      } else {
+        const lanePick = idx % 12 === 3 ? 'swing_gate' : idx % 12 === 7 ? 'color_tunnel' : 'domino_block';
+        pushPlugin(`hz_pd_${idx}`, z, lanePick === 'domino_block' ? (rng() - 0.5) * 8 : 0, lanePick);
+      }
+      idx += 1;
+    }
   }
 
   return {
@@ -195,6 +230,9 @@ export function buildCrashRacePlan(opts: BuildCrashRacePlanOptions = {}): CrashR
     hazards,
     finishZ,
     durationSec,
+    variant,
+    eduCategory,
+    eduQuestions,
   };
 }
 

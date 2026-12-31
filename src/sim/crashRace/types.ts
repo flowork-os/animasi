@@ -1,8 +1,11 @@
+import type { EndCtaText, ShowGuessPrompt } from '../showEngagement.ts';
+import type { CrashEduCategory, CrashEduHudPayload, CrashEduQuestion, CrashRaceVariant } from './eduTypes.ts';
+
 export type CrashTrackStyle = 'mega_ramp' | 'circuit_chaos' | 'convoy_hazard';
 
 export type CrashDamageStage = 'intact' | 'smoking' | 'burning' | 'exploded';
 
-export type CrashRacePhase = 'countdown' | 'racing' | 'crash_slowmo' | 'finale';
+export type CrashRacePhase = 'intro_guess' | 'countdown' | 'racing' | 'crash_slowmo' | 'finale';
 
 export type CrashHazardKind = 'ramp' | 'bridge_jump' | 'boulder' | 'barrel_pack' | 'oil_slick' | 'plugin_prop';
 
@@ -68,6 +71,9 @@ export interface CrashRacePlan {
   hazards: CrashHazardSpec[];
   finishZ: number;
   durationSec: number;
+  variant?: CrashRaceVariant;
+  eduCategory?: CrashEduCategory;
+  eduQuestions?: CrashEduQuestion[];
 }
 
 export interface CrashRacerState {
@@ -101,6 +107,10 @@ export interface CrashRacerState {
   impactFlash: number;
   rank: number;
   crashKind: CrashRacerPlan['crashKind'];
+  turboTimer: number;
+  eduCorrect: number;
+  eduWrong: number;
+  answeredCheckpoints: number[];
 }
 
 export type CrashEvent =
@@ -113,7 +123,10 @@ export type CrashEvent =
   | { type: 'vehicle_burning'; slotIndex: number; label: string }
   | { type: 'vehicle_exploded'; slotIndex: number; label: string }
   | { type: 'rescue_enter' }
-  | { type: 'race_finish'; winnerLabel: string; winnerSlot: number };
+  | { type: 'race_finish'; winnerLabel: string; winnerSlot: number }
+  | { type: 'edu_question'; questionIndex: number; prompt: string; audioUrl: string; phraseAudioUrl: string }
+  | { type: 'edu_correct'; slotIndex: number; label: string; questionIndex: number; chosenLabel: string; audioUrl: string }
+  | { type: 'edu_wrong'; slotIndex: number; label: string; questionIndex: number; chosenLabel: string; audioUrl: string };
 
 export interface CrashRaceState {
   phase: CrashRacePhase;
@@ -132,6 +145,10 @@ export interface CrashRaceState {
   winnerSlot: number | null;
   winnerLabel: string;
   loopCount: number;
+  announcedQuestions: number[];
+  lastEduResult: 'none' | 'correct' | 'wrong';
+  lastEduResultText: string;
+  lastEduResultColor: string;
   racers: CrashRacerState[];
   hazardStates: CrashHazardRuntime[];
 }
@@ -159,4 +176,8 @@ export interface CrashRaceHudSnapshot {
     rank: number;
     progress01: number;
   }>;
+  variant?: CrashRaceVariant;
+  edu?: CrashEduHudPayload;
+  guessPrompt?: ShowGuessPrompt | null;
+  endCta?: EndCtaText | null;
 }

@@ -13,6 +13,7 @@ import type { TugClashStyle, TugMatchFormat } from '../../sim/tugOfWar/index.ts'
 import type { DominoPattern } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateStyle } from '../../sim/squeezeGate/index.ts';
 import type { BridgeSurfaceKind } from '../../sim/fragileBridge/index.ts';
+import type { CrashEduCategory, CrashRaceVariant } from '../../sim/crashRace/index.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -151,10 +152,16 @@ export interface StudioPanelsHostProps {
   crashRaceMapId: string;
   crashRaceAspect: '16:9' | '9:16';
   crashRaceLang: 'id' | 'en';
+  crashRaceVariant: CrashRaceVariant;
+  crashRaceEduCategory: CrashEduCategory;
+  crashRaceAutoLoop: boolean;
   onCrashRaceHero: (assetId: string) => void;
   onCrashRaceMap: (mapId: string) => void;
   onCrashRaceAspect: (aspect: '16:9' | '9:16') => void;
   onCrashRaceLang: (lang: 'id' | 'en') => void;
+  onCrashRaceVariant: (variant: CrashRaceVariant) => void;
+  onCrashRaceEduCategory: (category: CrashEduCategory) => void;
+  onToggleCrashRaceAutoLoop: () => void;
   onStartCrashRace: () => void;
   onStopCrashRace: () => void;
   escapeRunActive: boolean;
@@ -236,4 +243,15 @@ export interface StudioPanelsHostProps {
   onToggleFragileBridgeAutoLoop: () => void;
   onStartFragileBridge: () => void;
   onStopFragileBridge: () => void;
+  rescueTeamActive: boolean;
+  rescueTeamMapId: string;
+  rescueTeamAspect: '16:9' | '9:16';
+  rescueTeamLang: 'id' | 'en';
+  rescueTeamAutoLoop: boolean;
+  onRescueTeamMap: (mapId: string) => void;
+  onRescueTeamAspect: (aspect: '16:9' | '9:16') => void;
+  onRescueTeamLang: (lang: 'id' | 'en') => void;
+  onToggleRescueTeamAutoLoop: () => void;
+  onStartRescueTeam: () => void;
+  onStopRescueTeam: () => void;
 }

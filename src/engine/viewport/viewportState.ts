@@ -23,6 +23,8 @@ import type { SqueezeGateHudSnapshot, SqueezeGateState } from '../../sim/squeeze
 import type { SqueezeGateAudioController } from '../squeezeGateAudio.ts';
 import type { FragileBridgeHudSnapshot, FragileBridgeState } from '../../sim/fragileBridge/index.ts';
 import type { FragileBridgeAudioController } from '../fragileBridgeAudio.ts';
+import type { RescueTeamHudSnapshot, RescueTeamState } from '../../sim/rescueTeam/index.ts';
+import type { RescueTeamAudioController } from '../rescueTeamAudio.ts';
 import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
@@ -185,6 +187,14 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     fragileBridgeSmoothLook: new THREE.Vector3(),
     fragileBridgeDoneHoldSec: 0,
     fragileBridgeLoopFiredForSeq: -1,
+    rescueTeamCurrState: null as RescueTeamState | null,
+    rescueTeamAccum: 0,
+    rescueTeamBoundSeq: -1,
+    rescueTeamLastHudPushAt: 0,
+    rescueTeamAudio: null as RescueTeamAudioController | null,
+    rescueTeamSmoothLook: new THREE.Vector3(),
+    rescueTeamDoneHoldSec: 0,
+    rescueTeamLoopFiredForSeq: -1,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',
@@ -335,6 +345,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     latestDominoChainOverlayHud: null as DominoHudSnapshot | null,
     latestSqueezeGateOverlayHud: null as SqueezeGateHudSnapshot | null,
     latestFragileBridgeOverlayHud: null as FragileBridgeHudSnapshot | null,
+    latestRescueTeamOverlayHud: null as RescueTeamHudSnapshot | null,
     heroEvo: createHeroEvolutionState() as HeroEvolutionState, coverStateMap: new Map<string, DestructibleCoverState>(),
     battleLastTelegraphAt: -99, activeBossTelegraph: null as BossTelegraphAttack | null,
     derbyRingRadiusLive: 64, derbyAnchor: { x: 0, z: 0 }, kothNeedsAnchor: true,

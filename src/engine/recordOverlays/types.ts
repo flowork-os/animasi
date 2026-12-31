@@ -16,6 +16,7 @@ import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot } from '../../sim/fragileBridge/index.ts';
+import type { RescueTeamHudSnapshot } from '../../sim/rescueTeam/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -81,6 +82,7 @@ export interface RecordOverlayState {
   dominoChainHud?: DominoHudSnapshot | null;
   squeezeGateHud?: SqueezeGateHudSnapshot | null;
   fragileBridgeHud?: FragileBridgeHudSnapshot | null;
+  rescueTeamHud?: RescueTeamHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

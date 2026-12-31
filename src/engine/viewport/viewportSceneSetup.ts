@@ -13,6 +13,7 @@ import { createTugOfWarStage } from '../tugOfWar3d.ts';
 import { createDominoChainStage } from '../dominoChain3d.ts';
 import { createSqueezeGateStage } from '../squeezeGate3d.ts';
 import { createFragileBridgeStage } from '../fragileBridge3d.ts';
+import { createRescueTeamStage } from '../rescueTeam3d.ts';
 import { createTerrainDetailTexture } from '../proceduralTextures.ts';
 import { createRealisticVfxSystem } from '../realisticFx.ts';
 import { createWeaponVisualSystem } from '../weaponFx.ts';
@@ -220,6 +221,10 @@ export function createViewportScene(
   fragileBridgeStage.root.visible = false;
   scene.add(fragileBridgeStage.root);
 
+  const rescueTeamStage = createRescueTeamStage();
+  rescueTeamStage.root.visible = false;
+  scene.add(rescueTeamStage.root);
+
   const weatherNeon = createWeatherAndNeonSetup(scene, initProps.brandingSettings);
 
   const adBillboardsGroup = new THREE.Group();
@@ -257,7 +262,7 @@ export function createViewportScene(
     renderer, isSoftwareGl, canvas, scene, camera, controls, hemi, sun, fillLight,
     terrainTex, terrainGeo, terrainMat, terrainMesh, horizonApron, waterMat, waterMesh,
     perimeterTrees, selectionRings, sky, realisticVfx, weaponFx, vfxPools, eduStage,
-    birthday, guessSoundStage, colorTunnelStage, garageMatchStage, convoyOrderStage, tourMomentsStage, shadowQuizStage, crashRaceStage, escapeRunStage, tugOfWarStage, dominoChainStage, squeezeGateStage, fragileBridgeStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
+    birthday, guessSoundStage, colorTunnelStage, garageMatchStage, convoyOrderStage, tourMomentsStage, shadowQuizStage, crashRaceStage, escapeRunStage, tugOfWarStage, dominoChainStage, squeezeGateStage, fragileBridgeStage, rescueTeamStage, weatherNeon, adBillboardsGroup, mascot, waypointTexCache,
     spellingGroup, battleArena, sniperSightGeo, sniperSightMat, sniperSightLine,
   };
 }

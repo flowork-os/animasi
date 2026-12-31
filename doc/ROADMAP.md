@@ -29,8 +29,8 @@
 | **CT-3** | **Domino Chain Reaction Ekstrem** | Aksi & ASMR Fisika | Tinggi | `[x]` Selesai |
 | **CT-4** | **Tantangan "Bisa Lewat Nggak?" (Ukuran & Celah Sempit)** | Aksi & Tebak-Tebakan | Sedang | `[x]` Selesai |
 | **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[x]` Selesai |
-| **CT-6** | **Seri "Tim Penyelamat" (Storytelling 3–6 Menit)** | Cerita Anak | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
-| **CT-7** | **Crash Race Edukasi (Tebak Angka / Huruf / Warna)** | Hybrid Aksi + Edu | Tinggi | `[ ]` Rencana *(Wajib Iklan + CTA)* |
+| **CT-6** | **Seri "Tim Penyelamat" (Storytelling 3–6 Menit)** | Cerita Anak | Sedang | `[x]` Selesai |
+| **CT-7** | **Crash Race Edukasi (Tebak Angka / Huruf / Warna)** | Hybrid Aksi + Edu | Tinggi | `[x]` Selesai |
 | **CT-8** | **Factory Konten Otomatis (Hook 2 dtk + Batch MP4)** | Produksi & Skala | Sedang | `[ ]` Rencana *(Wajib Iklan + CTA)* |
 | **VG-5** | **Batch Queue & Streaming RAM Video 1080p Panjang** | Infrastruktur MP4 | Lanjutan | `[ ]` Rencana *(Wajib Bake CTA & Iklan)* |
 

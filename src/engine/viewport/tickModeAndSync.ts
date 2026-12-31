@@ -11,6 +11,7 @@ import { disposeTugOfWarRuntime } from './tugOfWarStageStep.ts';
 import { disposeDominoChainRuntime } from './dominoChainStageStep.ts';
 import { disposeSqueezeGateRuntime } from './squeezeGateStageStep.ts';
 import { disposeFragileBridgeRuntime } from './fragileBridgeStageStep.ts';
+import { disposeRescueTeamRuntime } from './rescueTeamStageStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
 import { createPlaygroundTriggers } from './playgroundTriggers.ts';
 import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
@@ -46,6 +47,7 @@ export function runTickModeAndSync(
   const dominoChainActive = Boolean(cur.dominoChainPlan && cur.mode === 'play');
   const squeezeGateActive = Boolean(cur.squeezeGatePlan && cur.mode === 'play');
   const fragileBridgeActive = Boolean(cur.fragileBridgePlan && cur.mode === 'play');
+  const rescueTeamActive = Boolean(cur.rescueTeamPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
@@ -57,6 +59,7 @@ export function runTickModeAndSync(
     dominoChainActive,
     squeezeGateActive,
     fragileBridgeActive,
+    rescueTeamActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -273,6 +276,28 @@ export function runTickModeAndSync(
       st.fragileBridgeDoneHoldSec = fbState.doneHoldSec;
       st.fragileBridgeLoopFiredForSeq = fbState.loopFiredForSeq;
     }
+    if (!rescueTeamActive && st.rescueTeamBoundSeq !== -1) {
+      const rtState = {
+        currState: st.rescueTeamCurrState,
+        accum: st.rescueTeamAccum,
+        boundSeq: st.rescueTeamBoundSeq,
+        lastHudPushAt: st.rescueTeamLastHudPushAt,
+        audio: st.rescueTeamAudio,
+        smoothLook: st.rescueTeamSmoothLook,
+        latestHud: st.latestRescueTeamOverlayHud,
+        doneHoldSec: st.rescueTeamDoneHoldSec,
+        loopFiredForSeq: st.rescueTeamLoopFiredForSeq,
+      };
+      disposeRescueTeamRuntime(s.rescueTeamStage, rtState, cur, h.syncAdBillboards);
+      st.rescueTeamCurrState = rtState.currState;
+      st.rescueTeamAccum = rtState.accum;
+      st.rescueTeamBoundSeq = rtState.boundSeq;
+      st.rescueTeamLastHudPushAt = rtState.lastHudPushAt;
+      st.rescueTeamAudio = rtState.audio;
+      st.latestRescueTeamOverlayHud = rtState.latestHud;
+      st.rescueTeamDoneHoldSec = rtState.doneHoldSec;
+      st.rescueTeamLoopFiredForSeq = rtState.loopFiredForSeq;
+    }
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
       st.tourMomentsRuntime = null;
@@ -303,6 +328,7 @@ export function runTickModeAndSync(
     const convoyPlan = convoyOrderActive ? cur.convoyOrderPlan : null;
     const sgPlan = squeezeGateActive ? cur.squeezeGatePlan : null;
     const fbPlan = fragileBridgeActive ? cur.fragileBridgePlan : null;
+    const rtPlan = rescueTeamActive ? cur.rescueTeamPlan : null;
     st.rigMap.forEach((entry, id) => {
       const p = entry.meta.position;
       const blocksColorStation =
@@ -333,7 +359,28 @@ export function runTickModeAndSync(
           (Math.abs(p.x) < fbPlan!.bridgeHalfWidth + 12 &&
             p.z > fbPlan!.startZ - 24 &&
             p.z < fbPlan!.finishZ + 24));
-      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath && !blocksSqueezeGate && !blocksFragileBridge) return;
+      const blocksRescueTeam =
+        Boolean(rtPlan) &&
+        (entry.meta.assetId === 'hot_air_balloon' ||
+          entry.meta.assetId === 'ring_gate' ||
+          entry.meta.assetId === 'domino_block' ||
+          entry.meta.assetId === 'ad_billboard' ||
+          entry.meta.assetId === 'branding_sign' ||
+          (Math.abs(p.x) < rtPlan!.corridorHalfWidth + 14 &&
+            p.z > rtPlan!.startZ - 28 &&
+            p.z < rtPlan!.finishZ + 26));
+      const crPlan = crashRaceActive ? cur.crashRacePlan : null;
+      const blocksCrashRace =
+        Boolean(crPlan) &&
+        (entry.meta.assetId === 'hot_air_balloon' ||
+          entry.meta.assetId === 'ring_gate' ||
+          entry.meta.assetId === 'domino_block' ||
+          entry.meta.assetId === 'ad_billboard' ||
+          entry.meta.assetId === 'branding_sign' ||
+          (Math.abs(p.x) < crPlan!.roadHalfWidth + 14 &&
+            p.z > -48 &&
+            p.z < crPlan!.finishZ + 40));
+      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath && !blocksSqueezeGate && !blocksFragileBridge && !blocksRescueTeam && !blocksCrashRace) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {
           st.sandboxHiddenIds.delete(id);
@@ -398,7 +445,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && !squeezeGateActive && !fragileBridgeActive && !rescueTeamActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

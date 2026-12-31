@@ -12,6 +12,7 @@ import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
 import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
 import type { SqueezeGateHudSnapshot } from '../../sim/squeezeGate/index.ts';
 import type { FragileBridgeHudSnapshot } from '../../sim/fragileBridge/index.ts';
+import type { RescueTeamHudSnapshot } from '../../sim/rescueTeam/index.ts';
 import { drawStudioOverlaysOnCanvas, type BattleCanvasHudData } from '../recordOverlays.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -32,6 +33,7 @@ export function createRecordOverlayHost(
   getLatestDominoChainHud?: () => DominoHudSnapshot | null,
   getLatestSqueezeGateHud?: () => SqueezeGateHudSnapshot | null,
   getLatestFragileBridgeHud?: () => FragileBridgeHudSnapshot | null,
+  getLatestRescueTeamHud?: () => RescueTeamHudSnapshot | null,
 ): RecordOverlayHostHandle {
   let brandingLogoImg: HTMLImageElement | null = null;
   let brandingLogoSrc = '';
@@ -147,6 +149,9 @@ export function createRecordOverlayHost(
         : null,
       fragileBridgeHud: curP.fragileBridgePlan && curP.mode === 'play'
         ? (getLatestFragileBridgeHud?.() ?? null)
+        : null,
+      rescueTeamHud: curP.rescueTeamPlan && curP.mode === 'play'
+        ? (getLatestRescueTeamHud?.() ?? null)
         : null,
       battleHud:
         curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false

@@ -19,6 +19,7 @@ import { stepTugOfWarStage } from './tugOfWarStageStep.ts';
 import { stepDominoChainStage } from './dominoChainStageStep.ts';
 import { stepSqueezeGateStage } from './squeezeGateStageStep.ts';
 import { stepFragileBridgeStage } from './fragileBridgeStageStep.ts';
+import { stepRescueTeamStage } from './rescueTeamStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -441,6 +442,42 @@ export function runTickEduAndTraffic(
   st.fragileBridgeDoneHoldSec = fbState.doneHoldSec;
   st.fragileBridgeLoopFiredForSeq = fbState.loopFiredForSeq;
 
+  const rescueTeamActiveNow = activeModeProfile.id === 'challenge_rescue_team' && Boolean(cur.rescueTeamPlan);
+  const rtState = {
+    currState: st.rescueTeamCurrState,
+    accum: st.rescueTeamAccum,
+    boundSeq: st.rescueTeamBoundSeq,
+    lastHudPushAt: st.rescueTeamLastHudPushAt,
+    audio: st.rescueTeamAudio,
+    smoothLook: st.rescueTeamSmoothLook,
+    latestHud: st.latestRescueTeamOverlayHud,
+    doneHoldSec: st.rescueTeamDoneHoldSec,
+    loopFiredForSeq: st.rescueTeamLoopFiredForSeq,
+  };
+  stepRescueTeamStage(
+    {
+      stage: s.rescueTeamStage,
+      waterMesh: s.waterMesh,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      syncAdBillboards: h.syncAdBillboards,
+    },
+    rtState,
+    cur,
+    rescueTeamActiveNow ? (cur.rescueTeamPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.rescueTeamCurrState = rtState.currState;
+  st.rescueTeamAccum = rtState.accum;
+  st.rescueTeamBoundSeq = rtState.boundSeq;
+  st.rescueTeamLastHudPushAt = rtState.lastHudPushAt;
+  st.rescueTeamAudio = rtState.audio;
+  st.latestRescueTeamOverlayHud = rtState.latestHud;
+  st.rescueTeamDoneHoldSec = rtState.doneHoldSec;
+  st.rescueTeamLoopFiredForSeq = rtState.loopFiredForSeq;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -452,7 +489,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow && !rescueTeamActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -499,7 +536,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow || dominoChainActiveNow || squeezeGateActiveNow || fragileBridgeActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow || dominoChainActiveNow || squeezeGateActiveNow || fragileBridgeActiveNow || rescueTeamActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -514,7 +551,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow && !rescueTeamActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
       activePlan: st.tourMomentsActivePlan,
@@ -674,7 +711,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !squeezeGateActiveNow && !fragileBridgeActiveNow && !rescueTeamActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -697,6 +734,7 @@ export function runTickEduAndTraffic(
     dominoChainActiveNow,
     squeezeGateActiveNow,
     fragileBridgeActiveNow,
+    rescueTeamActiveNow,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,

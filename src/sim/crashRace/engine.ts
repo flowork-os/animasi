@@ -1,9 +1,15 @@
+import { SHOW_INTRO_GUESS_SEC } from '../showEngagement.ts';
 import {
   applyCrashDamage,
   CRASH_COUNTDOWN_SEC,
   setCrashCallout,
   triggerCrashStunt,
 } from './damageAndHud.ts';
+import {
+  CRASH_EDU_TURBO_BONUS,
+  resolveEduCheckpointGuidance,
+  resolveEduGateCrossings,
+} from './eduEngine.ts';
 import {
   dampAngle,
   dampValue,
@@ -36,7 +42,7 @@ export function createCrashRaceState(plan: CrashRacePlan, loopCount = 0): CrashR
     isHero: rp.isHero,
     x: rp.laneOffset,
     y: 0,
-    z: idx % 2 === 0 ? 0 : -5.5,
+    z: plan.variant === 'edu' ? 0 : (idx % 2 === 0 ? 0 : -5.5),
     vx: 0, vy: 0, vz: 0,
     pitchRad: 0, rollRad: 0, yawRad: 0,
     pitchVel: 0, rollVel: 0, yawVel: 0,
@@ -53,6 +59,10 @@ export function createCrashRaceState(plan: CrashRacePlan, loopCount = 0): CrashR
     impactFlash: 0,
     rank: idx + 1,
     crashKind: rp.crashKind,
+    turboTimer: 0,
+    eduCorrect: 0,
+    eduWrong: 0,
+    answeredCheckpoints: [],
   }));
 
   const hazardStates: CrashHazardRuntime[] = plan.hazards.map((hz) => ({
@@ -67,8 +77,9 @@ export function createCrashRaceState(plan: CrashRacePlan, loopCount = 0): CrashR
     spinX: 0, spinZ: 0,
   }));
 
+  const isEdu = plan.variant === 'edu';
   return {
-    phase: 'countdown',
+    phase: isEdu ? 'intro_guess' : 'countdown',
     elapsedSec: 0,
     simTimeSec: 0,
     countdownLast: 0,
@@ -84,6 +95,10 @@ export function createCrashRaceState(plan: CrashRacePlan, loopCount = 0): CrashR
     winnerSlot: null,
     winnerLabel: '',
     loopCount,
+    announcedQuestions: [],
+    lastEduResult: 'none',
+    lastEduResultText: '',
+    lastEduResultColor: '#22c55e',
     racers,
     hazardStates,
   };
@@ -99,25 +114,45 @@ export function stepCrashRace(
   const next: CrashRaceState = {
     ...prev,
     elapsedSec: prev.elapsedSec + dt,
-    racers: prev.racers.map((r) => ({ ...r })),
+    announcedQuestions: [...prev.announcedQuestions],
+    racers: prev.racers.map((r) => ({ ...r, answeredCheckpoints: [...r.answeredCheckpoints] })),
     hazardStates: prev.hazardStates.map((h) => ({ ...h })),
   };
 
   if (next.calloutTimer > 0) next.calloutTimer = Math.max(0, next.calloutTimer - dt);
   next.cameraShake = dampValue(next.cameraShake, 0, 3.8, dt);
 
+  if (next.phase === 'intro_guess') {
+    if (next.elapsedSec >= SHOW_INTRO_GUESS_SEC) {
+      next.phase = 'countdown';
+    }
+    return { state: next, events };
+  }
+
   if (next.phase === 'countdown') {
-    const remain = CRASH_COUNTDOWN_SEC - next.elapsedSec;
+    const startOffset = plan.variant === 'edu' ? SHOW_INTRO_GUESS_SEC : 0;
+    const remain = startOffset + CRASH_COUNTDOWN_SEC - next.elapsedSec;
     const tick = remain > 2 ? 3 : remain > 1 ? 2 : remain > 0 ? 1 : 0;
     if (tick > 0 && tick !== next.countdownLast) {
       next.countdownLast = tick;
       events.push({ type: 'countdown_tick', value: tick as 1 | 2 | 3 });
       setCrashCallout(next, String(tick), '#facc15', 0.9);
     }
-    if (next.elapsedSec >= CRASH_COUNTDOWN_SEC) {
+    if (next.elapsedSec >= startOffset + CRASH_COUNTDOWN_SEC) {
       next.phase = 'racing';
       events.push({ type: 'race_start' });
       setCrashCallout(next, plan.lang === 'id' ? 'GASSS! MULAI!' : 'GO! RACE!', '#22c55e', 1.4);
+      if (plan.variant === 'edu' && plan.eduQuestions?.[0] && !next.announcedQuestions.includes(0)) {
+        const q0 = plan.eduQuestions[0];
+        next.announcedQuestions.push(0);
+        events.push({
+          type: 'edu_question',
+          questionIndex: 0,
+          prompt: plan.lang === 'id' ? q0.promptId : q0.promptEn,
+          audioUrl: plan.lang === 'id' ? q0.targetAudioUrlId : q0.targetAudioUrlEn,
+          phraseAudioUrl: plan.lang === 'id' ? q0.introAudioUrlId : q0.introAudioUrlEn,
+        });
+      }
     }
     return { state: next, events };
   }
@@ -169,21 +204,25 @@ export function stepCrashRace(
       continue;
     }
 
-    const targetSpeed = r.finished ? 14 : rp.baseSpeed * (r.stage === 'burning' ? 0.72 : 1);
+    if (r.turboTimer > 0) r.turboTimer = Math.max(0, r.turboTimer - simDt);
+    const turboBoost = r.turboTimer > 0 ? CRASH_EDU_TURBO_BONUS : 0;
+    const targetSpeed = r.finished ? 14 : (rp.baseSpeed + turboBoost) * (r.stage === 'burning' ? 0.72 : 1);
     r.vz = dampValue(r.vz, targetSpeed, 4.4, simDt);
     r.speed = Math.max(0, r.vz);
 
     if (!r.stuntTriggered && !r.finished) {
-      const weave = Math.sin(next.simTimeSec * 1.15 + r.slotIndex * 2.1) * 1.4;
-      const goalX = Math.max(-maxLaneX, Math.min(maxLaneX, rp.laneOffset + weave));
-      r.vx = dampValue(r.vx, (goalX - r.x) * 2.6, 5.5, simDt);
+      const weave = plan.variant === 'edu' ? 0 : Math.sin(next.simTimeSec * 1.15 + r.slotIndex * 2.1) * 1.4;
+      const baseGoalX = Math.max(-maxLaneX, Math.min(maxLaneX, rp.laneOffset + weave));
+      const goalX = resolveEduCheckpointGuidance(plan, next, r, baseGoalX);
+      r.vx = dampValue(r.vx, (goalX - r.x) * (plan.variant === 'edu' ? 3.8 : 2.6), 5.5, simDt);
       r.yawRad = dampAngle(r.yawRad, Math.atan2(r.vx, Math.max(12, r.vz)), 8.5, simDt);
     }
 
     r.x = Math.max(-maxLaneX - 1.2, Math.min(maxLaneX + 1.2, r.x + r.vx * simDt));
     r.z += r.vz * simDt;
 
-    // 100% deterministic ramp & bridge crest crossing -> guaranteed smooth ballistic jump!
+    resolveEduGateCrossings(next, r, prevZ, plan, events);
+
     const crossedRamp = !r.airborne ? findCrossedCrashRamp(plan, r.x, prevZ, r.z) : null;
     if (crossedRamp) {
       const exitSlope = Math.atan2((2 * crossedRamp.height) / getHazardLength(crossedRamp, plan), 1);
@@ -237,6 +276,22 @@ export function stepCrashRace(
         next.phase = 'finale'; next.rescueActive = true; next.slowMoTimer = 0;
         events.push({ type: 'race_finish', winnerLabel: r.label, winnerSlot: r.slotIndex }, { type: 'rescue_enter' });
         setCrashCallout(next, plan.lang === 'id' ? `JUARA: ${r.label}! TRUK PEMADAM OTW!` : `WINNER: ${r.label}! FIRE TRUCK OTW!`, '#22c55e', 5.0);
+      }
+    }
+  }
+
+  if (plan.variant === 'edu' && plan.eduQuestions) {
+    const leadZ = Math.max(...next.racers.map((r) => r.z), 0);
+    for (const q of plan.eduQuestions) {
+      if (!next.announcedQuestions.includes(q.index) && leadZ >= q.z - 88) {
+        next.announcedQuestions.push(q.index);
+        events.push({
+          type: 'edu_question',
+          questionIndex: q.index,
+          prompt: plan.lang === 'id' ? q.promptId : q.promptEn,
+          audioUrl: plan.lang === 'id' ? q.targetAudioUrlId : q.targetAudioUrlEn,
+          phraseAudioUrl: plan.lang === 'id' ? q.introAudioUrlId : q.introAudioUrlEn,
+        });
       }
     }
   }

@@ -149,13 +149,18 @@ export function stepCrashRaceStage(
           pendingEvents = [];
         }
 
+        const isIntro = renderState.phase === 'intro_guess' || renderState.phase === 'countdown';
         const isSlowMo = renderState.timeScale < 0.85;
         const k = 1 - Math.exp(-5.0 * dt);
         const fk = 1 - Math.exp(-6.5 * dt);
-        state.smSide += ((isSlowMo ? 10.5 : (isPortrait ? 5.2 : 8.2)) - state.smSide) * k;
-        state.smBack += ((isSlowMo ? 12.0 : (isPortrait ? 19.0 : 17.5)) - state.smBack) * k;
-        state.smHeight += ((isSlowMo ? 5.0 : (isPortrait ? 10.2 : 7.8)) - state.smHeight) * k;
-        state.smLookAhead += ((isSlowMo ? 1.5 : 11.5) - state.smLookAhead) * k;
+        const targetSide = isIntro ? 0 : (isSlowMo ? 10.5 : (isPortrait ? 5.2 : 8.2));
+        const targetBack = isIntro ? (isPortrait ? 24.5 : 22.0) : (isSlowMo ? 12.0 : (isPortrait ? 19.0 : 17.5));
+        const targetHeight = isIntro ? (isPortrait ? 10.2 : 9.2) : (isSlowMo ? 5.0 : (isPortrait ? 10.2 : 7.8));
+        const targetLookAhead = isIntro ? 38.0 : (isSlowMo ? 1.5 : 11.5);
+        state.smSide += (targetSide - state.smSide) * k;
+        state.smBack += (targetBack - state.smBack) * k;
+        state.smHeight += (targetHeight - state.smHeight) * k;
+        state.smLookAhead += (targetLookAhead - state.smLookAhead) * k;
 
         state.smoothFocus.x += (focus.x - state.smoothFocus.x) * fk;
         state.smoothFocus.y += (focus.y - state.smoothFocus.y) * fk;
@@ -164,7 +169,7 @@ export function stepCrashRaceStage(
         const t = renderState.elapsedSec;
         const shake = renderState.cameraShake * 0.45;
         deps.camPosTarget.set(
-          state.smoothFocus.x + Math.sin(t * 0.22) * state.smSide + Math.sin(t * 48) * shake,
+          (isIntro ? 0 : state.smoothFocus.x) + Math.sin(t * 0.22) * state.smSide + Math.sin(t * 48) * shake,
           state.smoothFocus.y + state.smHeight + Math.cos(t * 41) * shake,
           state.smoothFocus.z - state.smBack,
         );
@@ -173,7 +178,7 @@ export function stepCrashRaceStage(
         } else {
           deps.camera.position.lerp(deps.camPosTarget, 1 - Math.exp(-7.5 * dt));
         }
-        state.smoothLook.set(state.smoothFocus.x, state.smoothFocus.y + 1.8, state.smoothFocus.z + state.smLookAhead);
+        state.smoothLook.set(isIntro ? 0 : state.smoothFocus.x, state.smoothFocus.y + (isIntro ? 6.8 : 1.8), state.smoothFocus.z + state.smLookAhead);
         deps.controls.target.copy(state.smoothLook);
         deps.camera.lookAt(state.smoothLook);
       } else if (snapCamera) {
@@ -185,6 +190,14 @@ export function stepCrashRaceStage(
       if (clockElapsed - state.lastHudPushAt >= 0.08 || hadEvents) {
         state.lastHudPushAt = clockElapsed;
         cur.onCrashRaceHud?.(hud);
+      }
+      if (
+        plan.variant === 'edu' &&
+        state.currState.phase === 'finale' &&
+        state.currState.rescueProgress01 >= 1 &&
+        cur.onCrashRaceLoopNext
+      ) {
+        cur.onCrashRaceLoopNext();
       }
     }
   } else if (state.boundSeq !== -1) {
