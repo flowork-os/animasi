@@ -42,6 +42,7 @@ import { StudioModalsHost } from './app/components/StudioModalsHost.tsx';
 import { useVideoGenController } from './app/hooks/useVideoGenController.ts';
 import { VideoGeneratorModal } from './components/videoGen/VideoGeneratorModal.tsx';
 import { VideoGenProgressCard } from './components/videoGen/VideoGenProgressCard.tsx';
+import { VClipStudioView } from './components/vclip/VClipStudioView.tsx';
 
 export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const viewportRef = useRef<SimulatorViewportHandle | null>(null);
@@ -117,6 +118,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const rescueTeam = useRescueTeam({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const rescueTeamActive = Boolean(rescueTeam.plan && st.mode === 'play');
   const videoGen = useVideoGenController(showToast);
+  const [vclipOpen, setVclipOpen] = useState(false);
 
   deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused, setSqueezeGatePlan: squeezeGate.setPlan, setSqueezeGateHud: squeezeGate.setHud, setSqueezeGatePaused: squeezeGate.setPaused, setFragileBridgePlan: fragileBridge.setPlan, setFragileBridgeHud: fragileBridge.setHud, setFragileBridgePaused: fragileBridge.setPaused, setRescueTeamPlan: rescueTeam.setPlan, setRescueTeamHud: rescueTeam.setHud, setRescueTeamPaused: rescueTeam.setPaused });
   useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, squeezeGateActive, fragileBridgeActive, rescueTeamActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
@@ -287,7 +289,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         setTouchInput={st.setTouchInput} setStudioModeState={st.setStudioModeState} studioSubMode={st.studioModeState.sub} audioEngine={audioEngine} viewportRef={viewportRef}
         deactivateAllModesExcept={deactivateAllModesExcept} prepareRandomMapAndActor={maps.prepareRandomMapAndActor} showToast={showToast}
         handleQuickSave={maps.handleQuickSave} handleResetMap={maps.handleResetMap} handleResetLayout={handleResetLayout}
-        handleToggleRecordVideo={rec.handleToggleRecordVideo} handleOpenThumbnailStudio={() => rec.handleOpenThumbnailStudio()} onOpenVideoGen={() => videoGen.setOpen(true)}
+        handleToggleRecordVideo={rec.handleToggleRecordVideo} handleOpenThumbnailStudio={() => rec.handleOpenThumbnailStudio()} onOpenVideoGen={() => videoGen.setOpen(true)} onOpenVClip={() => setVclipOpen(true)}
         handleChangeWeaponForObject={objOps.handleChangeWeaponForObject} handleUndoTrackPoint={objOps.handleUndoTrackPoint} handleClearTrack={objOps.handleClearTrack}
         handleSavePlaylist={edu.handleSavePlaylist} handleDeletePlaylist={edu.handleDeletePlaylist} handleStartAutoTour={edu.handleStartAutoTour} handleToggleQuiz={edu.handleToggleQuiz}
         handleStartBattle={battle.handleStartBattle} handleStopBattle={battle.handleStopBattle} handleUseRobloxHero={spawners.handleUseRobloxHero}
@@ -431,6 +433,7 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onClose={() => videoGen.setOpen(false)}
       />
       <VideoGenProgressCard progress={videoGen.progress} onCancel={videoGen.cancel} onDismiss={videoGen.dismiss} />
+      {vclipOpen && <VClipStudioView onClose={() => setVclipOpen(false)} />}
     </div>
   );
 }

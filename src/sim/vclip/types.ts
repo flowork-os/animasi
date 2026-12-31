@@ -1,0 +1,125 @@
+export type VClipCastMode = 'girl' | 'boy' | 'duo';
+
+export type VClipAction =
+  | 'walk_normal'
+  | 'walk_sad'
+  | 'sit_bench'
+  | 'sit_think'
+  | 'look_sky'
+  | 'run_dramatic'
+  | 'sway_sing'
+  | 'drive_cruise'
+  | 'car_window_view'
+  | 'duo_walk'
+  | 'duo_apart';
+
+export type VClipWeather =
+  | 'none'
+  | 'rain_soft'
+  | 'sakura_petals'
+  | 'snow_drift'
+  | 'dust_golden'
+  | 'lantern_rise';
+
+export type VClipColorGrade =
+  | 'sad_rain_blue'
+  | 'warm_sunset'
+  | 'cyber_neon'
+  | 'monochrome_film'
+  | 'clean_daylight';
+
+export type VClipCameraStyle =
+  | 'wide_establishing'
+  | 'side_track'
+  | 'over_shoulder'
+  | 'low_hero'
+  | 'orbit_chorus'
+  | 'car_side_rig';
+
+export type VClipMoodPresetId =
+  | 'galau_hujan'
+  | 'senja_nostalgia'
+  | 'night_drive_neon'
+  | 'ceria_musim_semi';
+
+export type VClipLyricPosition = 'bottom_center' | 'left_editorial' | 'center_lyric_video';
+
+export type VClipSectionKind = 'intro' | 'verse' | 'pre_chorus' | 'chorus' | 'bridge' | 'outro';
+
+export type VClipMapId =
+  | 'lembah_sakura'
+  | 'teluk_aurora'
+  | 'festival_lampion'
+  | 'kota_cyberpunk'
+  | 'pesisir'
+  | 'salju'
+  | 'hutan_kunang'
+  | 'kota_terbengkalai'
+  | 'darat'
+  | 'gunung';
+
+export interface VClipCharacterStyle {
+  hairColor: string;
+  outfitColor: string;
+  accentColor: string;
+  skinColor: string;
+}
+
+export interface VClipLyricLine {
+  id: string;
+  startSec: number;
+  endSec: number;
+  text: string;
+}
+
+export interface VClipSegment {
+  id: string;
+  index: number;
+  label: string;
+  sectionKind: VClipSectionKind;
+  startSec: number;
+  endSec: number;
+  energy01: number;
+  mapId: VClipMapId;
+  action: VClipAction;
+  weather: VClipWeather;
+  colorGrade: VClipColorGrade;
+  camera: VClipCameraStyle;
+}
+
+export interface VClipAudioAnalysis {
+  durationSec: number;
+  bpm: number;
+  beatTimesSec: number[];
+  energyCurve: number[]; // normalized 0..1 at 1Hz bins
+  peakChorusStartSec: number;
+  peakChorusEndSec: number;
+}
+
+export interface VClipProjectConfig {
+  title: string;
+  artist: string;
+  moodId: VClipMoodPresetId;
+  cast: VClipCastMode;
+  girlStyle: VClipCharacterStyle;
+  boyStyle: VClipCharacterStyle;
+  carColor: string;
+  letterbox: boolean;
+  lyricPosition: VClipLyricPosition;
+  showTitleCard: boolean;
+  lyrics: VClipLyricLine[];
+  segments: VClipSegment[];
+  durationSec: number;
+  bpm: number;
+  beatTimesSec: number[];
+}
+
+export interface VClipActiveFrameState {
+  timeSec: number;
+  segment: VClipSegment;
+  segmentProgress01: number;
+  fadeBlack01: number; // 0 = clear, 1 = full dip-to-black
+  beatPulse01: number; // 0..1 exponential kick decay
+  activeLyric: { text: string; alpha: number } | null;
+  titleCardAlpha: number;
+}

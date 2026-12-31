@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Megaphone,
   Sparkles,
+  Clapperboard,
 } from 'lucide-react';
 import type { AppMode } from '../sim/types.ts';
 import { PWAInstallButton } from './PWAControls.tsx';
@@ -20,6 +21,7 @@ interface HeaderBarProps {
   onToggleVisual: () => void;
   onOpenLive: () => void;
   onOpenPro: () => void;
+  onOpenVClip?: () => void;
   onOpenReklame?: () => void;
   reklameCount?: number;
   onOpenInfo: () => void;
@@ -37,6 +39,7 @@ export function HeaderBar({
   onToggleVisual,
   onOpenLive,
   onOpenPro,
+  onOpenVClip,
   onOpenReklame,
   reklameCount = 0,
   onOpenInfo,
@@ -115,6 +118,19 @@ export function HeaderBar({
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
           <span>Pro</span>
         </button>
+
+        {onOpenVClip && (
+          <button
+            type="button"
+            onClick={onOpenVClip}
+            title="VClip Studio: Pabrik Video Klip Musik 3D Sinematik"
+            aria-label="VClip Studio"
+            className="flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-bold text-fuchsia-200 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <Clapperboard className="w-3.5 h-3.5 text-fuchsia-400" />
+            <span>VClip</span>
+          </button>
+        )}
 
         {onOpenReklame && (
           <button

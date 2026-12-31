@@ -17,14 +17,14 @@
 
 | ID | Fitur / Modul VClip | Fokus | Prioritas | Status |
 |---|---|---|---|---|
-| **VC-1** | **Jalur Terpisah `VClip Studio` & Panggung MV** | Arsitektur & Navigasi | Tinggi | `[ ]` Rencana |
-| **VC-2** | **Karakter MV Cewek & Cowok (Proporsional + Outfit)** | Aset 3D & Gaya | Tinggi | `[ ]` Rencana |
-| **VC-3** | **Library Aksi Emosi & Interaksi Kendaraan** | Animasi & Akting | Tinggi | `[ ]` Rencana |
-| **VC-4** | **Upload Lagu + Analisis BPM, Beat & Energi Offline** | Audio-Reactive | Tinggi | `[ ]` Rencana |
-| **VC-5** | **Atmosfer Sinematik, Cuaca & Color Grading MV** | Visual & Kamera | Sedang | `[ ]` Rencana |
-| **VC-6** | **Lirik Sinematik (`.LRC` / `.SRT` / Manual) Baked ke MP4** | Tipografi & Overlay | Sedang | `[ ]` Rencana |
-| **VC-7** | **Storyboard Editor Ringan (Timeline Segmen Adegan)** | Human Touch & Cerita | Sedang | `[ ]` Rencana |
-| **VC-8** | **Export MP4 16:9 (1080p–8K) & Auto-Clip Chorus 9:16 Shorts** | Produksi & Distribusi | Tinggi | `[ ]` Rencana |
+| **VC-1** | **Jalur Terpisah `VClip Studio` & Panggung MV** | Arsitektur & Navigasi | Tinggi | `[x]` Selesai (MVP) |
+| **VC-2** | **Karakter MV Cewek & Cowok (Proporsional + Outfit)** | Aset 3D & Gaya | Tinggi | `[x]` Selesai (MVP) |
+| **VC-3** | **Library Aksi Emosi & Interaksi Kendaraan** | Animasi & Akting | Tinggi | `[x]` Selesai (MVP) |
+| **VC-4** | **Upload Lagu + Analisis BPM, Beat & Energi Offline** | Audio-Reactive | Tinggi | `[x]` Selesai (MVP) |
+| **VC-5** | **Atmosfer Sinematik, Cuaca & Color Grading MV** | Visual & Kamera | Sedang | `[x]` Selesai (MVP) |
+| **VC-6** | **Lirik Sinematik (`.LRC` / `.SRT` / Manual) Baked ke MP4** | Tipografi & Overlay | Sedang | `[x]` Selesai (MVP) |
+| **VC-7** | **Storyboard Editor Ringan (Timeline Segmen Adegan)** | Human Touch & Cerita | Sedang | `[x]` Selesai (MVP) |
+| **VC-8** | **Export MP4 16:9 (1080p–8K) & Auto-Clip Chorus 9:16 Shorts** | Produksi & Distribusi | Tinggi | `[x]` Selesai (MVP) |
 
 ---
 

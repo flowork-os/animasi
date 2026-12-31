@@ -21,7 +21,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
       {!p.hideAllUiForLive && !p.isRecordingVideo && p.visibility.header && (
         <HeaderBar
           mode={p.mode} mapName={p.mapName} visualOpen={p.visualOpen} onToggleVisual={() => p.setVisualOpen((v) => !v)}
-          onOpenLive={() => p.setLiveModalOpen(true)} onOpenPro={() => p.setProOpen(true)} onOpenReklame={() => p.setAdBillboardsOpen(true)}
+          onOpenLive={() => p.setLiveModalOpen(true)} onOpenPro={() => p.setProOpen(true)} onOpenVClip={p.onOpenVClip} onOpenReklame={() => p.setAdBillboardsOpen(true)}
           reklameCount={p.adBillboardsConfig.enabled ? countTotalAdInstances(p.adBillboardsConfig) : 0} onOpenInfo={() => p.setInfoOpen(true)}
           onQuickSave={p.handleQuickSave} onOpenSaveMap={() => p.setSaveMapOpen(true)} onResetMap={p.handleResetMap} onResetLayout={p.handleResetLayout}
           onToggleMode={() => { p.audioEngine.unlock(); if (p.mode === 'play') { if (p.battleSettings.active) p.handleStopBattle(); p.deactivateAllModesExcept('editor'); p.setMode('editor'); } else { p.deactivateAllModesExcept('play_free'); p.setMode('play'); } }}
