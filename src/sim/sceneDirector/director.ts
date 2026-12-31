@@ -49,6 +49,7 @@ export function scoreSceneForContext(
   if (matchedCtx > 0) score *= 1 + matchedCtx * 0.65;
   if (contextTags.includes('water_gap') && manifest.id === 'bridge_count') score *= 3.0;
   if (contextTags.includes('slope') && manifest.id === 'bridge_count') score *= 1.45;
+  if (contextTags.includes('slope') && manifest.id === 'mud_pit') score *= 2.0;
 
   if (prevSceneId && manifest.chainRules) {
     for (const rule of manifest.chainRules) {

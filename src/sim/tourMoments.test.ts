@@ -308,3 +308,87 @@ test('all generated shadow_stop and sound_mystery targetAssetIds exist in catalo
     );
   }
 });
+
+test('stepTourMoments drives all 5 Batch 2 plugins (mud_pit, animal_crossing, rail_crossing, jump_ramp_ring, toll_gate_count)', async () => {
+  const { createSceneObjectFromCatalog } = await import('./catalog.ts');
+  const waypoints = Array.from({ length: 14 }, (_, i) => ({ x: i * 160, y: 0, z: 0 }));
+  const plan = buildTourMomentsPlan({
+    kind: 'az',
+    lang: 'id',
+    runnerId: 'runner_1',
+    waypoints,
+    wordRoutes: [
+      { word: 'DUA', wordIndex: 0, wordTotal: 2, interludeSegmentIndex: 2, interludeKinds: ['mud_pit', 'animal_crossing', 'rail_crossing'] },
+      { word: 'TIGA', wordIndex: 1, wordTotal: 2, interludeSegmentIndex: 8, interludeKinds: ['jump_ramp_ring', 'toll_gate_count'] },
+    ],
+    seed: 314,
+    seq: 3,
+  });
+
+  // 1. mud_pit slows & wiggles
+  let st = createTourMomentsRuntimeState(plan);
+  const mud = plan.moments.find((m) => m.kind === 'mud_pit')!;
+  let r = stepTourMoments(plan, st, { x: mud.x, z: mud.z }, mud.distAlongTour, 0.2);
+  st = r.state;
+  assert.ok(r.events.some((e) => e.type === 'mud_enter'));
+  assert.ok(r.speedMult < 0.5 && r.washWiggle > 0);
+
+  // 2. animal_crossing uses valid catalog animal & counts 1..N while stopped
+  st = createTourMomentsRuntimeState(plan);
+  const animal = plan.moments.find((m) => m.kind === 'animal_crossing')!;
+  assert.ok(animal.crossingAnimalId && createSceneObjectFromCatalog(animal.crossingAnimalId, { x: 0, y: 0, z: 0 }));
+  const aCounts: number[] = [];
+  for (let i = 0; i < 30; i++) {
+    r = stepTourMoments(plan, st, { x: animal.x, z: animal.z }, animal.distAlongTour, 0.2);
+    st = r.state;
+    for (const ev of r.events) {
+      if (ev.type === 'animal_cross_count') aCounts.push(ev.count);
+    }
+    if (r.hud?.phase === 'animal_clear') break;
+    assert.equal(r.speedMult, 0);
+  }
+  assert.equal(aCounts.length, animal.crossingCount);
+  assert.equal(aCounts[0], 1);
+
+  // 3. rail_crossing counts wagons 1..N while gate down
+  st = createTourMomentsRuntimeState(plan);
+  const rail = plan.moments.find((m) => m.kind === 'rail_crossing')!;
+  let railUp = false;
+  for (let i = 0; i < 35; i++) {
+    r = stepTourMoments(plan, st, { x: rail.x, z: rail.z }, rail.distAlongTour, 0.2);
+    st = r.state;
+    if (r.events.some((e) => e.type === 'rail_gate_up')) { railUp = true; break; }
+  }
+  assert.equal(railUp, true);
+
+  // 4. jump_ramp_ring launches parabolic jump arc (> 3m high) and fires jump_ring_pass
+  st = createTourMomentsRuntimeState(plan);
+  const jump = plan.moments.find((m) => m.kind === 'jump_ramp_ring')!;
+  let peakJumpY = 0;
+  let passedRing = false;
+  for (let i = 0; i < 16; i++) {
+    r = stepTourMoments(plan, st, { x: jump.x, z: jump.z }, jump.distAlongTour, 0.15);
+    st = r.state;
+    peakJumpY = Math.max(peakJumpY, r.jumpY);
+    if (r.events.some((e) => e.type === 'jump_ring_pass')) passedRing = true;
+  }
+  assert.ok(peakJumpY > 3.2, `expected jump arc > 3.2m, got ${peakJumpY}`);
+  assert.equal(passedRing, true);
+
+  // 5. toll_gate_count counts 3 coins then opens gate
+  st = createTourMomentsRuntimeState(plan);
+  const toll = plan.moments.find((m) => m.kind === 'toll_gate_count')!;
+  const coins: number[] = [];
+  let tollOpen = false;
+  for (let i = 0; i < 28; i++) {
+    r = stepTourMoments(plan, st, { x: toll.x, z: toll.z }, toll.distAlongTour, 0.2);
+    st = r.state;
+    for (const ev of r.events) {
+      if (ev.type === 'toll_coin_count') coins.push(ev.count);
+      if (ev.type === 'toll_gate_open') tollOpen = true;
+    }
+    if (tollOpen) break;
+  }
+  assert.deepEqual(coins, [1, 2, 3]);
+  assert.equal(tollOpen, true);
+});

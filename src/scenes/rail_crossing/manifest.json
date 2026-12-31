@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "rail_crossing",
+  "labelId": "Perlintasan Kereta",
+  "labelEn": "Rail Crossing",
+  "tags": ["edu", "action", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.2,
+  "cooldownSec": 32,
+  "maxPerEpisode": 1,
+  "weight": 1.1,
+  "requiresContext": ["long_straight", "wide_flat", "mid_tour"],
+  "chainRules": [],
+  "adExclusionRadiusM": 11.5,
+  "accentColor": "#ef4444",
+  "hasCenterOverlay": false
+}

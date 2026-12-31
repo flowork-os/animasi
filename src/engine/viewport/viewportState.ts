@@ -111,6 +111,7 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     tourMomentsLastWashSoundAt: -10,
     tourMomentsSpeedMult: 1,
     tourMomentsWashWiggle: 0,
+    tourMomentsJumpY: 0,
     shadowQuizMachine: null as ShadowQuizMachineState | null,
     shadowQuizBoundSeq: -1,
     shadowQuizBuiltRoundIndex: -1,

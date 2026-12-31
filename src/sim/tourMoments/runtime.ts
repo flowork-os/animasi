@@ -1,4 +1,5 @@
 import { stepBatch1Moment } from './batch1Runtime.ts';
+import { stepBatch2Moment } from './batch2Runtime.ts';
 import {
   BRIDGE_PLANK_COUNT,
   BRIDGE_PLANK_INTERVAL_SEC,
@@ -37,6 +38,7 @@ export interface TourMomentsStepResult {
   events: TourMomentEvent[];
   speedMult: number;
   washWiggle: number;
+  jumpY: number;
   hud: TourMomentHudSnapshot | null;
 }
 
@@ -81,6 +83,7 @@ export function stepTourMoments(
 
   let speedMult = 1;
   let washWiggle = 0;
+  let jumpY = 0;
   let activeMomentId: string | null = null;
   let hud: TourMomentHudSnapshot | null = null;
   const isId = plan.lang === 'id';
@@ -189,17 +192,28 @@ export function stepTourMoments(
         if (e.phaseElapsed >= PATTERN_HOLD_DONE_SEC) { e.phase = 'idle'; e.completed = true; }
       }
     } else {
-      const out = stepBatch1Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-      if (out.active) {
-        activeMomentId = m.id;
-        hud = out.hud;
-        speedMult = out.speedMult === 0 ? 0 : (out.speedMult > 1 ? out.speedMult : Math.min(speedMult, out.speedMult));
+      const b1 = stepBatch1Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
+      if (b1.handled) {
+        if (b1.active) {
+          activeMomentId = m.id;
+          hud = b1.hud;
+          speedMult = b1.speedMult === 0 ? 0 : (b1.speedMult > 1 ? b1.speedMult : Math.min(speedMult, b1.speedMult));
+        }
+      } else {
+        const b2 = stepBatch2Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
+        if (b2.active) {
+          activeMomentId = m.id;
+          hud = b2.hud;
+          speedMult = b2.speedMult === 0 ? 0 : (b2.speedMult > 1 ? b2.speedMult : Math.min(speedMult, b2.speedMult));
+          washWiggle = Math.max(washWiggle, b2.mudWiggle);
+          jumpY = Math.max(jumpY, b2.jumpY);
+        }
       }
     }
   }
 
   return {
     state: { entries: nextEntries, spokenLetterIndices, activeMomentId, lastLoopDist: loopDist, loopCount },
-    events, speedMult, washWiggle, hud,
+    events, speedMult, washWiggle, jumpY, hud,
   };
 }

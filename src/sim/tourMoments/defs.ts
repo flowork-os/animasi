@@ -10,7 +10,12 @@ export type TourMomentKind =
   | 'garage_match'
   | 'shadow_stop'
   | 'sound_mystery'
-  | 'traffic_light';
+  | 'traffic_light'
+  | 'mud_pit'
+  | 'animal_crossing'
+  | 'rail_crossing'
+  | 'jump_ramp_ring'
+  | 'toll_gate_count';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -30,7 +35,16 @@ export type TourMomentPhase =
   | 'sound_countdown'
   | 'sound_reveal'
   | 'light_red'
-  | 'light_green';
+  | 'light_green'
+  | 'mud_splashing'
+  | 'animal_waiting'
+  | 'animal_clear'
+  | 'rail_passing'
+  | 'rail_clear'
+  | 'jump_airborne'
+  | 'jump_landed'
+  | 'toll_counting'
+  | 'toll_open';
 
 export interface TourPatternToken {
   id: string;
@@ -106,6 +120,11 @@ export interface TourMomentSpec {
   sirenKind?: 'police_car' | 'fire_truck' | 'ambulance';
   customItemId?: string;
   choices?: TourChoiceOption[];
+  // Batch 2 scene plugin payloads
+  crossingAnimalId?: string;
+  crossingCount?: number;
+  wagonCount?: number;
+  coinCount?: number;
 }
 
 export interface TourMomentsPlan {
@@ -165,7 +184,20 @@ export type TourMomentEvent =
   | { type: 'sound_reveal'; moment: TourMomentSpec }
   | { type: 'light_red'; moment: TourMomentSpec }
   | { type: 'light_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
-  | { type: 'light_green'; moment: TourMomentSpec };
+  | { type: 'light_green'; moment: TourMomentSpec }
+  | { type: 'mud_enter'; moment: TourMomentSpec }
+  | { type: 'mud_exit'; moment: TourMomentSpec }
+  | { type: 'animal_cross_start'; moment: TourMomentSpec }
+  | { type: 'animal_cross_count'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'animal_cross_done'; moment: TourMomentSpec }
+  | { type: 'rail_gate_down'; moment: TourMomentSpec }
+  | { type: 'rail_wagon_count'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'rail_gate_up'; moment: TourMomentSpec }
+  | { type: 'jump_launch'; moment: TourMomentSpec }
+  | { type: 'jump_ring_pass'; moment: TourMomentSpec }
+  | { type: 'toll_arrive'; moment: TourMomentSpec }
+  | { type: 'toll_coin_count'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'toll_gate_open'; moment: TourMomentSpec };
 
 export interface TourMomentHudSnapshot {
   momentId: string;
@@ -208,3 +240,12 @@ export const SOUND_COUNTDOWN_SEC = 4.6;
 export const QUIZ_REVEAL_HOLD_SEC = 3.4;
 export const LIGHT_RED_SEC = 3.0;
 export const LIGHT_GREEN_HOLD_SEC = 1.6;
+export const MUD_PIT_HOLD_SEC = 2.6;
+export const ANIMAL_CROSS_INTERVAL_SEC = 0.85;
+export const ANIMAL_CLEAR_HOLD_SEC = 1.2;
+export const RAIL_WAGON_INTERVAL_SEC = 0.68;
+export const RAIL_CLEAR_HOLD_SEC = 1.1;
+export const JUMP_AIR_SEC = 1.55;
+export const JUMP_LAND_HOLD_SEC = 1.1;
+export const TOLL_COIN_INTERVAL_SEC = 0.82;
+export const TOLL_OPEN_HOLD_SEC = 1.4;

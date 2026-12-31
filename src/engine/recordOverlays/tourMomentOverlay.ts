@@ -59,7 +59,8 @@ export function drawTourMomentOverlay(
   }
 
   const cardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 820 : 620) * s));
-  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash';
+  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring';
+  const isCountChips = hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count';
   const cardH = Math.round((isBarOnly ? 124 : 158) * s);
   const cardX = m.centerX - cardW / 2;
   const cardY = Math.round(h * (isPortrait ? 0.72 : 0.76));
@@ -129,7 +130,7 @@ export function drawTourMomentOverlay(
       ctx.fillText(hud.lang === 'id' ? ch.labelId : ch.labelEn, bx + itemW / 2, innerY - 2 + itemH / 2 + 1);
     });
     ctx.globalAlpha = 1;
-  } else if (hud.kind === 'bridge_count') {
+  } else if (isCountChips) {
     const total = hud.plankTotal ?? 5;
     const placed = hud.planksPlaced ?? 0;
     const boxSize = Math.round(46 * s);

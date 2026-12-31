@@ -291,6 +291,7 @@ export function runTickEduAndTraffic(
       lastWashSoundAt: st.tourMomentsLastWashSoundAt,
       speedMult: st.tourMomentsSpeedMult,
       washWiggle: st.tourMomentsWashWiggle,
+      jumpY: st.tourMomentsJumpY,
     };
     stepTourMomentsStage(
       {
@@ -317,6 +318,7 @@ export function runTickEduAndTraffic(
     st.tourMomentsLastWashSoundAt = tmState.lastWashSoundAt;
     st.tourMomentsSpeedMult = tmState.speedMult;
     st.tourMomentsWashWiggle = tmState.washWiggle;
+    st.tourMomentsJumpY = tmState.jumpY;
 
     stepRunWaypoints(
       {
@@ -330,6 +332,7 @@ export function runTickEduAndTraffic(
         tourRunnerId: cur.tourMomentsPlan?.runnerId ?? null,
         tourSpeedMult: st.tourMomentsSpeedMult,
         tourWashWiggle: st.tourMomentsWashWiggle,
+        tourJumpY: st.tourMomentsJumpY,
       },
       cur, objs, st.activeBiomeWaterBaseY, dt, clockElapsed, autoRunEngineMovers,
     );

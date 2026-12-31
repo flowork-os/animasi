@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mud_pit",
+  "labelId": "Kubangan Lumpur",
+  "labelEn": "Mud Pit",
+  "tags": ["action", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 2.8,
+  "cooldownSec": 26,
+  "maxPerEpisode": 1,
+  "weight": 1.1,
+  "requiresContext": ["slope", "wide_flat", "mid_tour"],
+  "chainRules": [],
+  "adExclusionRadiusM": 9.5,
+  "accentColor": "#92400e",
+  "hasCenterOverlay": false
+}

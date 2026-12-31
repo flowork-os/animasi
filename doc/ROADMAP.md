@@ -74,11 +74,11 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 #### Batch 2 — Adegan Fisika & Momen Unik Baru
 | ID Plugin | Mekanik Utama | Rantai / Konteks Ideal | Status |
 |---|---|---|---|
-| `mud_pit` | Lewat kubangan lumpur bikin mobil kotor/pelan | Tanah rendah/miring; memicu **`car_wash`** | `[ ]` Rencana |
-| `animal_crossing` | Sapi/domba/bebek menyeberang sambil bunyi; berhenti & hitung | Padang/desa; dapat memicu **`sound_mystery`** | `[ ]` Rencana |
-| `rail_crossing` | Palang kereta turun, kereta mainan lewat sambil hitung gerbong 1–5 | Jalan lurus; dapat memicu **`sound_mystery`** | `[ ]` Rencana |
-| `jump_ramp_ring` | Ramp lompat melewati cincin bintang/pelangi + *slow-mo* tipis | Lurus panjang & lapang | `[ ]` Rencana |
-| `toll_gate_count` | Gerbang tol hitung 1–3 / koin warna sebelum palang terbuka (spot reklame emas) | Jalan utama | `[ ]` Rencana |
+| `mud_pit` | Lewat kubangan lumpur bikin mobil kotor/pelan | Tanah rendah/miring; memicu **`car_wash`** | `[x]` Selesai (Fase 2) |
+| `animal_crossing` | Sapi/domba/bebek menyeberang sambil bunyi; berhenti & hitung | Padang/desa; dapat memicu **`sound_mystery`** | `[x]` Selesai (Fase 2) |
+| `rail_crossing` | Palang kereta turun, kereta mainan lewat sambil hitung gerbong 1–5 | Jalan lurus; dapat memicu **`sound_mystery`** | `[x]` Selesai (Fase 2) |
+| `jump_ramp_ring` | Ramp lompat melewati cincin bintang/pelangi + *slow-mo* tipis | Lurus panjang & lapang | `[x]` Selesai (Fase 2) |
+| `toll_gate_count` | Gerbang tol hitung 1–3 / koin warna sebelum palang terbuka (spot reklame emas) | Jalan utama | `[x]` Selesai (Fase 2) |
 | `crane_drop` | Crane menurunkan balok huruf/bentuk berikutnya tepat di depan kendaraan | Area lapang / konstruksi | `[ ]` Rencana |
 | `pit_stop_refuel` | Isi energi / ganti ban cepat di jalur panjang | Rute panjang | `[ ]` Rencana |
 | `tunnel_surprise` | Masuk terowongan gelap → lampu sorot nyala → keluar ganti suasana/warna/kejutan | Tengah/akhir tur | `[ ]` Rencana |

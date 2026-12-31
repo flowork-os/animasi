@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "toll_gate_count",
+  "labelId": "Gerbang Tol Hitung",
+  "labelEn": "Toll Gate Count",
+  "tags": ["edu", "recovery"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.2,
+  "cooldownSec": 28,
+  "maxPerEpisode": 1,
+  "weight": 1.05,
+  "requiresContext": ["long_straight", "wide_flat", "mid_tour"],
+  "chainRules": [],
+  "adExclusionRadiusM": 10.5,
+  "accentColor": "#10b981",
+  "hasCenterOverlay": false
+}

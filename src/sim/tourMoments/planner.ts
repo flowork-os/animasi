@@ -4,6 +4,7 @@ import { getTourSceneManifest } from '../../scenes/index.ts';
 import { selectTourScenes, type SceneMoodId, type SceneSegmentContextInput } from '../sceneDirector/index.ts';
 import type { Waypoint } from '../types.ts';
 import { buildBatch1SceneSpec } from './batch1Payloads.ts';
+import { BATCH2_SCENE_IDS, buildBatch2SceneSpec, type Batch2SceneKind } from './batch2Payloads.ts';
 import {
   BRIDGE_PLANK_COUNT,
   type TourKind,
@@ -164,7 +165,10 @@ function createMomentSpec(
       patternRule: pat.rule, patternSequence: pat.sequence, patternAnswer: pat.answer, patternWrong: pat.wrong,
     };
   }
-  return buildBatch1SceneSpec(idSuffix, kind, base, rng, customItems);
+  if (BATCH2_SCENE_IDS.has(kind)) {
+    return buildBatch2SceneSpec(idSuffix, kind as Batch2SceneKind, base, rng);
+  }
+  return buildBatch1SceneSpec(idSuffix, kind as Extract<TourMomentKind, 'color_splash' | 'garage_match' | 'shadow_stop' | 'sound_mystery' | 'traffic_light'>, base, rng, customItems);
 }
 
 /**

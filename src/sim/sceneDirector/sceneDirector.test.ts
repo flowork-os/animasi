@@ -26,15 +26,20 @@ function makeSegments(count: number, len = 34): SceneSegmentContextInput[] {
   });
 }
 
-test('scene plugin registry contains all 8 Batch 1 manifests with valid adExclusionRadiusM', () => {
+test('scene plugin registry contains all 13 Batch 1 + Batch 2 manifests with valid adExclusionRadiusM', () => {
   const expected = [
+    'animal_crossing',
     'bridge_count',
     'car_wash',
     'color_splash',
     'garage_match',
+    'jump_ramp_ring',
+    'mud_pit',
     'pattern_train',
+    'rail_crossing',
     'shadow_stop',
     'sound_mystery',
+    'toll_gate_count',
     'traffic_light',
   ];
   assert.deepEqual(TOUR_SCENE_LIST.map((m) => m.id), expected);

@@ -14,6 +14,15 @@ import {
   buildShadowStopProp,
   buildSoundMysteryProp,
 } from './tourMoments/batch1QuizProps.ts';
+import {
+  buildAnimalCrossingProp,
+  buildMudPitProp,
+} from './tourMoments/batch2NatureProps.ts';
+import {
+  buildJumpRampRingProp,
+  buildRailCrossingProp,
+  buildTollGateCountProp,
+} from './tourMoments/batch2TrackProps.ts';
 
 interface MountedMomentProp {
   id: string;
@@ -116,6 +125,36 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
         b1.group.rotation.y = m.rotY;
         root.add(b1.group);
         handle = { id: m.id, batch1: b1 };
+      } else if (m.kind === 'mud_pit') {
+        const b2 = buildMudPitProp(m);
+        b2.group.position.set(m.x, gy, m.z);
+        b2.group.rotation.y = m.rotY;
+        root.add(b2.group);
+        handle = { id: m.id, batch1: b2 };
+      } else if (m.kind === 'animal_crossing') {
+        const b2 = buildAnimalCrossingProp(m, isId);
+        b2.group.position.set(m.x, gy, m.z);
+        b2.group.rotation.y = m.rotY;
+        root.add(b2.group);
+        handle = { id: m.id, batch1: b2 };
+      } else if (m.kind === 'rail_crossing') {
+        const b2 = buildRailCrossingProp(m);
+        b2.group.position.set(m.x, gy, m.z);
+        b2.group.rotation.y = m.rotY;
+        root.add(b2.group);
+        handle = { id: m.id, batch1: b2 };
+      } else if (m.kind === 'jump_ramp_ring') {
+        const b2 = buildJumpRampRingProp(m, isId);
+        b2.group.position.set(m.x, gy, m.z);
+        b2.group.rotation.y = m.rotY;
+        root.add(b2.group);
+        handle = { id: m.id, batch1: b2 };
+      } else if (m.kind === 'toll_gate_count') {
+        const b2 = buildTollGateCountProp(m, isId);
+        b2.group.position.set(m.x, gy, m.z);
+        b2.group.rotation.y = m.rotY;
+        root.add(b2.group);
+        handle = { id: m.id, batch1: b2 };
       }
       if (handle) mounted.push(handle);
     }

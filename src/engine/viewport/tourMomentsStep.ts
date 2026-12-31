@@ -11,6 +11,7 @@ import type { RealisticVfxSystem } from '../realisticFx.ts';
 import type { TourMomentsStageHandle } from '../tourMoments3d.ts';
 import type { SceneRigEntry } from './objectSync.ts';
 import { handleBatch1TourEvent } from './tourMomentsBatch1Audio.ts';
+import { handleBatch2TourEvent } from './tourMomentsBatch2Audio.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
 export interface TourMomentsStepState {
@@ -21,6 +22,7 @@ export interface TourMomentsStepState {
   lastWashSoundAt: number;
   speedMult: number;
   washWiggle: number;
+  jumpY: number;
 }
 
 export interface TourMomentsStepDeps {
@@ -45,6 +47,7 @@ export function stepTourMomentsStage(
 ): void {
   state.speedMult = 1;
   state.washWiggle = 0;
+  state.jumpY = 0;
 
   if (!activePlan || cur.mode !== 'play' || !cur.runSettings.active) {
     if (state.boundSeq !== -1) {
@@ -78,6 +81,7 @@ export function stepTourMomentsStage(
   state.runtime = res.state;
   state.speedMult = res.speedMult;
   state.washWiggle = res.washWiggle;
+  state.jumpY = res.jumpY;
 
   deps.stage.update(state.runtime, clockElapsed, stepDt);
 
@@ -156,16 +160,19 @@ export function stepTourMomentsStage(
         { rate: 0.94, pitch: 1.08, minDuckMs: 1900, allowEvenIfNoTts: true },
       );
     } else {
-      handleBatch1TourEvent(ev, cur, pos, activePlan.lang, activePlan.runnerId, deps);
+      if (!handleBatch1TourEvent(ev, cur, pos, activePlan.lang, activePlan.runnerId, deps)) {
+        handleBatch2TourEvent(ev, cur, pos, activePlan.lang, deps);
+      }
     }
   }
 
-  // Continuous water mist & bubble sound while passing through the Car Wash arch
+  // Continuous water mist (car_wash) or brown mud splash (mud_pit)
   if (state.washWiggle > 0.05 && !cur.runSettings.paused) {
+    const isMud = res.hud?.kind === 'mud_pit';
     if (clockElapsed - state.lastWashFxAt > 0.11) {
       state.lastWashFxAt = clockElapsed;
-      deps.realisticVfx.emitSmoke(new THREE.Vector3(pos.x, pos.y + 1.9, pos.z), '#f8fafc', 2, 1.1, 0.72);
-      deps.realisticVfx.emitMist(new THREE.Vector3(pos.x, pos.y + 1.1, pos.z), '#bae6fd', 3, 1.15);
+      deps.realisticVfx.emitSmoke(new THREE.Vector3(pos.x, pos.y + (isMud ? 0.9 : 1.9), pos.z), isMud ? '#78350f' : '#f8fafc', 2, 1.1, isMud ? 0.78 : 0.72);
+      deps.realisticVfx.emitMist(new THREE.Vector3(pos.x, pos.y + (isMud ? 0.7 : 1.1), pos.z), isMud ? '#92400e' : '#bae6fd', 3, 1.15);
     }
     if (clockElapsed - state.lastWashSoundAt > 0.34) {
       state.lastWashSoundAt = clockElapsed;

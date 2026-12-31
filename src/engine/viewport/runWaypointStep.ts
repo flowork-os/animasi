@@ -40,6 +40,7 @@ export interface RunWaypointDeps {
   tourRunnerId?: string | null;
   tourSpeedMult?: number;
   tourWashWiggle?: number;
+  tourJumpY?: number;
 }
 
 export function stepRunWaypoints(
@@ -76,8 +77,10 @@ export function stepRunWaypoints(
       }
     });
     if (deps.tourRunnerId && id === deps.tourRunnerId) {
-      if (deps.tourSpeedMult !== undefined && deps.tourSpeedMult < 1) {
-        boothSpeedMult = Math.min(boothSpeedMult, deps.tourSpeedMult);
+      if (deps.tourSpeedMult !== undefined) {
+        boothSpeedMult = deps.tourSpeedMult > 1 && boothSpeedMult === 1
+          ? deps.tourSpeedMult
+          : Math.min(boothSpeedMult, deps.tourSpeedMult);
       }
       if (deps.tourWashWiggle && deps.tourWashWiggle > 0.01) {
         isWashingNow = true;
@@ -147,6 +150,10 @@ export function stepRunWaypoints(
     if (isWashingNow && washWiggleEnv > 0.01) {
       entry.rig.bodyGroup.rotation.z += Math.sin(clockElapsed * 14) * 0.042 * washWiggleEnv;
       entry.rig.bodyGroup.position.y += Math.abs(Math.sin(clockElapsed * 9)) * 0.13 * washWiggleEnv;
+    }
+    if (deps.tourRunnerId && id === deps.tourRunnerId && deps.tourJumpY && deps.tourJumpY > 0.01) {
+      entry.rig.bodyGroup.position.y += deps.tourJumpY;
+      entry.rig.bodyGroup.rotation.x += Math.min(0.26, deps.tourJumpY * 0.06);
     }
     if (isHeroCharacter(entry.meta)) {
       deps.animateRobloxWalkPose(entry.rig, id, activeSpd, false, isNinjaAsset(entry.meta));

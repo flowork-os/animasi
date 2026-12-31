@@ -99,7 +99,7 @@ export function TourMomentHUD({ hud, shortMode = false }: TourMomentHUDProps) {
         <p className="text-sm sm:text-base font-extrabold text-white leading-snug drop-shadow">
           {hud.subtitle}
         </p>
-        {(hud.kind === 'car_wash' || hud.kind === 'color_splash') && (
+        {(hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring') && (
           <div className="mt-2 h-2 w-full rounded-full bg-slate-800 overflow-hidden">
             <div className="h-full transition-all duration-150" style={{ width: `${Math.round(hud.progress * 100)}%`, backgroundColor: accent }} />
           </div>
@@ -119,7 +119,7 @@ export function TourMomentHUD({ hud, shortMode = false }: TourMomentHUDProps) {
             ))}
           </div>
         )}
-        {hud.kind === 'bridge_count' && (
+        {(hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count') && (
           <div className="mt-2 flex items-center justify-center gap-1.5">
             {Array.from({ length: plankTotal }, (_, idx) => (
               <div
