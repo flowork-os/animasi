@@ -104,6 +104,7 @@ export function resolveActiveModeProfile(flags: {
   crashRaceActive?: boolean;
   escapeRunActive?: boolean;
   tugOfWarActive?: boolean;
+  dominoChainActive?: boolean;
   countingDropActive?: boolean;
   rescueActive?: boolean;
   runActive?: boolean;
@@ -116,6 +117,7 @@ export function resolveActiveModeProfile(flags: {
   if (flags.crashRaceActive) return getModeProfile('challenge_crash_race');
   if (flags.escapeRunActive) return getModeProfile('challenge_escape_run');
   if (flags.tugOfWarActive) return getModeProfile('challenge_tug_of_war');
+  if (flags.dominoChainActive) return getModeProfile('challenge_domino_chain');
   if (flags.battleActive) return getModeProfile(flags.battleManual ? 'battle_manual' : 'battle_auto');
   if (flags.quizActive) return getModeProfile('edu_quiz');
   if (flags.colorTunnelActive) return getModeProfile('edu_colors');

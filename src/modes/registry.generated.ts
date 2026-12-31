@@ -5,34 +5,35 @@ import modePlugin_0_battle_auto from './battle_auto/index.ts';
 import modePlugin_1_battle_manual from './battle_manual/index.ts';
 import modePlugin_2_challenge_convoy_escape from './challenge_convoy_escape/index.ts';
 import modePlugin_3_challenge_crash_race from './challenge_crash_race/index.ts';
-import modePlugin_4_challenge_elim_race from './challenge_elim_race/index.ts';
-import modePlugin_5_challenge_escape_run from './challenge_escape_run/index.ts';
-import modePlugin_6_challenge_melee_duel from './challenge_melee_duel/index.ts';
-import modePlugin_7_challenge_obstacle from './challenge_obstacle/index.ts';
-import modePlugin_8_challenge_police_chase from './challenge_police_chase/index.ts';
-import modePlugin_9_challenge_tug_of_war from './challenge_tug_of_war/index.ts';
-import modePlugin_10_editor from './editor/index.ts';
-import modePlugin_11_edu_az from './edu_az/index.ts';
-import modePlugin_12_edu_birthday from './edu_birthday/index.ts';
-import modePlugin_13_edu_colors from './edu_colors/index.ts';
-import modePlugin_14_edu_compare_race from './edu_compare_race/index.ts';
-import modePlugin_15_edu_convoy_order from './edu_convoy_order/index.ts';
-import modePlugin_16_edu_counting_drop from './edu_counting_drop/index.ts';
-import modePlugin_17_edu_garage_match from './edu_garage_match/index.ts';
-import modePlugin_18_edu_guess_sound from './edu_guess_sound/index.ts';
-import modePlugin_19_edu_habitat_sort from './edu_habitat_sort/index.ts';
-import modePlugin_20_edu_math_race from './edu_math_race/index.ts';
-import modePlugin_21_edu_quiz from './edu_quiz/index.ts';
-import modePlugin_22_edu_rescue from './edu_rescue/index.ts';
-import modePlugin_23_edu_shadow_quiz from './edu_shadow_quiz/index.ts';
-import modePlugin_24_edu_shapes from './edu_shapes/index.ts';
-import modePlugin_25_edu_spell from './edu_spell/index.ts';
-import modePlugin_26_edu_traffic_light from './edu_traffic_light/index.ts';
-import modePlugin_27_paused from './paused/index.ts';
-import modePlugin_28_play_auto_run from './play_auto_run/index.ts';
-import modePlugin_29_play_free from './play_free/index.ts';
+import modePlugin_4_challenge_domino_chain from './challenge_domino_chain/index.ts';
+import modePlugin_5_challenge_elim_race from './challenge_elim_race/index.ts';
+import modePlugin_6_challenge_escape_run from './challenge_escape_run/index.ts';
+import modePlugin_7_challenge_melee_duel from './challenge_melee_duel/index.ts';
+import modePlugin_8_challenge_obstacle from './challenge_obstacle/index.ts';
+import modePlugin_9_challenge_police_chase from './challenge_police_chase/index.ts';
+import modePlugin_10_challenge_tug_of_war from './challenge_tug_of_war/index.ts';
+import modePlugin_11_editor from './editor/index.ts';
+import modePlugin_12_edu_az from './edu_az/index.ts';
+import modePlugin_13_edu_birthday from './edu_birthday/index.ts';
+import modePlugin_14_edu_colors from './edu_colors/index.ts';
+import modePlugin_15_edu_compare_race from './edu_compare_race/index.ts';
+import modePlugin_16_edu_convoy_order from './edu_convoy_order/index.ts';
+import modePlugin_17_edu_counting_drop from './edu_counting_drop/index.ts';
+import modePlugin_18_edu_garage_match from './edu_garage_match/index.ts';
+import modePlugin_19_edu_guess_sound from './edu_guess_sound/index.ts';
+import modePlugin_20_edu_habitat_sort from './edu_habitat_sort/index.ts';
+import modePlugin_21_edu_math_race from './edu_math_race/index.ts';
+import modePlugin_22_edu_quiz from './edu_quiz/index.ts';
+import modePlugin_23_edu_rescue from './edu_rescue/index.ts';
+import modePlugin_24_edu_shadow_quiz from './edu_shadow_quiz/index.ts';
+import modePlugin_25_edu_shapes from './edu_shapes/index.ts';
+import modePlugin_26_edu_spell from './edu_spell/index.ts';
+import modePlugin_27_edu_traffic_light from './edu_traffic_light/index.ts';
+import modePlugin_28_paused from './paused/index.ts';
+import modePlugin_29_play_auto_run from './play_auto_run/index.ts';
+import modePlugin_30_play_free from './play_free/index.ts';
 
-export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_crash_race", "challenge_elim_race", "challenge_escape_run", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "challenge_tug_of_war", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shadow_quiz", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
+export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_crash_race", "challenge_domino_chain", "challenge_elim_race", "challenge_escape_run", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "challenge_tug_of_war", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shadow_quiz", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
 
 export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>> = {
   "battle_auto": {
@@ -185,6 +186,45 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "music": true,
       "ui": true,
       "siren": true
+    },
+    "camera": {
+      "director": "auto_run",
+      "allowUserOrbit": true
+    },
+    "hud": {
+      "showDriveHud": false
+    },
+    "ads": {
+      "enabled": true,
+      "protectedMode": true,
+      "policyKey": "manual"
+    }
+  },
+  "challenge_domino_chain": {
+    "schemaVersion": 1,
+    "id": "challenge_domino_chain",
+    "label": "Domino Chain Reaction Ekstrem",
+    "category": "challenge",
+    "status": "active",
+    "description": "Barisan 48–80 domino raksasa warna-warni berkelok S-curve, spiral, atau zig-zag yang dipicu kendaraan hero dan diakhiri ledakan menara barel/balok klimaks.",
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "hide",
+      "destructibles": true,
+      "carDent": true
+    },
+    "player": {
+      "manualControl": false,
+      "allowVehicleSwitch": false,
+      "weaponsEnabled": false
+    },
+    "audio": {
+      "engine": true,
+      "worldSfx": true,
+      "movementStep": true,
+      "music": true,
+      "ui": true,
+      "siren": false
     },
     "camera": {
       "director": "auto_run",
@@ -1136,30 +1176,31 @@ export const MODE_FOLDER_PLUGINS: readonly ModePlugin[] = [
   modePlugin_1_battle_manual,
   modePlugin_2_challenge_convoy_escape,
   modePlugin_3_challenge_crash_race,
-  modePlugin_4_challenge_elim_race,
-  modePlugin_5_challenge_escape_run,
-  modePlugin_6_challenge_melee_duel,
-  modePlugin_7_challenge_obstacle,
-  modePlugin_8_challenge_police_chase,
-  modePlugin_9_challenge_tug_of_war,
-  modePlugin_10_editor,
-  modePlugin_11_edu_az,
-  modePlugin_12_edu_birthday,
-  modePlugin_13_edu_colors,
-  modePlugin_14_edu_compare_race,
-  modePlugin_15_edu_convoy_order,
-  modePlugin_16_edu_counting_drop,
-  modePlugin_17_edu_garage_match,
-  modePlugin_18_edu_guess_sound,
-  modePlugin_19_edu_habitat_sort,
-  modePlugin_20_edu_math_race,
-  modePlugin_21_edu_quiz,
-  modePlugin_22_edu_rescue,
-  modePlugin_23_edu_shadow_quiz,
-  modePlugin_24_edu_shapes,
-  modePlugin_25_edu_spell,
-  modePlugin_26_edu_traffic_light,
-  modePlugin_27_paused,
-  modePlugin_28_play_auto_run,
-  modePlugin_29_play_free,
+  modePlugin_4_challenge_domino_chain,
+  modePlugin_5_challenge_elim_race,
+  modePlugin_6_challenge_escape_run,
+  modePlugin_7_challenge_melee_duel,
+  modePlugin_8_challenge_obstacle,
+  modePlugin_9_challenge_police_chase,
+  modePlugin_10_challenge_tug_of_war,
+  modePlugin_11_editor,
+  modePlugin_12_edu_az,
+  modePlugin_13_edu_birthday,
+  modePlugin_14_edu_colors,
+  modePlugin_15_edu_compare_race,
+  modePlugin_16_edu_convoy_order,
+  modePlugin_17_edu_counting_drop,
+  modePlugin_18_edu_garage_match,
+  modePlugin_19_edu_guess_sound,
+  modePlugin_20_edu_habitat_sort,
+  modePlugin_21_edu_math_race,
+  modePlugin_22_edu_quiz,
+  modePlugin_23_edu_rescue,
+  modePlugin_24_edu_shadow_quiz,
+  modePlugin_25_edu_shapes,
+  modePlugin_26_edu_spell,
+  modePlugin_27_edu_traffic_light,
+  modePlugin_28_paused,
+  modePlugin_29_play_auto_run,
+  modePlugin_30_play_free,
 ];

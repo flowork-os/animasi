@@ -9,6 +9,7 @@ import type { TourMomentHudSnapshot } from '../../sim/tourMoments/index.ts';
 import type { CrashRaceHudSnapshot } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
+import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
 import { drawStudioOverlaysOnCanvas, type BattleCanvasHudData } from '../recordOverlays.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -26,6 +27,7 @@ export function createRecordOverlayHost(
   getLatestCrashRaceHud?: () => CrashRaceHudSnapshot | null,
   getLatestEscapeRunHud?: () => EscapeRunHudSnapshot | null,
   getLatestTugOfWarHud?: () => TugHudSnapshot | null,
+  getLatestDominoChainHud?: () => DominoHudSnapshot | null,
 ): RecordOverlayHostHandle {
   let brandingLogoImg: HTMLImageElement | null = null;
   let brandingLogoSrc = '';
@@ -132,6 +134,9 @@ export function createRecordOverlayHost(
         : null,
       tugOfWarHud: curP.tugOfWarPlan && curP.mode === 'play'
         ? (getLatestTugOfWarHud?.() ?? null)
+        : null,
+      dominoChainHud: curP.dominoChainPlan && curP.mode === 'play'
+        ? (getLatestDominoChainHud?.() ?? null)
         : null,
       battleHud:
         curP.battleSettings?.active && curP.battleSettings.showBattleHud !== false

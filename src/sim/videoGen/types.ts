@@ -20,6 +20,7 @@ export type VideoGenMode =
   | 'crash_race'
   | 'escape_run'
   | 'tug_of_war'
+  | 'domino_chain'
   | 'track';
 
 export interface VideoGenConfig {

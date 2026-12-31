@@ -7,6 +7,7 @@ import type { ConvoySequenceMode } from '../../sim/convoyOrder/index.ts';
 import type { ShadowQuizLang, ShadowQuizTheme } from '../../sim/shadowQuiz/index.ts';
 import type { EscapeChaserKind } from '../../sim/escapeRun/index.ts';
 import type { TugClashStyle, TugMatchFormat } from '../../sim/tugOfWar/index.ts';
+import type { DominoPattern } from '../../sim/dominoChain/index.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -181,4 +182,21 @@ export interface RunPanelProps {
   onToggleTugOfWarAutoLoop?: () => void;
   onStartTugOfWar?: () => void;
   onStopTugOfWar?: () => void;
+  dominoChainActive?: boolean;
+  dominoChainHeroAssetId?: string;
+  dominoChainPattern?: DominoPattern | 'random';
+  dominoChainCount?: number;
+  dominoChainMapId?: string;
+  dominoChainAspect?: '16:9' | '9:16';
+  dominoChainLang?: 'id' | 'en';
+  dominoChainAutoLoop?: boolean;
+  onDominoChainHero?: (assetId: string) => void;
+  onDominoChainPattern?: (pattern: DominoPattern | 'random') => void;
+  onDominoChainCount?: (count: number) => void;
+  onDominoChainMap?: (mapId: string) => void;
+  onDominoChainAspect?: (aspect: '16:9' | '9:16') => void;
+  onDominoChainLang?: (lang: 'id' | 'en') => void;
+  onToggleDominoChainAutoLoop?: () => void;
+  onStartDominoChain?: () => void;
+  onStopDominoChain?: () => void;
 }

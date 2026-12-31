@@ -242,6 +242,23 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleTugOfWarAutoLoop={p.onToggleTugOfWarAutoLoop}
           onStartTugOfWar={p.onStartTugOfWar}
           onStopTugOfWar={p.onStopTugOfWar}
+          dominoChainActive={p.dominoChainActive}
+          dominoChainHeroAssetId={p.dominoChainHeroAssetId}
+          dominoChainPattern={p.dominoChainPattern}
+          dominoChainCount={p.dominoChainCount}
+          dominoChainMapId={p.dominoChainMapId}
+          dominoChainAspect={p.dominoChainAspect}
+          dominoChainLang={p.dominoChainLang}
+          dominoChainAutoLoop={p.dominoChainAutoLoop}
+          onDominoChainHero={p.onDominoChainHero}
+          onDominoChainPattern={p.onDominoChainPattern}
+          onDominoChainCount={p.onDominoChainCount}
+          onDominoChainMap={p.onDominoChainMap}
+          onDominoChainAspect={p.onDominoChainAspect}
+          onDominoChainLang={p.onDominoChainLang}
+          onToggleDominoChainAutoLoop={p.onToggleDominoChainAutoLoop}
+          onStartDominoChain={p.onStartDominoChain}
+          onStopDominoChain={p.onStopDominoChain}
         />
       )}
 
@@ -258,7 +275,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.shadowQuizActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && !p.crashRaceActive && !p.escapeRunActive && !p.tugOfWarActive && !p.dominoChainActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

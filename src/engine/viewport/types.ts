@@ -18,6 +18,7 @@ import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/sha
 import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
+import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import type { AdBillboardsConfig } from '../../sim/adBillboards.ts';
 import type { AdValidationReport } from '../../sim/adPlatform.ts';
@@ -176,6 +177,12 @@ export interface SimulatorViewportProps {
   tugOfWarMuted?: boolean;
   onTugOfWarHud?: (hud: TugHudSnapshot | null) => void;
   onTugOfWarLoopNext?: () => void;
+  dominoChainPlan?: DominoPlan | null;
+  dominoChainRunSeq?: number;
+  dominoChainPaused?: boolean;
+  dominoChainMuted?: boolean;
+  onDominoChainHud?: (hud: DominoHudSnapshot | null) => void;
+  onDominoChainLoopNext?: () => void;
 }
 
 export const PAINT_COLORS = [

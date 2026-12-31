@@ -30,6 +30,7 @@ import { useShadowQuiz } from './app/hooks/useShadowQuiz.ts';
 import { useCrashRace } from './app/hooks/useCrashRace.ts';
 import { useEscapeRun } from './app/hooks/useEscapeRun.ts';
 import { useTugOfWar } from './app/hooks/useTugOfWar.ts';
+import { useDominoChain } from './app/hooks/useDominoChain.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -104,10 +105,12 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const escapeRunActive = Boolean(escapeRun.plan && st.mode === 'play');
   const tugOfWar = useTugOfWar({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
   const tugOfWarActive = Boolean(tugOfWar.plan && st.mode === 'play');
+  const dominoChain = useDominoChain({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, setRecordAspect: st.setRecordAspect, deactivateAllModesExcept, applyLoadedPreset: maps.applyLoadedPreset, showToast });
+  const dominoChainActive = Boolean(dominoChain.plan && st.mode === 'play');
   const videoGen = useVideoGenController(showToast);
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud, setTourMomentsPlan: edu.setTourMomentsPlan, setTourMomentHud: edu.setTourMomentHud, setShadowQuizPlan: shadowQuiz.setPlan, setShadowQuizHud: shadowQuiz.setHud, setCrashRacePlan: crashRace.setPlan, setCrashRaceHud: crashRace.setHud, setCrashRacePaused: crashRace.setPaused, setEscapeRunPlan: escapeRun.setPlan, setEscapeRunHud: escapeRun.setHud, setEscapeRunPaused: escapeRun.setPaused, setTugOfWarPlan: tugOfWar.setPlan, setTugOfWarHud: tugOfWar.setHud, setTugOfWarPaused: tugOfWar.setPaused, setDominoChainPlan: dominoChain.setPlan, setDominoChainHud: dominoChain.setHud, setDominoChainPaused: dominoChain.setPaused });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, shadowQuizActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, crashRaceActive, escapeRunActive, tugOfWarActive, dominoChainActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -199,6 +202,16 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         handleRestartTugOfWar={tugOfWar.handleRestartTugOfWar}
         handleStopTugOfWar={tugOfWar.handleStopTugOfWar}
         handleTugOfWarLoopNext={tugOfWar.handleTugOfWarLoopNext}
+        dominoChainPlan={dominoChain.plan} dominoChainRunSeq={dominoChain.runSeq}
+        dominoChainPaused={dominoChain.paused} dominoChainMuted={dominoChain.muted}
+        dominoChainAutoLoop={dominoChain.autoLoop}
+        dominoChainHud={dominoChain.hud} setDominoChainHud={dominoChain.setHud}
+        onToggleDominoChainAutoLoop={() => dominoChain.setAutoLoop((v) => !v)}
+        onToggleDominoChainPaused={() => dominoChain.setPaused((v) => !v)}
+        onToggleDominoChainMuted={() => dominoChain.setMuted((v) => !v)}
+        handleRestartDominoChain={dominoChain.handleRestartDominoChain}
+        handleStopDominoChain={dominoChain.handleStopDominoChain}
+        handleDominoChainLoopNext={dominoChain.handleDominoChainLoopNext}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -296,6 +309,15 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onTugOfWarLang={tugOfWar.setLang}
         onToggleTugOfWarAutoLoop={() => tugOfWar.setAutoLoop((v) => !v)}
         onStartTugOfWar={tugOfWar.handleStartTugOfWar} onStopTugOfWar={tugOfWar.handleStopTugOfWar}
+        dominoChainActive={dominoChainActive} dominoChainHeroAssetId={dominoChain.heroAssetId}
+        dominoChainPattern={dominoChain.pattern} dominoChainCount={dominoChain.dominoCount}
+        dominoChainMapId={dominoChain.mapId} dominoChainAspect={dominoChain.aspect}
+        dominoChainLang={dominoChain.lang} dominoChainAutoLoop={dominoChain.autoLoop}
+        onDominoChainHero={dominoChain.setHeroAssetId} onDominoChainPattern={dominoChain.setPattern}
+        onDominoChainCount={dominoChain.setDominoCount} onDominoChainMap={dominoChain.setMapId}
+        onDominoChainAspect={dominoChain.setAspect} onDominoChainLang={dominoChain.setLang}
+        onToggleDominoChainAutoLoop={() => dominoChain.setAutoLoop((v) => !v)}
+        onStartDominoChain={dominoChain.handleStartDominoChain} onStopDominoChain={dominoChain.handleStopDominoChain}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}

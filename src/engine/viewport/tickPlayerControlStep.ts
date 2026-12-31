@@ -28,7 +28,7 @@ export function runTickPlayerControl(
   clockElapsed: number,
 ) {
   const { objs, boundsHalf, destructibles, propCol, triggerSmashLaunch, playground } = modeRes;
-  const { animateRobloxWalkPose, guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, escapeRunActiveNow, tugOfWarActiveNow, spellingActiveNow, quizAutoActiveNow, primaryVehicleId, applyVehicleFireDamage } = eduRes;
+  const { animateRobloxWalkPose, guessSoundActiveNow, shadowQuizActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, crashRaceActiveNow, escapeRunActiveNow, tugOfWarActiveNow, dominoChainActiveNow, spellingActiveNow, quizAutoActiveNow, primaryVehicleId, applyVehicleFireDamage } = eduRes;
   const { battleCfg, battleActiveNow } = battleRes;
   const { keys } = keyboardCtrl;
 
@@ -52,7 +52,7 @@ export function runTickPlayerControl(
       ? (st.battleAgentMap.get(activeEntry.meta.id)?.respawnAt ?? null) !== null
       : false;
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
     const isAircraft = activeEntry.meta.interaction === 'aircraft';
     const isCharacter = activeEntry.meta.interaction === 'character';
     const isVehicle = activeEntry.meta.interaction === 'vehicle';

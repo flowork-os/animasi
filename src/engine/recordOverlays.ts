@@ -17,6 +17,7 @@ import { drawBattleFeedAndWeapon } from './recordOverlays/battleFeedAndWeapon.ts
 import { drawCrashRaceOverlay } from './recordOverlays/crashRaceOverlay.ts';
 import { drawEscapeRunOverlay } from './recordOverlays/escapeRunOverlay.ts';
 import { drawTugOfWarOverlay } from './recordOverlays/tugOfWarOverlay.ts';
+import { drawDominoChainOverlay } from './recordOverlays/dominoChainOverlay.ts';
 import type { RecordOverlayState } from './recordOverlays/types.ts';
 
 export type {
@@ -74,5 +75,8 @@ export function drawStudioOverlaysOnCanvas(
   }
   if (state.tugOfWarHud) {
     drawTugOfWarOverlay(ctx, w, h, state.tugOfWarHud, state.isPortrait);
+  }
+  if (state.dominoChainHud) {
+    drawDominoChainOverlay(ctx, w, h, state.dominoChainHud, state.isPortrait);
   }
 }

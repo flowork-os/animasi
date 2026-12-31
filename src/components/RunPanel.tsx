@@ -77,6 +77,11 @@ export function RunPanel(props: RunPanelProps) {
     tugOfWarAspect = '16:9', tugOfWarLang = 'id', tugOfWarAutoLoop = true,
     onTugOfWarHero, onTugOfWarRival, onTugOfWarMap, onTugOfWarFormat, onTugOfWarClashStyle,
     onTugOfWarAspect, onTugOfWarLang, onToggleTugOfWarAutoLoop, onStartTugOfWar, onStopTugOfWar,
+    dominoChainActive = false, dominoChainHeroAssetId = 'supercar_svj', dominoChainPattern = 'curve_s',
+    dominoChainCount = 64, dominoChainMapId, dominoChainAspect = '16:9', dominoChainLang = 'id',
+    dominoChainAutoLoop = true,
+    onDominoChainHero, onDominoChainPattern, onDominoChainCount, onDominoChainMap,
+    onDominoChainAspect, onDominoChainLang, onToggleDominoChainAutoLoop, onStartDominoChain, onStopDominoChain,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -213,6 +218,23 @@ export function RunPanel(props: RunPanelProps) {
               onToggleTugOfWarAutoLoop={onToggleTugOfWarAutoLoop}
               onStartTugOfWar={onStartTugOfWar}
               onStopTugOfWar={onStopTugOfWar}
+              dominoChainActive={dominoChainActive}
+              dominoChainHeroAssetId={dominoChainHeroAssetId}
+              dominoChainPattern={dominoChainPattern}
+              dominoChainCount={dominoChainCount}
+              dominoChainMapId={dominoChainMapId ?? (currentMapPresetId || 'mega_ramp')}
+              dominoChainAspect={dominoChainAspect}
+              dominoChainLang={dominoChainLang}
+              dominoChainAutoLoop={dominoChainAutoLoop}
+              onDominoChainHero={onDominoChainHero}
+              onDominoChainPattern={onDominoChainPattern}
+              onDominoChainCount={onDominoChainCount}
+              onDominoChainMap={onDominoChainMap}
+              onDominoChainAspect={onDominoChainAspect}
+              onDominoChainLang={onDominoChainLang}
+              onToggleDominoChainAutoLoop={onToggleDominoChainAutoLoop}
+              onStartDominoChain={onStartDominoChain}
+              onStopDominoChain={onStopDominoChain}
             />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (

@@ -13,6 +13,7 @@ import type { GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { CrashRaceHudSnapshot } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot } from '../../sim/tugOfWar/index.ts';
+import type { DominoHudSnapshot } from '../../sim/dominoChain/index.ts';
 
 export interface BattleCanvasHudData {
   username: string;
@@ -75,6 +76,7 @@ export interface RecordOverlayState {
   crashRaceHud?: CrashRaceHudSnapshot | null;
   escapeRunHud?: EscapeRunHudSnapshot | null;
   tugOfWarHud?: TugHudSnapshot | null;
+  dominoChainHud?: DominoHudSnapshot | null;
 }
 
 export interface OverlayLayoutMetrics {

@@ -127,6 +127,14 @@ export const VIDEO_GEN_MODES: readonly VideoGenModeMeta[] = [
     needsWords: false,
   },
   {
+    id: 'domino_chain',
+    group: 'action',
+    labelId: 'Domino Chain Reaction Ekstrem',
+    labelEn: 'Extreme Domino Chain Reaction',
+    fileSlug: 'domino-ekstrem',
+    needsWords: false,
+  },
+  {
     id: 'track',
     group: 'action',
     labelId: 'Jalur / Tur Panorama',

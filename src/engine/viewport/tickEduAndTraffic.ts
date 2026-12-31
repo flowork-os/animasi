@@ -16,6 +16,7 @@ import { stepShadowQuizStage } from './shadowQuizStep.ts';
 import { stepCrashRaceStage } from './crashRaceStageStep.ts';
 import { stepEscapeRunStage } from './escapeRunStageStep.ts';
 import { stepTugOfWarStage } from './tugOfWarStageStep.ts';
+import { stepDominoChainStage } from './dominoChainStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
 import { stepQuizAutoSeekFrame } from './quizAutoSeekStep.ts';
 import { stepRobloxWalkPose } from './robloxWalkPoseStep.ts';
@@ -330,6 +331,42 @@ export function runTickEduAndTraffic(
   st.tugOfWarChampHoldSec = twState.champHoldSec;
   st.tugOfWarLoopFiredForSeq = twState.loopFiredForSeq;
 
+  const dominoChainActiveNow = activeModeProfile.id === 'challenge_domino_chain' && Boolean(cur.dominoChainPlan);
+  const dcState = {
+    currState: st.dominoChainCurrState,
+    accum: st.dominoChainAccum,
+    boundSeq: st.dominoChainBoundSeq,
+    lastHudPushAt: st.dominoChainLastHudPushAt,
+    audio: st.dominoChainAudio,
+    smoothLook: st.dominoChainSmoothLook,
+    latestHud: st.latestDominoChainOverlayHud,
+    doneHoldSec: st.dominoChainDoneHoldSec,
+    loopFiredForSeq: st.dominoChainLoopFiredForSeq,
+  };
+  stepDominoChainStage(
+    {
+      stage: s.dominoChainStage,
+      waterMesh: s.waterMesh,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      syncAdBillboards: h.syncAdBillboards,
+    },
+    dcState,
+    cur,
+    dominoChainActiveNow ? (cur.dominoChainPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.dominoChainCurrState = dcState.currState;
+  st.dominoChainAccum = dcState.accum;
+  st.dominoChainBoundSeq = dcState.boundSeq;
+  st.dominoChainLastHudPushAt = dcState.lastHudPushAt;
+  st.dominoChainAudio = dcState.audio;
+  st.latestDominoChainOverlayHud = dcState.latestHud;
+  st.dominoChainDoneHoldSec = dcState.doneHoldSec;
+  st.dominoChainLoopFiredForSeq = dcState.loopFiredForSeq;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -341,7 +378,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -388,7 +425,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || shadowQuizActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow || crashRaceActiveNow || escapeRunActiveNow || tugOfWarActiveNow || dominoChainActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -403,7 +440,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     const tmState = {
       runtime: st.tourMomentsRuntime,
       activePlan: st.tourMomentsActivePlan,
@@ -563,7 +600,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow) {
+  if (!guessSoundActiveNow && !shadowQuizActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !crashRaceActiveNow && !escapeRunActiveNow && !tugOfWarActiveNow && !dominoChainActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -583,6 +620,7 @@ export function runTickEduAndTraffic(
     crashRaceActiveNow,
     escapeRunActiveNow,
     tugOfWarActiveNow,
+    dominoChainActiveNow,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,

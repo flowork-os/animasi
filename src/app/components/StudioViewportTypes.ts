@@ -17,6 +17,7 @@ import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/sha
 import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
+import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 import type { BirthdaySettings, BrandingSettings, GlobalLangCode, SceneThemeEffect } from '../../sim/studioPro.ts';
 import type {
   AppMode, AudioSettings, BrushSettings, CameraMode, HudTelemetry, LightMode, LiveStudioSettings,
@@ -175,5 +176,18 @@ export interface StudioViewportSectionProps {
   handleRestartTugOfWar: () => void;
   handleStopTugOfWar: () => void;
   handleTugOfWarLoopNext: () => void;
+  dominoChainPlan: DominoPlan | null;
+  dominoChainRunSeq: number;
+  dominoChainPaused: boolean;
+  dominoChainMuted: boolean;
+  dominoChainAutoLoop: boolean;
+  dominoChainHud: DominoHudSnapshot | null;
+  setDominoChainHud: Dispatch<SetStateAction<DominoHudSnapshot | null>>;
+  onToggleDominoChainAutoLoop: () => void;
+  onToggleDominoChainPaused: () => void;
+  onToggleDominoChainMuted: () => void;
+  handleRestartDominoChain: () => void;
+  handleStopDominoChain: () => void;
+  handleDominoChainLoopNext: () => void;
   unusedRef?: MutableRefObject<unknown>;
 }

@@ -4,6 +4,7 @@ import { createColorModeOfflineDriver } from './colorModeDriver.ts';
 import { createCrashRaceOfflineDriver } from './crashRaceDriver.ts';
 import { createEscapeRunOfflineDriver } from './escapeRunDriver.ts';
 import { createTugOfWarOfflineDriver } from './tugOfWarDriver.ts';
+import { createDominoChainOfflineDriver } from './dominoChainDriver.ts';
 import { createConvoyOrderOfflineDriver, createGarageMatchOfflineDriver } from './garageConvoyDrivers.ts';
 import { createFindItQuizOfflineDriver } from './findItQuizDriver.ts';
 import { createSpellOfflineDriver } from './spellDriver.ts';
@@ -13,7 +14,7 @@ import { createTourOfflineDriver, type OfflineModeDriver } from './tourDriver.ts
 export type OfflineFrameDriver = OfflineModeDriver;
 
 /**
- * Thin router dispatching all 15 Automatic modes offline at exact `plan.width x plan.height`.
+ * Thin router dispatching all 16 Automatic modes offline at exact `plan.width x plan.height`.
  */
 export function createOfflineFrameDriver(
   config: VideoGenConfig,
@@ -42,6 +43,8 @@ export function createOfflineFrameDriver(
       return createEscapeRunOfflineDriver(config, plan);
     case 'tug_of_war':
       return createTugOfWarOfflineDriver(config, plan);
+    case 'domino_chain':
+      return createDominoChainOfflineDriver(config, plan);
     case 'az':
     case 'shapes':
     case 'custom_az':

@@ -14,6 +14,7 @@ import type { ShadowQuizEpisodePlan, ShadowQuizHudSnapshot } from '../../sim/sha
 import type { CrashRaceHudSnapshot, CrashRacePlan } from '../../sim/crashRace/index.ts';
 import type { EscapeRunHudSnapshot, EscapeRunPlan } from '../../sim/escapeRun/index.ts';
 import type { TugHudSnapshot, TugPlan } from '../../sim/tugOfWar/index.ts';
+import type { DominoHudSnapshot, DominoPlan } from '../../sim/dominoChain/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -52,6 +53,9 @@ interface UseStudioDeactivateParams {
   setTugOfWarPlan: Dispatch<SetStateAction<TugPlan | null>>;
   setTugOfWarHud: Dispatch<SetStateAction<TugHudSnapshot | null>>;
   setTugOfWarPaused: Dispatch<SetStateAction<boolean>>;
+  setDominoChainPlan: Dispatch<SetStateAction<DominoPlan | null>>;
+  setDominoChainHud: Dispatch<SetStateAction<DominoHudSnapshot | null>>;
+  setDominoChainPaused: Dispatch<SetStateAction<boolean>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -75,6 +79,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'challenge_crash_race') { p.setCrashRacePlan(null); p.setCrashRaceHud(null); p.setCrashRacePaused(false); }
       if (keep !== 'challenge_escape_run') { p.setEscapeRunPlan(null); p.setEscapeRunHud(null); p.setEscapeRunPaused(false); }
       if (keep !== 'challenge_tug_of_war') { p.setTugOfWarPlan(null); p.setTugOfWarHud(null); p.setTugOfWarPaused(false); }
+      if (keep !== 'challenge_domino_chain') { p.setDominoChainPlan(null); p.setDominoChainHud(null); p.setDominoChainPaused(false); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

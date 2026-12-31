@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenge_domino_chain",
+  "label": "Domino Chain Reaction Ekstrem",
+  "category": "challenge",
+  "status": "active",
+  "description": "Barisan 48–80 domino raksasa warna-warni berkelok S-curve, spiral, atau zig-zag yang dipicu kendaraan hero dan diakhiri ledakan menara barel/balok klimaks.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "destructibles": true,
+    "carDent": true
+  },
+  "player": {
+    "manualControl": false,
+    "allowVehicleSwitch": false,
+    "weaponsEnabled": false
+  },
+  "audio": {
+    "engine": true,
+    "worldSfx": true,
+    "movementStep": true,
+    "music": true,
+    "ui": true,
+    "siren": false
+  },
+  "camera": {
+    "director": "auto_run",
+    "allowUserOrbit": true
+  },
+  "hud": {
+    "showDriveHud": false
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "manual"
+  }
+}

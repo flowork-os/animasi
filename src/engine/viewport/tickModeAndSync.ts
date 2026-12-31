@@ -8,6 +8,7 @@ import { stepAmbientObjects } from './ambientObjectsStep.ts';
 import { disposeCrashRaceRuntime } from './crashRaceStageStep.ts';
 import { disposeEscapeRunRuntime } from './escapeRunStageStep.ts';
 import { disposeTugOfWarRuntime } from './tugOfWarStageStep.ts';
+import { disposeDominoChainRuntime } from './dominoChainStageStep.ts';
 import { createDestructibleTriggers } from './destructibleTriggers.ts';
 import { createPlaygroundTriggers } from './playgroundTriggers.ts';
 import { triggerSmashLaunchImpl } from './smashLaunchTrigger.ts';
@@ -40,6 +41,7 @@ export function runTickModeAndSync(
   const crashRaceActive = Boolean(cur.crashRacePlan && cur.mode === 'play');
   const escapeRunActive = Boolean(cur.escapeRunPlan && cur.mode === 'play');
   const tugOfWarActive = Boolean(cur.tugOfWarPlan && cur.mode === 'play');
+  const dominoChainActive = Boolean(cur.dominoChainPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
@@ -48,6 +50,7 @@ export function runTickModeAndSync(
     crashRaceActive,
     escapeRunActive,
     tugOfWarActive,
+    dominoChainActive,
     spellingActive: Boolean(cur.spelling?.active),
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
@@ -198,6 +201,28 @@ export function runTickModeAndSync(
       st.tugOfWarChampHoldSec = twState.champHoldSec;
       st.tugOfWarLoopFiredForSeq = twState.loopFiredForSeq;
     }
+    if (!dominoChainActive && st.dominoChainBoundSeq !== -1) {
+      const dcState = {
+        currState: st.dominoChainCurrState,
+        accum: st.dominoChainAccum,
+        boundSeq: st.dominoChainBoundSeq,
+        lastHudPushAt: st.dominoChainLastHudPushAt,
+        audio: st.dominoChainAudio,
+        smoothLook: st.dominoChainSmoothLook,
+        latestHud: st.latestDominoChainOverlayHud,
+        doneHoldSec: st.dominoChainDoneHoldSec,
+        loopFiredForSeq: st.dominoChainLoopFiredForSeq,
+      };
+      disposeDominoChainRuntime(s.dominoChainStage, dcState, cur, h.syncAdBillboards);
+      st.dominoChainCurrState = dcState.currState;
+      st.dominoChainAccum = dcState.accum;
+      st.dominoChainBoundSeq = dcState.boundSeq;
+      st.dominoChainLastHudPushAt = dcState.lastHudPushAt;
+      st.dominoChainAudio = dcState.audio;
+      st.latestDominoChainOverlayHud = dcState.latestHud;
+      st.dominoChainDoneHoldSec = dcState.doneHoldSec;
+      st.dominoChainLoopFiredForSeq = dcState.loopFiredForSeq;
+    }
     if (!cur.tourMomentsPlan && st.tourMomentsBoundSeq !== -1) {
       st.tourMomentsBoundSeq = -1;
       st.tourMomentsRuntime = null;
@@ -303,7 +328,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !shadowQuizActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

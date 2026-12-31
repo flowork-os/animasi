@@ -9,6 +9,7 @@ import { ShadowQuizHUD } from '../../components/ShadowQuizHUD.tsx';
 import { CrashRaceHUD } from '../../components/CrashRaceHUD.tsx';
 import { EscapeRunHUD } from '../../components/EscapeRunHUD.tsx';
 import { TugOfWarHUD } from '../../components/TugOfWarHUD.tsx';
+import { DominoChainHUD } from '../../components/DominoChainHUD.tsx';
 import { BattleViewportOverlays } from './BattleViewportOverlays.tsx';
 import { GARAGE_COLOR_PALETTE } from '../../sim/studioPro.ts';
 import type { StudioViewportSectionProps } from './StudioViewportTypes.ts';
@@ -42,6 +43,7 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
   const crashRaceActive = Boolean(p.crashRacePlan && p.mode === 'play');
   const escapeRunActive = Boolean(p.escapeRunPlan && p.mode === 'play');
   const tugOfWarActive = Boolean(p.tugOfWarPlan && p.mode === 'play');
+  const dominoChainActive = Boolean(p.dominoChainPlan && p.mode === 'play');
 
   return (
     <>
@@ -113,8 +115,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         birthdayFinale={p.birthdayFinale}
         driverCtaMsg={p.driverCtaMsg}
         rescueSubtitle={p.rescueSubtitle}
-        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
-        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
+        eduPopup={p.eduPopup && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive ? { tag: p.eduPopup.tag, big: p.eduPopup.big, label: p.eduPopup.label, color: p.eduPopup.color } : null}
+        quizBanner={p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && p.quiz.targetObjectId ? { prompt: p.spelling.voiceLang === 'id' ? p.quiz.promptId : p.quiz.promptEn, targetLabel: p.quiz.targetLabel, targetColor: p.quiz.targetColor, score: p.quiz.score } : null}
         battleSettings={p.battleSettings}
         onBattleHud={p.setBattleHud}
         onHeroHitMarker={p.triggerHeroHitMarker}
@@ -167,6 +169,12 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         tugOfWarMuted={p.tugOfWarMuted}
         onTugOfWarHud={p.setTugOfWarHud}
         onTugOfWarLoopNext={p.handleTugOfWarLoopNext}
+        dominoChainPlan={p.dominoChainPlan}
+        dominoChainRunSeq={p.dominoChainRunSeq}
+        dominoChainPaused={p.dominoChainPaused}
+        dominoChainMuted={p.dominoChainMuted}
+        onDominoChainHud={p.setDominoChainHud}
+        onDominoChainLoopNext={p.handleDominoChainLoopNext}
       />
 
       {p.visual.tiltShift && (
@@ -176,8 +184,8 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
         />
       )}
 
-      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
-      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
+      {p.spelling.active && p.spellingHud && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && <WordBuilderHUD state={p.spellingHud} shortMode={p.recordAspect === '9:16'} />}
+      {p.quiz.active && !p.spelling.active && !guessSoundActive && !shadowQuizActive && !colorModeActive && !garageMatchActive && !convoyOrderActive && !crashRaceActive && !escapeRunActive && !tugOfWarActive && !dominoChainActive && <QuizHUD quiz={p.quiz} lang={p.spelling.voiceLang === 'id' ? 'id' : 'en'} shortMode={p.recordAspect === '9:16'} />}
       {guessSoundActive && p.guessSoundHud && (
         <GuessSoundHUD
           hud={p.guessSoundHud}
@@ -259,6 +267,21 @@ export function StudioViewportSection(p: StudioViewportSectionProps) {
           onToggleMuted={p.onToggleTugOfWarMuted}
           onRestart={p.handleRestartTugOfWar}
           onStop={p.handleStopTugOfWar}
+        />
+      )}
+      {dominoChainActive && p.dominoChainHud && !p.hideAllUiForLive && !p.isRecordingVideo && (
+        <DominoChainHUD
+          hud={p.dominoChainHud}
+          shortMode={p.recordAspect === '9:16'}
+          compactTop={p.hideAllUiForLive || p.isRecordingVideo}
+          paused={p.dominoChainPaused}
+          muted={p.dominoChainMuted}
+          autoLoop={p.dominoChainAutoLoop}
+          onToggleAutoLoop={p.onToggleDominoChainAutoLoop}
+          onTogglePaused={p.onToggleDominoChainPaused}
+          onToggleMuted={p.onToggleDominoChainMuted}
+          onRestart={p.handleRestartDominoChain}
+          onStop={p.handleStopDominoChain}
         />
       )}
       {p.tourMomentsPlan && p.tourMomentHud && p.mode === 'play' && (

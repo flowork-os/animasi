@@ -52,6 +52,7 @@ export function mountViewportEngine({
     () => st.latestCrashRaceOverlayHud,
     () => st.latestEscapeRunOverlayHud,
     () => st.latestTugOfWarOverlayHud,
+    () => st.latestDominoChainOverlayHud,
   );
   recordingController = createRecordingController({
     renderer: s.renderer, scene: s.scene, camera: s.camera, canvas: s.canvas,
@@ -255,6 +256,9 @@ export function mountViewportEngine({
     st.tugOfWarAudio?.dispose();
     st.tugOfWarAudio = null;
     s.tugOfWarStage.dispose();
+    st.dominoChainAudio?.dispose();
+    st.dominoChainAudio = null;
+    s.dominoChainStage.dispose();
     h.clearAdBillboards();
     s.renderer.dispose();
     setApi(null);

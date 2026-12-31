@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | **CT-1** | **Escape Run — Dikejar Bola / Batu Raksasa** | Aksi & Shorts | Tinggi | `[x]` Selesai |
 | **CT-2** | **Adu Kuat & Tarik Tambang (VS / Turnamen)** | Aksi & Seri | Tinggi | `[x]` Selesai |
-| **CT-3** | **Domino Chain Reaction Ekstrem** | Aksi & ASMR Fisika | Tinggi | `[ ]` Rencana |
+| **CT-3** | **Domino Chain Reaction Ekstrem** | Aksi & ASMR Fisika | Tinggi | `[x]` Selesai |
 | **CT-4** | **Tantangan "Bisa Lewat Nggak?" (Ukuran & Celah Sempit)** | Aksi & Tebak-Tebakan | Sedang | `[ ]` Rencana |
 | **CT-5** | **Jembatan Makin Rapuh / Uji Air & Lumpur Ekstrem** | Aksi & Suspense | Sedang | `[ ]` Rencana |
 | **CT-6** | **Seri "Tim Penyelamat" (Storytelling 3–6 Menit)** | Cerita Anak | Sedang | `[ ]` Rencana |
