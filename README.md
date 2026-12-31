@@ -1,4 +1,15 @@
 # FLOW-ANIMATION
+UNTUK AGENT AI SEBELUM MEMULAI WAJIB BASA
+
+- ARCHITECT.md
+- WASIAT.md
+- ROADMAP.md
+- goldenrules.MD
+- filtur.md
+- 
+JANGAN MULAI KERJAAN APAPUN SEBELUM BACA INI
+
+
 
 Studio Peta 3D & Simulator Edukasi interaktif berbasis **browser lintas OS** (Windows, macOS, dan Linux) yang dibangun dengan React, TypeScript, Vite, Tailwind CSS, dan Three.js. Cocok untuk membuat konten **YouTube Kids Global**, **YouTube Shorts (`9:16`)**, dan **YouTube Live (`16:9`)**.
 
