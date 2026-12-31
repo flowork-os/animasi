@@ -73,6 +73,7 @@ import {
   playTunnelWashChime,
 } from './audio/eduChimes.ts';
 import { playBlackboxMysterySound, playCreatureVoice, playEduCta, playGuessSoundClue, playGuessSoundPrompt, playGuessSoundPromptThenClue, playGuessSoundReveal } from './audio/guessSound.ts';
+import { playCustomQuizAudio } from './audio/customQuizAudio.ts';
 
 export {
   formatLetterTtsText,
@@ -251,6 +252,9 @@ export class StudioAudioEngine {
     playGuessSoundReveal(this.rt, this.ensureReady, this.quizFanfare, assetId, lang, revealMeta);
   }
   public playEduCta(lang: 'en' | 'id' = 'id'): void { playEduCta(this.rt, this.ensureReady, lang); }
+  public playCustomQuizAudio(itemId: string, opts?: { gain?: number; skipStop?: boolean }): Promise<boolean> {
+    return playCustomQuizAudio(this.rt, this.ensureReady, itemId, opts);
+  }
   public playGlobalSpeech(text: string, langCode: GlobalLangCode = 'en', mode: EduVoiceMode = 'clip'): void {
     playGlobalSpeech(this.rt, text, langCode, mode);
   }

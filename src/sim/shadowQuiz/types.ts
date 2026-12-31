@@ -1,6 +1,6 @@
-export type ShadowQuizTheme = 'mixed' | 'vehicles' | 'animals' | 'characters';
+export type ShadowQuizTheme = 'mixed' | 'vehicles' | 'animals' | 'characters' | 'custom';
 export type ShadowQuizLang = 'id' | 'en' | 'bilingual';
-export type ShadowQuizCategory = 'vehicle' | 'animal' | 'character';
+export type ShadowQuizCategory = 'vehicle' | 'animal' | 'character' | 'custom';
 export type ShadowQuizCtaAction = 'LIKE' | 'COMMENT' | 'SHARE';
 
 export type ShadowQuizPhase =
@@ -9,9 +9,15 @@ export type ShadowQuizPhase =
   | 'COUNTDOWN'
   | 'REVEAL'
   | 'CELEBRATE'
+  | 'DRIVE_OUT'
   | 'DONE';
 
-export type ShadowQuizSoundKind = 'siren' | 'engine' | 'creature' | 'hero';
+export type ShadowQuizSoundKind = 'siren' | 'engine' | 'creature' | 'hero' | 'custom';
+
+export interface ShadowQuizVec2 {
+  x: number;
+  z: number;
+}
 
 export interface ShadowQuizCandidate {
   assetId: string;
@@ -24,6 +30,9 @@ export interface ShadowQuizCandidate {
   soundKind: ShadowQuizSoundKind;
   sirenKind?: 'police_car' | 'fire_truck' | 'ambulance';
   accentColor: string;
+  customItemId?: string;
+  hasCustomImage?: boolean;
+  hasCustomAudio?: boolean;
 }
 
 export interface ShadowQuizOption {
@@ -37,14 +46,27 @@ export interface ShadowQuizRound {
   winner: ShadowQuizCandidate;
   options: ShadowQuizOption[];
   correctOptionIndex: number;
+  driveFromPos: ShadowQuizVec2;
+  curveCtrlPos: ShadowQuizVec2;
+  approachPos: ShadowQuizVec2;
+  stopPos: ShadowQuizVec2;
+  exitPos: ShadowQuizVec2;
+  adAnchorPos: ShadowQuizVec2;
+  headingRotY: number;
+  cameraSide: 1 | -1;
 }
 
 export interface ShadowQuizEpisodePlan {
   seq: number;
   seed: number;
+  seedCode: string;
   theme: ShadowQuizTheme;
   lang: ShadowQuizLang;
   loop: boolean;
+  mapId: string;
+  mapSize: number;
+  hostActorId: string;
+  hostColor: string;
   rounds: ShadowQuizRound[];
 }
 
@@ -72,6 +94,7 @@ export type ShadowQuizEvent =
   | { type: 'countdown_tick'; value: 1 | 2 | 3; roundIndex: number }
   | { type: 'reveal'; roundIndex: number; winner: ShadowQuizCandidate; praiseText: string }
   | { type: 'celebrate'; roundIndex: number; winner: ShadowQuizCandidate }
+  | { type: 'drive_out'; roundIndex: number }
   | { type: 'episode_done'; episodeCount: number };
 
 export interface ShadowQuizTurntablePose {
@@ -84,6 +107,13 @@ export interface ShadowQuizTurntablePose {
   stageTintMix: number;
 }
 
+export interface ShadowQuizDrivePose {
+  trackT: number;
+  speedNorm: number;
+  stoppedAtStage: boolean;
+  revealed: boolean;
+}
+
 export interface ShadowQuizHudSnapshot {
   active: boolean;
   phase: ShadowQuizPhase;
@@ -93,6 +123,7 @@ export interface ShadowQuizHudSnapshot {
   theme: ShadowQuizTheme;
   countdown: 0 | 1 | 2 | 3;
   revealed: boolean;
+  stoppedAtStage: boolean;
   promptText: string;
   answerLabel: string;
   praiseText: string;

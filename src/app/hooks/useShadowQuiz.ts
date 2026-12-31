@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
+import { getCachedCustomQuizItems, loadCustomQuizItems } from '../../engine/customQuizStore.ts';
+import { filterCustomItemsForMode } from '../../sim/customQuiz/index.ts';
 import type { EpisodeFormatPreset } from '../../sim/eduAutoDirector.ts';
 import { getModeProfile, type ModeId } from '../../sim/modeSandbox.ts';
 import {
@@ -9,13 +11,22 @@ import {
   type ShadowQuizLang,
   type ShadowQuizTheme,
 } from '../../sim/shadowQuiz/index.ts';
-import type { AppMode, CameraMode } from '../../sim/types.ts';
+import type { AppMode, CameraMode, SceneObject, TerrainState } from '../../sim/types.ts';
+import type { RandomModeKey } from '../defaults.ts';
 
 interface UseShadowQuizParams {
   audioEngine: StudioAudioEngine;
+  terrain: TerrainState;
+  objects: SceneObject[];
   setMode: Dispatch<SetStateAction<AppMode>>;
   setCameraMode: Dispatch<SetStateAction<CameraMode>>;
   deactivateAllModesExcept: (keep: ModeId | 'none') => void;
+  prepareRandomMapAndActor: (subMode: RandomModeKey) => {
+    nextTerrain: TerrainState;
+    nextObjects: SceneObject[];
+    pickedActor: SceneObject | null;
+    mapChanged: boolean;
+  };
   showToast: (msg: string, durationMs?: number) => void;
 }
 
@@ -34,20 +45,37 @@ export function useShadowQuiz(p: UseShadowQuizParams) {
   autoLoopRef.current = autoLoop;
 
   const launchEpisode = useCallback(
-    (nextTheme: ShadowQuizTheme, nextLang: ShadowQuizLang, nextFormat: EpisodeFormatPreset) => {
+    async (opts: { nextTheme: ShadowQuizTheme; nextLang: ShadowQuizLang; nextFormat: EpisodeFormatPreset; shuffleMap: boolean }) => {
       p.audioEngine.unlock();
+      const loaded = await loadCustomQuizItems();
+      const customItems = filterCustomItemsForMode(loaded.length ? loaded : getCachedCustomQuizItems(), 'shadow');
+      const mapPrep = opts.shuffleMap ? p.prepareRandomMapAndActor('quiz') : null;
+      const targetTerrain = mapPrep ? mapPrep.nextTerrain : p.terrain;
+      const targetObjects = mapPrep ? mapPrep.nextObjects : p.objects;
+      const obstacles = targetObjects
+        .filter((o) => o.visible !== false && o.interaction !== 'vehicle' && o.interaction !== 'character')
+        .map((o) => ({
+          x: o.position.x,
+          z: o.position.z,
+          radius: Math.max(10, Math.hypot(o.halfExtents?.x ?? 2, o.halfExtents?.z ?? 2) * (o.scale ?? 1) + 9),
+        }));
       p.deactivateAllModesExcept('edu_shadow_quiz');
       p.audioEngine.applyModeAudioPolicy(getModeProfile('edu_shadow_quiz').audio);
-      const roundCount = nextFormat === 'short_9_16' ? 3 : 6;
+      const roundCount = opts.nextFormat === 'short_9_16' ? 3 : 6;
       const nextPlan = buildShadowQuizEpisodePlan({
-        theme: nextTheme,
-        lang: nextLang,
+        theme: opts.nextTheme,
+        lang: opts.nextLang,
         roundCount,
         loop: false,
         seed: Date.now() ^ Math.floor(Math.random() * 0xffffffff),
+        mapSize: targetTerrain.size,
+        mapId: targetTerrain.presetId,
+        hostActorId: mapPrep?.pickedActor?.assetId,
+        hostColor: mapPrep?.pickedActor?.color,
         recentWinnerIds: recentWinnersRef.current,
+        customItems,
+        obstacles,
       });
-      // Remember recent winners so back-to-back episodes never repeat silhouettes
       recentWinnersRef.current = [
         ...nextPlan.rounds.map((r) => r.winner.assetId),
         ...recentWinnersRef.current,
@@ -64,7 +92,7 @@ export function useShadowQuiz(p: UseShadowQuizParams) {
   );
 
   const handleStartShadowQuiz = useCallback(() => {
-    launchEpisode(theme, lang, format);
+    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
     p.showToast(`Tebak Bayangan 3D dimulai (${format === 'short_9_16' ? '3 ronde' : '6 ronde'})!`);
   }, [format, lang, launchEpisode, p, theme]);
 
@@ -83,7 +111,7 @@ export function useShadowQuiz(p: UseShadowQuizParams) {
       p.setMode('editor');
       return;
     }
-    launchEpisode(theme, lang, format);
+    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: false });
   }, [format, lang, launchEpisode, p, theme]);
 
   return {

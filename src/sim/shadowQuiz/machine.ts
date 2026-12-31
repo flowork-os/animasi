@@ -1,5 +1,6 @@
 import { formatRevealPraise } from './catalog.ts';
 import type {
+  ShadowQuizDrivePose,
   ShadowQuizEpisodePlan,
   ShadowQuizEvent,
   ShadowQuizMachineState,
@@ -8,24 +9,18 @@ import type {
 } from './types.ts';
 
 export const SHADOW_QUIZ_TIMINGS = {
-  INTRO: 1.0,
-  SPIN_MYSTERY: 1.8,
-  COUNTDOWN: 3.0,
-  REVEAL: 1.8,
-  CELEBRATE: 2.2,
+  INTRO: 2.8,        // Host drives across the map toward the spotlight stage past reklame
+  SPIN_MYSTERY: 1.8, // Host stops; black silhouette spins on the turntable
+  COUNTDOWN: 3.0,    // 3-2-1 countdown
+  REVEAL: 1.8,       // Full color model/image + sound + confetti + praise
+  CELEBRATE: 1.6,    // Pause showing winner highlight
+  DRIVE_OUT: 2.2,    // Host drives away along the map to next stop
 } as const;
 
 export function createShadowQuizMachine(): ShadowQuizMachineState {
   return {
-    active: false,
-    plan: null,
-    roundIndex: 0,
-    phase: 'INTRO',
-    phaseElapsed: 0,
-    totalElapsed: 0,
-    lastCountdownTick: 0,
-    revealTriggered: false,
-    episodeCount: 0,
+    active: false, plan: null, roundIndex: 0, phase: 'INTRO',
+    phaseElapsed: 0, totalElapsed: 0, lastCountdownTick: 0, revealTriggered: false, episodeCount: 0,
   };
 }
 
@@ -35,15 +30,9 @@ export function startShadowQuizMachine(
 ): { state: ShadowQuizMachineState; events: ShadowQuizEvent[] } {
   const firstRound = plan.rounds[0];
   const state: ShadowQuizMachineState = {
-    active: Boolean(firstRound),
-    plan,
-    roundIndex: 0,
-    phase: firstRound ? 'INTRO' : 'DONE',
-    phaseElapsed: 0,
-    totalElapsed: 0,
-    lastCountdownTick: 0,
-    revealTriggered: false,
-    episodeCount: prev.episodeCount,
+    active: Boolean(firstRound), plan, roundIndex: 0,
+    phase: firstRound ? 'INTRO' : 'DONE', phaseElapsed: 0, totalElapsed: 0,
+    lastCountdownTick: 0, revealTriggered: false, episodeCount: prev.episodeCount,
   };
   const events: ShadowQuizEvent[] = firstRound
     ? [{ type: 'round_enter', roundIndex: 0, winner: firstRound.winner }]
@@ -52,19 +41,14 @@ export function startShadowQuizMachine(
 }
 
 export function stopShadowQuizMachine(prev: ShadowQuizMachineState): ShadowQuizMachineState {
-  return {
-    ...createShadowQuizMachine(),
-    episodeCount: prev.episodeCount,
-  };
+  return { ...createShadowQuizMachine(), episodeCount: prev.episodeCount };
 }
 
 export function stepShadowQuizMachine(
   prev: ShadowQuizMachineState,
   dtRaw: number,
 ): { state: ShadowQuizMachineState; events: ShadowQuizEvent[] } {
-  if (!prev.active || !prev.plan || prev.phase === 'DONE') {
-    return { state: prev, events: [] };
-  }
+  if (!prev.active || !prev.plan || prev.phase === 'DONE') return { state: prev, events: [] };
   const dt = Math.max(0, Math.min(0.25, Number.isFinite(dtRaw) ? dtRaw : 0));
   const events: ShadowQuizEvent[] = [];
   let phase: ShadowQuizPhase = prev.phase;
@@ -102,9 +86,7 @@ export function stepShadowQuizMachine(
       lastCountdownTick = 0;
       revealTriggered = true;
       events.push({
-        type: 'reveal',
-        roundIndex,
-        winner: round.winner,
+        type: 'reveal', roundIndex, winner: round.winner,
         praiseText: formatRevealPraise(round.winner, prev.plan.lang),
       });
     }
@@ -113,6 +95,10 @@ export function stepShadowQuizMachine(
     phaseElapsed = 0;
     events.push({ type: 'celebrate', roundIndex, winner: round.winner });
   } else if (phase === 'CELEBRATE' && phaseElapsed >= SHADOW_QUIZ_TIMINGS.CELEBRATE) {
+    phase = 'DRIVE_OUT';
+    phaseElapsed = 0;
+    events.push({ type: 'drive_out', roundIndex });
+  } else if (phase === 'DRIVE_OUT' && phaseElapsed >= SHADOW_QUIZ_TIMINGS.DRIVE_OUT) {
     const nextRoundIdx = roundIndex + 1;
     if (nextRoundIdx < prev.plan.rounds.length) {
       roundIndex = nextRoundIdx;
@@ -141,18 +127,48 @@ export function stepShadowQuizMachine(
 
   return {
     state: {
-      active,
-      plan: prev.plan,
-      roundIndex,
-      phase,
-      phaseElapsed,
-      totalElapsed,
-      lastCountdownTick,
-      revealTriggered,
-      episodeCount,
+      active, plan: prev.plan, roundIndex, phase, phaseElapsed, totalElapsed,
+      lastCountdownTick, revealTriggered, episodeCount,
     },
     events,
   };
+}
+
+function smooth01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+export function computeShadowQuizDrivePose(
+  phase: ShadowQuizPhase,
+  phaseElapsed: number,
+): ShadowQuizDrivePose {
+  if (phase === 'INTRO') {
+    const p = Math.max(0, Math.min(1, phaseElapsed / SHADOW_QUIZ_TIMINGS.INTRO));
+    const speedCurve = Math.sin(Math.min(1, p * 1.05) * Math.PI);
+    return {
+      trackT: smooth01(p),
+      speedNorm: p > 0.96 ? 0 : Math.max(0.08, 0.25 + speedCurve * 0.7),
+      stoppedAtStage: p > 0.96,
+      revealed: false,
+    };
+  }
+  if (phase === 'SPIN_MYSTERY' || phase === 'COUNTDOWN') {
+    return { trackT: 1, speedNorm: 0, stoppedAtStage: true, revealed: false };
+  }
+  if (phase === 'REVEAL' || phase === 'CELEBRATE') {
+    return { trackT: 1, speedNorm: 0, stoppedAtStage: true, revealed: true };
+  }
+  if (phase === 'DRIVE_OUT') {
+    const p = Math.max(0, Math.min(1, phaseElapsed / SHADOW_QUIZ_TIMINGS.DRIVE_OUT));
+    return {
+      trackT: 1 + smooth01(p),
+      speedNorm: Math.max(0.12, Math.sin(p * Math.PI) * 0.8),
+      stoppedAtStage: false,
+      revealed: true,
+    };
+  }
+  return { trackT: 1, speedNorm: 0, stoppedAtStage: true, revealed: true };
 }
 
 export function computeShadowQuizTurntablePose(
@@ -160,7 +176,7 @@ export function computeShadowQuizTurntablePose(
 ): ShadowQuizTurntablePose {
   const isSilhouette = state.phase === 'INTRO' || state.phase === 'SPIN_MYSTERY' || state.phase === 'COUNTDOWN';
   const baseAngle = Math.PI * 0.34;
-  const spinSpeed = state.phase === 'SPIN_MYSTERY' ? 0.85 : state.phase === 'COUNTDOWN' ? 0.95 : 0.65;
+  const spinSpeed = state.phase === 'SPIN_MYSTERY' ? 0.85 : state.phase === 'COUNTDOWN' ? 0.95 : 0.6;
   const rotationY = baseAngle + state.totalElapsed * spinSpeed;
   const bobY = isSilhouette
     ? Math.sin(state.totalElapsed * 2.1) * 0.04
@@ -173,12 +189,12 @@ export function computeShadowQuizTurntablePose(
         : 1;
   const spotlightIntensity =
     state.phase === 'INTRO'
-      ? Math.min(1, state.phaseElapsed / 0.45)
+      ? Math.min(1, state.phaseElapsed / 0.5)
       : state.phase === 'COUNTDOWN'
         ? 1 + Math.sin(state.phaseElapsed * Math.PI * 2) * 0.12
         : 1.25;
   const revealFlash = state.phase === 'REVEAL' ? Math.max(0, 1 - state.phaseElapsed / 0.55) : 0;
-  const stageTintMix = isSilhouette ? 0 : Math.min(1, state.phaseElapsed / 0.4 + (state.phase === 'CELEBRATE' ? 1 : 0));
+  const stageTintMix = isSilhouette ? 0 : Math.min(1, state.phaseElapsed / 0.4 + (state.phase === 'CELEBRATE' || state.phase === 'DRIVE_OUT' ? 1 : 0));
 
   return { rotationY, bobY, scalePulse, isSilhouette, spotlightIntensity, revealFlash, stageTintMix };
 }

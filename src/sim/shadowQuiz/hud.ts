@@ -12,26 +12,29 @@ export function buildShadowQuizHudSnapshot(state: ShadowQuizMachineState): Shado
   if (!state.active && state.phase !== 'DONE') {
     return {
       active: false, phase: 'INTRO', round: 0, total: 0, lang: 'id', theme: 'mixed',
-      countdown: 0, revealed: false, promptText: '', answerLabel: '', praiseText: '',
-      hintText: '', soundCue: '', accentColor: '#f59e0b', correctOptionIndex: -1, options: [], progress01: 0,
+      countdown: 0, revealed: false, stoppedAtStage: false, promptText: '', answerLabel: '',
+      praiseText: '', hintText: '', soundCue: '', accentColor: '#f59e0b', correctOptionIndex: -1,
+      options: [], progress01: 0,
     };
   }
   if (!plan || !round) {
     return {
       active: state.active, phase: state.phase, round: 0, total: plan?.rounds.length ?? 0,
       lang: plan?.lang ?? 'id', theme: plan?.theme ?? 'mixed', countdown: 0, revealed: false,
-      promptText: '', answerLabel: '', praiseText: '', hintText: '', soundCue: '',
-      accentColor: '#f59e0b', correctOptionIndex: -1, options: [], progress01: 1,
+      stoppedAtStage: false, promptText: '', answerLabel: '', praiseText: '', hintText: '',
+      soundCue: '', accentColor: '#f59e0b', correctOptionIndex: -1, options: [], progress01: 1,
     };
   }
 
-  const revealed = state.phase === 'REVEAL' || state.phase === 'CELEBRATE' || state.phase === 'DONE';
+  const revealed = state.phase === 'REVEAL' || state.phase === 'CELEBRATE' || state.phase === 'DRIVE_OUT' || state.phase === 'DONE';
+  const stoppedAtStage = state.phase !== 'INTRO' && state.phase !== 'DRIVE_OUT';
   const durationMap: Record<ShadowQuizPhase, number> = {
     INTRO: SHADOW_QUIZ_TIMINGS.INTRO,
     SPIN_MYSTERY: SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY,
     COUNTDOWN: SHADOW_QUIZ_TIMINGS.COUNTDOWN,
     REVEAL: SHADOW_QUIZ_TIMINGS.REVEAL,
     CELEBRATE: SHADOW_QUIZ_TIMINGS.CELEBRATE,
+    DRIVE_OUT: SHADOW_QUIZ_TIMINGS.DRIVE_OUT,
     DONE: 1,
   };
   const roundTotalSec =
@@ -39,16 +42,21 @@ export function buildShadowQuizHudSnapshot(state: ShadowQuizMachineState): Shado
     SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY +
     SHADOW_QUIZ_TIMINGS.COUNTDOWN +
     SHADOW_QUIZ_TIMINGS.REVEAL +
-    SHADOW_QUIZ_TIMINGS.CELEBRATE;
+    SHADOW_QUIZ_TIMINGS.CELEBRATE +
+    SHADOW_QUIZ_TIMINGS.DRIVE_OUT;
+
   let elapsedInRound = Math.min(state.phaseElapsed, durationMap[state.phase]);
   if (state.phase === 'SPIN_MYSTERY') elapsedInRound += SHADOW_QUIZ_TIMINGS.INTRO;
   else if (state.phase === 'COUNTDOWN') elapsedInRound += SHADOW_QUIZ_TIMINGS.INTRO + SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY;
   else if (state.phase === 'REVEAL') elapsedInRound += SHADOW_QUIZ_TIMINGS.INTRO + SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY + SHADOW_QUIZ_TIMINGS.COUNTDOWN;
   else if (state.phase === 'CELEBRATE') elapsedInRound += SHADOW_QUIZ_TIMINGS.INTRO + SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY + SHADOW_QUIZ_TIMINGS.COUNTDOWN + SHADOW_QUIZ_TIMINGS.REVEAL;
+  else if (state.phase === 'DRIVE_OUT') elapsedInRound += SHADOW_QUIZ_TIMINGS.INTRO + SHADOW_QUIZ_TIMINGS.SPIN_MYSTERY + SHADOW_QUIZ_TIMINGS.COUNTDOWN + SHADOW_QUIZ_TIMINGS.REVEAL + SHADOW_QUIZ_TIMINGS.CELEBRATE;
   else if (state.phase === 'DONE') elapsedInRound = roundTotalSec;
 
   const progress01 = Math.max(0, Math.min(1, (state.roundIndex + elapsedInRound / roundTotalSec) / Math.max(1, plan.rounds.length)));
-  const promptText = plan.lang === 'en' ? 'GUESS THE SHADOW!' : 'TEBAK BAYANGANNYA!';
+  const promptText = state.phase === 'INTRO' || state.phase === 'DRIVE_OUT'
+    ? (plan.lang === 'en' ? 'NEXT MYSTERY STAGE!' : 'MENUJU PANGGUNG MISTERI!')
+    : (plan.lang === 'en' ? 'GUESS THE SHADOW!' : 'TEBAK BAYANGANNYA!');
 
   return {
     active: state.active,
@@ -59,6 +67,7 @@ export function buildShadowQuizHudSnapshot(state: ShadowQuizMachineState): Shado
     theme: plan.theme,
     countdown: state.phase === 'COUNTDOWN' ? state.lastCountdownTick : 0,
     revealed,
+    stoppedAtStage,
     promptText,
     answerLabel: revealed ? formatCandidateLabel(round.winner, plan.lang) : '???',
     praiseText: revealed ? formatRevealPraise(round.winner, plan.lang) : '',

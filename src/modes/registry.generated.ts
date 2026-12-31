@@ -763,7 +763,7 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "label": "Tebak Bayangan 3D! (100% Auto)",
     "category": "edu",
     "status": "active",
-    "description": "Panggung sorot siluet 3D hitam pekat dengan hitung mundur 3-2-1, lalu lampu menyala membuka model asli lengkap dengan suara dan pujian.",
+    "description": "Tur keliling peta melewati reklame menuju panggung sorot siluet 3D/gambar kustom dengan hitung mundur 3-2-1, lalu membuka model/gambar asli beserta suara dan pujian.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",

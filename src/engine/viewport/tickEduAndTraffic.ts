@@ -88,7 +88,7 @@ export function runTickEduAndTraffic(
     loopTriggeredSeq: st.shadowQuizLoopTriggeredSeq,
     lastHudPushAt: st.shadowQuizLastHudPushAt,
   };
-  stepShadowQuizStage(
+  const shadowQuizHostCandidate = stepShadowQuizStage(
     {
       stage: s.shadowQuizStage,
       camera: s.camera,
@@ -446,7 +446,7 @@ export function runTickEduAndTraffic(
   }
 
   return {
-    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, shadowQuizActiveNow, colorModeActiveNow, colorModeHostCandidate,
+    animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, shadowQuizActiveNow, shadowQuizHostCandidate, colorModeActiveNow, colorModeHostCandidate,
     garageMatchActiveNow, garageMatchHostCandidate,
     convoyOrderActiveNow, convoyOrderHostCandidate,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,

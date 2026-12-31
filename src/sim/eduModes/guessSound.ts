@@ -1,8 +1,9 @@
+import type { CustomQuizItemMeta } from '../customQuiz/index.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../eduAutoDirector.ts';
 import { buildBalancedAnswerSlots, createSeededRng, shuffleWithRng } from '../eduAutoDirector.ts';
 import type { AutoEduPhase } from '../eduPhaseMachine.ts';
 
-export type SoundQuizTheme = 'animals_birds' | 'vehicles_heroes' | 'mixed';
+export type SoundQuizTheme = 'animals_birds' | 'vehicles_heroes' | 'mixed' | 'custom';
 export type SoundQuizFamily = 'animal' | 'wild_animal' | 'bird' | 'character' | 'air_sea' | 'vehicle';
 
 export interface SoundQuizActorMeta {
@@ -18,6 +19,9 @@ export interface SoundQuizActorMeta {
   soundHintId: string;
   soundHintEn: string;
   sfxUrl?: string;
+  customItemId?: string;
+  hasCustomImage?: boolean;
+  hasCustomAudio?: boolean;
 }
 
 export interface GuessSoundGarageColor {
@@ -181,22 +185,47 @@ export function buildGuessSoundEpisodePlan(opts: {
   hostColor?: string;
   cameraStyle?: string;
   answerSlots?: readonly number[];
+  customItems?: readonly CustomQuizItemMeta[];
 }): GuessSoundEpisodePlan {
   const seed = (opts.seed ?? Date.now()) >>> 0;
   const rng = createSeededRng(seed);
-  const pool =
+  const customActors: SoundQuizActorMeta[] = (opts.customItems ?? []).map((item) => ({
+    id: item.id,
+    assetId: item.id,
+    labelId: item.label,
+    labelEn: item.label,
+    kind: 'vehicle',
+    family: 'character',
+    color: item.accentColor || '#38bdf8',
+    emoji: '⭐',
+    soundHint: item.soundCue || 'CUSTOM!',
+    soundHintId: item.hint || item.soundCue || 'Tebak siapa/apa ini?',
+    soundHintEn: item.hint || item.soundCue || 'Guess who/what this is!',
+    customItemId: item.id,
+    hasCustomImage: item.hasImage,
+    hasCustomAudio: item.hasAudio,
+  }));
+  const builtInPool =
     opts.theme === 'animals_birds'
       ? ANIMAL_ACTORS
       : opts.theme === 'vehicles_heroes'
         ? VEHICLE_ACTORS
         : [...ANIMAL_ACTORS, ...VEHICLE_ACTORS];
+  const winnerPool =
+    opts.theme === 'custom' && customActors.length > 0
+      ? customActors
+      : opts.theme === 'mixed' && customActors.length > 0
+        ? [...customActors, ...builtInPool]
+        : builtInPool;
+  const pool =
+    winnerPool.length >= 3 ? winnerPool : [...winnerPool, ...builtInPool];
   const roundCount = opts.roundCount ?? (opts.format === 'short_9_16' ? 4 : 8);
   const baseSlots = buildBalancedAnswerSlots(roundCount, 3, rng);
   const slots = Array.from({ length: roundCount }, (_, idx) => {
     const provided = opts.answerSlots?.[idx];
     return typeof provided === 'number' && provided >= 0 && provided < 3 ? provided : baseSlots[idx];
   });
-  const shuffled = shuffleWithRng(pool, rng);
+  const shuffled = shuffleWithRng(winnerPool, rng);
   const palette = shuffleWithRng(GARAGE_COLORS, rng);
   const rounds: GuessSoundRound[] = [];
 

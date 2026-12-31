@@ -74,21 +74,44 @@ export function stepGuessSoundStage(
           deps.stage.setActiveRound(gsPlan.rounds[ev.roundIndex], sampleGroundGs, gsPlan.lang);
         } else if (ev.type === 'phase_enter' && ev.phase === 'ACTION' && activeRound) {
           state.countdownVal = 0;
-          cur.audioEngine.playGuessSoundPromptThenClue(activeRound.winner.assetId, gsPlan.lang);
+          if (activeRound.winner.customItemId && activeRound.winner.hasCustomAudio) {
+            cur.audioEngine.playBlackboxMysterySound(0.8);
+            void cur.audioEngine.playCustomQuizAudio(activeRound.winner.customItemId, { gain: 1.05, skipStop: true });
+          } else {
+            cur.audioEngine.playGuessSoundPromptThenClue(activeRound.winner.assetId, gsPlan.lang);
+          }
         } else if (ev.type === 'countdown_tick' && ev.countdownValue) {
           state.countdownVal = ev.countdownValue;
           cur.audioEngine.playCountdownTick(ev.countdownValue);
           if (ev.countdownValue === 2 && activeRound) {
-            cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+            if (activeRound.winner.customItemId && activeRound.winner.hasCustomAudio) {
+              void cur.audioEngine.playCustomQuizAudio(activeRound.winner.customItemId, { gain: 1.0, skipStop: true });
+            } else {
+              cur.audioEngine.playGuessSoundClue(activeRound.winner.assetId, gsPlan.lang);
+            }
           } else {
             cur.audioEngine.playBlackboxMysterySound(ev.countdownValue === 1 ? 0.9 : 0.7);
           }
         } else if (ev.type === 'phase_enter' && ev.phase === 'REVEAL' && activeRound) {
           state.countdownVal = 0;
-          cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang, {
-            label: getSoundQuizLabel(activeRound.winner, gsPlan.lang),
-            kind: activeRound.winner.kind,
-          });
+          const label = getSoundQuizLabel(activeRound.winner, gsPlan.lang);
+          if (activeRound.winner.customItemId) {
+            cur.audioEngine.playQuizSuccessFanfare({ skipPraise: true });
+            if (activeRound.winner.hasCustomAudio) {
+              void cur.audioEngine.playCustomQuizAudio(activeRound.winner.customItemId, { gain: 1.0, skipStop: true });
+            }
+            cur.audioEngine.playPhraseVoice(
+              gsPlan.lang === 'en' ? `Awesome! It's ${label}!` : `Hebat! Ini ${label}!`,
+              gsPlan.lang === 'en' ? 'en' : 'id',
+              gsPlan.lang === 'en' ? 'en' : 'id',
+              { allowEvenIfNoTts: true },
+            );
+          } else {
+            cur.audioEngine.playGuessSoundReveal(activeRound.winner.assetId, gsPlan.lang, {
+              label,
+              kind: activeRound.winner.kind,
+            });
+          }
           const fx = -Math.sin(activeRound.headingRotY);
           const fz = -Math.cos(activeRound.headingRotY);
           const burstX = activeRound.stopPos.x - fx * 6.5;

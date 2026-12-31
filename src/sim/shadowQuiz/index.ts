@@ -13,6 +13,8 @@ export type {
   ShadowQuizMachineState,
   ShadowQuizEvent,
   ShadowQuizTurntablePose,
+  ShadowQuizDrivePose,
+  ShadowQuizVec2,
   ShadowQuizHudSnapshot,
 } from './types.ts';
 export {
@@ -29,6 +31,7 @@ export {
   startShadowQuizMachine,
   stopShadowQuizMachine,
   stepShadowQuizMachine,
+  computeShadowQuizDrivePose,
   computeShadowQuizTurntablePose,
 } from './machine.ts';
 export { buildShadowQuizHudSnapshot } from './hud.ts';

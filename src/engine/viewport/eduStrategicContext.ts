@@ -69,6 +69,7 @@ export function buildEduStrategicContext(
   }
 
   const isGuessSoundMode = Boolean(cur.guessSoundPlan && cur.guessSoundPlan.rounds.length > 0);
+  const isShadowQuizMode = Boolean(cur.shadowQuizPlan && cur.shadowQuizPlan.rounds.length > 0);
   const isSpellMode =
     cur.activeStudioSubMode === 'spell' ||
     Boolean(cur.spellingHud) ||
@@ -81,7 +82,7 @@ export function buildEduStrategicContext(
   const sub = cur.activeStudioSubMode;
 
   let modeTag = 'none';
-  if (isGuessSoundMode || isSpellMode) modeTag = 'spell';
+  if (isGuessSoundMode || isShadowQuizMode || isSpellMode) modeTag = 'spell';
   else if (isQuizMode) modeTag = 'quiz';
   else if (isColorMode) modeTag = 'colors';
   else if (sub === 'shapes') modeTag = 'shapes';
@@ -103,7 +104,7 @@ export function buildEduStrategicContext(
   else if (letterCount >= 2) modeTag = 'az';
   else if (eduBlockCount >= 2) modeTag = 'edu_blocks';
 
-  const hasEduTargets = isGuessSoundMode
+  const hasEduTargets = isGuessSoundMode || isShadowQuizMode
     ? true
     : modeTag === 'colors'
       ? washStations.length > 0 || isColorMode
@@ -128,6 +129,22 @@ export function buildEduStrategicContext(
     ]);
     focalTargets.length = 0;
     focalTargets.push(...cur.guessSoundPlan.rounds.map((r) => r.stopPos));
+  } else if (modeTag === 'spell' && isShadowQuizMode && cur.shadowQuizPlan) {
+    routeWaypoints = cur.shadowQuizPlan.rounds.flatMap((r) => [
+      r.driveFromPos,
+      r.curveCtrlPos,
+      r.approachPos,
+      r.stopPos,
+      r.exitPos,
+    ]);
+    focalTargets.length = 0;
+    focalTargets.push(...cur.shadowQuizPlan.rounds.map((r) => r.stopPos));
+    for (const r of cur.shadowQuizPlan.rounds) {
+      const fx = -Math.sin(r.headingRotY);
+      const fz = -Math.cos(r.headingRotY);
+      brandingZones.push({ x: r.stopPos.x, z: r.stopPos.z, radius: 10.5 });
+      brandingZones.push({ x: r.stopPos.x - fx * 10, z: r.stopPos.z - fz * 10, radius: 9.0 });
+    }
   }
 
   const orderedTargets = buildOrderedEduTargets(
@@ -152,7 +169,9 @@ export function buildEduStrategicContext(
   const gsSig =
     isGuessSoundMode && cur.guessSoundPlan
       ? `${cur.guessSoundPlan.seedCode}:${cur.guessSoundPlan.lanePreset}:${cur.guessSoundRunSeq ?? 0}`
-      : '';
+      : isShadowQuizMode && cur.shadowQuizPlan
+        ? `sq:${cur.shadowQuizPlan.seedCode}:${cur.shadowQuizRunSeq ?? 0}`
+        : '';
   const ordSig = orderedTargets
     .map((t) => `${t.id ?? ''}:${Math.round(t.x)},${Math.round(t.z)}`)
     .join(';');

@@ -65,6 +65,9 @@ export function runTickPostAndPresent(
   if (!eduRes.guessSoundActiveNow && s.guessSoundStage.root.visible) {
     s.guessSoundStage.root.visible = false;
   }
+  if (!eduRes.shadowQuizActiveNow && s.shadowQuizStage.root.visible) {
+    s.shadowQuizStage.root.visible = false;
+  }
   if (!eduRes.colorModeActiveNow && s.colorTunnelStage.root.visible) {
     s.colorTunnelStage.root.visible = false;
   }
@@ -81,8 +84,8 @@ export function runTickPostAndPresent(
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
     paused: Boolean(cur.runSettings.paused) || !activeModeProfile.audio.engine,
-    guessSoundActive: eduRes.guessSoundActiveNow,
-    guessSoundHost: eduRes.guessSoundHostCandidate,
+    guessSoundActive: eduRes.guessSoundActiveNow || eduRes.shadowQuizActiveNow,
+    guessSoundHost: eduRes.guessSoundHostCandidate ?? eduRes.shadowQuizHostCandidate,
     colorTunnelActive: eduRes.colorModeActiveNow,
     colorTunnelHost: eduRes.colorModeHostCandidate,
     garageMatchActive: eduRes.garageMatchActiveNow,

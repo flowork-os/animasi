@@ -25,6 +25,15 @@ export function buildOrderedEduTargets(
         headingRotY: r.headingRotY,
       }));
     }
+    if (cur.shadowQuizPlan && cur.shadowQuizPlan.rounds.length > 0) {
+      return cur.shadowQuizPlan.rounds.map((r) => ({
+        id: `sq_stop_${r.index}`,
+        x: r.adAnchorPos.x,
+        z: r.adAnchorPos.z,
+        label: r.winner.labelId,
+        headingRotY: r.headingRotY,
+      }));
+    }
     if (activeSpellingLayout && activeSpellingLayout.letters.length > 0) {
       return activeSpellingLayout.letters.map((l) => ({
         id: `spell_${l.index}_${l.letter}`,

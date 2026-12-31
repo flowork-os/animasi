@@ -5,6 +5,8 @@ import type { GuessSoundEpisodePlan, GuessSoundRound } from '../sim/eduModes/gue
 import type { EpisodeLang } from '../sim/eduAutoDirector.ts';
 import { createMarqueeTexture, createStopPadTexture } from './guessSound/textures.ts';
 import { buildGarageBay, disposeGroupMeshes, type MysteryGarageBay } from './guessSound/garageBay.ts';
+import { getCustomQuizImageUrl } from './customQuizStore.ts';
+import { createCustomImageStand, type CustomImageStandHandle } from './shadowQuizCustomPlane.ts';
 
 export interface GuessSoundDrivePose {
   trackT: number;
@@ -86,6 +88,7 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
   const sharedStopTex = createStopPadTexture();
   let bays: MysteryGarageBay[] = [];
   let hiddenActorRig: ModelRig | null = null;
+  let hiddenCustomStand: CustomImageStandHandle | null = null;
   let hiddenActorAssetId: string | null = null;
   let hiddenActorBaseYOffset = 0;
   let revealProgress = 0;
@@ -130,9 +133,14 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     if (hiddenActorRig) {
       hiddenActorContainer.remove(hiddenActorRig.root);
       hiddenActorRig = null;
-      hiddenActorAssetId = null;
-      hiddenActorBaseYOffset = 0;
     }
+    if (hiddenCustomStand) {
+      hiddenActorContainer.remove(hiddenCustomStand.group);
+      hiddenCustomStand.dispose();
+      hiddenCustomStand = null;
+    }
+    hiddenActorAssetId = null;
+    hiddenActorBaseYOffset = 0;
     if (hostVehicleRig) {
       hostVehicleContainer.remove(hostVehicleRig.root);
       hostVehicleRig = null;
@@ -179,36 +187,51 @@ export function createGuessSoundStage(): GuessSoundStageHandle {
     if (hiddenActorRig) {
       hiddenActorContainer.remove(hiddenActorRig.root);
       hiddenActorRig = null;
-      hiddenActorAssetId = null;
-      hiddenActorBaseYOffset = 0;
     }
+    if (hiddenCustomStand) {
+      hiddenActorContainer.remove(hiddenCustomStand.group);
+      hiddenCustomStand.dispose();
+      hiddenCustomStand = null;
+    }
+    hiddenActorAssetId = null;
+    hiddenActorBaseYOffset = 0;
 
-    const rig = buildSceneObjectRig(
-      makeTempSceneObject(round.winner.assetId, round.garageColor.hex, round.roundIndex),
-    );
-    const box = new THREE.Box3().setFromObject(rig.root);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const maxDim = Math.max(size.x, size.y, size.z, 0.5);
-    const isCreature =
-      round.winner.family === 'bird' ||
-      round.winner.family === 'animal' ||
-      round.winner.family === 'wild_animal';
-    const targetDim = isCreature
-      ? 3.8
-      : round.winner.family === 'character'
+    if (round.winner.customItemId) {
+      const stand = createCustomImageStand(getCustomQuizImageUrl(round.winner.customItemId), round.garageColor.hex);
+      stand.setSilhouetteMode(false);
+      hiddenCustomStand = stand;
+      hiddenActorContainer.add(stand.group);
+      hiddenActorAssetId = round.winner.assetId;
+      hiddenActorBaseYOffset = 0.2;
+      revealProgress = 0;
+    } else {
+      const rig = buildSceneObjectRig(
+        makeTempSceneObject(round.winner.assetId, round.garageColor.hex, round.roundIndex),
+      );
+      const box = new THREE.Box3().setFromObject(rig.root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.5);
+      const isCreature =
+        round.winner.family === 'bird' ||
+        round.winner.family === 'animal' ||
+        round.winner.family === 'wild_animal';
+      const targetDim = isCreature
         ? 3.8
-        : round.winner.family === 'air_sea'
-          ? 5.2
-          : 5.0;
-    rig.root.scale.setScalar(Math.min(2.4, Math.max(0.42, targetDim / maxDim)));
-    const fittedBox = new THREE.Box3().setFromObject(rig.root);
-    hiddenActorBaseYOffset = -fittedBox.min.y + 0.14;
+        : round.winner.family === 'character'
+          ? 3.8
+          : round.winner.family === 'air_sea'
+            ? 5.2
+            : 5.0;
+      rig.root.scale.setScalar(Math.min(2.4, Math.max(0.42, targetDim / maxDim)));
+      const fittedBox = new THREE.Box3().setFromObject(rig.root);
+      hiddenActorBaseYOffset = -fittedBox.min.y + 0.14;
 
-    hiddenActorContainer.add(rig.root);
-    hiddenActorRig = rig;
-    hiddenActorAssetId = round.winner.assetId;
-    revealProgress = 0;
+      hiddenActorContainer.add(rig.root);
+      hiddenActorRig = rig;
+      hiddenActorAssetId = round.winner.assetId;
+      revealProgress = 0;
+    }
 
     // Park hidden mystery actor INSIDE the closed garage facing the front door (+local Z)
     const stopGy = groundSampler(round.stopPos.x, round.stopPos.z);

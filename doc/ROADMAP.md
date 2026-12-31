@@ -22,11 +22,11 @@
 ## Detail Fitur Tersisa
 
 ### E7 — Tebak Bayangan 3D (`edu_shadow_quiz`)
-- **Konsep:** Panggung lampu sorot menampilkan siluet hitam 3D (kendaraan/hewan/karakter) yang berputar perlahan selama hitung mundur 3-2-1. Setelah waktu habis, lampu menyala membuka model 3D asli lengkap dengan warna dan suaranya.
+- **Konsep:** Tur keliling peta asli melewati billboard reklame menuju panggung lampu sorot di titik terbuka. Menampilkan siluet hitam 3D (kendaraan/hewan/karakter/gambar kustom) yang berputar selama hitung mundur 3-2-1, lalu membuka warna penuh beserta suaranya sebelum berkendara lagi ke titik berikutnya.
 - **Komponen Utama:**
-  - [x] Pure ronde & kandidat siluet (`src/sim/shadowQuiz/`) anti-duplikat.
-  - [x] Shader/material siluet hitam solid di atas panggung terang terisolasi di elevasi studio (kontras tinggi untuk layar HP 9:16).
-  - [x] Audio hitung mundur, reveal fanfare, suara asli objek (sirine/mesin/hewan), dan pujian spesifik.
+  - [x] Pure ronde, rute tur berjarak, obstacle avoidance, & kandidat siluet (`src/sim/shadowQuiz/` + `src/sim/customQuiz/`).
+  - [x] Panggung sorot terbuka dengan halo terang di peta asli + host parkir di samping panggung + billboard reklame di sisi panggung (tanpa menghalangi siluet).
+  - [x] Audio hitung mundur, reveal fanfare, suara asli objek (sirine/mesin/hewan) atau audio kustom IndexedDB, dan pujian spesifik.
   - [x] Unit test `node:test` (`src/sim/shadowQuiz/shadowQuiz.test.ts`).
 
 ---

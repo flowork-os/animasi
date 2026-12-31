@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
+import { getCachedCustomQuizItems, loadCustomQuizItems } from '../../engine/customQuizStore.ts';
+import { filterCustomItemsForMode } from '../../sim/customQuiz/index.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import {
   buildGuessSoundEpisodePlan,
@@ -39,8 +41,10 @@ export function useGuessSoundMode(p: UseGuessSoundModeParams) {
   autoLoopRef.current = autoLoop;
 
   const launchEpisode = useCallback(
-    (opts: { nextTheme: SoundQuizTheme; nextLang: EpisodeLang; nextFormat: EpisodeFormatPreset; shuffleMap: boolean }) => {
+    async (opts: { nextTheme: SoundQuizTheme; nextLang: EpisodeLang; nextFormat: EpisodeFormatPreset; shuffleMap: boolean }) => {
       p.audioEngine.unlock();
+      const loaded = await loadCustomQuizItems();
+      const customItems = filterCustomItemsForMode(loaded.length ? loaded : getCachedCustomQuizItems(), 'sound');
       const mapPrep = opts.shuffleMap ? p.prepareRandomMapAndActor('quiz') : null;
       const targetTerrain = mapPrep ? mapPrep.nextTerrain : p.terrain;
       p.deactivateAllModesExcept('edu_guess_sound');
@@ -55,6 +59,7 @@ export function useGuessSoundMode(p: UseGuessSoundModeParams) {
         mapId: targetTerrain.presetId,
         hostActorId: mapPrep?.pickedActor?.assetId,
         hostColor: mapPrep?.pickedActor?.color,
+        customItems,
       });
       seqRef.current += 1;
       setRunSeq(seqRef.current);
@@ -67,7 +72,7 @@ export function useGuessSoundMode(p: UseGuessSoundModeParams) {
   );
 
   const handleStartGuessSound = useCallback(() => {
-    launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
+    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
     p.showToast(`Tebak Suara dimulai (${format === 'short_9_16' ? '4 ronde' : '8 ronde'})!`);
   }, [format, lang, launchEpisode, p, theme]);
 
@@ -88,7 +93,7 @@ export function useGuessSoundMode(p: UseGuessSoundModeParams) {
       p.setMode('editor');
       return;
     }
-    launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: false });
+    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: false });
   }, [format, lang, launchEpisode, p, theme]);
 
   return {

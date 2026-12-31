@@ -17,11 +17,13 @@ const CTA_META = {
 export function ShadowQuizHUD({ hud, shortMode = false, compactTop = false, onStop }: ShadowQuizHUDProps) {
   const isId = hud.lang !== 'en';
   const showCountdown = hud.phase === 'COUNTDOWN' && hud.countdown > 0;
-  const phaseLabel = hud.revealed
-    ? (isId ? 'TERUNGKAP!' : 'REVEALED!')
-    : hud.phase === 'COUNTDOWN'
-      ? (isId ? 'HITUNG MUNDUR!' : 'COUNTDOWN!')
-      : (isId ? 'SILUET MISTERI' : 'MYSTERY SHADOW');
+  const phaseLabel = !hud.stoppedAtStage
+    ? (isId ? 'MENUJU PANGGUNG' : 'DRIVING TO STAGE')
+    : hud.revealed
+      ? (isId ? 'TERUNGKAP!' : 'REVEALED!')
+      : hud.phase === 'COUNTDOWN'
+        ? (isId ? 'HITUNG MUNDUR!' : 'COUNTDOWN!')
+        : (isId ? 'SILUET MISTERI' : 'MYSTERY SHADOW');
 
   return (
     <div
@@ -32,20 +34,20 @@ export function ShadowQuizHUD({ hud, shortMode = false, compactTop = false, onSt
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
           <div
-            className={`flex flex-col gap-1 rounded-xl border bg-[#0d131c]/90 px-3 py-2 shadow-xl backdrop-blur-sm ${
+            className={`flex flex-col gap-1 rounded-xl border bg-[#0d131c]/90 px-2.5 py-1.5 shadow-xl backdrop-blur-sm sm:px-3 sm:py-2 ${
               hud.revealed ? 'border-emerald-400/70' : 'border-amber-400/60'
-            } ${shortMode ? 'max-w-[72%]' : 'max-w-md'}`}
+            } ${shortMode ? 'max-w-[78%]' : 'max-w-[78%] sm:max-w-md'}`}
           >
-            <div className="flex items-center gap-2">
-              <Sparkles className={`h-4 w-4 shrink-0 ${hud.revealed ? 'text-emerald-300' : 'animate-pulse text-amber-300'}`} />
-              <span className="text-xs font-extrabold tracking-wide text-amber-100 sm:text-sm">
-                {isId ? 'TEBAK BAYANGAN 3D' : '3D SHADOW QUIZ'}
+            <div className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
+              <Sparkles className={`h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 ${hud.revealed ? 'text-emerald-300' : 'animate-pulse text-amber-300'}`} />
+              <span className="text-[11px] font-extrabold tracking-wide text-amber-100 sm:text-sm">
+                {isId ? 'BAYANGAN 3D' : 'SHADOW 3D'}
               </span>
               <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
                 {hud.round}/{hud.total}
               </span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`rounded px-1.5 py-0.5 text-[9px] font-bold sm:text-[10px] ${
                   hud.revealed
                     ? 'bg-emerald-500/25 text-emerald-200'
                     : 'bg-amber-500/25 text-amber-200'
