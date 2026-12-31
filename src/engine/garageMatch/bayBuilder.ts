@@ -173,9 +173,10 @@ function buildSingleBay(
   ctaBack.position.set(0, wallH + 3.9, depth * 0.5 + 0.24);
   g.add(ctaBack, ctaFront);
 
-  // Double-sided Reklame billboard right on top of EVERY freestanding garage roof
+  // Compact double-sided Reklame banner set back on the rear roof ridge so it stays visible without crowding zoom/focus
   const adParent = new THREE.Group();
-  adParent.position.set(0, wallH + 4.95, 0);
+  adParent.position.set(0, wallH + 4.85, -1.65);
+  adParent.scale.setScalar(0.68);
   g.add(adParent);
   const adRig = attachTunnelAdBillboard(adParent, adItem, 0);
 

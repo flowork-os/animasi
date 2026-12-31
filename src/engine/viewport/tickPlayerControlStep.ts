@@ -28,7 +28,7 @@ export function runTickPlayerControl(
   clockElapsed: number,
 ) {
   const { objs, boundsHalf, destructibles, propCol, triggerSmashLaunch, playground } = modeRes;
-  const { animateRobloxWalkPose, guessSoundActiveNow, colorModeActiveNow, garageMatchActiveNow, spellingActiveNow, quizAutoActiveNow, primaryVehicleId, applyVehicleFireDamage } = eduRes;
+  const { animateRobloxWalkPose, guessSoundActiveNow, colorModeActiveNow, garageMatchActiveNow, convoyOrderActiveNow, spellingActiveNow, quizAutoActiveNow, primaryVehicleId, applyVehicleFireDamage } = eduRes;
   const { battleCfg, battleActiveNow } = battleRes;
   const { keys } = keyboardCtrl;
 
@@ -52,7 +52,7 @@ export function runTickPlayerControl(
       ? (st.battleAgentMap.get(activeEntry.meta.id)?.respawnAt ?? null) !== null
       : false;
 
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
+  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && (!battleActiveNow || manualBattleActive) && !heroBattleRespawning && cur.mode === 'play' && activeEntry) {
     const isAircraft = activeEntry.meta.interaction === 'aircraft';
     const isCharacter = activeEntry.meta.interaction === 'character';
     const isVehicle = activeEntry.meta.interaction === 'vehicle';

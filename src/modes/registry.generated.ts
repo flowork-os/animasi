@@ -13,21 +13,22 @@ import modePlugin_8_edu_az from './edu_az/index.ts';
 import modePlugin_9_edu_birthday from './edu_birthday/index.ts';
 import modePlugin_10_edu_colors from './edu_colors/index.ts';
 import modePlugin_11_edu_compare_race from './edu_compare_race/index.ts';
-import modePlugin_12_edu_counting_drop from './edu_counting_drop/index.ts';
-import modePlugin_13_edu_garage_match from './edu_garage_match/index.ts';
-import modePlugin_14_edu_guess_sound from './edu_guess_sound/index.ts';
-import modePlugin_15_edu_habitat_sort from './edu_habitat_sort/index.ts';
-import modePlugin_16_edu_math_race from './edu_math_race/index.ts';
-import modePlugin_17_edu_quiz from './edu_quiz/index.ts';
-import modePlugin_18_edu_rescue from './edu_rescue/index.ts';
-import modePlugin_19_edu_shapes from './edu_shapes/index.ts';
-import modePlugin_20_edu_spell from './edu_spell/index.ts';
-import modePlugin_21_edu_traffic_light from './edu_traffic_light/index.ts';
-import modePlugin_22_paused from './paused/index.ts';
-import modePlugin_23_play_auto_run from './play_auto_run/index.ts';
-import modePlugin_24_play_free from './play_free/index.ts';
+import modePlugin_12_edu_convoy_order from './edu_convoy_order/index.ts';
+import modePlugin_13_edu_counting_drop from './edu_counting_drop/index.ts';
+import modePlugin_14_edu_garage_match from './edu_garage_match/index.ts';
+import modePlugin_15_edu_guess_sound from './edu_guess_sound/index.ts';
+import modePlugin_16_edu_habitat_sort from './edu_habitat_sort/index.ts';
+import modePlugin_17_edu_math_race from './edu_math_race/index.ts';
+import modePlugin_18_edu_quiz from './edu_quiz/index.ts';
+import modePlugin_19_edu_rescue from './edu_rescue/index.ts';
+import modePlugin_20_edu_shapes from './edu_shapes/index.ts';
+import modePlugin_21_edu_spell from './edu_spell/index.ts';
+import modePlugin_22_edu_traffic_light from './edu_traffic_light/index.ts';
+import modePlugin_23_paused from './paused/index.ts';
+import modePlugin_24_play_auto_run from './play_auto_run/index.ts';
+import modePlugin_25_play_free from './play_free/index.ts';
 
-export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
+export const MODE_FOLDER_IDS: readonly string[] = ["battle_auto", "battle_manual", "challenge_convoy_escape", "challenge_elim_race", "challenge_melee_duel", "challenge_obstacle", "challenge_police_chase", "editor", "edu_az", "edu_birthday", "edu_colors", "edu_compare_race", "edu_convoy_order", "edu_counting_drop", "edu_garage_match", "edu_guess_sound", "edu_habitat_sort", "edu_math_race", "edu_quiz", "edu_rescue", "edu_shapes", "edu_spell", "edu_traffic_light", "paused", "play_auto_run", "play_free"];
 
 export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>> = {
   "battle_auto": {
@@ -476,6 +477,50 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
       "defaultAspect": "9:16"
     }
   },
+  "edu_convoy_order": {
+    "schemaVersion": 1,
+    "id": "edu_convoy_order",
+    "label": "Konvoi Rakit Angka & Huruf (E4)",
+    "category": "edu",
+    "status": "active",
+    "description": "Kendaraan utama menyusuri lintasan lengkung mengumpulkan balok angka (1-10 / 1-20) atau huruf (A-Z) berurutan. Setiap balok menempel magnetis menjadi rangkaian gerbong kereta dengan jejak mulus, suara angka/huruf, dan banner Reklame rapi di gerbang akhir.",
+    "world": {
+      "autoTraffic": false,
+      "backgroundMovers": "hide",
+      "staticDecor": "keep",
+      "weatherParticles": false,
+      "destructibles": false,
+      "fireAndDamage": false,
+      "carWashTriggers": false
+    },
+    "audio": {
+      "engine": true,
+      "siren": true,
+      "movementStep": true,
+      "worldSfx": true,
+      "eduQuiz": true,
+      "music": true,
+      "ui": true,
+      "allowTtsFallback": true
+    },
+    "camera": {
+      "director": "stage_auto",
+      "allowUserOrbit": false
+    },
+    "hud": {
+      "showEduBanner": true
+    },
+    "recording": {
+      "autoStartStop": true,
+      "noTtsSafe": false,
+      "defaultAspect": "9:16"
+    },
+    "ads": {
+      "enabled": true,
+      "protectedMode": true,
+      "policyKey": "convoy_order"
+    }
+  },
   "edu_counting_drop": {
     "schemaVersion": 1,
     "id": "edu_counting_drop",
@@ -508,7 +553,7 @@ export const MODE_FOLDER_MANIFESTS: Readonly<Record<string, ModeFolderManifest>>
     "label": "Petualangan Parkir Garasi (LIKE / COMMENT / SHARE)",
     "category": "edu",
     "status": "active",
-    "description": "Kendaraan berpetualang melintasi jalan melengkung menuju 3 garasi terpisah lintas peta (LIKE / COMMENT / SHARE) lengkap dengan suara interaktif, hitung mundur 3-2-1, reklame double-sided di setiap atap dan pinggir jalan, serta pujian spesifik.",
+    "description": "Kendaraan berpetualang melintasi jalan melengkung menuju 3 garasi terpisah lintas peta (LIKE / COMMENT / SHARE) lengkap dengan suara interaktif, hitung mundur 3-2-1, reklame double-sided di setiap atap garasi, serta pujian spesifik.",
     "world": {
       "autoTraffic": false,
       "backgroundMovers": "hide",
@@ -941,17 +986,18 @@ export const MODE_FOLDER_PLUGINS: readonly ModePlugin[] = [
   modePlugin_9_edu_birthday,
   modePlugin_10_edu_colors,
   modePlugin_11_edu_compare_race,
-  modePlugin_12_edu_counting_drop,
-  modePlugin_13_edu_garage_match,
-  modePlugin_14_edu_guess_sound,
-  modePlugin_15_edu_habitat_sort,
-  modePlugin_16_edu_math_race,
-  modePlugin_17_edu_quiz,
-  modePlugin_18_edu_rescue,
-  modePlugin_19_edu_shapes,
-  modePlugin_20_edu_spell,
-  modePlugin_21_edu_traffic_light,
-  modePlugin_22_paused,
-  modePlugin_23_play_auto_run,
-  modePlugin_24_play_free,
+  modePlugin_12_edu_convoy_order,
+  modePlugin_13_edu_counting_drop,
+  modePlugin_14_edu_garage_match,
+  modePlugin_15_edu_guess_sound,
+  modePlugin_16_edu_habitat_sort,
+  modePlugin_17_edu_math_race,
+  modePlugin_18_edu_quiz,
+  modePlugin_19_edu_rescue,
+  modePlugin_20_edu_shapes,
+  modePlugin_21_edu_spell,
+  modePlugin_22_edu_traffic_light,
+  modePlugin_23_paused,
+  modePlugin_24_play_auto_run,
+  modePlugin_25_play_free,
 ];

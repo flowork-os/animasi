@@ -173,6 +173,17 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
           onToggleGarageMatchAutoLoop={p.onToggleGarageMatchAutoLoop}
           onStartGarageMatch={p.onStartGarageMatch}
           onStopGarageMatch={p.onStopGarageMatch}
+          convoyOrderActive={p.convoyOrderActive}
+          convoyOrderSequenceMode={p.convoyOrderSequenceMode}
+          convoyOrderLang={p.convoyOrderLang}
+          convoyOrderFormat={p.convoyOrderFormat}
+          convoyOrderAutoLoop={p.convoyOrderAutoLoop}
+          onConvoyOrderSequenceMode={p.onConvoyOrderSequenceMode}
+          onConvoyOrderLang={p.onConvoyOrderLang}
+          onConvoyOrderFormat={p.onConvoyOrderFormat}
+          onToggleConvoyOrderAutoLoop={p.onToggleConvoyOrderAutoLoop}
+          onStartConvoyOrder={p.onStartConvoyOrder}
+          onStopConvoyOrder={p.onStopConvoyOrder}
         />
       )}
 
@@ -189,7 +200,7 @@ export function StudioPanelsHost(p: StudioPanelsHostProps) {
         />
       )}
 
-      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && !p.garageMatchActive && p.visibility.hud && p.mode === 'play' && (
+      {!p.hideAllUiForLive && !p.isRecordingVideo && !p.battleSettings.active && !p.guessSoundActive && !p.colorModeActive && !p.garageMatchActive && !p.convoyOrderActive && p.visibility.hud && p.mode === 'play' && (
         <DriveHUD
           telemetry={p.telemetry} objects={p.objects} terrainSize={p.terrain.size} cameraMode={p.cameraMode} lightMode={p.lightMode} turnSignal={p.turnSignal}
           isRecordingLayer={p.isRecordingLayer} recordedLayers={p.recordedLayers} recordAspect={p.recordAspect} isRecordingVideo={p.isRecordingVideo} showControls={p.visibility.controls}

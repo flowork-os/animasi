@@ -8,6 +8,7 @@ import type { SpellingHudState } from '../../components/SpellingPanel.tsx';
 import type { GuessSoundEpisodePlan, GuessSoundHudSnapshot } from '../../sim/eduModes/guessSound.ts';
 import type { ColorEpisodePlan, ColorModeHudSnapshot } from '../../sim/colorMode/index.ts';
 import type { GarageMatchEpisodePlan, GarageMatchHudSnapshot } from '../../sim/garageMatch/index.ts';
+import type { ConvoyOrderEpisodePlan, ConvoyOrderHudSnapshot } from '../../sim/convoyOrder/index.ts';
 
 interface UseStudioDeactivateParams {
   audioEngine: StudioAudioEngine;
@@ -31,6 +32,8 @@ interface UseStudioDeactivateParams {
   setColorModeHud: Dispatch<SetStateAction<ColorModeHudSnapshot | null>>;
   setGarageMatchPlan: Dispatch<SetStateAction<GarageMatchEpisodePlan | null>>;
   setGarageMatchHud: Dispatch<SetStateAction<GarageMatchHudSnapshot | null>>;
+  setConvoyOrderPlan: Dispatch<SetStateAction<ConvoyOrderEpisodePlan | null>>;
+  setConvoyOrderHud: Dispatch<SetStateAction<ConvoyOrderHudSnapshot | null>>;
 }
 
 export function useStudioDeactivate(p: UseStudioDeactivateParams) {
@@ -49,6 +52,7 @@ export function useStudioDeactivate(p: UseStudioDeactivateParams) {
       if (keep !== 'edu_guess_sound') { p.audioEngine.stopGuessSoundAudio(); p.setGuessSoundPlan(null); p.setGuessSoundHud(null); }
       if (keep !== 'edu_colors') { p.setColorModePlan(null); p.setColorModeHud(null); }
       if (keep !== 'edu_garage_match') { p.setGarageMatchPlan(null); p.setGarageMatchHud(null); }
+      if (keep !== 'edu_convoy_order') { p.setConvoyOrderPlan(null); p.setConvoyOrderHud(null); }
       if (!opts?.keepBirthday && keep !== 'edu_spelling') p.setBirthdaySettings((b) => (b.active ? { ...b, active: false } : b));
       p.setElimRace((e) => (e.active ? { ...e, active: false, racerIds: [] } : e));
       p.setBrush((b) => (b.tool !== 'none' ? { ...b, tool: 'none' } : b));

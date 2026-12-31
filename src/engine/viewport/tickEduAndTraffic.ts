@@ -8,6 +8,7 @@ import type { ModelRig } from '../models.ts';
 import { stepAmbientSkyAndRoles } from './ambientSkyAndRolesStep.ts';
 import { stepColorModeStage } from './colorModeStageStep.ts';
 import { stepGarageMatchStage } from './garageMatchStep.ts';
+import { stepConvoyOrderStage } from './convoyOrderStep.ts';
 import { applyVehicleFireDamageTick, spawnCrashDebrisPool } from './fireAndCrashFx.ts';
 import { stepGuessSoundStage } from './guessSoundStageStep.ts';
 import { stepLivingWorldRoam } from './livingWorldRoamStep.ts';
@@ -138,6 +139,34 @@ export function runTickEduAndTraffic(
   st.garageMatchLoopTriggeredSeq = gmState.loopTriggeredSeq;
   st.garageMatchLastHudPushAt = gmState.lastHudPushAt;
 
+  const convoyOrderActiveNow = activeModeProfile.id === 'edu_convoy_order' && Boolean(cur.convoyOrderPlan);
+  const coState = {
+    machine: st.convoyOrderMachine,
+    boundSeq: st.convoyOrderBoundSeq,
+    loopTriggeredSeq: st.convoyOrderLoopTriggeredSeq,
+    lastHudPushAt: st.convoyOrderLastHudPushAt,
+  };
+  const convoyOrderHostCandidate = stepConvoyOrderStage(
+    {
+      stage: s.convoyOrderStage,
+      camera: s.camera,
+      controls: s.controls,
+      camPosTarget: st.camDesired,
+      camLookTarget: st.lookTarget,
+      syncAdBillboards: h.syncAdBillboards,
+      triggerPartyEffects: s.vfxPools.triggerPartyEffects,
+    },
+    coState,
+    cur,
+    convoyOrderActiveNow ? (cur.convoyOrderPlan ?? null) : null,
+    dt,
+    clockElapsed,
+  );
+  st.convoyOrderMachine = coState.machine;
+  st.convoyOrderBoundSeq = coState.boundSeq;
+  st.convoyOrderLoopTriggeredSeq = coState.loopTriggeredSeq;
+  st.convoyOrderLastHudPushAt = coState.lastHudPushAt;
+
   const spState = {
     spellingElapsed: st.spellingElapsed, spellingSmoothYaw: st.spellingSmoothYaw, spellingYawInit: st.spellingYawInit,
     spellingLastTrailDust: st.spellingLastTrailDust, spellingLastHitCount: st.spellingLastHitCount,
@@ -149,7 +178,7 @@ export function runTickEduAndTraffic(
     spellingPendingWordIndex: st.spellingPendingWordIndex,
     spellingDidReset: false,
   };
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow) {
+  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
     stepSpellingTrack(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, waterMesh: s.waterMesh,
@@ -196,7 +225,7 @@ export function runTickEduAndTraffic(
   st.prevRunActive = cur.runSettings.active;
 
   const qState = { activeControlId: st.activeControlId, quizHitSentForId: st.quizHitSentForId };
-  const quizAutoActiveNow = guessSoundActiveNow || colorModeActiveNow || garageMatchActiveNow
+  const quizAutoActiveNow = guessSoundActiveNow || colorModeActiveNow || garageMatchActiveNow || convoyOrderActiveNow
     ? false
     : stepQuizAutoSeekFrame(
         {
@@ -211,7 +240,7 @@ export function runTickEduAndTraffic(
   st.activeControlId = qState.activeControlId;
   st.quizHitSentForId = qState.quizHitSentForId;
 
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
+  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow && !spellingActiveNow && !quizAutoActiveNow && cur.runSettings.active && !cur.runSettings.paused) {
     stepRunWaypoints(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, paintTunnelStateMap: st.paintTunnelStateMap,
@@ -326,7 +355,7 @@ export function runTickEduAndTraffic(
     }
   }
 
-  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow) {
+  if (!guessSoundActiveNow && !colorModeActiveNow && !garageMatchActiveNow && !convoyOrderActiveNow) {
     stepLivingWorldRoam(
       {
         rigMap: st.rigMap, dynMap: st.dynMap, livingAgentMap: st.livingAgentMap, knockbackMap: st.knockbackMap,
@@ -342,6 +371,7 @@ export function runTickEduAndTraffic(
   return {
     animateRobloxWalkPose, guessSoundActiveNow, guessSoundHostCandidate, colorModeActiveNow, colorModeHostCandidate,
     garageMatchActiveNow, garageMatchHostCandidate,
+    convoyOrderActiveNow, convoyOrderHostCandidate,
     spellingZoomFactor, spellingActiveNow, spellingFocusEntry,
     spellingEngineCandidate, autoRunEngineMovers, quizAutoActiveNow,
     primaryVehicleId, applyVehicleFireDamage,

@@ -5,6 +5,7 @@ import {
   Route,
   Shapes,
   Swords,
+  TrainFront,
   Type,
   Volume2,
   Warehouse,
@@ -12,7 +13,7 @@ import {
 
 export type StudioMainMode = 'manual' | 'auto';
 export type ManualSubMode = 'play' | 'battle';
-export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors' | 'garage_match';
+export type AutoSubMode = 'battle' | 'track' | 'spell' | 'az' | 'shapes' | 'quiz' | 'guess_sound' | 'colors' | 'garage_match' | 'convoy_order';
 export type StudioSubMode = ManualSubMode | AutoSubMode;
 export type AutoViewMode = 'wide' | 'top' | 'follow' | 'zone';
 
@@ -140,6 +141,14 @@ export const AUTO_EDU_SUB_TABS: Array<SubTabMeta<AutoSubMode>> = [
     icon: Warehouse,
     activeClass: 'bg-sky-500/25 text-sky-100 border-sky-400/80',
     hint: 'Kendaraan memilih bay garasi sesuai fungsi, warna, atau ukuran dengan pintu otomatis & pujian spesifik!',
+  },
+  {
+    id: 'convoy_order',
+    label: 'Konvoi Rakit',
+    title: 'Konvoi Rakit — Angka & Huruf Berurutan (E4)',
+    icon: TrainFront,
+    activeClass: 'bg-amber-500/25 text-amber-100 border-amber-400/80',
+    hint: 'Kendaraan menyusuri jalan lengkung merakit gerbong angka (1–10 / 1–20) atau huruf (A–Z) berurutan!',
   },
 ];
 

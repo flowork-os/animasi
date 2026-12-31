@@ -25,6 +25,7 @@ import { useModeSandboxSync } from './app/hooks/useModeSandboxSync.ts';
 import { useGuessSoundMode } from './app/hooks/useGuessSoundMode.ts';
 import { useColorMode } from './app/hooks/useColorMode.ts';
 import { useGarageMatch } from './app/hooks/useGarageMatch.ts';
+import { useConvoyOrder } from './app/hooks/useConvoyOrder.ts';
 import { StudioMusicAudio } from './app/components/StudioMusicAudio.tsx';
 import { StudioViewportSection } from './app/components/StudioViewportSection.tsx';
 import { StudioOverlays } from './app/components/StudioOverlays.tsx';
@@ -86,9 +87,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
   const colorModeActive = Boolean(colorMode.plan && st.mode === 'play');
   const garageMatch = useGarageMatch({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
   const garageMatchActive = Boolean(garageMatch.plan && st.mode === 'play');
+  const convoyOrder = useConvoyOrder({ audioEngine, terrain: st.terrain, setMode: st.setMode, setCameraMode: st.setCameraMode, deactivateAllModesExcept, prepareRandomMapAndActor: maps.prepareRandomMapAndActor, showToast });
+  const convoyOrderActive = Boolean(convoyOrder.plan && st.mode === 'play');
 
-  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud });
-  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, colorTunnelActive: colorModeActive, garageMatchActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
+  deactivateRef.current = useStudioDeactivate({ audioEngine, quizNextTimerRef: edu.quizNextTimerRef, setSpelling: st.setSpelling, setSpellingHud: st.setSpellingHud, setQuiz: edu.setQuiz, setBattleSettings: st.setBattleSettings, setBattleHud: battle.setBattleHud, setHeroHitMarker: battle.setHeroHitMarker, setCountingDropActive: extras.setCountingDropActive, setRescueModeActive: extras.setRescueModeActive, setRescueSubtitle: extras.setRescueSubtitle, setBirthdaySettings: extras.setBirthdaySettings, setElimRace: challenges.setElimRace, setBrush: st.setBrush, setRunSettings: st.setRunSettings, setGuessSoundPlan: guessSound.setPlan, setGuessSoundHud: guessSound.setHud, setColorModePlan: colorMode.setPlan, setColorModeHud: colorMode.setHud, setGarageMatchPlan: garageMatch.setPlan, setGarageMatchHud: garageMatch.setHud, setConvoyOrderPlan: convoyOrder.setPlan, setConvoyOrderHud: convoyOrder.setHud });
+  useModeSandboxSync({ audioEngine, mode: st.mode, paused: Boolean(st.runSettings.paused), runActive: Boolean(st.runSettings.active), guessSoundActive, colorTunnelActive: colorModeActive, garageMatchActive, convoyOrderActive, spellingActive: Boolean(st.spelling.active), quizActive: Boolean(edu.quiz.active), countingDropActive: extras.countingDropActive, rescueActive: extras.rescueModeActive, battleActive: Boolean(st.battleSettings.active), studioMainMode: st.studioModeState.main, studioSubMode: st.studioModeState.sub });
   useEffect(() => {
     if (st.mode === 'editor' && st.studioModeState.sub === 'track' && !st.runSettings.drawingTrack) {
       st.setRunSettings((r) => ({ ...r, drawingTrack: true, loop: true }));
@@ -146,6 +149,9 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         garageMatchPlan={garageMatch.plan} garageMatchRunSeq={garageMatch.runSeq}
         garageMatchHud={garageMatch.hud} setGarageMatchHud={garageMatch.setHud}
         handleGarageMatchLoopNext={garageMatch.handleGarageMatchLoopNext} handleStopGarageMatch={garageMatch.handleStopGarageMatch}
+        convoyOrderPlan={convoyOrder.plan} convoyOrderRunSeq={convoyOrder.runSeq}
+        convoyOrderHud={convoyOrder.hud} setConvoyOrderHud={convoyOrder.setHud}
+        handleConvoyOrderLoopNext={convoyOrder.handleConvoyOrderLoopNext} handleStopConvoyOrder={convoyOrder.handleStopConvoyOrder}
       />
       <StudioOverlays
         mode={st.mode} recordAspect={st.recordAspect} isRecordingVideo={st.isRecordingVideo} hideAllUiForLive={hideAllUiForLive}
@@ -208,6 +214,11 @@ export default function App({ onLogout }: { onLogout?: () => void } = {}) {
         onGarageMatchTheme={garageMatch.setTheme} onGarageMatchLang={garageMatch.setLang}
         onGarageMatchFormat={garageMatch.setFormat} onToggleGarageMatchAutoLoop={() => garageMatch.setAutoLoop((v) => !v)}
         onStartGarageMatch={garageMatch.handleStartGarageMatch} onStopGarageMatch={garageMatch.handleStopGarageMatch}
+        convoyOrderActive={convoyOrderActive} convoyOrderSequenceMode={convoyOrder.sequenceMode} convoyOrderLang={convoyOrder.lang}
+        convoyOrderFormat={convoyOrder.format} convoyOrderAutoLoop={convoyOrder.autoLoop}
+        onConvoyOrderSequenceMode={convoyOrder.setSequenceMode} onConvoyOrderLang={convoyOrder.setLang}
+        onConvoyOrderFormat={convoyOrder.setFormat} onToggleConvoyOrderAutoLoop={() => convoyOrder.setAutoLoop((v) => !v)}
+        onStartConvoyOrder={convoyOrder.handleStartConvoyOrder} onStopConvoyOrder={convoyOrder.handleStopConvoyOrder}
       />
       <StudioModalsHost
         visualOpen={st.visualOpen} setVisualOpen={st.setVisualOpen} audioOpen={st.audioOpen} setAudioOpen={st.setAudioOpen}

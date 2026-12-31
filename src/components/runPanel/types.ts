@@ -3,6 +3,7 @@ import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { GarageMatchTheme } from '../../sim/garageMatch/index.ts';
+import type { ConvoySequenceMode } from '../../sim/convoyOrder/index.ts';
 import type { AutoViewMode, StudioMainMode, StudioSubMode } from './modeConfig.ts';
 
 export interface RunPanelProps {
@@ -108,4 +109,15 @@ export interface RunPanelProps {
   onToggleGarageMatchAutoLoop?: () => void;
   onStartGarageMatch?: () => void;
   onStopGarageMatch?: () => void;
+  convoyOrderActive?: boolean;
+  convoyOrderSequenceMode?: ConvoySequenceMode;
+  convoyOrderLang?: EpisodeLang;
+  convoyOrderFormat?: EpisodeFormatPreset;
+  convoyOrderAutoLoop?: boolean;
+  onConvoyOrderSequenceMode?: (mode: ConvoySequenceMode) => void;
+  onConvoyOrderLang?: (lang: EpisodeLang) => void;
+  onConvoyOrderFormat?: (format: EpisodeFormatPreset) => void;
+  onToggleConvoyOrderAutoLoop?: () => void;
+  onStartConvoyOrder?: () => void;
+  onStopConvoyOrder?: () => void;
 }

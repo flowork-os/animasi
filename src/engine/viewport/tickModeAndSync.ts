@@ -31,6 +31,7 @@ export function runTickModeAndSync(
   const guessSoundActive = Boolean(cur.guessSoundPlan && cur.mode === 'play');
   const colorTunnelActive = Boolean(cur.colorModePlan && cur.mode === 'play');
   const garageMatchActive = Boolean(cur.garageMatchPlan && cur.mode === 'play');
+  const convoyOrderActive = Boolean(cur.convoyOrderPlan && cur.mode === 'play');
   const activeModeProfile = resolveActiveModeProfile({
     mode: cur.mode,
     paused: Boolean(cur.runSettings.paused),
@@ -39,6 +40,7 @@ export function runTickModeAndSync(
     quizActive: Boolean(cur.quizTargetId || cur.quizBanner),
     colorTunnelActive,
     garageMatchActive,
+    convoyOrderActive,
     countingDropActive: Boolean(cur.countingDropActive),
     rescueActive: Boolean(cur.rescueModeActive),
     battleActive: Boolean(cur.battleSettings?.active),
@@ -88,6 +90,15 @@ export function runTickModeAndSync(
       cur.onGarageMatchHud?.(null);
       h.syncAdBillboards(true);
     }
+    if (!convoyOrderActive && st.convoyOrderBoundSeq !== -1) {
+      st.convoyOrderBoundSeq = -1;
+      st.convoyOrderLoopTriggeredSeq = -1;
+      st.convoyOrderMachine = null;
+      s.convoyOrderStage.root.visible = false;
+      s.convoyOrderStage.dispose();
+      cur.onConvoyOrderHud?.(null);
+      h.syncAdBillboards(true);
+    }
     if (modeCleanup.teardownRescueState && st.lastRescueAct !== -1) {
       st.lastRescueAct = -1;
       st.rescueElapsed = 0;
@@ -103,6 +114,7 @@ export function runTickModeAndSync(
     const garageRoundIdx = garagePlan ? Math.min(st.garageMatchMachine?.roundIndex ?? 0, garagePlan.rounds.length - 1) : 0;
     const garageRound = garagePlan ? garagePlan.rounds[garageRoundIdx] : null;
     const garagePts = garagePlan ? sampleGarageAdventureCenterline(garagePlan, garageRoundIdx) : null;
+    const convoyPlan = convoyOrderActive ? cur.convoyOrderPlan : null;
     st.rigMap.forEach((entry, id) => {
       const p = entry.meta.position;
       const blocksColorStation =
@@ -113,7 +125,14 @@ export function runTickModeAndSync(
         Boolean(garageRound && garagePts) &&
         (garageRound!.bays.some((b) => Math.hypot(p.x - b.bayX, p.z - b.bayZ) < 14.0 || Math.hypot(p.x - b.inspectX, p.z - b.inspectZ) < 10.5) ||
           garagePts!.some((rp) => Math.hypot(p.x - rp.x, p.z - rp.z) < 7.8));
-      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage) return;
+      const blocksConvoyPath =
+        Boolean(convoyPlan) &&
+        (entry.meta.assetId === 'letter_block' ||
+          entry.meta.assetId === 'number_block' ||
+          entry.meta.assetId === 'shape_block' ||
+          convoyPlan!.path.some((pt, idx) => idx % 4 === 0 && Math.hypot(p.x - pt.x, p.z - pt.z) < 8.2) ||
+          Math.hypot(p.x - convoyPlan!.finishGate.x, p.z - convoyPlan!.finishGate.z) < 12.0);
+      if (!isBackgroundMoverInteraction(entry.meta.interaction) && !blocksColorStation && !blocksGarageStage && !blocksConvoyPath) return;
       if (cur.mode === 'editor' && (id === cur.selectedId || id === cur.spelling?.tourActorId)) {
         if (st.sandboxHiddenIds.has(id)) {
           st.sandboxHiddenIds.delete(id);
@@ -178,7 +197,7 @@ export function runTickModeAndSync(
           ? resolveTourMainActor(cur.objects, cur.spelling?.tourActorId)
           : (pickPlayMainCharacter(cur.objects) ?? pickFallbackMainActor(cur.objects));
       if (main && !st.driverCharacterId) st.activeControlId = main.id;
-      s.controls.enabled = !guessSoundActive && !colorTunnelActive && !garageMatchActive && cur.cameraMode === 'orbit';
+      s.controls.enabled = !guessSoundActive && !colorTunnelActive && !garageMatchActive && !convoyOrderActive && cur.cameraMode === 'orbit';
     } else {
       if (st.driverCharacterId) {
         const drv = st.rigMap.get(st.driverCharacterId);

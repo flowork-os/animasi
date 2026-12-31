@@ -16,6 +16,7 @@ export type ModeId =
   | 'edu_birthday'
   | 'edu_colors'
   | 'edu_compare_race'
+  | 'edu_convoy_order'
   | 'edu_counting_drop'
   | 'edu_garage_match'
   | 'edu_guess_sound'

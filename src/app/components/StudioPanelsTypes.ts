@@ -6,6 +6,7 @@ import type { BattleSettings, BattleZoneId } from '../../sim/battle.ts';
 import type { EpisodeFormatPreset, EpisodeLang } from '../../sim/eduAutoDirector.ts';
 import type { SoundQuizTheme } from '../../sim/eduModes/guessSound.ts';
 import type { GarageMatchTheme } from '../../sim/garageMatch/index.ts';
+import type { ConvoySequenceMode } from '../../sim/convoyOrder/index.ts';
 import type { SceneThemeEffect } from '../../sim/studioPro.ts';
 import type { ModeId } from '../../sim/modeSandbox.ts';
 import type { StudioAudioEngine } from '../../engine/audio.ts';
@@ -115,4 +116,15 @@ export interface StudioPanelsHostProps {
   onToggleGarageMatchAutoLoop: () => void;
   onStartGarageMatch: () => void;
   onStopGarageMatch: () => void;
+  convoyOrderActive: boolean;
+  convoyOrderSequenceMode: ConvoySequenceMode;
+  convoyOrderLang: EpisodeLang;
+  convoyOrderFormat: EpisodeFormatPreset;
+  convoyOrderAutoLoop: boolean;
+  onConvoyOrderSequenceMode: (mode: ConvoySequenceMode) => void;
+  onConvoyOrderLang: (lang: EpisodeLang) => void;
+  onConvoyOrderFormat: (format: EpisodeFormatPreset) => void;
+  onToggleConvoyOrderAutoLoop: () => void;
+  onStartConvoyOrder: () => void;
+  onStopConvoyOrder: () => void;
 }

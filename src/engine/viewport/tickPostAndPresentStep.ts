@@ -71,6 +71,9 @@ export function runTickPostAndPresent(
   if (!eduRes.garageMatchActiveNow && s.garageMatchStage.root.visible) {
     s.garageMatchStage.root.visible = false;
   }
+  if (!eduRes.convoyOrderActiveNow && s.convoyOrderStage.root.visible) {
+    s.convoyOrderStage.root.visible = false;
+  }
 
   const engDecision = resolveActiveEngineAudio({
     mode: activeModeProfile.audio.engine ? cur.mode : 'editor',
@@ -81,6 +84,8 @@ export function runTickPostAndPresent(
     colorTunnelHost: eduRes.colorModeHostCandidate,
     garageMatchActive: eduRes.garageMatchActiveNow,
     garageMatchHost: eduRes.garageMatchHostCandidate,
+    convoyOrderActive: eduRes.convoyOrderActiveNow,
+    convoyOrderHost: eduRes.convoyOrderHostCandidate,
     spellingActive: spellingActiveNow,
     spellingRunner: spellingEngineCandidate,
     rescueActive: wantRescue,

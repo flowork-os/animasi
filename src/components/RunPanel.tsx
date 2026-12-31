@@ -3,6 +3,7 @@ import { SpellingControls } from './SpellingPanel.tsx';
 import { BattleControls } from './BattlePanel.tsx';
 import { ColorModePanel } from './ColorModePanel.tsx';
 import { GarageMatchPanel } from './GarageMatchPanel.tsx';
+import { ConvoyOrderPanel } from './ConvoyOrderPanel.tsx';
 import { GuessSoundPanel } from './GuessSoundPanel.tsx';
 import {
   AUTO_SUB_TABS,
@@ -52,6 +53,10 @@ export function RunPanel(props: RunPanelProps) {
     garageMatchFormat = 'short_9_16', garageMatchAutoLoop = true,
     onGarageMatchTheme, onGarageMatchLang, onGarageMatchFormat,
     onToggleGarageMatchAutoLoop, onStartGarageMatch, onStopGarageMatch,
+    convoyOrderActive = false, convoyOrderSequenceMode = 'numbers_10', convoyOrderLang = 'id',
+    convoyOrderFormat = 'short_9_16', convoyOrderAutoLoop = true,
+    onConvoyOrderSequenceMode, onConvoyOrderLang, onConvoyOrderFormat,
+    onToggleConvoyOrderAutoLoop, onStartConvoyOrder, onStopConvoyOrder,
   } = props;
 
   const [collapsed, setCollapsed] = useState(false);
@@ -138,7 +143,7 @@ export function RunPanel(props: RunPanelProps) {
           )}
           <p className="text-[10px] leading-snug text-slate-300 bg-slate-900/75 border border-slate-700/45 rounded-md px-2 py-1.5">{currentMeta.hint}</p>
           <MapPicker currentMapPresetId={currentMapPresetId} mapSelection={mapSelection} onSelectMap={onSelectMap} onLoadPreset={onLoadPreset} />
-          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && activeTab !== 'garage_match' && spelling && onSpellingUpdate && (
+          {mainMode === 'auto' && activeTab !== 'battle' && activeTab !== 'guess_sound' && activeTab !== 'colors' && activeTab !== 'garage_match' && activeTab !== 'convoy_order' && spelling && onSpellingUpdate && (
             <TourActorPicker spelling={spelling} tourActors={tourActors ?? []} onSpellingUpdate={onSpellingUpdate} onSpawnTourActor={onSpawnTourActor} />
           )}
           {(activeTab === 'play' || activeTab === 'battle') && (
@@ -221,6 +226,21 @@ export function RunPanel(props: RunPanelProps) {
               onToggleAutoLoop={onToggleGarageMatchAutoLoop}
               onStart={onStartGarageMatch}
               onStop={onStopGarageMatch}
+            />
+          )}
+          {activeTab === 'convoy_order' && onConvoyOrderSequenceMode && onConvoyOrderLang && onConvoyOrderFormat && onToggleConvoyOrderAutoLoop && onStartConvoyOrder && onStopConvoyOrder && (
+            <ConvoyOrderPanel
+              active={convoyOrderActive}
+              sequenceMode={convoyOrderSequenceMode}
+              lang={convoyOrderLang}
+              format={convoyOrderFormat}
+              autoLoop={convoyOrderAutoLoop}
+              onChangeSequenceMode={onConvoyOrderSequenceMode}
+              onChangeLang={onConvoyOrderLang}
+              onChangeFormat={onConvoyOrderFormat}
+              onToggleAutoLoop={onToggleConvoyOrderAutoLoop}
+              onStart={onStartConvoyOrder}
+              onStop={onStopConvoyOrder}
             />
           )}
           {activeTab === 'track' && (

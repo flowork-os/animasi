@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "edu_convoy_order",
+  "label": "Konvoi Rakit Angka & Huruf (E4)",
+  "category": "edu",
+  "status": "active",
+  "description": "Kendaraan utama menyusuri lintasan lengkung mengumpulkan balok angka (1-10 / 1-20) atau huruf (A-Z) berurutan. Setiap balok menempel magnetis menjadi rangkaian gerbong kereta dengan jejak mulus, suara angka/huruf, dan banner Reklame rapi di gerbang akhir.",
+  "world": {
+    "autoTraffic": false,
+    "backgroundMovers": "hide",
+    "staticDecor": "keep",
+    "weatherParticles": false,
+    "destructibles": false,
+    "fireAndDamage": false,
+    "carWashTriggers": false
+  },
+  "audio": {
+    "engine": true,
+    "siren": true,
+    "movementStep": true,
+    "worldSfx": true,
+    "eduQuiz": true,
+    "music": true,
+    "ui": true,
+    "allowTtsFallback": true
+  },
+  "camera": {
+    "director": "stage_auto",
+    "allowUserOrbit": false
+  },
+  "hud": {
+    "showEduBanner": true
+  },
+  "recording": {
+    "autoStartStop": true,
+    "noTtsSafe": false,
+    "defaultAspect": "9:16"
+  },
+  "ads": {
+    "enabled": true,
+    "protectedMode": true,
+    "policyKey": "convoy_order"
+  }
+}

@@ -8,6 +8,7 @@ import { createHeroEvolutionState, createKothZoneState, type BossTelegraphAttack
 import type { CarWashState } from '../../sim/carwash.ts';
 import type { ColorMachineState } from '../../sim/colorMode/index.ts';
 import type { GarageMatchMachineState } from '../../sim/garageMatch/index.ts';
+import type { ConvoyOrderMachineState } from '../../sim/convoyOrder/index.ts';
 import type { BoothCycleState } from '../../sim/colorTunnel.ts';
 import type { AutoEduMachineState } from '../../sim/eduPhaseMachine.ts';
 import type { LivingWanderState } from '../../sim/livingWorld.ts';
@@ -91,6 +92,10 @@ export function createViewportState(initT: TerrainState, initMode: AppMode, init
     garageMatchBuiltRoundIndex: -1,
     garageMatchLoopTriggeredSeq: -1,
     garageMatchLastHudPushAt: 0,
+    convoyOrderMachine: null as ConvoyOrderMachineState | null,
+    convoyOrderBoundSeq: -1,
+    convoyOrderLoopTriggeredSeq: -1,
+    convoyOrderLastHudPushAt: 0,
     appliedWeatherMode: 'none' as SceneThemeEffect,
     adBillboardEntries: new Map<string, AdBillboardEntry>(),
     lastAdBillboardSig: '',

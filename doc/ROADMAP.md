@@ -16,7 +16,7 @@
 | **E1** | **Tebak Suara! (`edu_guess_sound`)** | Rebuild dari awal | `[x]` Selesai |
 | **E2** | **Belajar Warna (`edu_colors`)** | Rebuild dari awal | `[x]` Selesai |
 | **E3** | **Parkir Sesuai Bentuk / Warna / Fungsi (`edu_garage_match`)** | Mode baru | `[x]` Selesai |
-| **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[ ]` Belum mulai |
+| **E4** | **Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)** | Mode baru | `[x]` Selesai |
 | **E5** | **Cuci Mobil & Perawatan (`edu_car_wash_story`)** | Mode baru | `[ ]` Belum mulai |
 | **E6** | **Hitung & Bangun Jembatan (`edu_bridge_count`)** | Mode baru | `[ ]` Belum mulai |
 | **E7** | **Tebak Bayangan 3D (`edu_shadow_quiz`)** | Mode baru | `[ ]` Belum mulai |
@@ -59,10 +59,10 @@
 ### E4 — Konvoi / Kereta Rakit Angka & Huruf (`edu_convoy_order`)
 - **Konsep:** Objek utama menyusuri peta mengumpulkan balok berurutan (`1→2→3…` atau `A→B→C…`). Setiap balok yang berhasil diambil langsung menempel di belakang menjadi rangkaian gerbong/trailer yang makin panjang mengikuti jejak.
 - **Komponen Utama:**
-  - [ ] Pure path-history follower (`src/sim/convoyOrder/`) untuk posisi & rotasi setiap gerbong anti-patah.
-  - [ ] Pemilihan target berurutan (`1–10`, `1–20`, atau `A–Z`) dengan efek magnet/sambung saat diambil.
-  - [ ] Audio langkah/mesin/sirine sesuai objek utama + penyebutan angka/huruf saat tersambung.
-  - [ ] Unit test `node:test`.
+  - [x] Pure path-history follower (`src/sim/convoyOrder/`) untuk posisi & rotasi setiap gerbong anti-patah.
+  - [x] Pemilihan target berurutan (`1–10`, `1–20`, atau `A–Z`) dengan efek magnet/sambung saat diambil.
+  - [x] Audio langkah/mesin/sirine sesuai objek utama + penyebutan angka/huruf saat tersambung (`'tts-only'` + `allowEvenIfNoTts: true` untuk narasi & pujian).
+  - [x] Unit test `node:test` (`convoyOrder.test.ts`, 18/18 lulus bersama suite regresi), `compile_applet` sukses, dan verifikasi visual browser 16:9 tanpa console error (bebas blok Edu acak & jalan tersambung rapi).
 
 ### E5 — Cuci Mobil & Perawatan (`edu_car_wash_story`)
 - **Konsep:** Kendaraan memulai kondisi kotor/berlumpur atau berasap ringan, lalu otomatis melewati 3 pos: **Semprot Air → Sabun Busa → Bilas & Kinclong**, sambil mengenalkan pasangan kata sederhana (*kotor/bersih, basah/kering, rusak/sehat*).
