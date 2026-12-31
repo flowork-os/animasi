@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "hide_and_seek_peek",
+  "labelId": "Petak Umpet Hewan",
+  "labelEn": "Hide & Seek Peek",
+  "tags": ["edu", "surprise"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 5.2,
+  "cooldownSec": 28,
+  "maxPerEpisode": 1,
+  "weight": 1.25,
+  "requiresContext": ["wide_flat", "long_straight", "mid_tour"],
+  "chainRules": [
+    { "afterSceneId": "animal_crossing", "weightBoost": 2.2 },
+    { "afterSceneId": "shadow_stop", "weightBoost": 1.8 }
+  ],
+  "adExclusionRadiusM": 10.5,
+  "accentColor": "#10b981",
+  "hasCenterOverlay": true
+}

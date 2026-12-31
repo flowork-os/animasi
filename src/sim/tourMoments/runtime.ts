@@ -2,6 +2,8 @@ import { stepBatch1Moment } from './batch1Runtime.ts';
 import { stepBatch2Moment } from './batch2Runtime.ts';
 import { stepBatch2bMoment } from './batch2bRuntime.ts';
 import { stepBatch3aMoment } from './batch3aRuntime.ts';
+import { stepBatch3bMoment } from './batch3bRuntime.ts';
+import { stepBatch3cMoment } from './batch3cRuntime.ts';
 import { willTourLoopWrap } from './variety.ts';
 import {
   BRIDGE_PLANK_COUNT,
@@ -196,40 +198,19 @@ export function stepTourMoments(
       }
     } else {
       const b1 = stepBatch1Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-      if (b1.handled) {
-        if (b1.active) {
-          activeMomentId = m.id;
-          hud = b1.hud;
-          speedMult = b1.speedMult === 0 ? 0 : (b1.speedMult > 1 ? b1.speedMult : Math.min(speedMult, b1.speedMult));
-        }
-      } else {
-        const b2 = stepBatch2Moment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-        if (b2.handled) {
-          if (b2.active) {
-            activeMomentId = m.id;
-            hud = b2.hud;
-            speedMult = b2.speedMult === 0 ? 0 : (b2.speedMult > 1 ? b2.speedMult : Math.min(speedMult, b2.speedMult));
-            washWiggle = Math.max(washWiggle, b2.mudWiggle);
-            jumpY = Math.max(jumpY, b2.jumpY);
-          }
-        } else {
-          const b2b = stepBatch2bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-          if (b2b.handled) {
-            if (b2b.active) {
-              activeMomentId = m.id;
-              hud = b2b.hud;
-              speedMult = b2b.speedMult === 0 ? 0 : (b2b.speedMult > 1 ? b2b.speedMult : Math.min(speedMult, b2b.speedMult));
-              washWiggle = Math.max(washWiggle, b2b.wiggle);
-            }
-          } else {
-            const b3a = stepBatch3aMoment(m, e, plan.lang, dist, inRouteWindow, dt, events);
-            if (b3a.active) {
-              activeMomentId = m.id;
-              hud = b3a.hud;
-              speedMult = b3a.speedMult === 0 ? 0 : (b3a.speedMult > 1 ? b3a.speedMult : Math.min(speedMult, b3a.speedMult));
-            }
-          }
-        }
+      const b2 = !b1.handled ? stepBatch2Moment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const b2b = !b1.handled && !b2?.handled ? stepBatch2bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const b3a = !b1.handled && !b2?.handled && !b2b?.handled ? stepBatch3aMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const b3b = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled ? stepBatch3bMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const b3c = !b1.handled && !b2?.handled && !b2b?.handled && !b3a?.handled && !b3b?.handled ? stepBatch3cMoment(m, e, plan.lang, dist, inRouteWindow, dt, events) : null;
+      const hit = b1.handled ? b1 : b2?.handled ? b2 : b2b?.handled ? b2b : b3a?.handled ? b3a : b3b?.handled ? b3b : b3c;
+      if (hit?.active) {
+        activeMomentId = m.id;
+        hud = hit.hud;
+        speedMult = hit.speedMult === 0 ? 0 : (hit.speedMult > 1 ? hit.speedMult : Math.min(speedMult, hit.speedMult));
+        if (b2?.active) { washWiggle = Math.max(washWiggle, b2.mudWiggle); jumpY = Math.max(jumpY, b2.jumpY); }
+        if (b2b?.active) { washWiggle = Math.max(washWiggle, b2b.wiggle); }
+        if (b3c?.active) { washWiggle = Math.max(washWiggle, Math.abs(b3c.wiggle)); jumpY = Math.max(jumpY, b3c.jumpY); }
       }
     }
   }

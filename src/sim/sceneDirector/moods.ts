@@ -11,6 +11,8 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       mud_pit: 1.05, animal_crossing: 1.1, rail_crossing: 1.05, jump_ramp_ring: 1.1, toll_gate_count: 1.0,
       crane_drop: 1.05, pit_stop_refuel: 1.0, tunnel_surprise: 1.15,
       mystery_box_smash: 1.3, spot_the_impostor: 1.25, drive_thru_order: 1.1,
+      hide_and_seek_peek: 1.2, size_gate: 1.15, ball_pit_drop: 1.25,
+      drawbridge_boat: 1.15, speed_bump_bounce: 1.2, ice_slide_drift: 1.2,
     },
   },
   city_adventure: {
@@ -23,6 +25,8 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       toll_gate_count: 1.75, rail_crossing: 1.55, jump_ramp_ring: 1.35, mud_pit: 0.85, animal_crossing: 0.75,
       crane_drop: 1.65, pit_stop_refuel: 1.55, tunnel_surprise: 1.25,
       mystery_box_smash: 1.25, spot_the_impostor: 1.15, drive_thru_order: 1.85,
+      hide_and_seek_peek: 0.95, size_gate: 1.75, ball_pit_drop: 1.2,
+      drawbridge_boat: 1.55, speed_bump_bounce: 1.65, ice_slide_drift: 1.2,
     },
   },
   safari_nature: {
@@ -35,6 +39,8 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       animal_crossing: 1.95, mud_pit: 1.65, jump_ramp_ring: 1.15, rail_crossing: 0.8, toll_gate_count: 0.7,
       crane_drop: 0.9, pit_stop_refuel: 1.15, tunnel_surprise: 1.4,
       mystery_box_smash: 1.4, spot_the_impostor: 1.55, drive_thru_order: 0.8,
+      hide_and_seek_peek: 1.9, size_gate: 1.0, ball_pit_drop: 1.25,
+      drawbridge_boat: 1.65, speed_bump_bounce: 1.15, ice_slide_drift: 1.05,
     },
   },
   color_sound_party: {
@@ -47,6 +53,8 @@ export const SCENE_MOOD_PRESETS: Readonly<Record<SceneMoodId, SceneMoodPreset>> 
       jump_ramp_ring: 1.6, animal_crossing: 1.3, rail_crossing: 1.2, toll_gate_count: 1.15, mud_pit: 0.9,
       crane_drop: 1.25, pit_stop_refuel: 1.2, tunnel_surprise: 1.85,
       mystery_box_smash: 1.7, spot_the_impostor: 1.65, drive_thru_order: 1.1,
+      hide_and_seek_peek: 1.5, size_gate: 1.35, ball_pit_drop: 1.85,
+      drawbridge_boat: 1.2, speed_bump_bounce: 1.55, ice_slide_drift: 1.85,
     },
   },
 };

@@ -21,7 +21,13 @@ export type TourMomentKind =
   | 'tunnel_surprise'
   | 'mystery_box_smash'
   | 'spot_the_impostor'
-  | 'drive_thru_order';
+  | 'drive_thru_order'
+  | 'hide_and_seek_peek'
+  | 'size_gate'
+  | 'ball_pit_drop'
+  | 'drawbridge_boat'
+  | 'speed_bump_bounce'
+  | 'ice_slide_drift';
 
 export type TourKind = 'az' | 'shapes';
 
@@ -62,7 +68,18 @@ export type TourMomentPhase =
   | 'impostor_countdown'
   | 'impostor_reveal'
   | 'drive_thru_ordering'
-  | 'drive_thru_done';
+  | 'drive_thru_done'
+  | 'peek_countdown'
+  | 'peek_reveal'
+  | 'size_prompt'
+  | 'size_done'
+  | 'ball_splashing'
+  | 'drawbridge_open'
+  | 'drawbridge_ready'
+  | 'bump_bouncing'
+  | 'bump_done'
+  | 'ice_drifting'
+  | 'ice_done';
 
 export interface TourPatternToken {
   id: string;

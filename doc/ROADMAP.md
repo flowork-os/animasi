@@ -89,12 +89,12 @@ Setiap adegan tinggal di folder terisolasi `src/scenes/<id>/` (pola identik deng
 | `mystery_box_smash` | High-Retention *(Top 3)* | 3 kotak kado raksasa di jalur; tabrak 1 kotak bercahaya lalu muncul kejutan (hewan/stiker/kendaraan mini) | Jalan lurus lapang | `[x]` Selesai (Fase 4) |
 | `spot_the_impostor` | High-Retention *(Top 3)* | 4 objek berjajar (3 sama, 1 beda warna/bentuk/ukuran) + countdown `3-2-1` + CTA `LIKE / COMMENT` | Khusus **Find It** & selingan A–Z/Shape | `[x]` Selesai (Fase 4) |
 | `drive_thru_order` | Emas Reklame *(Top 3)* | Mampir loket *Drive-Thru* mini (hitung pesanan 1–3 item); papan menu atap otomatis jadi billboard **reklame** | Jalan utama / kota | `[x]` Selesai (Fase 4) |
-| `hide_and_seek_peek` | High-Retention | Hewan/karakter ngintip dari balik pohon/batu kiri/tengah/kanan (*"Di mana kucingnya?"*) lalu lompat keluar | Padang / hutan / taman | `[ ]` Rencana |
-| `size_gate` | Edukasi & Lucu | 3 gerbang (**Kecil / Sedang / Besar**); pilih gerbang yang muat dengan ukuran kendaraan host | Lurus lapang | `[ ]` Rencana |
-| `ball_pit_drop` | Visual & Warna | Hujan bola warna-warni tumpah di depan rute; mobil menerobos sambil menyembur bola & sebut warna | Tengah tur / penutup | `[ ]` Rencana |
-| `drawbridge_boat` | Kejutan Fisika | Jembatan angkat terbuka → kapal lewat sambil klakson → jembatan turun lagi | Map pantai / laut / sungai | `[ ]` Rencana |
-| `speed_bump_bounce` | Kejutan Fisika | 3–5 polisi tidur pelangi beruntun; mobil membal *boing! boing!* sambil hitung `1 → 5` | Jalan lurus | `[ ]` Rencana |
-| `ice_slide_drift` | Kejutan Fisika | Zona es singkat di jalur; mobil nge-drift pelan & menyenggol pin bowling raksasa | Lurus / tikungan lebar | `[ ]` Rencana |
+| `hide_and_seek_peek` | High-Retention | Hewan/karakter ngintip dari balik pohon/batu kiri/tengah/kanan (*"Di mana kucingnya?"*) lalu lompat keluar | Padang / hutan / taman | `[x]` Selesai (Fase 4b) |
+| `size_gate` | Edukasi & Lucu | 3 gerbang (**Kecil / Sedang / Besar**); pilih gerbang yang muat dengan ukuran kendaraan host | Lurus lapang | `[x]` Selesai (Fase 4b) |
+| `ball_pit_drop` | Visual & Warna | Hujan bola warna-warni tumpah di depan rute; mobil menerobos sambil menyembur bola & sebut warna | Tengah tur / penutup | `[x]` Selesai (Fase 4b) |
+| `drawbridge_boat` | Kejutan Fisika | Jembatan angkat terbuka → kapal lewat sambil klakson → jembatan turun lagi | Map pantai / laut / sungai | `[x]` Selesai (Fase 4c) |
+| `speed_bump_bounce` | Kejutan Fisika | 3–5 polisi tidur pelangi beruntun; mobil membal *boing! boing!* sambil hitung `1 → 5` | Jalan lurus | `[x]` Selesai (Fase 4c) |
+| `ice_slide_drift` | Kejutan Fisika | Zona es singkat di jalur; mobil nge-drift pelan & menyenggol pin bowling raksasa | Lurus / tikungan lebar | `[x]` Selesai (Fase 4c) |
 | `magnet_collect` | Kejutan Fisika | Efek magnet 6 detik menyedot koin/bintang warna dari pinggir jalan ke atap mobil | Rute panjang | `[ ]` Rencana |
 | `falling_boulder_dodge` | Kejutan Fisika | Bola raksasa menggelinding menyilang jalur; kendaraan menghindar mulus ke samping | Bukit / ngarai / jalan terbuka | `[ ]` Rencana |
 | `rocket_countdown` | Visual & Finale | Roket di pinggir jalur hitung mundur `5 → 1` lalu meluncur dengan kembang api | Tengah / akhir episode | `[ ]` Rencana |

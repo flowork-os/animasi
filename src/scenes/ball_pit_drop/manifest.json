@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ball_pit_drop",
+  "labelId": "Hujan Bola Warna",
+  "labelEn": "Ball Pit Drop",
+  "tags": ["surprise", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 3.8,
+  "cooldownSec": 26,
+  "maxPerEpisode": 1,
+  "weight": 1.2,
+  "requiresContext": ["mid_tour", "late_tour", "wide_flat"],
+  "chainRules": [
+    { "afterSceneId": "color_splash", "weightBoost": 2.2 },
+    { "afterSceneId": "mystery_box_smash", "weightBoost": 2.0 }
+  ],
+  "adExclusionRadiusM": 10.5,
+  "accentColor": "#ec4899",
+  "hasCenterOverlay": false
+}

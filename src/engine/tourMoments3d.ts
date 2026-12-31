@@ -33,6 +33,8 @@ import {
   buildMysteryBoxSmashProp,
   buildSpotTheImpostorProp,
 } from './tourMoments/batch3aProps.ts';
+import { buildBatch3bProp } from './tourMoments/batch3bProps.ts';
+import { buildBatch3cProp } from './tourMoments/batch3cProps.ts';
 
 interface MountedMomentProp {
   id: string;
@@ -201,6 +203,12 @@ export function createTourMomentsStage(): TourMomentsStageHandle {
         b3.group.rotation.y = m.rotY;
         root.add(b3.group);
         handle = { id: m.id, batch1: b3 };
+      } else {
+        const b3x = buildBatch3bProp(m, isId) ?? buildBatch3cProp(m, isId);
+        if (b3x) {
+          b3x.group.position.set(m.x, gy, m.z); b3x.group.rotation.y = m.rotY; root.add(b3x.group);
+          handle = { id: m.id, batch1: b3x };
+        }
       }
       if (handle) mounted.push(handle);
     }

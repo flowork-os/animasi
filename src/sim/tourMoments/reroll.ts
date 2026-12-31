@@ -3,6 +3,8 @@ import { buildBatch1SceneSpec } from './batch1Payloads.ts';
 import { BATCH2_SCENE_IDS, buildBatch2SceneSpec, type Batch2SceneKind } from './batch2Payloads.ts';
 import { BATCH2B_SCENE_IDS, buildBatch2bSceneSpec, type Batch2bSceneKind } from './batch2bPayloads.ts';
 import { BATCH3A_SCENE_IDS, buildBatch3aSceneSpec, type Batch3aSceneKind } from './batch3aPayloads.ts';
+import { BATCH3B_SCENE_IDS, buildBatch3bSceneSpec, type Batch3bSceneKind } from './batch3bPayloads.ts';
+import { BATCH3C_SCENE_IDS, buildBatch3cSceneSpec, type Batch3cSceneKind } from './batch3cPayloads.ts';
 import type { TourKind, TourMomentKind, TourMomentSpec, TourMomentsPlan, TourPatternToken } from './defs.ts';
 import { applyVarietyReroll, type TourVarietyBag } from './variety.ts';
 
@@ -99,6 +101,14 @@ function rerollSingleMoment(
   }
   if (BATCH3A_SCENE_IDS.has(m.kind)) {
     const fresh = buildBatch3aSceneSpec(m.id, m.kind as Batch3aSceneKind, base, rng, variety);
+    return { ...fresh, id: m.id, triggerRadiusM: m.triggerRadiusM, approachRadiusM: m.approachRadiusM };
+  }
+  if (BATCH3B_SCENE_IDS.has(m.kind)) {
+    const fresh = buildBatch3bSceneSpec(m.id, m.kind as Batch3bSceneKind, base, rng, variety);
+    return { ...fresh, id: m.id, triggerRadiusM: m.triggerRadiusM, approachRadiusM: m.approachRadiusM };
+  }
+  if (BATCH3C_SCENE_IDS.has(m.kind)) {
+    const fresh = buildBatch3cSceneSpec(m.id, m.kind as Batch3cSceneKind, base, rng, variety);
     return { ...fresh, id: m.id, triggerRadiusM: m.triggerRadiusM, approachRadiusM: m.approachRadiusM };
   }
   return m;

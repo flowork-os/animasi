@@ -59,8 +59,8 @@ export function drawTourMomentOverlay(
   }
 
   const cardW = Math.min(m.contentMaxW, Math.round((isPortrait ? 820 : 620) * s));
-  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring' || hud.kind === 'crane_drop' || hud.kind === 'tunnel_surprise' || hud.kind === 'mystery_box_smash';
-  const isCountChips = hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count' || hud.kind === 'pit_stop_refuel' || hud.kind === 'drive_thru_order';
+  const isBarOnly = hud.kind === 'car_wash' || hud.kind === 'color_splash' || hud.kind === 'mud_pit' || hud.kind === 'jump_ramp_ring' || hud.kind === 'crane_drop' || hud.kind === 'tunnel_surprise' || hud.kind === 'mystery_box_smash' || hud.kind === 'ball_pit_drop' || hud.kind === 'drawbridge_boat' || hud.kind === 'ice_slide_drift';
+  const isCountChips = hud.kind === 'bridge_count' || hud.kind === 'animal_crossing' || hud.kind === 'rail_crossing' || hud.kind === 'toll_gate_count' || hud.kind === 'pit_stop_refuel' || hud.kind === 'drive_thru_order' || hud.kind === 'speed_bump_bounce';
   const cardH = Math.round((isBarOnly ? 124 : 158) * s);
   const cardX = m.centerX - cardW / 2;
   const cardY = Math.round(h * (isPortrait ? 0.72 : 0.76));
@@ -109,13 +109,13 @@ export function drawTourMomentOverlay(
     drawRoundedRect(ctx, barX, innerY, Math.max(barH, barW * Math.max(0.02, Math.min(1, hud.progress))), barH, Math.round(7 * s));
     ctx.fillStyle = accent;
     ctx.fill();
-  } else if (hud.kind === 'garage_match' && hud.choices) {
+  } else if ((hud.kind === 'garage_match' || hud.kind === 'size_gate') && hud.choices) {
     const gap = Math.round(12 * s);
     const itemW = Math.round(132 * s);
     const itemH = Math.round(42 * s);
     const rowW = hud.choices.length * itemW + (hud.choices.length - 1) * gap;
     const startX = m.centerX - rowW / 2;
-    const done = hud.phase === 'garage_done';
+    const done = hud.phase === 'garage_done' || hud.phase === 'size_done';
     hud.choices.forEach((ch, idx) => {
       const bx = startX + idx * (itemW + gap);
       drawRoundedRect(ctx, bx, innerY - 2, itemW, itemH, Math.round(10 * s));

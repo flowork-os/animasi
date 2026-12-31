@@ -51,4 +51,20 @@ export type TourMomentEvent =
   | { type: 'impostor_reveal'; moment: TourMomentSpec }
   | { type: 'drive_thru_arrive'; moment: TourMomentSpec }
   | { type: 'drive_thru_item'; moment: TourMomentSpec; count: number; total: number }
-  | { type: 'drive_thru_ready'; moment: TourMomentSpec };
+  | { type: 'drive_thru_ready'; moment: TourMomentSpec }
+  | { type: 'peek_start'; moment: TourMomentSpec }
+  | { type: 'peek_tick'; moment: TourMomentSpec; value: 1 | 2 | 3 }
+  | { type: 'peek_reveal'; moment: TourMomentSpec }
+  | { type: 'size_gate_prompt'; moment: TourMomentSpec }
+  | { type: 'size_gate_pass'; moment: TourMomentSpec }
+  | { type: 'ball_pit_enter'; moment: TourMomentSpec }
+  | { type: 'ball_pit_exit'; moment: TourMomentSpec }
+  | { type: 'drawbridge_raise'; moment: TourMomentSpec }
+  | { type: 'drawbridge_horn'; moment: TourMomentSpec }
+  | { type: 'drawbridge_lower'; moment: TourMomentSpec }
+  | { type: 'bump_enter'; moment: TourMomentSpec }
+  | { type: 'bump_hop'; moment: TourMomentSpec; count: number; total: number }
+  | { type: 'bump_exit'; moment: TourMomentSpec }
+  | { type: 'ice_enter'; moment: TourMomentSpec }
+  | { type: 'ice_strike'; moment: TourMomentSpec }
+  | { type: 'ice_exit'; moment: TourMomentSpec };

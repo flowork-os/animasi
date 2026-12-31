@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "size_gate",
+  "labelId": "Gerbang Ukuran",
+  "labelEn": "Size Gate",
+  "tags": ["edu", "action"],
+  "allowedTours": ["az", "shapes", "find_it"],
+  "durationSec": 4.2,
+  "cooldownSec": 28,
+  "maxPerEpisode": 1,
+  "weight": 1.15,
+  "requiresContext": ["long_straight", "wide_flat", "mid_tour"],
+  "chainRules": [
+    { "afterSceneId": "garage_match", "weightBoost": 2.0 },
+    { "afterSceneId": "traffic_light", "weightBoost": 1.8 }
+  ],
+  "adExclusionRadiusM": 11.0,
+  "accentColor": "#8b5cf6",
+  "hasCenterOverlay": false
+}

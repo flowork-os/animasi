@@ -2,7 +2,7 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "bridge_count", "car_wash", "color_splash", "crane_drop", "drive_thru_order", "garage_match", "jump_ramp_ring", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "sound_mystery", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "bridge_count", "car_wash", "color_splash", "crane_drop", "drawbridge_boat", "drive_thru_order", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
   "animal_crossing": {
@@ -31,6 +31,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "chainRules": [],
     "adExclusionRadiusM": 10.5,
     "accentColor": "#eab308",
+    "hasCenterOverlay": false
+  },
+  "ball_pit_drop": {
+    "schemaVersion": 1,
+    "id": "ball_pit_drop",
+    "labelId": "Hujan Bola Warna",
+    "labelEn": "Ball Pit Drop",
+    "tags": [
+      "surprise",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.2,
+    "requiresContext": [
+      "mid_tour",
+      "late_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "color_splash",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "mystery_box_smash",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#ec4899",
     "hasCenterOverlay": false
   },
   "bridge_count": {
@@ -154,6 +191,39 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#f59e0b",
     "hasCenterOverlay": false
   },
+  "drawbridge_boat": {
+    "schemaVersion": 1,
+    "id": "drawbridge_boat",
+    "labelId": "Jembatan Angkat & Kapal",
+    "labelEn": "Drawbridge & Boat",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "water_gap",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#0284c7",
+    "hasCenterOverlay": false
+  },
   "drive_thru_order": {
     "schemaVersion": 1,
     "id": "drive_thru_order",
@@ -215,6 +285,76 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "adExclusionRadiusM": 12,
     "accentColor": "#60a5fa",
     "hasCenterOverlay": true
+  },
+  "hide_and_seek_peek": {
+    "schemaVersion": 1,
+    "id": "hide_and_seek_peek",
+    "labelId": "Petak Umpet Hewan",
+    "labelEn": "Hide & Seek Peek",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.25,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "animal_crossing",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "shadow_stop",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#10b981",
+    "hasCenterOverlay": true
+  },
+  "ice_slide_drift": {
+    "schemaVersion": 1,
+    "id": "ice_slide_drift",
+    "labelId": "Zona Es & Pin Bowling",
+    "labelEn": "Ice Slide Drift",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "ball_pit_drop",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#38bdf8",
+    "hasCenterOverlay": false
   },
   "jump_ramp_ring": {
     "schemaVersion": 1,
@@ -427,6 +567,43 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "hasCenterOverlay": true,
     "supportsCustomQuiz": true
   },
+  "size_gate": {
+    "schemaVersion": 1,
+    "id": "size_gate",
+    "labelId": "Gerbang Ukuran",
+    "labelEn": "Size Gate",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "garage_match",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "traffic_light",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#8b5cf6",
+    "hasCenterOverlay": false
+  },
   "sound_mystery": {
     "schemaVersion": 1,
     "id": "sound_mystery",
@@ -464,6 +641,38 @@ export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> =
     "accentColor": "#fbbf24",
     "hasCenterOverlay": true,
     "supportsCustomQuiz": true
+  },
+  "speed_bump_bounce": {
+    "schemaVersion": 1,
+    "id": "speed_bump_bounce",
+    "labelId": "Polisi Tidur Pelangi",
+    "labelEn": "Rainbow Speed Bumps",
+    "tags": [
+      "action",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#f97316",
+    "hasCenterOverlay": false
   },
   "spot_the_impostor": {
     "schemaVersion": 1,

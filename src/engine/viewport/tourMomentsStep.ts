@@ -18,6 +18,8 @@ import { handleBatch1TourEvent } from './tourMomentsBatch1Audio.ts';
 import { handleBatch2TourEvent } from './tourMomentsBatch2Audio.ts';
 import { handleBatch2bTourEvent } from './tourMomentsBatch2bAudio.ts';
 import { handleBatch3aTourEvent } from './tourMomentsBatch3aAudio.ts';
+import { handleBatch3bTourEvent } from './tourMomentsBatch3bAudio.ts';
+import { handleBatch3cTourEvent } from './tourMomentsBatch3cAudio.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
 export interface TourMomentsStepState {
@@ -196,7 +198,9 @@ export function stepTourMomentsStage(
       if (!handleBatch1TourEvent(ev, cur, pos, livePlan.lang, livePlan.runnerId, b1Deps)) {
         if (!handleBatch2TourEvent(ev, cur, pos, livePlan.lang, deps)) {
           if (!handleBatch2bTourEvent(ev, cur, pos, livePlan.lang, b1Deps)) {
-            handleBatch3aTourEvent(ev, cur, pos, livePlan.lang, deps);
+            if (!handleBatch3aTourEvent(ev, cur, pos, livePlan.lang, deps) && !handleBatch3bTourEvent(ev, cur, pos, livePlan.lang, deps)) {
+              handleBatch3cTourEvent(ev, cur, pos, livePlan.lang, deps);
+            }
           }
         }
       }

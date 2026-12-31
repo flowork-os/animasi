@@ -64,8 +64,8 @@ test('buildTourMomentsPlan embeds word_complete + alternating interludes strictl
     seq: 1,
   });
 
-  // 10 word-interlude moments (3 + 3 + 4) + remaining 16 completed roadmap scenes = 26 total
-  assert.equal(plan.moments.length, 26);
+  // 10 word-interlude moments (3 + 3 + 4) + remaining 22 completed roadmap scenes = 32 total
+  assert.equal(plan.moments.length, 32);
   const interludeMoments = plan.moments.filter((m) => !m.id.includes('_cw'));
   assert.deepEqual(
     interludeMoments.map((m) => m.kind),
@@ -79,7 +79,7 @@ test('buildTourMomentsPlan embeds word_complete + alternating interludes strictl
     plan.moments.filter((m) => m.kind === 'word_complete').map((m) => m.wordLabel),
     ['JERUK', 'BUNGA', 'KOPI'],
   );
-  assert.equal(new Set(plan.moments.filter((m) => m.kind !== 'word_complete').map((m) => m.kind)).size, 19);
+  assert.equal(new Set(plan.moments.filter((m) => m.kind !== 'word_complete').map((m) => m.kind)).size, 25);
   for (let i = 1; i < plan.moments.length; i++) {
     assert.ok(plan.moments[i].distAlongTour >= plan.moments[i - 1].distAlongTour);
   }
