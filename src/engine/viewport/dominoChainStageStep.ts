@@ -9,7 +9,7 @@ import {
   type DominoPlan,
   type DominoState,
 } from '../../sim/dominoChain/index.ts';
-import { computeSafeDominoBaseY, type DominoChainStage } from '../dominoChain3d.ts';
+import { makeDominoGroundSampler, type DominoChainStage } from '../dominoChain3d.ts';
 import { createDominoChainAudio, type DominoAudioController } from '../dominoChainAudio.ts';
 import type { SimulatorViewportProps } from './types.ts';
 
@@ -91,13 +91,14 @@ export function stepDominoChainStage(
       state.audio = audio;
 
       const minWaterY = deps.waterMesh.visible ? deps.waterMesh.position.y : -999;
-      const baseY = computeSafeDominoBaseY(cur.terrain, plan, cur.objects, minWaterY);
-      deps.stage.populate(plan, baseY);
+      const sampleY = makeDominoGroundSampler(cur.terrain, minWaterY);
+      const adItems = cur.adBillboardsConfig?.items ?? [];
+      deps.stage.populate(plan, sampleY, adItems, minWaterY, cur.terrain);
       deps.syncAdBillboards(true);
 
       const initial = createDominoState(plan);
       state.currState = initial;
-      state.smoothLook.set(initial.heroX, baseY + 1.8, initial.heroZ);
+      state.smoothLook.set(initial.heroX, sampleY(initial.heroX, initial.heroZ) + 1.8, initial.heroZ);
 
       const hud = buildDominoHudSnapshot(plan, initial);
       state.latestHud = hud;

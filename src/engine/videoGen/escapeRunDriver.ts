@@ -18,14 +18,14 @@ import { createEscapeRunStage } from '../escapeRun3d.ts';
 import { computeSafeEscapeTrackBaseY } from '../escapeRunTrackBuilder.ts';
 import { drawStudioOverlaysOnCanvas } from '../recordOverlays.ts';
 import { createOverlayCanvas } from './actorHelper.ts';
-import { resolveOfflineMapPreset } from './pathMath.ts';
+import { resolveNextRandomMapPreset, resolveOfflineMapPreset } from './pathMath.ts';
 import type { OfflineModeDriver } from './tourDriver.ts';
 import { createOfflineWorld } from './worldScene.ts';
 
 export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: VideoGenPlan): OfflineModeDriver {
   const seed = config.seed ?? ((Date.now() & 0xfffffff) || 2026);
-  const mapId = resolveOfflineMapPreset(config.mapId, seed);
-  const world = createOfflineWorld(mapId, plan.width, plan.height);
+  let currentMapId = resolveOfflineMapPreset(config.mapId, seed);
+  let world = createOfflineWorld(currentMapId, plan.width, plan.height);
   const isPortrait = config.aspect === '9:16';
   const { canvas: composite, ctx } = createOverlayCanvas(plan.width, plan.height);
   const adCfg = loadAdBillboardsConfig();
@@ -34,10 +34,10 @@ export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: Video
   const stage = createEscapeRunStage();
   world.scene.add(stage.root);
 
-  const minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+  let minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
   let runPlan = buildEscapeRunPlan({
     seed,
-    mapId,
+    mapId: currentMapId,
     heroAssetId: config.actorId || 'random',
     chaserKind: 'random',
     lang: config.lang,
@@ -95,10 +95,17 @@ export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: Video
         finaleHold = 0;
         round += 1;
         const loopSeed = seed + round * 137;
-        const nextMapId = resolveOfflineMapPreset('random', loopSeed);
+        const nextMapId = resolveNextRandomMapPreset(currentMapId, loopSeed);
+        world.scene.remove(stage.root);
+        world.dispose();
+        currentMapId = nextMapId;
+        world = createOfflineWorld(currentMapId, plan.width, plan.height);
+        world.scene.add(stage.root);
+        minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+
         runPlan = buildEscapeRunPlan({
           seed: loopSeed,
-          mapId: nextMapId,
+          mapId: currentMapId,
           heroAssetId: config.actorId || 'random',
           chaserKind: 'random',
           lang: config.lang,
@@ -108,6 +115,8 @@ export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: Video
         stage.populate(runPlan, baseY, world.terrain, adItems);
         runState = createEscapeRunState(runPlan, round);
         smoothFocus.set(0, baseY + 1.5, 0);
+        desiredCam.set(isPortrait ? 7.8 : 13.5, baseY + 9, 18);
+        world.camera.position.copy(desiredCam);
       }
     }
 
@@ -148,7 +157,7 @@ export function createEscapeRunOfflineDriver(config: VideoGenConfig, plan: Video
   return {
     canvas: composite,
     audioCues,
-    mapId,
+    mapId: currentMapId,
     renderFrame,
     dispose: () => {
       stage.dispose();

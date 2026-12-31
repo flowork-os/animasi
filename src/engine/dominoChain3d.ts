@@ -1,54 +1,53 @@
 import * as THREE from 'three';
+import { DEFAULT_EMPTY_WASH_AD_ITEM, type AdBillboardItem } from '../sim/adBillboards.ts';
 import { createSceneObjectFromCatalog } from '../sim/catalog.ts';
 import type { DominoEvent, DominoPlan, DominoState } from '../sim/dominoChain/index.ts';
 import { sampleTerrainHeight } from '../sim/physics.ts';
 import type { SceneObject, TerrainState } from '../sim/types.ts';
+import { createAdBillboardRig, type AdBillboardRig } from './adBillboards3d.ts';
 import { createCrashRaceFxPool } from './crashRaceFx.ts';
 import { buildSceneObjectRig, type ModelRig } from './models.ts';
 
+export type DominoGroundSampler = (x: number, z: number) => number;
+
+export function makeDominoGroundSampler(
+  terrain: TerrainState | null,
+  minWaterY: number,
+): DominoGroundSampler {
+  return (x: number, z: number): number => {
+    const ty = terrain ? sampleTerrainHeight(terrain, x, z) : 0;
+    return Math.max(minWaterY + 0.35, ty);
+  };
+}
+
+/** Kept as compatibility helper returning the average ground elevation at origin. */
 export function computeSafeDominoBaseY(
   terrain: TerrainState | null,
-  plan: DominoPlan,
-  sceneObjects: readonly SceneObject[],
+  _plan: DominoPlan,
+  _sceneObjects: readonly SceneObject[],
   minWaterY: number,
 ): number {
-  let maxY = Math.max(-2, minWaterY + 2.4);
-  const halfW = plan.arenaWidth * 0.52;
-  const halfL = plan.arenaLength * 0.52;
-  if (terrain) {
-    for (let z = -halfL; z <= halfL; z += 14) {
-      for (let x = -halfW; x <= halfW; x += 14) {
-        maxY = Math.max(maxY, sampleTerrainHeight(terrain, x, z));
-      }
-    }
-  }
-  let baseY = maxY + 11.5;
-  for (const obj of sceneObjects) {
-    if (!obj.visible) continue;
-    if (Math.abs(obj.position.x) <= halfW + 8 && Math.abs(obj.position.z) <= halfL + 8) {
-      const estTop = obj.position.y + Math.max(8.5, (obj.scale || 1) * 7.5);
-      baseY = Math.max(baseY, estTop + 4.5);
-    }
-  }
-  return baseY;
+  return makeDominoGroundSampler(terrain, minWaterY)(0, 0);
 }
 
 export function createDominoChainStage() {
   const root = new THREE.Group();
   root.name = 'domino_chain_stage';
-  const arenaGroup = new THREE.Group();
+  const propsGroup = new THREE.Group();
   const dominoGroup = new THREE.Group();
   const finaleGroup = new THREE.Group();
   const heroGroup = new THREE.Group();
-  root.add(arenaGroup, dominoGroup, finaleGroup, heroGroup);
+  root.add(propsGroup, dominoGroup, finaleGroup, heroGroup);
 
   const fx = createCrashRaceFxPool(root);
   let disposables: Array<{ dispose: () => void }> = [];
+  let adRigs: AdBillboardRig[] = [];
   let blockPivots: THREE.Group[] = [];
   let debrisMeshes: THREE.Mesh[] = [];
   let heroRig: ModelRig | null = null;
   let heroLift = 0;
-  let baseGroundY = 0;
+  let sampleY: DominoGroundSampler = () => 0;
+  let finaleBaseY = 0;
   let activePlan: DominoPlan | null = null;
 
   const track = <T extends { dispose: () => void }>(d: T): T => {
@@ -57,10 +56,12 @@ export function createDominoChainStage() {
   };
 
   function clearAll(): void {
-    while (arenaGroup.children.length > 0) arenaGroup.remove(arenaGroup.children[0]);
+    while (propsGroup.children.length > 0) propsGroup.remove(propsGroup.children[0]);
     while (dominoGroup.children.length > 0) dominoGroup.remove(dominoGroup.children[0]);
     while (finaleGroup.children.length > 0) finaleGroup.remove(finaleGroup.children[0]);
     while (heroGroup.children.length > 0) heroGroup.remove(heroGroup.children[0]);
+    for (const rig of adRigs) rig.dispose();
+    adRigs = [];
     for (const d of disposables) d.dispose();
     disposables = [];
     blockPivots = [];
@@ -70,61 +71,45 @@ export function createDominoChainStage() {
     activePlan = null;
   }
 
-  function populate(plan: DominoPlan, groundY: number): void {
+  function populate(
+    plan: DominoPlan,
+    groundSamplerOrY: DominoGroundSampler | number,
+    adItems: readonly AdBillboardItem[] = [],
+    minWaterY = -999,
+    terrain: TerrainState | null = null,
+  ): void {
     clearAll();
     activePlan = plan;
-    baseGroundY = groundY;
+    sampleY = typeof groundSamplerOrY === 'function' ? groundSamplerOrY : () => groundSamplerOrY;
+    finaleBaseY = sampleY(plan.finaleCenterX, plan.finaleCenterZ);
 
-    // Clean elevated asphalt deck & support piers with extra runway behind hero launch
-    const deckW = plan.arenaWidth + 12;
-    const deckL = plan.arenaLength + 18;
-    const deckGeo = track(new THREE.BoxGeometry(deckW, 1.8, deckL));
-    const deckMat = track(new THREE.MeshStandardMaterial({ color: 0x2c3340, roughness: 0.88, metalness: 0.08 }));
-    const deck = new THREE.Mesh(deckGeo, deckMat);
-    deck.position.set(0, groundY - 0.9, 0);
-    deck.receiveShadow = true;
-    arenaGroup.add(deck);
+    // Subtle ground guide dots hugging the real map terrain (no floating arena deck!)
+    const dotGeo = track(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 8));
+    const dotMat = track(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }));
+    const padGeo = track(new THREE.CylinderGeometry(1.15, 1.25, 0.32, 12));
+    const padMat = track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }));
 
-    const pierGeo = track(new THREE.BoxGeometry(3.2, 60, 3.2));
-    const pierMat = track(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
-    for (const sx of [-0.38, 0.38]) {
-      for (const sz of [-0.38, 0.38]) {
-        const pier = new THREE.Mesh(pierGeo, pierMat);
-        pier.position.set(sx * deckW, groundY - 31.8, sz * deckL);
-        arenaGroup.add(pier);
+    for (const b of plan.blocks) {
+      const gy = sampleY(b.x, b.z);
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.position.set(b.x, gy + 0.04, b.z);
+      propsGroup.add(dot);
+
+      // Only add a tiny stepping buoy under a block if the map ground is underwater here
+      if (terrain && minWaterY > -900 && sampleTerrainHeight(terrain, b.x, b.z) < minWaterY + 0.05) {
+        const pad = new THREE.Mesh(padGeo, padMat);
+        pad.position.set(b.x, gy - 0.16, b.z);
+        propsGroup.add(pad);
       }
     }
 
-    // Alternating bright red/white rim curbs
-    const curbMatR = track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.72 }));
-    const curbMatW = track(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 }));
-    const railH = 0.75;
-    const zRailGeo = track(new THREE.BoxGeometry(0.65, railH, deckL));
-    const xRailGeo = track(new THREE.BoxGeometry(deckW, railH, 0.65));
-    for (const s of [-1, 1]) {
-      const zr = new THREE.Mesh(zRailGeo, s < 0 ? curbMatR : curbMatW);
-      zr.position.set(s * (deckW * 0.5 - 0.32), groundY + railH * 0.5, 0);
-      const xr = new THREE.Mesh(xRailGeo, s < 0 ? curbMatW : curbMatR);
-      xr.position.set(0, groundY + railH * 0.5, s * (deckL * 0.5 - 0.32));
-      arenaGroup.add(zr, xr);
-    }
-
-    // Glowing guide ribbon along the domino curve underneath blocks
-    const dotGeo = track(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 8));
-    const dotMat = track(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }));
-    for (const b of plan.blocks) {
-      const dot = new THREE.Mesh(dotGeo, dotMat);
-      dot.position.set(b.x, groundY + 0.03, b.z);
-      arenaGroup.add(dot);
-    }
-
-    // Rainbow giant domino blocks pivoting cleanly at their front-bottom edge
+    // Rainbow giant domino blocks planted straight on the map surface
     const unitBlockGeo = track(new THREE.BoxGeometry(1, 1, 1));
     const pipGeo = track(new THREE.BoxGeometry(0.45, 0.08, 0.52));
     const pipMat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }));
     for (const b of plan.blocks) {
       const pivot = new THREE.Group();
-      pivot.position.set(b.x, groundY, b.z);
+      pivot.position.set(b.x, sampleY(b.x, b.z), b.z);
       pivot.rotation.order = 'YXZ';
       pivot.rotation.y = b.yawRad;
 
@@ -143,16 +128,40 @@ export function createDominoChainStage() {
       blockPivots.push(pivot);
     }
 
-    // Finale pyramid pieces (barrels / crates / shape blocks)
+    // Finale pyramid pieces resting directly on the map ground
     const barrelGeo = track(new THREE.CylinderGeometry(0.55, 0.55, 1.25, 14));
     const crateGeo = track(new THREE.BoxGeometry(1.18, 1.18, 1.18));
     for (const p of plan.finalePieces) {
       const mat = track(new THREE.MeshStandardMaterial({ color: p.colorHex, roughness: 0.5, metalness: 0.15 }));
       const mesh = new THREE.Mesh(p.kind === 'barrel_pack' ? barrelGeo : crateGeo, mat);
-      mesh.position.set(p.homeX, groundY + p.homeY, p.homeZ);
+      mesh.position.set(p.homeX, finaleBaseY + p.homeY, p.homeZ);
       finaleGroup.add(mesh);
       debrisMeshes.push(mesh);
     }
+
+    // Mandatory textured sponsor billboards placed right in the map along launch, wave, and finale
+    const activeAds = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
+    const blocks = plan.blocks;
+    const first = blocks[0];
+    const last = blocks[blocks.length - 1];
+    const mid1 = blocks[Math.floor(blocks.length * 0.34)];
+    const mid2 = blocks[Math.floor(blocks.length * 0.68)];
+
+    const adPlacements = [
+      { x: first.x + Math.sin(first.yawRad) * 9 - Math.cos(first.yawRad) * 8.8, z: first.z + Math.cos(first.yawRad) * 9 + Math.sin(first.yawRad) * 8.8, lookX: plan.startX, lookZ: plan.startZ, scale: 0.92 },
+      { x: mid1.x - Math.cos(mid1.yawRad) * 10.5, z: mid1.z + Math.sin(mid1.yawRad) * 10.5, lookX: mid1.x + Math.cos(mid1.yawRad) * 14, lookZ: mid1.z - Math.sin(mid1.yawRad) * 14, scale: 0.95 },
+      { x: mid2.x - Math.cos(mid2.yawRad) * 10.5, z: mid2.z + Math.sin(mid2.yawRad) * 10.5, lookX: mid2.x + Math.cos(mid2.yawRad) * 14, lookZ: mid2.z - Math.sin(mid2.yawRad) * 14, scale: 0.95 },
+      { x: plan.finaleCenterX + Math.sin(last.yawRad) * 10.5, z: plan.finaleCenterZ + Math.cos(last.yawRad) * 10.5, lookX: last.x, lookZ: last.z, scale: 1.0 },
+    ];
+
+    adPlacements.forEach((slot, idx) => {
+      const item = { ...activeAds[idx % activeAds.length], style: 'billboard' as const, scale: slot.scale };
+      const rig = createAdBillboardRig(item, true, false, 'side');
+      rig.group.position.set(slot.x, sampleY(slot.x, slot.z) - 0.15, slot.z);
+      rig.group.rotation.y = Math.atan2(slot.lookX - slot.x, slot.lookZ - slot.z);
+      propsGroup.add(rig.group);
+      adRigs.push(rig);
+    });
 
     // Trigger hero vehicle
     const obj = createSceneObjectFromCatalog(plan.heroAssetId, { x: 0, y: 0, z: 0 }, { visible: true });
@@ -167,12 +176,19 @@ export function createDominoChainStage() {
 
   function applyState(state: DominoState, events: DominoEvent[], dt: number): { x: number; y: number; z: number } {
     const plan = activePlan;
-    if (!plan) return { x: 0, y: baseGroundY + 2, z: 0 };
+    if (!plan) return { x: 0, y: 2, z: 0 };
 
     if (heroRig) {
-      heroRig.root.position.set(state.heroX, baseGroundY + heroLift, state.heroZ);
+      const gy = sampleY(state.heroX, state.heroZ);
+      const fwdX = Math.sin(state.heroYawRad);
+      const fwdZ = Math.cos(state.heroYawRad);
+      const gFront = sampleY(state.heroX + fwdX * 1.4, state.heroZ + fwdZ * 1.4);
+      const gBack = sampleY(state.heroX - fwdX * 1.4, state.heroZ - fwdZ * 1.4);
+      const slopePitch = Math.max(-0.35, Math.min(0.35, Math.atan2(gFront - gBack, 2.8)));
+      heroRig.root.position.set(state.heroX, gy + heroLift, state.heroZ);
       // Catalog rigs face -Z, so add PI to align nose with +yaw travel vector
-      heroRig.root.rotation.set(0, state.heroYawRad + Math.PI, 0);
+      heroRig.root.rotation.order = 'YXZ';
+      heroRig.root.rotation.set(slopePitch, state.heroYawRad + Math.PI, 0);
     }
 
     for (let i = 0; i < blockPivots.length; i++) {
@@ -186,27 +202,27 @@ export function createDominoChainStage() {
       const m = debrisMeshes[i];
       const d = state.debris[i];
       if (!d) continue;
-      m.position.set(d.x, baseGroundY + d.y, d.z);
+      m.position.set(d.x, finaleBaseY + d.y, d.z);
       m.rotation.set(d.rotX, 0, d.rotZ);
     }
 
     for (const ev of events) {
       if (ev.type === 'domino_hit' && ev.index % 3 === 0) {
-        fx.emitSmoke(ev.x, baseGroundY + 1.2, ev.z, false);
+        fx.emitSmoke(ev.x, sampleY(ev.x, ev.z) + 1.2, ev.z, false);
       } else if (ev.type === 'finale_boom') {
-        fx.emitBurst(ev.x, baseGroundY + 2.4, ev.z, 36);
+        fx.emitBurst(ev.x, sampleY(ev.x, ev.z) + 2.4, ev.z, 36);
       }
     }
-    fx.step(dt, () => baseGroundY);
+    fx.step(dt, (x, z) => sampleY(x, z));
 
     if (state.phase === 'countdown' || state.phase === 'launch') {
-      return { x: state.heroX, y: baseGroundY + 1.8, z: state.heroZ };
+      return { x: state.heroX, y: sampleY(state.heroX, state.heroZ) + 1.8, z: state.heroZ };
     }
     if (state.phase === 'finale_slowmo' || state.phase === 'done') {
-      return { x: plan.finaleCenterX, y: baseGroundY + 2.2, z: plan.finaleCenterZ };
+      return { x: plan.finaleCenterX, y: finaleBaseY + 2.2, z: plan.finaleCenterZ };
     }
     const wave = plan.blocks[Math.min(plan.blocks.length - 1, state.activeWaveIdx)];
-    return { x: wave.x, y: baseGroundY + 1.8, z: wave.z };
+    return { x: wave.x, y: sampleY(wave.x, wave.z) + 1.8, z: wave.z };
   }
 
   return { root, populate, applyState, dispose: clearAll };

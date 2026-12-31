@@ -155,10 +155,11 @@ export function stepTugOfWarStage(
 
         const t = state.currState.elapsedSec;
         const isSlowMo = state.currState.timeScale < 0.85;
+        const isFalling = state.currState.left.falling || state.currState.right.falling;
         const shake = state.currState.cameraShake * 0.4;
-        const distX = -(isSlowMo ? 18.0 : (isPortrait ? 24.5 : 22.0));
-        const heightY = isSlowMo ? 6.0 : (isPortrait ? 9.8 : 7.4);
-        const swayZ = Math.sin(t * 0.35) * 3.8;
+        const distX = -(isFalling ? (isPortrait ? 31.0 : 28.0) : isSlowMo ? 19.0 : (isPortrait ? 24.5 : 22.0));
+        const heightY = isFalling ? 11.2 : isSlowMo ? 6.4 : (isPortrait ? 9.8 : 7.4);
+        const swayZ = isFalling ? 0 : Math.sin(t * 0.35) * 3.8;
         deps.camPosTarget.set(
           distX + Math.sin(t * 44) * shake,
           focus.y + heightY + Math.cos(t * 39) * shake,

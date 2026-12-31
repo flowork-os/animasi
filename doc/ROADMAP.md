@@ -15,6 +15,8 @@
 >    - **3 peserta atau lebih:** Berikan 3 pilihan aksi interaksi — **Like / Subscribe / Komen** (mis. *"Coba tebak siapa yang selamat? Like / Subscribe / Komen."*).
 > 3. **Wajib Masuk Rekaman & MP4:** Seluruh tulisan prompt, counter skor/jarak, dan hitung mundur `3-2-1` wajib digambar di canvas `recordOverlays` agar selalu ikut terekam di live record maupun render MP4 offline.
 > 4. **Tulisan Penutup CTA:** Di akhir ronde/pertandingan wajib tampil tulisan besar: *"Hebat! Jika tebakan kamu benar, ayo subscribe / follow!"*.
+> 5. **Auto-Loop Wajib Random Map (Anti Duplikat YouTube):** Untuk **semua** mode, saat Auto-Loop aktif dan ronde selesai/diulang, map wajib diacak ke preset **berbeda** (`excludeId`) agar konten YouTube tidak dinilai duplikat atau berpola sama.
+> 6. **Mode Dorong Wajib Masuk Jurang:** Pada mode Adu Dorong (`clashStyle === 'push'`), pemenang berhenti di tepi jembatan jurang tinggi dan pihak yang kalah terjun bebas masuk jurang.
 
 ---
 
@@ -46,12 +48,13 @@
 - **Konsep:** Duel 1v1 adu dorong / tarik tambang di atas jembatan aspal (`monster_truck` vs `dump_truck` vs `tank_abrams` vs `supercar_svj` dsb.), lengkap dengan mode **Turnamen Gugur** (8 besar → Semi → Final).
 - **Aset dipakai:** 21 kendaraan & 5 tank (`tank_abrams`, `tank_leopard`, `tank_t90`, `tank_merkava`, `tank_mini`), `bridge`, efek percikan ban/asap/api, `cheer_01.wav`, banner sponsor di tepi arena.
 - **Rencana implementasi:** Pure sim `src/sim/tugOfWar/` (gaya dorong/tarik berbasis bobot & torsi, slip ban, ledakan mesin saat kalah, bagan turnamen otomatis) → tali/bumper *clash* 3D + bar kekuatan tarik → mode plugin + driver MP4.
-- **Standar wajib monetisasi & retensi:** Billboard iklan bertekstur wajib menghadap kamera di sisi belakang arena (`+X` menghadap `-X`), intro tebak **2 pilihan (Komen = Kiri / Like = Kanan)** sebelum `3-2-1`, masuk `recordOverlays`/MP4, dan penutup *"Hebat! Jika tebakan kamu benar, ayo subscribe / follow!"*.
+- **Standar wajib monetisasi & retensi:** Billboard iklan bertekstur wajib menghadap kamera di sisi belakang arena (`+X` menghadap `-X`), intro tebak **2 pilihan (Komen = Kiri / Like = Kanan)** sebelum `3-2-1`, masuk `recordOverlays`/MP4, penutup *"Hebat! Jika tebakan kamu benar, ayo subscribe / follow!"*, **Auto-Loop selalu ganti map random berbeda**, dan **mode Dorong (`push`) menjatuhkan yang kalah masuk jurang** dari jembatan tinggi.
 
 ### CT-3 — Domino Chain Reaction Ekstrem
-- **Konsep:** Barisan 40–80 `domino_block` raksasa warna-warni berkelok di atas lantai aspal, diakhiri tumpukan `barrel_pack`, `crate`, dan `letter_block` / `number_block`. Satu dorongan kendaraan jagoan memicu reaksi berantai panjang + ledakan klimaks!
-- **Aset dipakai:** `domino_block`, `barrel_pack`, `crate`, `physics_ball`, `ramp`, `shape_block`, efek partikel api/asap/konfeti.
-- **Rencana implementasi:** Pure sim `src/sim/dominoChain/` (jalur kurva S/spiral/zig-zag, propagasi tumbang deterministik, kamera *dynamic follow wave*) → stage `InstancedMesh`/group ringan → mode plugin + driver MP4.
+- **Konsep:** Barisan 36–84 `domino_block` raksasa warna-warni berkelok **langsung di atas permukaan peta (bukan di arena melayang)** mengikuti kontur tanah tiap map agar setiap video unik, diakhiri tumpukan `barrel_pack`, `crate`, dan `shape_block`. Satu dorongan kendaraan jagoan memicu reaksi berantai panjang + ledakan klimaks!
+- **Aset dipakai:** `domino_block`, `barrel_pack`, `crate`, `physics_ball`, `ramp`, `shape_block`, efek partikel api/asap/konfeti, serta billboard iklan `createAdBillboardRig` di sepanjang jalur.
+- **Rencana implementasi:** Pure sim `src/sim/dominoChain/` (jalur kurva S/spiral/zig-zag, propagasi tumbang deterministik, kamera *dynamic follow wave*) → stage langsung mengikuti `sampleTerrainHeight` peta + mode plugin + driver MP4.
+- **Standar wajib monetisasi & retensi:** Wajib tampil **di dalam map asli** (tanpa dek arena melayang), wajib **banner iklan bertekstur (`createAdBillboardRig`)** terlihat dari frame awal, sepanjang jalur, dan finale, serta **Auto-Loop wajib ganti map random berbeda**.
 
 ### CT-4 — Tantangan "Bisa Lewat Nggak?" (Celah Sempit & Gate)
 - **Konsep:** Kendaraan berurutan dari kecil ke raksasa (`tank_mini` → `supercar_svj` → `pickup_raptor` → `suv_g63` → `monster_truck` → `city_bus`) melewati `size_gate`, `swing_gate`, dan celah `barrier` yang makin menyempit. Yang muat lolos sorak; yang nyangkut mental/terbalik slow-mo!

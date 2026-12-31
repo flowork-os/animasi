@@ -103,6 +103,10 @@ export function createTugOfWarAudio(heroAssetId: string): TugAudioController {
       } else if (ev.type === 'match_ko') {
         playClip('/weapons/tank_cannon/explosion.mp3', 0.82, 0.9);
         playSweep(220, 52, 0.46, 0.16, 'sawtooth');
+      } else if (ev.type === 'cliff_drop') {
+        playSweep(480, 95, 0.85, 0.14, 'triangle');
+      } else if (ev.type === 'cliff_splash') {
+        playClip('/weapons/tank_cannon/impact.mp3', 0.85, 0.62);
       } else if (ev.type === 'champion_crowned') {
         playClip('/sfx/aksi/sorak/cheer_01.wav', 0.85, 1.0);
       }

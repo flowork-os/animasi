@@ -111,7 +111,7 @@ export function useShadowQuiz(p: UseShadowQuizParams) {
       p.setMode('editor');
       return;
     }
-    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: false });
+    void launchEpisode({ nextTheme: theme, nextLang: lang, nextFormat: format, shuffleMap: true });
   }, [format, lang, launchEpisode, p, theme]);
 
   return {

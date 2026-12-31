@@ -42,6 +42,11 @@ export interface TugPlan {
 export interface TugSideState {
   contenderIdx: number;
   z: number;
+  y: number;
+  vy: number;
+  falling: boolean;
+  fallSpinX: number;
+  fallSpinZ: number;
   force: number;
   slip01: number;
   wheelSpin: number;
@@ -77,6 +82,8 @@ export type TugEvent =
   | { type: 'match_start'; matchIndex: number; stage: TugRoundStage }
   | { type: 'power_surge'; side: 'left' | 'right' }
   | { type: 'match_ko'; winnerSide: 'left' | 'right'; winnerIdx: number }
+  | { type: 'cliff_drop'; side: 'left' | 'right' }
+  | { type: 'cliff_splash'; side: 'left' | 'right' }
   | { type: 'next_match'; matchIndex: number; stage: TugRoundStage }
   | { type: 'champion_crowned'; championIdx: number };
 

@@ -92,13 +92,15 @@ export function useTugOfWar(p: UseTugOfWarParams) {
 
   const handleStartTugOfWar = useCallback(() => {
     const res = launch({ resetRound: true });
-    p.showToast(res.mapLabel ? `Tarik Tambang dimulai — ${res.mapLabel}!` : 'Tarik Tambang dimulai!');
-  }, [launch, p]);
+    const modeLabel = clashStyle === 'push' ? 'Adu Dorong' : 'Tarik Tambang';
+    p.showToast(res.mapLabel ? `${modeLabel} dimulai — ${res.mapLabel}!` : `${modeLabel} dimulai!`);
+  }, [clashStyle, launch, p]);
 
   const handleRestartTugOfWar = useCallback(() => {
-    const res = launch({ forceRandomMap: autoLoopRef.current && mapId === 'random', resetRound: true });
-    p.showToast(res.mapLabel ? `Main lagi — ${res.mapLabel}!` : 'Tarik Tambang dimulai ulang!');
-  }, [launch, mapId, p]);
+    const res = launch({ forceRandomMap: autoLoopRef.current, resetRound: true });
+    const modeLabel = clashStyle === 'push' ? 'Adu Dorong' : 'Tarik Tambang';
+    p.showToast(res.mapLabel ? `Main lagi — ${res.mapLabel}!` : `${modeLabel} dimulai ulang!`);
+  }, [clashStyle, launch, p]);
 
   const handleStopTugOfWar = useCallback(() => {
     p.audioEngine.flushAllTransientAudio();

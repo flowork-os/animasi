@@ -66,3 +66,25 @@ test('tournament automatically advances QF -> SF -> Final -> Champion', () => {
   assert.equal(state.phase, 'champion');
   assert.equal(state.matches[6].winnerIdx, state.championIdx);
 });
+
+test('push mode uses short cliff bridge and drops losing vehicle into abyss', () => {
+  const plan = buildTugPlan({ seed: 555, format: 'duel', clashStyle: 'push', heroAssetId: 'tank_abrams', rivalAssetId: 'dump_truck' });
+  assert.equal(plan.bridgeLength, 29);
+  let state = createTugState(plan);
+  let sawCliffDrop = false;
+  for (let i = 0; i < 60 * 45; i++) {
+    const res = stepTugState(state, plan, 1 / 60);
+    state = res.state;
+    if (res.events.some((ev) => ev.type === 'cliff_drop')) sawCliffDrop = true;
+    if (state.phase === 'champion' && i > 60 * 16) break;
+  }
+  const loser = state.lastWinnerSide === 'left' ? state.right : state.left;
+  const winner = state.lastWinnerSide === 'left' ? state.left : state.right;
+  assert.equal(state.phase, 'champion');
+  assert.equal(sawCliffDrop, true);
+  assert.equal(loser.falling, true);
+  assert.ok(loser.y < -5, `expected loser.y < -5, got ${loser.y}`);
+  assert.ok(Math.abs(loser.z) > plan.bridgeLength * 0.5);
+  assert.equal(winner.falling, false);
+  assert.equal(winner.y, 0);
+});

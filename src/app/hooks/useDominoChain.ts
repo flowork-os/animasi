@@ -93,9 +93,9 @@ export function useDominoChain(p: UseDominoChainParams) {
   }, [launch, p]);
 
   const handleRestartDominoChain = useCallback(() => {
-    const res = launch({ forceRandomMap: autoLoopRef.current && mapId === 'random', resetRound: true });
+    const res = launch({ forceRandomMap: autoLoopRef.current, resetRound: true });
     p.showToast(res.mapLabel ? `Main lagi — ${res.mapLabel}!` : 'Domino Chain dimulai ulang!');
-  }, [launch, mapId, p]);
+  }, [launch, p]);
 
   const handleStopDominoChain = useCallback(() => {
     p.audioEngine.flushAllTransientAudio();

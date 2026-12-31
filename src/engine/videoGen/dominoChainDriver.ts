@@ -12,35 +12,38 @@ import {
   type VideoGenConfig,
   type VideoGenPlan,
 } from '../../sim/videoGen/index.ts';
+import { loadAdBillboardsConfig } from '../adMediaStore.ts';
 import { resolveHeroEngineUrl } from '../crashRaceAudio.ts';
-import { computeSafeDominoBaseY, createDominoChainStage } from '../dominoChain3d.ts';
+import { createDominoChainStage, makeDominoGroundSampler } from '../dominoChain3d.ts';
 import { drawStudioOverlaysOnCanvas } from '../recordOverlays.ts';
 import { createOverlayCanvas } from './actorHelper.ts';
-import { resolveOfflineMapPreset } from './pathMath.ts';
+import { resolveNextRandomMapPreset, resolveOfflineMapPreset } from './pathMath.ts';
 import type { OfflineModeDriver } from './tourDriver.ts';
 import { createOfflineWorld } from './worldScene.ts';
 
 export function createDominoChainOfflineDriver(config: VideoGenConfig, plan: VideoGenPlan): OfflineModeDriver {
   const seed = config.seed ?? ((Date.now() & 0xfffffff) || 2026);
-  const mapId = resolveOfflineMapPreset(config.mapId, seed);
-  const world = createOfflineWorld(mapId, plan.width, plan.height);
+  let currentMapId = resolveOfflineMapPreset(config.mapId, seed);
+  let world = createOfflineWorld(currentMapId, plan.width, plan.height);
   const isPortrait = config.aspect === '9:16';
   const { canvas: composite, ctx } = createOverlayCanvas(plan.width, plan.height);
+  const adCfg = loadAdBillboardsConfig();
+  const adItems = adCfg.items ?? [];
 
   const stage = createDominoChainStage();
   world.scene.add(stage.root);
 
-  const minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+  let minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
   let domPlan = buildDominoPlan({
     seed,
-    mapId,
+    mapId: currentMapId,
     lang: config.lang,
     pattern: 'random',
     heroAssetId: config.actorId || 'random',
     dominoCount: 64,
   });
-  let baseY = computeSafeDominoBaseY(world.terrain, domPlan, [], minWaterY);
-  stage.populate(domPlan, baseY);
+  let sampleY = makeDominoGroundSampler(world.terrain, minWaterY);
+  stage.populate(domPlan, sampleY, adItems, minWaterY, world.terrain);
   let domState = createDominoState(domPlan);
   let doneHold = 0;
   let round = 1;
@@ -48,8 +51,9 @@ export function createDominoChainOfflineDriver(config: VideoGenConfig, plan: Vid
   let lastEngineCueAt = -10;
   const audioCues: AudioCueEvent[] = [];
 
-  const smoothLook = new THREE.Vector3(domState.heroX, baseY + 1.8, domState.heroZ);
-  const desiredCam = new THREE.Vector3(domState.heroX - 14, baseY + 10, domState.heroZ + 12);
+  const startY = sampleY(domState.heroX, domState.heroZ);
+  const smoothLook = new THREE.Vector3(domState.heroX, startY + 1.8, domState.heroZ);
+  const desiredCam = new THREE.Vector3(domState.heroX - 14, startY + 10, domState.heroZ + 12);
   world.camera.position.copy(desiredCam);
   world.camera.lookAt(smoothLook);
 
@@ -83,17 +87,29 @@ export function createDominoChainOfflineDriver(config: VideoGenConfig, plan: Vid
         doneHold = 0;
         round += 1;
         const loopSeed = seed + round * 211;
+        const nextMapId = resolveNextRandomMapPreset(currentMapId, loopSeed);
+        world.scene.remove(stage.root);
+        world.dispose();
+        currentMapId = nextMapId;
+        world = createOfflineWorld(currentMapId, plan.width, plan.height);
+        world.scene.add(stage.root);
+        minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+
         domPlan = buildDominoPlan({
           seed: loopSeed,
-          mapId: resolveOfflineMapPreset('random', loopSeed),
+          mapId: currentMapId,
           lang: config.lang,
           pattern: 'random',
           heroAssetId: config.actorId || 'random',
           dominoCount: 64,
         });
-        baseY = computeSafeDominoBaseY(world.terrain, domPlan, [], minWaterY);
-        stage.populate(domPlan, baseY);
+        sampleY = makeDominoGroundSampler(world.terrain, minWaterY);
+        stage.populate(domPlan, sampleY, adItems, minWaterY, world.terrain);
         domState = createDominoState(domPlan, round);
+        const ny = sampleY(domState.heroX, domState.heroZ);
+        smoothLook.set(domState.heroX, ny + 1.8, domState.heroZ);
+        desiredCam.set(domState.heroX - 14, ny + 10, domState.heroZ + 12);
+        world.camera.position.copy(desiredCam);
       }
     }
 
@@ -145,7 +161,7 @@ export function createDominoChainOfflineDriver(config: VideoGenConfig, plan: Vid
   return {
     canvas: composite,
     audioCues,
-    mapId,
+    mapId: currentMapId,
     renderFrame,
     dispose: () => {
       stage.dispose();

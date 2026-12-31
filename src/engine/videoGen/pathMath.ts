@@ -56,6 +56,12 @@ export function resolveOfflineMapPreset(choice: string | 'random', seed: number)
   return MAP_IDS[Math.abs(seed) % MAP_IDS.length] as MapPresetId;
 }
 
+export function resolveNextRandomMapPreset(excludeId: string, seed: number): MapPresetId {
+  const pool = MAP_IDS.filter((id) => id !== excludeId);
+  if (pool.length === 0) return MAP_IDS[0] as MapPresetId;
+  return pool[Math.abs(seed) % pool.length] as MapPresetId;
+}
+
 export function pickOfflineRunnerObject(objects: readonly SceneObject[]): SceneObject {
   const vehicles = objects.filter((o) => o.visible && isPrimaryRoleEligible(o));
   if (vehicles.length > 0) return vehicles[0];

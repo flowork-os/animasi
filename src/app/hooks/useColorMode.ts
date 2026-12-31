@@ -82,7 +82,7 @@ export function useColorMode(p: UseColorModeParams) {
       p.setMode('editor');
       return;
     }
-    launchEpisode({ nextLang: lang, nextFormat: format, nextVehicle: vehicleChoice, shuffleMap: false });
+    launchEpisode({ nextLang: lang, nextFormat: format, nextVehicle: vehicleChoice, shuffleMap: true });
   }, [format, lang, launchEpisode, p, vehicleChoice]);
 
   return {

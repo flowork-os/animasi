@@ -28,7 +28,8 @@ export function computeSafeTugArenaBaseY(
       }
     }
   }
-  return maxY + 2.6;
+  const extraAbyssHeight = plan.clashStyle === 'push' ? 14 : 0;
+  return maxY + 2.6 + extraAbyssHeight;
 }
 
 function makeStripeMat(color: number, roughness = 0.78): THREE.MeshStandardMaterial {
@@ -57,13 +58,15 @@ export function buildTugArena(
   deck.receiveShadow = true;
   arena.add(deck);
 
-  // Support piers dropping down beneath the bridge deck
-  const pierGeo = track(new THREE.BoxGeometry(2.8, 32, 2.8));
+  // Support piers dropping down beneath the bridge deck (deeper for cliff abyss push mode)
+  const isPush = plan.clashStyle === 'push';
+  const pierHeight = isPush ? 56 : 32;
+  const pierGeo = track(new THREE.BoxGeometry(2.8, pierHeight, 2.8));
   const pierMat = track(makeStripeMat(0x475569, 0.85));
   for (const pz of [-len * 0.36, 0, len * 0.36]) {
     for (const px of [-w * 0.36, w * 0.36]) {
       const pier = new THREE.Mesh(pierGeo, pierMat);
-      pier.position.set(px, baseY - 17.8, pz);
+      pier.position.set(px, baseY - (pierHeight * 0.5 + 1.8), pz);
       arena.add(pier);
     }
   }
@@ -127,6 +130,26 @@ export function buildTugArena(
     arena.add(farWinPost, beacon);
   }
 
+  // Open cliff-edge hazard warning stripes for push mode
+  if (isPush) {
+    const hazardCount = 8;
+    const tileW = (w - 0.8) / hazardCount;
+    const hazardGeo = track(new THREE.BoxGeometry(tileW, 0.14, 1.35));
+    const lipGeo = track(new THREE.BoxGeometry(w, 0.42, 0.42));
+    for (const sign of [-1, 1]) {
+      const edgeZ = sign * (len * 0.5 - 0.72);
+      for (let i = 0; i < hazardCount; i++) {
+        const hx = -w * 0.5 + 0.4 + (i + 0.5) * tileW;
+        const stripe = new THREE.Mesh(hazardGeo, i % 2 === 0 ? yellowMat : redMat);
+        stripe.position.set(hx, baseY + 0.08, edgeZ);
+        arena.add(stripe);
+      }
+      const lip = new THREE.Mesh(lipGeo, redMat);
+      lip.position.set(0, baseY - 0.15, sign * (len * 0.5 + 0.12));
+      arena.add(lip);
+    }
+  }
+
   // Far-side central VS scoreboard backdrop (keeps camera side at -X completely open)
   const boardPostGeo = track(new THREE.BoxGeometry(0.8, 8.8, 0.8));
   for (const pz of [-5.2, 5.2]) {
@@ -179,9 +202,10 @@ export function buildTugArena(
   // Mandatory textured sponsor billboards on far side (+X) facing the -X camera
   const activeAds = adItems.length > 0 ? adItems : [DEFAULT_EMPTY_WASH_AD_ITEM];
   const adRigs: AdBillboardRig[] = [];
+  const adZ = isPush ? 11.4 : 15.2;
   const billboardSlots: Array<{ x: number; y: number; z: number; scale: number }> = [
-    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: -15.2, scale: 0.94 },
-    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: 15.2, scale: 0.94 },
+    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: -adZ, scale: 0.94 },
+    { x: w * 0.5 + 2.8, y: baseY - 0.7, z: adZ, scale: 0.94 },
   ];
   billboardSlots.forEach((slot, idx) => {
     const item = { ...activeAds[idx % activeAds.length], style: 'billboard' as const, scale: slot.scale };

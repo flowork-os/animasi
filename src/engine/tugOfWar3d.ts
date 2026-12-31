@@ -125,13 +125,13 @@ export function createTugOfWarStage() {
     const rightYaw = plan.clashStyle === 'tug' ? Math.PI : 0;
 
     if (leftRig && leftBounds) {
-      const lift = clearanceLift(leftBounds, state.left.pitchRad, state.left.rollRad);
-      leftRig.root.position.set(0, baseGroundY + lift, state.left.z);
+      const lift = state.left.falling ? leftBounds.halfH * 0.25 : clearanceLift(leftBounds, state.left.pitchRad, state.left.rollRad);
+      leftRig.root.position.set(0, baseGroundY + lift + state.left.y, state.left.z);
       leftRig.root.rotation.set(state.left.pitchRad, leftYaw, state.left.rollRad);
     }
     if (rightRig && rightBounds) {
-      const lift = clearanceLift(rightBounds, state.right.pitchRad, state.right.rollRad);
-      rightRig.root.position.set(0, baseGroundY + lift, state.right.z);
+      const lift = state.right.falling ? rightBounds.halfH * 0.25 : clearanceLift(rightBounds, state.right.pitchRad, state.right.rollRad);
+      rightRig.root.position.set(0, baseGroundY + lift + state.right.y, state.right.z);
       rightRig.root.rotation.set(state.right.pitchRad, rightYaw, state.right.rollRad);
     }
 
@@ -151,6 +151,12 @@ export function createTugOfWarStage() {
       if (ev.type === 'match_ko') {
         const loserZ = ev.winnerSide === 'left' ? state.right.z : state.left.z;
         fx.emitBurst(0, baseGroundY + 1.6, loserZ, 26);
+      } else if (ev.type === 'cliff_drop') {
+        const sideSt = ev.side === 'left' ? state.left : state.right;
+        fx.emitBurst(0, baseGroundY + 0.8, sideSt.z, 22);
+      } else if (ev.type === 'cliff_splash') {
+        const sideSt = ev.side === 'left' ? state.left : state.right;
+        fx.emitBurst(0, baseGroundY + sideSt.y + 1.2, sideSt.z, 34);
       } else if (ev.type === 'power_surge') {
         const sz = ev.side === 'left' ? state.left.z : state.right.z;
         fx.emitBurst(0, baseGroundY + 0.8, sz, 10);
@@ -163,8 +169,16 @@ export function createTugOfWarStage() {
       fx.emitSmoke((Math.random() - 0.5) * 2.2, baseGroundY + 0.3, state.left.z, false);
       fx.emitSmoke((Math.random() - 0.5) * 2.2, baseGroundY + 0.3, state.right.z, false);
     }
-    fx.step(dt, () => baseGroundY);
-    return { x: 0, y: baseGroundY + 1.6, z: state.markerZ };
+    fx.step(dt, () => baseGroundY - 36);
+
+    const fallingSide = state.left.falling ? state.left : state.right.falling ? state.right : null;
+    const focusY = fallingSide
+      ? baseGroundY + 1.6 + Math.max(-9.5, fallingSide.y * 0.36)
+      : baseGroundY + 1.6;
+    const focusZ = fallingSide
+      ? state.markerZ * 0.55 + fallingSide.z * 0.45
+      : state.markerZ;
+    return { x: 0, y: focusY, z: focusZ };
   }
 
   function dispose(): void {

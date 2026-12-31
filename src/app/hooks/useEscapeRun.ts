@@ -97,9 +97,9 @@ export function useEscapeRun(p: UseEscapeRunParams) {
   }, [launchRun, p]);
 
   const handleRestartEscapeRun = useCallback(() => {
-    const res = launchRun({ forceRandomMap: autoLoopRef.current && mapId === 'random', resetRound: true });
+    const res = launchRun({ forceRandomMap: autoLoopRef.current, resetRound: true });
     p.showToast(res.mapLabel ? `Main lagi — ${res.mapLabel}!` : 'Escape Run dimulai ulang!');
-  }, [launchRun, mapId, p]);
+  }, [launchRun, p]);
 
   const handleStopEscapeRun = useCallback(() => {
     p.audioEngine.flushAllTransientAudio();

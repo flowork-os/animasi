@@ -1,36 +1,17 @@
 import { SHOW_INTRO_GUESS_SEC } from '../showEngagement.ts';
+import {
+  advanceBracket,
+  advancePushLoser,
+  basePullPower,
+  makeInitialSide,
+  syncCarPositions,
+} from './cliff.ts';
 import { TUG_COUNTDOWN_SEC } from './hud.ts';
-import type {
-  TugBracketMatch,
-  TugContenderSpec,
-  TugEvent,
-  TugPlan,
-  TugSideState,
-  TugState,
-} from './types.ts';
+import type { TugEvent, TugPlan, TugState } from './types.ts';
 
 const COUNTDOWN_SEC = TUG_COUNTDOWN_SEC;
-const MATCH_OVER_HOLD_SEC = 2.6;
-const BASE_SIDE_OFFSET = 5.4;
-
-function makeSide(contenderIdx: number, side: 'left' | 'right', clashStyle: 'tug' | 'push'): TugSideState {
-  const dist = clashStyle === 'push' ? 3.2 : BASE_SIDE_OFFSET;
-  return {
-    contenderIdx,
-    z: side === 'left' ? -dist : dist,
-    force: 0,
-    slip01: 0,
-    wheelSpin: 0,
-    pitchRad: 0,
-    rollRad: 0,
-    damage01: 0,
-    surgeTimer: 0,
-  };
-}
-
-function basePullPower(c: TugContenderSpec): number {
-  return c.torqueKn * 0.65 + c.weightTons * 0.85 * c.grip;
-}
+const MATCH_OVER_HOLD_SEC_TUG = 2.6;
+const MATCH_OVER_HOLD_SEC_PUSH = 3.0;
 
 export function createTugState(plan: TugPlan, round = 1): TugState {
   const matches = plan.matches.map((m) => ({ ...m, winnerIdx: null }));
@@ -46,8 +27,8 @@ export function createTugState(plan: TugPlan, round = 1): TugState {
     matches,
     markerZ: 0,
     markerVz: 0,
-    left: makeSide(first.leftIdx, 'left', plan.clashStyle),
-    right: makeSide(first.rightIdx, 'right', plan.clashStyle),
+    left: makeInitialSide(first.leftIdx, 'left', plan.clashStyle),
+    right: makeInitialSide(first.rightIdx, 'right', plan.clashStyle),
     lastWinnerSide: null,
     championIdx: null,
     calloutText: '',
@@ -56,24 +37,11 @@ export function createTugState(plan: TugPlan, round = 1): TugState {
   };
 }
 
-function advanceBracket(matches: TugBracketMatch[], finishedIdx: number, winnerContenderIdx: number): void {
-  matches[finishedIdx].winnerIdx = winnerContenderIdx;
-  if (matches.length !== 7) return;
-  if (finishedIdx === 0) matches[4].leftIdx = winnerContenderIdx;
-  else if (finishedIdx === 1) matches[4].rightIdx = winnerContenderIdx;
-  else if (finishedIdx === 2) matches[5].leftIdx = winnerContenderIdx;
-  else if (finishedIdx === 3) matches[5].rightIdx = winnerContenderIdx;
-  else if (finishedIdx === 4) matches[6].leftIdx = winnerContenderIdx;
-  else if (finishedIdx === 5) matches[6].rightIdx = winnerContenderIdx;
-}
-
-function syncCarPositions(state: TugState, clashStyle: 'tug' | 'push'): void {
-  const dist = clashStyle === 'push' ? 3.2 : BASE_SIDE_OFFSET;
-  state.left.z = state.markerZ - dist;
-  state.right.z = state.markerZ + dist;
-}
-
-export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { state: TugState; events: TugEvent[] } {
+export function stepTugState(
+  prev: TugState,
+  plan: TugPlan,
+  rawDt: number,
+): { state: TugState; events: TugEvent[] } {
   const events: TugEvent[] = [];
   const next: TugState = {
     ...prev,
@@ -157,7 +125,6 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
     next.left.force = pL;
     next.right.force = pR;
 
-    // Dramatic pacing: ensure matches resolve excitingly within ~6–11s even if weights are close
     const matchBias = ((next.matchCursor + plan.seed) % 2 === 0 ? -1 : 1) * (t * 2.4);
     const netForce = (pR - pL) + matchBias * 0.65;
     const totalMass = Math.max(12, (leftSpec.weightTons + rightSpec.weightTons) * 0.45);
@@ -186,9 +153,12 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
       next.lastWinnerSide = winnerSide;
       next.phase = 'ko_slowmo';
       next.phaseElapsedSec = 0;
-      next.timeScale = 0.35;
+      next.timeScale = plan.clashStyle === 'push' ? 0.46 : 0.35;
       next.cameraShake = 0.9;
-      next.calloutText = `${plan.contenders[winnerIdx].label.toUpperCase()} ${plan.lang === 'id' ? 'MENANG!' : 'WINS!'}`;
+      const label = plan.contenders[winnerIdx].label.toUpperCase();
+      next.calloutText = plan.clashStyle === 'push'
+        ? (plan.lang === 'id' ? `${label} DORONG KE JURANG!` : `${label} PUSHED OFF!`)
+        : (plan.lang === 'id' ? `${label} MENANG!` : `${label} WINS!`);
       next.calloutColor = plan.contenders[winnerIdx].colorHex;
       advanceBracket(next.matches, next.matchCursor, winnerIdx);
       events.push({ type: 'match_ko', winnerSide, winnerIdx });
@@ -198,13 +168,25 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
 
   if (next.phase === 'ko_slowmo') {
     const sDt = dt * next.timeScale;
-    const loser = next.lastWinnerSide === 'left' ? next.right : next.left;
+    const isPush = plan.clashStyle === 'push';
     const dir = next.lastWinnerSide === 'left' ? -1 : 1;
-    next.markerZ += dir * sDt * 2.2;
-    syncCarPositions(next, plan.clashStyle);
-    loser.pitchRad += dir * sDt * 0.9;
-    next.timeScale = Math.min(1, next.timeScale + dt * 0.48);
-    if (next.phaseElapsedSec >= 1.35) {
+
+    if (isPush) {
+      const maxWinnerMarker = plan.winThresholdM + 0.6;
+      next.markerZ = Math.max(-maxWinnerMarker, Math.min(maxWinnerMarker, next.markerZ + dir * sDt * 1.4));
+      const winner = next.lastWinnerSide === 'left' ? next.left : next.right;
+      winner.z = next.markerZ + (next.lastWinnerSide === 'left' ? -3.2 : 3.2);
+      winner.pitchRad *= Math.exp(-4 * dt);
+      advancePushLoser(next, plan.clashStyle, plan.bridgeLength, sDt * 1.65, (type, side) => events.push({ type, side }));
+    } else {
+      const loser = next.lastWinnerSide === 'left' ? next.right : next.left;
+      next.markerZ += dir * sDt * 2.2;
+      syncCarPositions(next, plan.clashStyle);
+      loser.pitchRad += dir * sDt * 0.9;
+    }
+
+    next.timeScale = Math.min(1, next.timeScale + dt * (isPush ? 0.32 : 0.48));
+    if (next.phaseElapsedSec >= (isPush ? 2.15 : 1.35)) {
       next.timeScale = 1;
       const hasMore = next.matchCursor + 1 < next.matches.length;
       if (hasMore) {
@@ -224,7 +206,9 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
   }
 
   if (next.phase === 'match_over') {
-    if (next.phaseElapsedSec >= MATCH_OVER_HOLD_SEC) {
+    advancePushLoser(next, plan.clashStyle, plan.bridgeLength, dt, (type, side) => events.push({ type, side }));
+    const holdSec = plan.clashStyle === 'push' ? MATCH_OVER_HOLD_SEC_PUSH : MATCH_OVER_HOLD_SEC_TUG;
+    if (next.phaseElapsedSec >= holdSec) {
       const nextIdx = next.matchCursor + 1;
       const nextMatch = next.matches[nextIdx];
       next.matchCursor = nextIdx;
@@ -233,8 +217,8 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
       next.countdownTick = 4;
       next.markerZ = 0;
       next.markerVz = 0;
-      next.left = makeSide(nextMatch.leftIdx, 'left', plan.clashStyle);
-      next.right = makeSide(nextMatch.rightIdx, 'right', plan.clashStyle);
+      next.left = makeInitialSide(nextMatch.leftIdx, 'left', plan.clashStyle);
+      next.right = makeInitialSide(nextMatch.rightIdx, 'right', plan.clashStyle);
       next.lastWinnerSide = null;
       next.calloutText = '';
       next.calloutColor = '#facc15';
@@ -243,6 +227,8 @@ export function stepTugState(prev: TugState, plan: TugPlan, rawDt: number): { st
     return { state: next, events };
   }
 
+  if (next.phase === 'champion') {
+    advancePushLoser(next, plan.clashStyle, plan.bridgeLength, dt, (type, side) => events.push({ type, side }));
+  }
   return { state: next, events };
 }
-

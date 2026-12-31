@@ -126,7 +126,7 @@ export function buildTugPlan(opts: {
     lang,
     format,
     clashStyle,
-    bridgeLength: 74,
+    bridgeLength: clashStyle === 'push' ? 29 : 74,
     bridgeWidth: 16,
     winThresholdM: 8.5,
     contenders,

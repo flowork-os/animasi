@@ -18,14 +18,14 @@ import { createTugOfWarStage } from '../tugOfWar3d.ts';
 import { computeSafeTugArenaBaseY } from '../tugArenaBuilder.ts';
 import { drawStudioOverlaysOnCanvas } from '../recordOverlays.ts';
 import { createOverlayCanvas } from './actorHelper.ts';
-import { resolveOfflineMapPreset } from './pathMath.ts';
+import { resolveNextRandomMapPreset, resolveOfflineMapPreset } from './pathMath.ts';
 import type { OfflineModeDriver } from './tourDriver.ts';
 import { createOfflineWorld } from './worldScene.ts';
 
 export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoGenPlan): OfflineModeDriver {
   const seed = config.seed ?? ((Date.now() & 0xfffffff) || 2026);
-  const mapId = resolveOfflineMapPreset(config.mapId, seed);
-  const world = createOfflineWorld(mapId, plan.width, plan.height);
+  let currentMapId = resolveOfflineMapPreset(config.mapId, seed);
+  let world = createOfflineWorld(currentMapId, plan.width, plan.height);
   const isPortrait = config.aspect === '9:16';
   const { canvas: composite, ctx } = createOverlayCanvas(plan.width, plan.height);
   const adCfg = loadAdBillboardsConfig();
@@ -34,10 +34,10 @@ export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoG
   const stage = createTugOfWarStage();
   world.scene.add(stage.root);
 
-  const minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+  let minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
   let tugPlan = buildTugPlan({
     seed,
-    mapId,
+    mapId: currentMapId,
     lang: config.lang,
     format: plan.durationSec >= 35 ? 'tournament' : 'duel',
     clashStyle: seed % 2 === 0 ? 'tug' : 'push',
@@ -82,6 +82,8 @@ export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoG
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/fire.mp3', clockSec, cueSeq++, 'sfx'));
       } else if (ev.type === 'match_ko') {
         audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/explosion.mp3', clockSec, cueSeq++, 'sfx'));
+      } else if (ev.type === 'cliff_splash') {
+        audioCues.push(buildSimpleAudioCue('/weapons/tank_cannon/impact.mp3', clockSec, cueSeq++, 'sfx'));
       } else if (ev.type === 'champion_crowned') {
         audioCues.push(buildSimpleAudioCue('/sfx/aksi/sorak/cheer_01.wav', clockSec, cueSeq++, 'sfx'));
       }
@@ -93,9 +95,17 @@ export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoG
         champHold = 0;
         round += 1;
         const loopSeed = seed + round * 193;
+        const nextMapId = resolveNextRandomMapPreset(currentMapId, loopSeed);
+        world.scene.remove(stage.root);
+        world.dispose();
+        currentMapId = nextMapId;
+        world = createOfflineWorld(currentMapId, plan.width, plan.height);
+        world.scene.add(stage.root);
+        minWaterY = world.waterMesh.visible ? world.waterMesh.position.y : -999;
+
         tugPlan = buildTugPlan({
           seed: loopSeed,
-          mapId: resolveOfflineMapPreset('random', loopSeed),
+          mapId: currentMapId,
           lang: config.lang,
           format: plan.durationSec >= 35 ? 'tournament' : 'duel',
           clashStyle: loopSeed % 2 === 0 ? 'tug' : 'push',
@@ -104,16 +114,20 @@ export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoG
         baseY = computeSafeTugArenaBaseY(world.terrain, tugPlan, minWaterY);
         stage.populate(tugPlan, baseY, adItems);
         tugState = createTugState(tugPlan, round);
+        smoothLook.set(0, baseY + 2.0, 0);
+        desiredCam.set(isPortrait ? -24.5 : -22.0, baseY + 9.0, 2);
+        world.camera.position.copy(desiredCam);
       }
     }
 
     const focus = stage.applyState(tugState, stepped.events, dt);
     const isSlowMo = tugState.timeScale < 0.85;
+    const isFalling = tugState.left.falling || tugState.right.falling;
     const shake = tugState.cameraShake * 0.4;
     desiredCam.set(
-      -(isSlowMo ? 18.0 : (isPortrait ? 24.5 : 22.0)) + Math.sin(clockSec * 44) * shake,
-      focus.y + (isSlowMo ? 6.0 : (isPortrait ? 9.8 : 7.4)) + Math.cos(clockSec * 39) * shake,
-      focus.z + Math.sin(clockSec * 0.35) * 3.8,
+      -(isFalling ? (isPortrait ? 31.0 : 28.0) : isSlowMo ? 19.0 : (isPortrait ? 24.5 : 22.0)) + Math.sin(clockSec * 44) * shake,
+      focus.y + (isFalling ? 11.2 : isSlowMo ? 6.4 : (isPortrait ? 9.8 : 7.4)) + Math.cos(clockSec * 39) * shake,
+      focus.z + (isFalling ? 0 : Math.sin(clockSec * 0.35) * 3.8),
     );
     world.camera.position.lerp(desiredCam, 1 - Math.exp(-5.8 * dt));
     smoothLook.lerp(new THREE.Vector3(0, focus.y + 0.6, focus.z), 1 - Math.exp(-6.5 * dt));
@@ -139,7 +153,7 @@ export function createTugOfWarOfflineDriver(config: VideoGenConfig, plan: VideoG
   return {
     canvas: composite,
     audioCues,
-    mapId,
+    mapId: currentMapId,
     renderFrame,
     dispose: () => {
       stage.dispose();
