@@ -3,5 +3,20 @@
   "category": "actions",
   "id": "sit_think",
   "label": "Duduk Termenung",
-  "isSitting": true
+  "isSitting": true,
+  "role": "memory_solo",
+  "emotions": [
+    "sad",
+    "longing",
+    "regretful",
+    "anxious",
+    "empty"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "look_sky",
+    "walk_sad",
+    "duo_apart"
+  ]
 }

@@ -15,7 +15,26 @@ export type VClipAction =
   | 'drive_cruise'
   | 'car_window_view'
   | 'duo_walk'
-  | 'duo_apart';
+  | 'duo_apart'
+  | 'write_letter'
+  | 'read_letter'
+  | 'window_rain'
+  | 'pick_flower'
+  | 'sip_coffee'
+  | 'smash_guitar'
+  | 'shout_sky'
+  | 'drop_umbrella'
+  | 'pack_suitcase'
+  | 'stretch_sunrise'
+  | 'duo_argue'
+  | 'duo_back_to_back'
+  | 'duo_walk_away'
+  | 'duo_wave_goodbye'
+  | 'duo_umbrella'
+  | 'duo_hold_hands'
+  | 'duo_cinema'
+  | 'duo_horse_ride'
+  | 'duo_hug';
 
 export type VClipWeather =
   | 'none'

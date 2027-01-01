@@ -2,5 +2,20 @@
   "schemaVersion": 1,
   "category": "actions",
   "id": "sway_sing",
-  "label": "Nyanyi & Goyang"
+  "label": "Nyanyi & Goyang",
+  "role": "anchor",
+  "emotions": [
+    "happy",
+    "love",
+    "excited",
+    "determined",
+    "longing"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "run_dramatic",
+    "walk_normal",
+    "duo_walk"
+  ]
 }

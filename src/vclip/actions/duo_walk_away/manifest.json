@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_walk_away",
+  "label": "Satu Berjalan Pergi",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "heartbroken",
+    "sad",
+    "regretful",
+    "longing"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "followUp": [
+    "walk_sad",
+    "drop_umbrella",
+    "pack_suitcase"
+  ]
+}

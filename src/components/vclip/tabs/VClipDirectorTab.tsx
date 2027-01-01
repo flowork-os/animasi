@@ -1,6 +1,9 @@
 import { Shuffle, Trash2 } from 'lucide-react';
 import {
+  buildMoodEmotionPool,
   DEFAULT_VCLIP_DIRECTOR_SETTINGS,
+  resolveChaosScenePlan,
+  VCLIP_ACTIONS,
   VCLIP_FABRIC_PATTERNS,
   VCLIP_SETPIECE_OPTIONS,
   VCLIP_STORY_ARCS,
@@ -27,9 +30,16 @@ interface Props {
   onClearHistory: () => void;
 }
 
+const ACTION_LABEL = new Map<string, string>(VCLIP_ACTIONS.map((a) => [a.id, a.label]));
+const ROLE_TAG: Record<string, string> = { anchor: 'A', memory_solo: 'S', memory_duo: 'D', emotion_burst: 'E' };
+
 export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplyStoryArc, onRollUnique, onClearHistory }: Props) {
   const dir = config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS;
   const scoreColor = qcReport.level === 'risk' ? 'text-rose-300' : qcReport.level === 'warn' ? 'text-amber-300' : 'text-emerald-300';
+  const moodEmotions = buildMoodEmotionPool(config.moodId).slice(0, 3).join(' · ');
+  const scenePlan = dir.chaosMode4s ? resolveChaosScenePlan(config) : [];
+  const duoCount = scenePlan.filter((s) => s.role === 'memory_duo').length;
+  const preview = scenePlan.slice(0, 6).map((s) => `${ACTION_LABEL.get(s.actionId) ?? s.actionId} [${ROLE_TAG[s.role] ?? 'A'}]`).join(' → ');
 
   return (
     <div className="space-y-3">
@@ -72,6 +82,14 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
           </button>
         </div>
       </div>
+
+      {dir.chaosMode4s && scenePlan.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white/[0.02] border border-white/10 text-[11px]">
+          <span className="text-slate-400">Emosi: <strong className="text-slate-200 font-medium">{moodEmotions}</strong></span>
+          <span className="text-emerald-300 font-medium">Selingan 2 Orang: Aktif — Wajib ({duoCount}×)</span>
+          <span className="text-slate-400 truncate max-w-full" title={preview}>Urutan: <span className="text-slate-200">{preview}</span></span>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
         <select

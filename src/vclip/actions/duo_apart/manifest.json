@@ -3,5 +3,21 @@
   "category": "actions",
   "id": "duo_apart",
   "label": "Duo Berpisah",
-  "duoOnly": true
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "heartbroken",
+    "sad",
+    "regretful",
+    "jealous",
+    "angry"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 2,
+  "followUp": [
+    "walk_sad",
+    "run_dramatic",
+    "sit_think"
+  ]
 }

@@ -7,6 +7,7 @@ import {
   type VClipOverlaySponsorInfo,
 } from './atmosphere.ts';
 import { drawAudioVisualizer } from './audioVisualizer.ts';
+import { drawDuoInterludeVeil } from './duoInterludeVeil.ts';
 import { drawShortsHookOutro } from './shortsHookOutro.ts';
 import { drawSplitScreenMemory } from './splitScreenMemory.ts';
 import { drawSponsorEndSlate, drawSponsorLowerThird } from './sponsorOverlay.ts';
@@ -19,6 +20,7 @@ const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
   drawVisualStyleFX,
   drawVignette,
   drawLetterbox,
+  drawDuoInterludeVeil,
   drawSplitScreenMemory,
   drawEditorialTitleCard,
   drawSponsorLowerThird,

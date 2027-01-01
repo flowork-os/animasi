@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "sip_coffee",
+  "label": "Menyeruput Kopi / Teh",
+  "isSitting": true,
+  "role": "memory_solo",
+  "emotions": [
+    "relieved",
+    "nostalgic",
+    "lonely",
+    "neutral",
+    "hopeful"
+  ],
+  "energy": 1,
+  "idealDur": "medium",
+  "followUp": [
+    "window_rain",
+    "sit_bench",
+    "walk_normal"
+  ]
+}

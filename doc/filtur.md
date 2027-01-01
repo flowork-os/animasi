@@ -237,7 +237,25 @@ Seluruh konten utama kini terisolasi per folder mandiri lengkap dengan manifest 
 
 ## 10. Daftar Roadmap Belum Dieksekusi
 
-Seluruh item yang belum dieksekusi telah dipindahkan ke **`/doc/roadmap.md`**. Dokumen `/doc/filtur.md` ini hanya mencatat fitur yang **sudah dieksekusi dan aktif**.
+*Dipindahkan dari `/doc/roadmap.md`.*
+
+### A. Area Pengembangan Berikutnya (Umum & Infrastruktur)
+1. **Ekstraksi 4 Grup Prop Hardcoded Tersisa ke `src/props/`:** `ad_billboard`, `branding_sign`, `mystery_garage`, dan `perimeter_tree` masih dibangun di luar registry `src/props/`.
+2. **Deployment Static ke Cloudflare Pages:** konfigurasi deploy (`_redirects`, `_headers`, CI/CD) untuk publikasi `dist/`.
+3. **Integrasi AI Server-Side (`@google/genai` + `server.ts`):** dependensi sudah terpasang, belum ada route API Express maupun fitur AI.
+4. **Relay YouTube Live Chat Real-Time:** saat ini baru *quick-paste* manual & `#operator` berbasis `BroadcastChannel`.
+5. **Cloud Sync / Database / Akun (Firebase / SQL):** seluruh data masih tersimpan lokal di browser.
+6. **Visual Timeline Editor untuk `DirectorScript`:** UI drag-and-drop kamera/cuaca/event belum tersedia.
+7. **Isi Paket Runtime `public/plugins/`:** auto-indexer aktif, tetapi folder belum berisi paket bawaan.
+8. **Refactor Modular Lanjutan:** memecah `SimulatorViewport.tsx` dan `App.tsx` ke sub-modul yang lebih ringkas.
+9. **Ekspor `.MP4` Universal Lintas Browser:** belum ada transcoder fallback (mis. FFmpeg.wasm) saat browser tidak mendukung H.264 `MediaRecorder`.
+10. **Persistensi Upload Musik Lokal ke IndexedDB:** file upload manual masih memakai `URL.createObjectURL` di memori tab.
+11. **Preview Wireframe Slot Reklame Kosong & Cloud Kampanye.**
+12. **(Opsional) Bahasa SFX Tambahan:** `es`, `de`, `fr`, `pt` pada `public/sfx/edu/`.
+13. **(QA Manual) Uji Rekam `9:16` & `16:9`:** keseimbangan volume & jeda *audio stitching* di studio.
+
+### B. Status VClip Studio (`VC-0` s/d `VC-16`)
+Seluruh fitur VClip Studio (`VC-0` s/d `VC-16`, termasuk `VC-15` Multi-Shorts & Sutradara Lirik offline) telah selesai dibangun, diuji, dan didokumentasikan pada Bagian 11E dan Bagian 12. Integrasi `@google/genai` server-side tetap tercatat opsional pada daftar di atas (#3).
 
 ---
 

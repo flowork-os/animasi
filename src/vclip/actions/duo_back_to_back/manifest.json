@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_back_to_back",
+  "label": "Duo Duduk Membelakangi",
+  "isSitting": true,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "sad",
+    "lonely",
+    "regretful",
+    "empty",
+    "heartbroken"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "sit_think",
+    "window_rain",
+    "duo_walk_away"
+  ]
+}

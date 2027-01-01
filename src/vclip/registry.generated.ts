@@ -255,21 +255,255 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "category": "actions",
     "id": "car_window_view",
     "label": "Tatap Jendela Mobil",
-    "usesVehicle": true
+    "usesVehicle": true,
+    "role": "anchor",
+    "emotions": [
+      "nostalgic",
+      "longing",
+      "sad",
+      "empty",
+      "relieved"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "followUp": [
+      "drive_cruise",
+      "sit_think",
+      "duo_apart"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "drive_cruise",
     "label": "Nyetir Mobil",
-    "usesVehicle": true
+    "usesVehicle": true,
+    "role": "anchor",
+    "emotions": [
+      "neutral",
+      "hopeful",
+      "excited",
+      "determined",
+      "lonely"
+    ],
+    "energy": 3,
+    "idealDur": "long",
+    "followUp": [
+      "car_window_view",
+      "walk_normal",
+      "look_sky"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "drop_umbrella",
+    "label": "Menjatuhkan Payung",
+    "role": "emotion_burst",
+    "emotions": [
+      "heartbroken",
+      "sad",
+      "regretful",
+      "overwhelmed",
+      "empty"
+    ],
+    "energy": 4,
+    "idealDur": "short",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_sad",
+      "look_sky",
+      "shout_sky"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "duo_apart",
     "label": "Duo Berpisah",
-    "duoOnly": true
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "heartbroken",
+      "sad",
+      "regretful",
+      "jealous",
+      "angry"
+    ],
+    "energy": 3,
+    "idealDur": "medium",
+    "maxPerSong": 2,
+    "followUp": [
+      "walk_sad",
+      "run_dramatic",
+      "sit_think"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_argue",
+    "label": "Duo Bertengkar",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "angry",
+      "frustrated",
+      "heartbroken",
+      "jealous"
+    ],
+    "energy": 4,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_back_to_back",
+      "duo_walk_away",
+      "smash_guitar"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_back_to_back",
+    "label": "Duo Duduk Membelakangi",
+    "isSitting": true,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "sad",
+      "lonely",
+      "regretful",
+      "empty",
+      "heartbroken"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "sit_think",
+      "window_rain",
+      "duo_walk_away"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_cinema",
+    "label": "Nonton Bioskop Bersama",
+    "isSitting": true,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "happy",
+      "love",
+      "nostalgic",
+      "excited",
+      "shy"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_hold_hands",
+      "sit_bench",
+      "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_hold_hands",
+    "label": "Berpegangan Tangan",
+    "isMoving": true,
+    "moveSpeed": 1.05,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "love",
+      "happy",
+      "shy",
+      "hopeful",
+      "relieved"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "followUp": [
+      "duo_hug",
+      "stretch_sunrise",
+      "walk_normal"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_horse_ride",
+    "label": "Naik Kuda Bersama",
+    "isMoving": true,
+    "moveSpeed": 2.1,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "excited",
+      "love",
+      "happy",
+      "hopeful",
+      "awe"
+    ],
+    "energy": 3,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "stretch_sunrise",
+      "look_sky",
+      "duo_hold_hands"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_hug",
+    "label": "Memeluk Erat",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "love",
+      "sad",
+      "relieved",
+      "crying",
+      "heartbroken",
+      "grateful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "sip_coffee",
+      "walk_normal"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_umbrella",
+    "label": "Berbagi Payung Hujan",
+    "isMoving": true,
+    "moveSpeed": 0.9,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "love",
+      "shy",
+      "nostalgic",
+      "longing",
+      "relieved"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "followUp": [
+      "window_rain",
+      "sip_coffee",
+      "duo_hold_hands"
+    ]
   },
   {
     "schemaVersion": 1,
@@ -278,13 +512,149 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "label": "Duo Jalan Bareng",
     "isMoving": true,
     "moveSpeed": 1.55,
-    "duoOnly": true
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "love",
+      "happy",
+      "nostalgic",
+      "hopeful",
+      "shy"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "followUp": [
+      "sit_bench",
+      "walk_normal",
+      "look_sky"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_walk_away",
+    "label": "Satu Berjalan Pergi",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "heartbroken",
+      "sad",
+      "regretful",
+      "longing"
+    ],
+    "energy": 3,
+    "idealDur": "medium",
+    "followUp": [
+      "walk_sad",
+      "drop_umbrella",
+      "pack_suitcase"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_wave_goodbye",
+    "label": "Melambaikan Tangan Berpisah",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "sad",
+      "longing",
+      "nostalgic",
+      "hopeful",
+      "regretful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_sad",
+      "drive_cruise",
+      "look_sky"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "look_sky",
-    "label": "Menatap Langit"
+    "label": "Menatap Langit",
+    "role": "memory_solo",
+    "emotions": [
+      "longing",
+      "hopeful",
+      "nostalgic",
+      "awe",
+      "relieved"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "followUp": [
+      "sway_sing",
+      "walk_normal"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "pack_suitcase",
+    "label": "Mengepak Koper",
+    "role": "memory_solo",
+    "emotions": [
+      "determined",
+      "longing",
+      "sad",
+      "regretful",
+      "hopeful"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_normal",
+      "drive_cruise",
+      "stretch_sunrise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "pick_flower",
+    "label": "Memetik Bunga",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "love",
+      "shy",
+      "nostalgic",
+      "happy"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "followUp": [
+      "look_sky",
+      "walk_normal",
+      "stretch_sunrise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "read_letter",
+    "label": "Membaca Surat / Foto",
+    "role": "memory_solo",
+    "emotions": [
+      "nostalgic",
+      "longing",
+      "heartbroken",
+      "sad"
+    ],
+    "energy": 1,
+    "idealDur": "medium",
+    "followUp": [
+      "window_rain",
+      "walk_sad",
+      "look_sky"
+    ]
   },
   {
     "schemaVersion": 1,
@@ -292,27 +662,173 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "run_dramatic",
     "label": "Lari Dramatis",
     "isMoving": true,
-    "moveSpeed": 3.8
+    "moveSpeed": 3.8,
+    "role": "emotion_burst",
+    "emotions": [
+      "excited",
+      "determined",
+      "anxious",
+      "frustrated",
+      "heartbroken"
+    ],
+    "energy": 5,
+    "idealDur": "short",
+    "maxPerSong": 3,
+    "followUp": [
+      "look_sky",
+      "walk_sad",
+      "drive_cruise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "shout_sky",
+    "label": "Berteriak ke Langit",
+    "role": "emotion_burst",
+    "emotions": [
+      "frustrated",
+      "heartbroken",
+      "angry",
+      "determined",
+      "overwhelmed"
+    ],
+    "energy": 5,
+    "idealDur": "short",
+    "maxPerSong": 2,
+    "followUp": [
+      "look_sky",
+      "run_dramatic",
+      "sit_think"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "sip_coffee",
+    "label": "Menyeruput Kopi / Teh",
+    "isSitting": true,
+    "role": "memory_solo",
+    "emotions": [
+      "relieved",
+      "nostalgic",
+      "lonely",
+      "neutral",
+      "hopeful"
+    ],
+    "energy": 1,
+    "idealDur": "medium",
+    "followUp": [
+      "window_rain",
+      "sit_bench",
+      "walk_normal"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "sit_bench",
     "label": "Duduk Bangku",
-    "isSitting": true
+    "isSitting": true,
+    "role": "anchor",
+    "emotions": [
+      "neutral",
+      "nostalgic",
+      "relieved",
+      "lonely"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "sit_think",
+      "walk_normal",
+      "duo_walk"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "sit_think",
     "label": "Duduk Termenung",
-    "isSitting": true
+    "isSitting": true,
+    "role": "memory_solo",
+    "emotions": [
+      "sad",
+      "longing",
+      "regretful",
+      "anxious",
+      "empty"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "look_sky",
+      "walk_sad",
+      "duo_apart"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "smash_guitar",
+    "label": "Banting Gitar",
+    "role": "emotion_burst",
+    "emotions": [
+      "angry",
+      "frustrated",
+      "heartbroken"
+    ],
+    "energy": 5,
+    "idealDur": "short",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_sad",
+      "sit_think",
+      "drop_umbrella"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "stretch_sunrise",
+    "label": "Menyambut Sunrise",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "relieved",
+      "happy",
+      "grateful",
+      "excited",
+      "determined"
+    ],
+    "energy": 3,
+    "idealDur": "medium",
+    "followUp": [
+      "walk_normal",
+      "run_dramatic",
+      "sway_sing"
+    ]
   },
   {
     "schemaVersion": 1,
     "category": "actions",
     "id": "sway_sing",
-    "label": "Nyanyi & Goyang"
+    "label": "Nyanyi & Goyang",
+    "role": "anchor",
+    "emotions": [
+      "happy",
+      "love",
+      "excited",
+      "determined",
+      "longing"
+    ],
+    "energy": 4,
+    "idealDur": "medium",
+    "followUp": [
+      "run_dramatic",
+      "walk_normal",
+      "duo_walk"
+    ]
   },
   {
     "schemaVersion": 1,
@@ -320,7 +836,21 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "walk_normal",
     "label": "Jalan Santai",
     "isMoving": true,
-    "moveSpeed": 1.55
+    "moveSpeed": 1.55,
+    "role": "anchor",
+    "emotions": [
+      "neutral",
+      "hopeful",
+      "relieved",
+      "nostalgic"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "followUp": [
+      "look_sky",
+      "sway_sing",
+      "duo_walk"
+    ]
   },
   {
     "schemaVersion": 1,
@@ -328,7 +858,65 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "walk_sad",
     "label": "Jalan Sedih",
     "isMoving": true,
-    "moveSpeed": 0.95
+    "moveSpeed": 0.95,
+    "role": "memory_solo",
+    "emotions": [
+      "sad",
+      "lonely",
+      "heartbroken",
+      "regretful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "followUp": [
+      "sit_think",
+      "look_sky",
+      "duo_apart"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "window_rain",
+    "label": "Melamun di Jendela",
+    "isSitting": true,
+    "role": "memory_solo",
+    "emotions": [
+      "lonely",
+      "sad",
+      "empty",
+      "longing",
+      "nostalgic"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "setpiece": "bedroom_window",
+    "followUp": [
+      "look_sky",
+      "walk_sad",
+      "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "write_letter",
+    "label": "Menulis Surat",
+    "isSitting": true,
+    "role": "memory_solo",
+    "emotions": [
+      "longing",
+      "nostalgic",
+      "sad",
+      "regretful"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "read_letter",
+      "window_rain",
+      "sit_think"
+    ]
   }
 ];
 export const VCLIP_ACTIONS_IDS: readonly string[] = VCLIP_ACTIONS_PLUGINS.map((p) => p.id);

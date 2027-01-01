@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
 import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
-import { applyVClipCharacterPose } from '../../vclip/actions/index.ts';
+import { applyVClipCharacterPose, getVClipActionMoveSpeed, isDuoOnlyVClipAction, isMovingVClipAction, isSittingVClipAction } from '../../vclip/actions/index.ts';
+import { createActionPropsHost } from '../../vclip/actions/actionPropsHost.ts';
+import { createDuoPropsHost } from '../../vclip/actions/duoPropsHost.ts';
+import { applyDuoCharacterStaging } from '../../vclip/actions/duoStaging.ts';
 import { updateVClipCamera } from '../../vclip/cameras/index.ts';
 import { createVClipCharacterRig } from '../../vclip/characters/index.ts';
 import { disposeObject3D } from '../../vclip/disposeObject.ts';
@@ -107,8 +110,8 @@ export function createVClipStage(
   const boyRig = createVClipCharacterRig('boy', DEFAULT_BOY_STYLE);
   scene.add(girlRig.root, boyRig.root);
 
-  const weatherSys = createVClipWeatherSystem(isSoftwareGl);
-  scene.add(weatherSys.group);
+  const actionPropsHost = createActionPropsHost(scene); const duoPropsHost = createDuoPropsHost(scene);
+  const weatherSys = createVClipWeatherSystem(isSoftwareGl); scene.add(weatherSys.group);
 
   const adsHost = createVClipDiegeticAdsHost(scene, busStop);
   adsHost.setAdConfig(loadAdBillboardsConfig());
@@ -157,10 +160,9 @@ export function createVClipStage(
 
     const action = seg.action;
     const isCar = !setpieceActive && (action === 'drive_cruise' || action === 'car_window_view');
-    const isSit = action === 'sit_bench' || action === 'sit_think';
-    const isMove = action === 'walk_normal' || action === 'walk_sad' || action === 'run_dramatic' || action === 'duo_walk';
-    const moveSpeed = action === 'run_dramatic' ? 3.8 : action === 'walk_sad' ? 0.95 : 1.55;
-    const scrollZ = isCar ? frame.timeSec * 8.2 : isMove ? frame.timeSec * moveSpeed : 0;
+    const isSit = isSittingVClipAction(action);
+    const isMove = isMovingVClipAction(action);
+    const scrollZ = isCar ? frame.timeSec * 8.2 : isMove ? frame.timeSec * getVClipActionMoveSpeed(action) : 0;
 
     if (!setpieceActive && !realMapActive) backdrop.updateScroll(scrollZ, frame.timeSec, frame.beatPulse01);
     for (const l of lamps) {
@@ -181,8 +183,9 @@ export function createVClipStage(
 
     const attach = (rig: THREE.Group, parent: THREE.Object3D) => { if (rig.parent !== parent) parent.add(rig); };
     const showActors = !(isCar && vehicle.hideActorsInVehicle);
-    girlRig.root.visible = showActors && (config.cast === 'girl' || config.cast === 'duo');
-    boyRig.root.visible = showActors && (config.cast === 'boy' || config.cast === 'duo');
+    const isDuoActive = config.cast === 'duo' || isDuoOnlyVClipAction(action);
+    girlRig.root.visible = showActors && (isDuoActive || config.cast === 'girl');
+    boyRig.root.visible = showActors && (isDuoActive || config.cast === 'boy');
     girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
 
     if (isCar) {
@@ -195,29 +198,16 @@ export function createVClipStage(
       }
       const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
       const actT = frame.timeSec * arc.speedRampMul;
-      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid);
+      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid); actionPropsHost.update(action, girlRig.root.position, girlRig.root.rotation.y, actT, false); duoPropsHost.update(action, 0, anchors, actT, false);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
       const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
-      if (isSit) {
-        girlRig.root.position.set(sitX, anchors.sidewalkY, config.cast === 'duo' ? 0.08 : -0.35);
-        boyRig.root.position.set(sitX, anchors.sidewalkY, config.cast === 'duo' ? -0.78 : -0.35);
-        girlRig.root.rotation.set(0, -Math.PI * 0.5, 0); boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
-      } else if (config.cast === 'duo') {
-        const sep = action === 'duo_apart' ? 1.15 : 0.48;
-        girlRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, sep * 0.52);
-        boyRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, -sep * 0.52);
-        girlRig.root.rotation.set(0, action === 'duo_apart' ? 0.35 : -Math.PI * 0.25, 0);
-        boyRig.root.rotation.set(0, action === 'duo_apart' ? -Math.PI + 0.35 : -Math.PI * 0.25, 0);
-      } else {
-        girlRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, anchors.actorOrigin.z);
-        boyRig.root.position.set(anchors.actorOrigin.x, anchors.sidewalkY, anchors.actorOrigin.z);
-        girlRig.root.rotation.set(0, -Math.PI * 0.32, 0); boyRig.root.rotation.set(0, -Math.PI * 0.32, 0);
-      }
+      applyDuoCharacterStaging(action, isSit, isDuoActive, sitX, anchors, frame.timeSec, girlRig, boyRig);
       const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
       const actT = frame.timeSec * arc.speedRampMul;
       applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid);
+      const propRig = config.cast === 'boy' ? boyRig : girlRig; actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors); duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }
@@ -229,10 +219,9 @@ export function createVClipStage(
   };
 
   const dispose = () => {
-    adsHost.dispose(); girlRig.dispose(); boyRig.dispose(); vehicleHost.dispose();
+    adsHost.dispose(); actionPropsHost.dispose(); duoPropsHost.dispose(); girlRig.dispose(); boyRig.dispose(); vehicleHost.dispose();
     cameoHost.dispose(); microEventsHost.dispose(); setpiecesHost.dispose(); realMapHost.dispose();
-    disposeObject3D(bench); disposeObject3D(busStop);
-    lamps.forEach((l) => disposeObject3D(l.group));
+    disposeObject3D(bench); disposeObject3D(busStop); lamps.forEach((l) => disposeObject3D(l.group));
     weatherSys.dispose(); backdrop.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();
     if (!preserveDrawingBuffer) renderer.forceContextLoss();
   };

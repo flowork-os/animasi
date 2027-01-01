@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "shout_sky",
+  "label": "Berteriak ke Langit",
+  "role": "emotion_burst",
+  "emotions": [
+    "frustrated",
+    "heartbroken",
+    "angry",
+    "determined",
+    "overwhelmed"
+  ],
+  "energy": 5,
+  "idealDur": "short",
+  "maxPerSong": 2,
+  "followUp": [
+    "look_sky",
+    "run_dramatic",
+    "sit_think"
+  ]
+}

@@ -13,3 +13,4 @@ export * from './fingerprintHistory.ts';
 export * from './batchAdapter.ts';
 export * from './storyArc.ts';
 export * from './multiShorts.ts';
+export * from './sceneSelector.ts';

@@ -8,8 +8,10 @@ import type {
 } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
+import { VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec } from './expressions.ts';
+
 export type VClipStoryArcId = 'none' | 'classic_ballad' | 'night_drive_arc' | 'cinematic_climax';
-export type VClipExpressionId = 'neutral' | 'happy' | 'sad' | 'singing';
+export { VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec };
 
 export const VCLIP_STORY_ARCS: readonly { id: VClipStoryArcId; label: string }[] = [
   { id: 'none', label: 'Bebas (Standar)' },
@@ -162,6 +164,7 @@ export function evaluateCharacterActing(
   hasLyric: boolean,
   audioMid01: number,
   phaseOffset = 0,
+  emotionOverride?: VClipExpressionId,
 ): VClipCharacterActingState {
   const t = Math.max(0, timeSec) + phaseOffset;
   const mid = Math.max(0, Math.min(1, audioMid01));
@@ -173,19 +176,34 @@ export function evaluateCharacterActing(
     blink01 = Math.sin(((blinkCycle - 3.55) / 0.19) * Math.PI);
   }
 
-  let expression: VClipExpressionId = 'neutral';
-  if (hasLyric || action === 'sway_sing') expression = 'singing';
-  else if (action === 'walk_sad' || action === 'sit_think' || action === 'duo_apart' || sectionKind === 'intro') expression = 'sad';
-  else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk') expression = 'happy';
+  let expression: VClipExpressionId = emotionOverride ?? 'neutral';
+  if (!emotionOverride) {
+    if (hasLyric || action === 'sway_sing') expression = 'singing';
+    else if (action === 'smash_guitar' || action === 'duo_argue') expression = 'angry';
+    else if (action === 'shout_sky' || action === 'pack_suitcase') expression = 'determined';
+    else if (action === 'drop_umbrella' || action === 'duo_walk_away') expression = 'crying';
+    else if (action === 'pick_flower' || action === 'duo_umbrella') expression = 'shy';
+    else if (action === 'sip_coffee' || action === 'stretch_sunrise' || action === 'duo_hug') expression = 'relieved';
+    else if (action === 'write_letter' || action === 'read_letter' || action === 'window_rain' || action === 'look_sky' || action === 'car_window_view' || action === 'duo_wave_goodbye') expression = 'longing';
+    else if (action === 'walk_sad' || action === 'sit_think' || action === 'duo_apart' || action === 'duo_back_to_back' || sectionKind === 'intro') expression = 'sad';
+    else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk' || action === 'duo_hold_hands' || action === 'duo_cinema' || action === 'duo_horse_ride') expression = 'happy';
+  }
 
-  const browTiltRad = expression === 'sad' ? 0.24 : expression === 'singing' ? -0.06 : expression === 'happy' ? -0.1 : 0;
+  const spec = VCLIP_EXPRESSION_SPECS[expression] ?? VCLIP_EXPRESSION_SPECS.neutral;
+  const browTiltRad = spec.browTiltRad;
 
   const syllableWave = 0.5 + 0.5 * Math.sin(t * 11.4) * Math.cos(t * 4.1);
   const mouthOpen01 = expression === 'singing'
     ? Math.max(0.14, Math.min(1, syllableWave * (0.38 + mid * 0.62)))
     : expression === 'happy'
       ? 0.22
-      : 0;
+      : expression === 'surprise'
+        ? 0.72
+        : expression === 'fear' || expression === 'crying'
+          ? 0.45
+          : expression === 'angry'
+            ? 0.28
+            : 0;
 
   const baseWind = action === 'run_dramatic' || action === 'drive_cruise' || action === 'car_window_view'
     ? 0.85

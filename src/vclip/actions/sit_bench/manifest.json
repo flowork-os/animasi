@@ -3,5 +3,19 @@
   "category": "actions",
   "id": "sit_bench",
   "label": "Duduk Bangku",
-  "isSitting": true
+  "isSitting": true,
+  "role": "anchor",
+  "emotions": [
+    "neutral",
+    "nostalgic",
+    "relieved",
+    "lonely"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "sit_think",
+    "walk_normal",
+    "duo_walk"
+  ]
 }

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "drop_umbrella",
+  "label": "Menjatuhkan Payung",
+  "role": "emotion_burst",
+  "emotions": [
+    "heartbroken",
+    "sad",
+    "regretful",
+    "overwhelmed",
+    "empty"
+  ],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": [
+    "walk_sad",
+    "look_sky",
+    "shout_sky"
+  ]
+}

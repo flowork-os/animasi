@@ -4,5 +4,19 @@
   "id": "walk_sad",
   "label": "Jalan Sedih",
   "isMoving": true,
-  "moveSpeed": 0.95
+  "moveSpeed": 0.95,
+  "role": "memory_solo",
+  "emotions": [
+    "sad",
+    "lonely",
+    "heartbroken",
+    "regretful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "sit_think",
+    "look_sky",
+    "duo_apart"
+  ]
 }

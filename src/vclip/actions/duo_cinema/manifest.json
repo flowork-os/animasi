@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_cinema",
+  "label": "Nonton Bioskop Bersama",
+  "isSitting": true,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "happy",
+    "love",
+    "nostalgic",
+    "excited",
+    "shy"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_hold_hands",
+    "sit_bench",
+    "sip_coffee"
+  ]
+}

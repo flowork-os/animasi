@@ -4,5 +4,19 @@
   "id": "walk_normal",
   "label": "Jalan Santai",
   "isMoving": true,
-  "moveSpeed": 1.55
+  "moveSpeed": 1.55,
+  "role": "anchor",
+  "emotions": [
+    "neutral",
+    "hopeful",
+    "relieved",
+    "nostalgic"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "look_sky",
+    "sway_sing",
+    "duo_walk"
+  ]
 }

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "pack_suitcase",
+  "label": "Mengepak Koper",
+  "role": "memory_solo",
+  "emotions": [
+    "determined",
+    "longing",
+    "sad",
+    "regretful",
+    "hopeful"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": [
+    "walk_normal",
+    "drive_cruise",
+    "stretch_sunrise"
+  ]
+}

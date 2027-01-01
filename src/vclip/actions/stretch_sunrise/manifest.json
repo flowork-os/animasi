@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "stretch_sunrise",
+  "label": "Menyambut Sunrise",
+  "role": "memory_solo",
+  "emotions": [
+    "hopeful",
+    "relieved",
+    "happy",
+    "grateful",
+    "excited",
+    "determined"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "followUp": [
+    "walk_normal",
+    "run_dramatic",
+    "sway_sing"
+  ]
+}

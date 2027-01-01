@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "read_letter",
+  "label": "Membaca Surat / Foto",
+  "role": "memory_solo",
+  "emotions": [
+    "nostalgic",
+    "longing",
+    "heartbroken",
+    "sad"
+  ],
+  "energy": 1,
+  "idealDur": "medium",
+  "followUp": [
+    "window_rain",
+    "walk_sad",
+    "look_sky"
+  ]
+}

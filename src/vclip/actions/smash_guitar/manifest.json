@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "smash_guitar",
+  "label": "Banting Gitar",
+  "role": "emotion_burst",
+  "emotions": [
+    "angry",
+    "frustrated",
+    "heartbroken"
+  ],
+  "energy": 5,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": [
+    "walk_sad",
+    "sit_think",
+    "drop_umbrella"
+  ]
+}

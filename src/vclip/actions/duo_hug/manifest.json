@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_hug",
+  "label": "Memeluk Erat",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "love",
+    "sad",
+    "relieved",
+    "crying",
+    "heartbroken",
+    "grateful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "look_sky",
+    "sip_coffee",
+    "walk_normal"
+  ]
+}

@@ -28,7 +28,21 @@ const EXTRA_ALLOWED_KEYS = {
   shoes: ['defaultColor', 'soleHeight'],
   props: ['socket', 'defaultColor'],
   vehicles: ['defaultColor', 'lengthM', 'wheelRadiusM'],
-  actions: ['usesVehicle', 'isSitting', 'isMoving', 'moveSpeed', 'duoOnly'],
+  actions: [
+    'usesVehicle',
+    'isSitting',
+    'isMoving',
+    'moveSpeed',
+    'duoOnly',
+    'role',
+    'emotions',
+    'energy',
+    'idealDur',
+    'maxPerSong',
+    'allowedMaps',
+    'setpiece',
+    'followUp',
+  ],
   stages: [
     'theme',
     'defaultSkyTop',
@@ -94,6 +108,30 @@ export function syncVClip(customRootDir = rootDir) {
         if (raw.id !== id) errors.push(`[${cat}/${id}] id "${raw.id}" != folder "${id}"`);
         if (typeof raw.label !== 'string' || raw.label.trim().length === 0) {
           errors.push(`[${cat}/${id}] label must be non-empty string`);
+        }
+        if (cat === 'actions') {
+          const validRoles = ['anchor', 'memory_solo', 'memory_duo', 'emotion_burst'];
+          const validDurs = ['short', 'medium', 'long'];
+          if (raw.role !== undefined && !validRoles.includes(raw.role)) {
+            errors.push(`[${cat}/${id}] role must be one of ${validRoles.join('|')}`);
+          }
+          if (raw.idealDur !== undefined && !validDurs.includes(raw.idealDur)) {
+            errors.push(`[${cat}/${id}] idealDur must be one of ${validDurs.join('|')}`);
+          }
+          if (raw.energy !== undefined && (!Number.isInteger(raw.energy) || raw.energy < 1 || raw.energy > 5)) {
+            errors.push(`[${cat}/${id}] energy must be integer 1..5`);
+          }
+          if (raw.maxPerSong !== undefined && (!Number.isInteger(raw.maxPerSong) || raw.maxPerSong < 1)) {
+            errors.push(`[${cat}/${id}] maxPerSong must be integer >= 1`);
+          }
+          for (const arrKey of ['emotions', 'allowedMaps', 'followUp']) {
+            if (raw[arrKey] !== undefined && (!Array.isArray(raw[arrKey]) || !raw[arrKey].every((v) => typeof v === 'string' && v.trim().length > 0))) {
+              errors.push(`[${cat}/${id}] ${arrKey} must be an array of non-empty strings`);
+            }
+          }
+          if (raw.setpiece !== undefined && (typeof raw.setpiece !== 'string' || raw.setpiece.trim().length === 0)) {
+            errors.push(`[${cat}/${id}] setpiece must be non-empty string`);
+          }
         }
         items.push(raw);
       }

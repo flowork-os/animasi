@@ -3,5 +3,20 @@
   "category": "actions",
   "id": "car_window_view",
   "label": "Tatap Jendela Mobil",
-  "usesVehicle": true
+  "usesVehicle": true,
+  "role": "anchor",
+  "emotions": [
+    "nostalgic",
+    "longing",
+    "sad",
+    "empty",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "drive_cruise",
+    "sit_think",
+    "duo_apart"
+  ]
 }

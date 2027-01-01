@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_argue",
+  "label": "Duo Bertengkar",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "angry",
+    "frustrated",
+    "heartbroken",
+    "jealous"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_back_to_back",
+    "duo_walk_away",
+    "smash_guitar"
+  ]
+}

@@ -56,6 +56,39 @@ export interface VClipVehicleManifest extends VClipPluginBaseManifest {
   wheelRadiusM: number;
 }
 
+export type VClipSceneRole = 'anchor' | 'memory_solo' | 'memory_duo' | 'emotion_burst';
+export type VClipIdealDur = 'short' | 'medium' | 'long';
+export type VClipEmotionTag =
+  | 'neutral'
+  | 'happy'
+  | 'sad'
+  | 'angry'
+  | 'fear'
+  | 'surprise'
+  | 'disgust'
+  | 'love'
+  | 'longing'
+  | 'shy'
+  | 'awe'
+  | 'hopeful'
+  | 'relieved'
+  | 'proud'
+  | 'grateful'
+  | 'excited'
+  | 'heartbroken'
+  | 'disappointed'
+  | 'lonely'
+  | 'regretful'
+  | 'empty'
+  | 'nostalgic'
+  | 'anxious'
+  | 'jealous'
+  | 'confused'
+  | 'frustrated'
+  | 'overwhelmed'
+  | 'determined'
+  | 'crying';
+
 export interface VClipActionManifest extends VClipPluginBaseManifest {
   category: 'actions';
   usesVehicle?: boolean;
@@ -63,6 +96,14 @@ export interface VClipActionManifest extends VClipPluginBaseManifest {
   isMoving?: boolean;
   moveSpeed?: number;
   duoOnly?: boolean;
+  role?: VClipSceneRole;
+  emotions?: readonly VClipEmotionTag[];
+  energy?: 1 | 2 | 3 | 4 | 5;
+  idealDur?: VClipIdealDur;
+  maxPerSong?: number;
+  allowedMaps?: readonly string[];
+  setpiece?: string;
+  followUp?: readonly string[];
 }
 
 export interface VClipStageManifest extends VClipPluginBaseManifest {

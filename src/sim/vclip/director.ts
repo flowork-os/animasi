@@ -1,4 +1,5 @@
-import { resolveVClipChaosSlot } from './chaosDirector.ts';
+import { resolveChaosScenePlan, resolveVClipChaosSlot } from './chaosDirector.ts';
+import { extractRoleSequence } from './sceneSelector.ts';
 import type { VClipActiveFrameState, VClipCameraStyle, VClipProjectConfig } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
@@ -108,6 +109,7 @@ export interface VClipDirectorFrameState {
   timeOfDayFactor01: number; // 0 = start of song, 1 = end
   isFlashback: boolean;
   flashbackAlpha: number;
+  isDuoInterlude?: boolean;
   effectiveSetpieceId: VClipSetpieceId | undefined;
   microEvent: {
     birdFlock01: number; // 0 = inactive, >0..1 active progress across sky
@@ -197,6 +199,7 @@ export function evaluateDirectorFrame(
     timeOfDayFactor01: songP,
     isFlashback: inFbWindow,
     flashbackAlpha,
+    isDuoInterlude: Boolean(chaos?.isDuoInterlude) || (config.cast !== 'duo' && seg.action.startsWith('duo_')),
     effectiveSetpieceId: fbSetpiece,
     microEvent: { birdFlock01, lampFlickerMul, flareSweep01 },
     licensePlateCode: `${c1}${c2}-${digits}`,
@@ -211,17 +214,16 @@ export function evaluateDirectorFrame(
 export function buildVClipFingerprint(config: VClipProjectConfig): string {
   const dir = config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS;
   const s0 = config.segments[0];
+  const plan = dir.chaosMode4s ? resolveChaosScenePlan(config) : [];
+  const roleSeq = plan.length > 0 ? extractRoleSequence(plan) : 'manual';
+  const openAct = plan[0]?.actionId || s0?.action || 'walk_normal';
+  const firstDuo = plan.find((p) => p.role === 'memory_duo')?.actionId || 'none';
   return [
-    s0?.worldMapId || s0?.mapId || 'default',
-    s0?.setpieceId || 'none',
-    s0?.colorGrade || 'sad_rain_blue',
-    config.entityVehicleId || config.vehicleId || 'sedan',
-    config.girlStyle.outfitId || 'coat',
-    dir.visualStyle,
-    dir.typographyStyle,
-    dir.transitionStyle,
-    dir.wardrobePattern,
-    dir.flashbackSetpieceId,
+    s0?.worldMapId || s0?.mapId || 'default', s0?.setpieceId || 'none',
+    s0?.colorGrade || 'sad_rain_blue', config.entityVehicleId || config.vehicleId || 'sedan',
+    config.girlStyle.outfitId || 'coat', dir.visualStyle, dir.typographyStyle,
+    dir.transitionStyle, dir.wardrobePattern, dir.flashbackSetpieceId,
+    roleSeq, openAct, firstDuo,
   ].join('|');
 }
 

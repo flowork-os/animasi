@@ -1,12 +1,9 @@
 import { MAP_IDS } from '../../maps/registry.generated.ts';
+import { VCLIP_ACTIONS_PLUGINS } from '../../vclip/registry.generated.ts';
+import type { VClipEmotionTag, VClipSceneRole } from './pluginTypes.ts';
+import { isKnownVClipAction, resolveSongScenePlan } from './sceneSelector.ts';
 import type {
-  VClipAction,
-  VClipCameraStyle,
-  VClipColorGrade,
-  VClipMapId,
-  VClipProjectConfig,
-  VClipVehicleId,
-  VClipWeather,
+  VClipAction, VClipCameraStyle, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId, VClipWeather,
 } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
@@ -30,12 +27,6 @@ const WEATHER_POOL: readonly VClipWeather[] = [
 ];
 const SETPIECE_POOL: readonly VClipSetpieceId[] = [
   'train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier', 'acoustic_stage',
-];
-const SOLO_ACTIONS: readonly VClipAction[] = [
-  'sit_bench', 'drive_cruise', 'walk_normal', 'run_dramatic', 'car_window_view', 'sway_sing', 'look_sky', 'sit_think', 'walk_sad',
-];
-const DUO_ACTIONS: readonly VClipAction[] = [
-  'duo_walk', 'drive_cruise', 'sit_bench', 'duo_apart', 'car_window_view', 'sway_sing', 'walk_normal', 'run_dramatic',
 ];
 const BUILTIN_VEHICLES: readonly VClipVehicleId[] = ['sedan', 'coupe', 'suv', 'van'];
 const WALK_CAMS: readonly VClipCameraStyle[] = [
@@ -62,6 +53,9 @@ export interface VClipChaosSlotState {
   worldMapId?: string;
   setpieceId?: VClipSetpieceId;
   action: VClipAction;
+  sceneRole?: VClipSceneRole;
+  isDuoInterlude?: boolean;
+  dominantEmotion?: VClipEmotionTag;
   weather: VClipWeather;
   colorGrade: VClipColorGrade;
   visualStyle: ChaosVisualStyle;
@@ -151,6 +145,28 @@ export function resolveChaosCutWindow(seed: number, rawTimeSec: number): {
   return { slotIndex, intervalSec: 4, slotStartSec: cursor, slotEndSec: cursor + 4 };
 }
 
+function buildChaosSlotInputs(seed: number, durationSec: number, targetSlotIndex: number) {
+  const safeDur = Math.max(16, Math.round(durationSec));
+  const out: { slotIndex: number; intervalSec: number; energy01: number; isChorus: boolean }[] = [];
+  let cursor = 0, slotIndex = 0, prevDur = -1;
+  while ((cursor < safeDur || slotIndex <= targetSlotIndex) && slotIndex < 200) {
+    let idx = hashSlot(seed, slotIndex, 107) % CHAOS_CUT_CHOICES.length;
+    if (CHAOS_CUT_CHOICES[idx] === prevDur) idx = (idx + 1 + (hashSlot(seed, slotIndex, 113) % (CHAOS_CUT_CHOICES.length - 1))) % CHAOS_CUT_CHOICES.length;
+    const dur = CHAOS_CUT_CHOICES[idx]; prevDur = dur;
+    const p = Math.min(1, (cursor + dur * 0.5) / Math.max(1, safeDur));
+    const isChorus = (p >= 0.28 && p <= 0.48) || (p >= 0.72 && p <= 0.88);
+    out.push({ slotIndex, intervalSec: dur, energy01: isChorus ? 0.86 : 0.34 + (slotIndex % 3) * 0.1, isChorus });
+    cursor += dur; slotIndex++;
+  }
+  return out;
+}
+
+export function resolveChaosScenePlan(config: VClipProjectConfig) {
+  const seed = ((config.director?.seed ?? 202601) >>> 0) || 202601;
+  const slots = buildChaosSlotInputs(seed, config.durationSec, 0);
+  return resolveSongScenePlan({ seed, moodId: config.moodId, cast: config.cast, slots, plugins: VCLIP_ACTIONS_PLUGINS });
+}
+
 export function resolveVClipChaosSlot(
   config: VClipProjectConfig,
   rawTimeSec: number,
@@ -170,16 +186,13 @@ export function resolveVClipChaosSlot(
     ? Math.max(0, (1 - localSec / fadeWin) * 0.42)
     : 0;
 
-  const actionPool = config.cast === 'duo' ? DUO_ACTIONS : SOLO_ACTIONS;
-  const computeSlotAction = (s: number): VClipAction => {
-    let a = pickDistinct(actionPool, seed, s, 11);
-    if (s > 0 && s % 2 === 1 && !isCarAction(a)) {
-      const prevA = pickDistinct(actionPool, seed, s - 1, 11);
-      if (!isCarAction(prevA)) a = hashSlot(seed, s, 19) % 2 === 0 ? 'drive_cruise' : 'car_window_view';
-    }
-    return a;
-  };
-  const action = computeSlotAction(slotIndex);
+  // Plugin-driven 4-factor scene selection (no forced odd-slot car rule)
+  const slotInputs = buildChaosSlotInputs(seed, config.durationSec, slotIndex);
+  const scenePlan = resolveSongScenePlan({ seed, moodId: config.moodId, cast: config.cast, slots: slotInputs, plugins: VCLIP_ACTIONS_PLUGINS });
+  const picked = scenePlan[slotIndex];
+  const prevPicked = slotIndex > 0 ? scenePlan[slotIndex - 1] : null;
+  const action: VClipAction = picked && isKnownVClipAction(picked.actionId) ? picked.actionId : 'walk_normal';
+  const prevAction: VClipAction = prevPicked && isKnownVClipAction(prevPicked.actionId) ? prevPicked.actionId : 'sit_bench';
 
   const carMode = isCarAction(action);
   const useSetpiece = !carMode && (hashSlot(seed, slotIndex, 23) % 100) < 22;
@@ -200,8 +213,7 @@ export function resolveVClipChaosSlot(
   const camPool = carMode ? CAR_CAMS : WALK_CAMS;
   let camera = pickDistinct(camPool, seed, slotIndex, 79);
   if (slotIndex > 0) {
-    const prevCarMode = isCarAction(computeSlotAction(slotIndex - 1));
-    const prevCamera = pickDistinct(prevCarMode ? CAR_CAMS : WALK_CAMS, seed, slotIndex - 1, 79);
+    const prevCamera = pickDistinct(isCarAction(prevAction) ? CAR_CAMS : WALK_CAMS, seed, slotIndex - 1, 79);
     if (camera === prevCamera) {
       const alt = camPool.filter((c) => c !== prevCamera);
       camera = alt[hashSlot(seed, slotIndex, 83) % alt.length];
@@ -210,8 +222,9 @@ export function resolveVClipChaosSlot(
 
   return {
     active: true, slotIndex, intervalSec, slotStartSec, slotEndSec, slotProgress01, cutFlash01,
-    mapId, worldMapId, setpieceId, action, weather, colorGrade, visualStyle, transitionStyle,
-    camera, carColor, vehicleId, entityVehicleId: undefined,
+    mapId, worldMapId, setpieceId, action,
+    sceneRole: picked?.role, isDuoInterlude: picked?.isDuoInterlude, dominantEmotion: picked?.dominantEmotion,
+    weather, colorGrade, visualStyle, transitionStyle, camera, carColor, vehicleId, entityVehicleId: undefined,
   };
 }
 

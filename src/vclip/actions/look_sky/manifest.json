@@ -2,5 +2,19 @@
   "schemaVersion": 1,
   "category": "actions",
   "id": "look_sky",
-  "label": "Menatap Langit"
+  "label": "Menatap Langit",
+  "role": "memory_solo",
+  "emotions": [
+    "longing",
+    "hopeful",
+    "nostalgic",
+    "awe",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "sway_sing",
+    "walk_normal"
+  ]
 }

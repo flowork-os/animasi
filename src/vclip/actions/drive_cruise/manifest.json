@@ -3,5 +3,20 @@
   "category": "actions",
   "id": "drive_cruise",
   "label": "Nyetir Mobil",
-  "usesVehicle": true
+  "usesVehicle": true,
+  "role": "anchor",
+  "emotions": [
+    "neutral",
+    "hopeful",
+    "excited",
+    "determined",
+    "lonely"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "car_window_view",
+    "walk_normal",
+    "look_sky"
+  ]
 }

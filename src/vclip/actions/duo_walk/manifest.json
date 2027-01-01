@@ -5,5 +5,20 @@
   "label": "Duo Jalan Bareng",
   "isMoving": true,
   "moveSpeed": 1.55,
-  "duoOnly": true
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "love",
+    "happy",
+    "nostalgic",
+    "hopeful",
+    "shy"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "sit_bench",
+    "walk_normal",
+    "look_sky"
+  ]
 }

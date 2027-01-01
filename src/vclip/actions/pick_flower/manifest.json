@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "pick_flower",
+  "label": "Memetik Bunga",
+  "role": "memory_solo",
+  "emotions": [
+    "hopeful",
+    "love",
+    "shy",
+    "nostalgic",
+    "happy"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "look_sky",
+    "walk_normal",
+    "stretch_sunrise"
+  ]
+}

@@ -6,7 +6,7 @@ import type {
   VClipPropId,
   VClipShoeId,
 } from '../../sim/vclip/types.ts';
-import type { VClipCharacterActingState } from '../../sim/vclip/storyArc.ts';
+import { VCLIP_EXPRESSION_SPECS, type VClipCharacterActingState } from '../../sim/vclip/storyArc.ts';
 import { createHatPlugin, type VClipHatMount } from '../hats/index.ts';
 import { mountOutfitPlugin, type VClipOutfitMount } from '../outfits/index.ts';
 import { mountPropPlugin, type VClipActiveProp } from '../props/index.ts';
@@ -155,16 +155,20 @@ export function createVClipCharacterRig(
       }
     },
     applyActing: (acting: VClipCharacterActingState) => {
-      const eyeY = Math.max(0.12, 1 - acting.blink01 * 0.88);
+      const spec = VCLIP_EXPRESSION_SPECS[acting.expression] ?? VCLIP_EXPRESSION_SPECS.neutral;
+      const eyeY = Math.max(0.12, spec.eyeScaleY * (1 - acting.blink01 * 0.88));
       core.leftEye.scale.y = eyeY;
       core.rightEye.scale.y = eyeY;
-      const browY = acting.expression === 'sad' ? 0.214 : acting.expression === 'happy' ? 0.223 : 0.218;
-      core.leftBrow.position.y = browY;
-      core.rightBrow.position.y = browY;
+      core.leftBrow.position.y = spec.browOffsetY;
+      core.rightBrow.position.y = spec.browOffsetY;
       core.leftBrow.rotation.z = acting.browTiltRad;
       core.rightBrow.rotation.z = -acting.browTiltRad;
-      const mouthW = acting.expression === 'happy' ? 1.24 : acting.expression === 'singing' ? 0.88 + acting.mouthOpen01 * 0.42 : acting.expression === 'sad' ? 0.84 : 1.0;
-      const mouthH = acting.expression === 'singing' ? 0.45 + acting.mouthOpen01 * 1.45 : acting.expression === 'happy' ? 0.62 : 0.3;
+      const mouthW = acting.expression === 'singing'
+        ? 0.88 + acting.mouthOpen01 * 0.42
+        : spec.mouthScaleX;
+      const mouthH = acting.expression === 'singing'
+        ? 0.45 + acting.mouthOpen01 * 1.45
+        : spec.mouthScaleY;
       core.mouth.scale.set(mouthW, mouthH, 1);
       const t = acting.timeSec;
       const wind = acting.windStrength01;

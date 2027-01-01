@@ -4,5 +4,21 @@
   "id": "run_dramatic",
   "label": "Lari Dramatis",
   "isMoving": true,
-  "moveSpeed": 3.8
+  "moveSpeed": 3.8,
+  "role": "emotion_burst",
+  "emotions": [
+    "excited",
+    "determined",
+    "anxious",
+    "frustrated",
+    "heartbroken"
+  ],
+  "energy": 5,
+  "idealDur": "short",
+  "maxPerSong": 3,
+  "followUp": [
+    "look_sky",
+    "walk_sad",
+    "drive_cruise"
+  ]
 }

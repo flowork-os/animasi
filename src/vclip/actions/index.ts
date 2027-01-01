@@ -1,57 +1,75 @@
 import type { VClipAction } from '../../sim/vclip/types.ts';
 import type { VClipCharacterRig } from '../characters/index.ts';
+import { VCLIP_ACTIONS_PLUGINS } from '../registry.generated.ts';
 import { applyCarWindowView } from './car_window_view/index.ts';
 import { applyDriveCruise } from './drive_cruise/index.ts';
+import { applyDropUmbrella } from './drop_umbrella/index.ts';
 import { applyDuoApart } from './duo_apart/index.ts';
+import { applyDuoArgue } from './duo_argue/index.ts';
+import { applyDuoBackToBack } from './duo_back_to_back/index.ts';
+import { applyDuoCinema } from './duo_cinema/index.ts';
+import { applyDuoHoldHands } from './duo_hold_hands/index.ts';
+import { applyDuoHorseRide } from './duo_horse_ride/index.ts';
+import { applyDuoHug } from './duo_hug/index.ts';
+import { applyDuoUmbrella } from './duo_umbrella/index.ts';
 import { applyDuoWalk } from './duo_walk/index.ts';
+import { applyDuoWalkAway } from './duo_walk_away/index.ts';
+import { applyDuoWaveGoodbye } from './duo_wave_goodbye/index.ts';
 import { applyLookSky } from './look_sky/index.ts';
+import { applyPackSuitcase } from './pack_suitcase/index.ts';
+import { applyPickFlower } from './pick_flower/index.ts';
+import { applyReadLetter } from './read_letter/index.ts';
 import { applyRunDramatic } from './run_dramatic/index.ts';
+import { applyShoutSky } from './shout_sky/index.ts';
+import { applySipCoffee } from './sip_coffee/index.ts';
 import { applySitBench } from './sit_bench/index.ts';
 import { applySitThink } from './sit_think/index.ts';
+import { applySmashGuitar } from './smash_guitar/index.ts';
+import { applyStretchSunrise } from './stretch_sunrise/index.ts';
 import { applySwaySing } from './sway_sing/index.ts';
 import { applyWalkNormal } from './walk_normal/index.ts';
 import { applyWalkSad } from './walk_sad/index.ts';
+import { applyWindowRain } from './window_rain/index.ts';
+import { applyWriteLetter } from './write_letter/index.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number) => void;
 
 const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
-  walk_normal: applyWalkNormal,
-  walk_sad: applyWalkSad,
-  run_dramatic: applyRunDramatic,
-  sit_bench: applySitBench,
-  sit_think: applySitThink,
-  look_sky: applyLookSky,
-  sway_sing: applySwaySing,
-  drive_cruise: applyDriveCruise,
-  car_window_view: applyCarWindowView,
-  duo_walk: applyDuoWalk,
-  duo_apart: applyDuoApart,
+  walk_normal: applyWalkNormal, walk_sad: applyWalkSad, run_dramatic: applyRunDramatic,
+  sit_bench: applySitBench, sit_think: applySitThink, look_sky: applyLookSky, sway_sing: applySwaySing,
+  drive_cruise: applyDriveCruise, car_window_view: applyCarWindowView,
+  duo_walk: applyDuoWalk, duo_apart: applyDuoApart,
+  write_letter: applyWriteLetter, read_letter: applyReadLetter, window_rain: applyWindowRain,
+  pick_flower: applyPickFlower, sip_coffee: applySipCoffee, smash_guitar: applySmashGuitar,
+  shout_sky: applyShoutSky, drop_umbrella: applyDropUmbrella, pack_suitcase: applyPackSuitcase,
+  stretch_sunrise: applyStretchSunrise,
+  duo_argue: applyDuoArgue, duo_back_to_back: applyDuoBackToBack,
+  duo_walk_away: applyDuoWalkAway, duo_wave_goodbye: applyDuoWaveGoodbye,
+  duo_umbrella: applyDuoUmbrella, duo_hold_hands: applyDuoHoldHands,
+  duo_cinema: applyDuoCinema, duo_horse_ride: applyDuoHorseRide, duo_hug: applyDuoHug,
 };
 
+const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+
+export const isSittingVClipAction = (action: VClipAction): boolean => Boolean(ACTION_META_MAP.get(action)?.isSitting);
+export const isMovingVClipAction = (action: VClipAction): boolean => Boolean(ACTION_META_MAP.get(action)?.isMoving);
+export const isDuoOnlyVClipAction = (action: VClipAction): boolean => Boolean(ACTION_META_MAP.get(action)?.duoOnly);
+export const getVClipActionMoveSpeed = (action: VClipAction): number => ACTION_META_MAP.get(action)?.moveSpeed ?? 1.55;
+
 function resetRig(rig: VClipCharacterRig) {
-  rig.hips.position.set(0, 0.88, 0);
-  rig.hips.rotation.set(0, 0, 0);
-  rig.spine.rotation.set(0, 0, 0);
-  rig.head.rotation.set(0, 0, 0);
-  rig.leftShoulder.rotation.set(0, 0, 0.08);
-  rig.leftElbow.rotation.set(-0.12, 0, 0);
-  rig.rightShoulder.rotation.set(0, 0, -0.08);
-  rig.rightElbow.rotation.set(-0.12, 0, 0);
-  rig.leftHip.rotation.set(0, 0, 0);
-  rig.leftKnee.rotation.set(0, 0, 0);
-  rig.rightHip.rotation.set(0, 0, 0);
-  rig.rightKnee.rotation.set(0, 0, 0);
+  rig.hips.position.set(0, 0.88, 0); rig.hips.rotation.set(0, 0, 0);
+  rig.spine.rotation.set(0, 0, 0); rig.head.rotation.set(0, 0, 0);
+  rig.leftShoulder.rotation.set(0, 0, 0.08); rig.leftElbow.rotation.set(-0.12, 0, 0);
+  rig.rightShoulder.rotation.set(0, 0, -0.08); rig.rightElbow.rotation.set(-0.12, 0, 0);
+  rig.leftHip.rotation.set(0, 0, 0); rig.leftKnee.rotation.set(0, 0, 0);
+  rig.rightHip.rotation.set(0, 0, 0); rig.rightKnee.rotation.set(0, 0, 0);
   if (rig.hairTail) rig.hairTail.rotation.set(0.14, 0, 0);
   if (rig.coatTail) rig.coatTail.rotation.set(0, 0, 0);
 }
 
 export function applyVClipCharacterPose(
-  rig: VClipCharacterRig,
-  action: VClipAction,
-  timeSec: number,
-  beatPulse01: number,
-  phaseOffset = 0,
-  vocalMid01 = beatPulse01,
+  rig: VClipCharacterRig, action: VClipAction, timeSec: number,
+  beatPulse01: number, phaseOffset = 0, vocalMid01 = beatPulse01,
 ): void {
   resetRig(rig);
   const fn = ACTION_PLUGINS[action] ?? applyWalkNormal;

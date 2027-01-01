@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_horse_ride",
+  "label": "Naik Kuda Bersama",
+  "isMoving": true,
+  "moveSpeed": 2.1,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "excited",
+    "love",
+    "happy",
+    "hopeful",
+    "awe"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": [
+    "stretch_sunrise",
+    "look_sky",
+    "duo_hold_hands"
+  ]
+}

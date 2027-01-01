@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { VClipAction, VClipCameraStyle } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
+import { isSittingVClipAction } from '../actions/index.ts';
 
 export interface VClipCameraContext {
   camera: THREE.PerspectiveCamera;
@@ -19,7 +20,7 @@ const ease = (p: number) => p * p * (3 - 2 * p);
 function focusFor(action: VClipAction, anchors: VClipStageAnchors): { x: number; y: number; z: number; isCar: boolean } {
   const isCar = action === 'drive_cruise' || action === 'car_window_view';
   if (isCar) return { x: anchors.vehicleOrigin.x, y: 1.24, z: anchors.vehicleOrigin.z, isCar: true };
-  const isSit = action === 'sit_bench' || action === 'sit_think';
+  const isSit = isSittingVClipAction(action);
   return { x: isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x, y: isSit ? 1.02 : 1.26, z: -0.3, isCar: false };
 }
 

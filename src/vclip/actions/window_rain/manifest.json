@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "window_rain",
+  "label": "Melamun di Jendela",
+  "isSitting": true,
+  "role": "memory_solo",
+  "emotions": [
+    "lonely",
+    "sad",
+    "empty",
+    "longing",
+    "nostalgic"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "setpiece": "bedroom_window",
+  "followUp": [
+    "look_sky",
+    "walk_sad",
+    "sip_coffee"
+  ]
+}

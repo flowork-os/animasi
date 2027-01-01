@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "write_letter",
+  "label": "Menulis Surat",
+  "isSitting": true,
+  "role": "memory_solo",
+  "emotions": [
+    "longing",
+    "nostalgic",
+    "sad",
+    "regretful"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "read_letter",
+    "window_rain",
+    "sit_think"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_wave_goodbye",
+  "label": "Melambaikan Tangan Berpisah",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "sad",
+    "longing",
+    "nostalgic",
+    "hopeful",
+    "regretful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "walk_sad",
+    "drive_cruise",
+    "look_sky"
+  ]
+}

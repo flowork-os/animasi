@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_hold_hands",
+  "label": "Berpegangan Tangan",
+  "isMoving": true,
+  "moveSpeed": 1.05,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "love",
+    "happy",
+    "shy",
+    "hopeful",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "duo_hug",
+    "stretch_sunrise",
+    "walk_normal"
+  ]
+}

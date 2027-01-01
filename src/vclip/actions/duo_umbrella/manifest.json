@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_umbrella",
+  "label": "Berbagi Payung Hujan",
+  "isMoving": true,
+  "moveSpeed": 0.9,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": [
+    "love",
+    "shy",
+    "nostalgic",
+    "longing",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "window_rain",
+    "sip_coffee",
+    "duo_hold_hands"
+  ]
+}
