@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "shoes",
+  "id": "ankle_boots",
+  "label": "Chelsea Boots",
+  "defaultColor": "#3b2f2a",
+  "soleHeight": 0.032
+}

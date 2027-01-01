@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "blazer",
+  "label": "Blazer Santai",
+  "defaultColor": "#334155",
+  "defaultAccentColor": "#f1f5f9",
+  "supportsGenders": ["girl", "boy"]
+}

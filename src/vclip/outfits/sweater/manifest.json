@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "sweater",
+  "label": "Sweater Rajut",
+  "defaultColor": "#d6b89c",
+  "defaultAccentColor": "#6b4f3b",
+  "supportsGenders": ["girl", "boy"]
+}

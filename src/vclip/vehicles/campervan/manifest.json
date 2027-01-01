@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "campervan",
+  "label": "Campervan Liburan",
+  "defaultColor": "#f59e0b",
+  "lengthM": 4.92,
+  "wheelRadiusM": 0.38
+}

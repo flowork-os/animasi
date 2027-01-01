@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "shoes",
+  "id": "sandals",
+  "label": "Sandal Pantai",
+  "defaultColor": "#8b6343",
+  "soleHeight": 0.02
+}

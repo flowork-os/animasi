@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "kei_car",
+  "label": "Kei Car Mungil",
+  "defaultColor": "#10b981",
+  "lengthM": 3.42,
+  "wheelRadiusM": 0.3
+}

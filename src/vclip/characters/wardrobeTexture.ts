@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { VClipFabricPatternId } from '../../sim/vclip/director.ts';
 
+import { drawExtraFabricPattern } from './wardrobePatternsExtra.ts';
+
 const texCache = new Map<string, THREE.CanvasTexture>();
 
 function shadeHex(hex: string, factor: number): string {
@@ -55,6 +57,8 @@ export function getWardrobePatternTexture(
       ctx.fillRect(i, 0, 3, 128);
       ctx.fillRect(0, i, 128, 3);
     }
+  } else {
+    drawExtraFabricPattern(ctx, pattern, accentHex, shadeHex);
   }
 
   const tex = new THREE.CanvasTexture(c);

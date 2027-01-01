@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "pickup_retro",
+  "label": "Pickup Retro",
+  "defaultColor": "#b45309",
+  "lengthM": 4.78,
+  "wheelRadiusM": 0.38
+}

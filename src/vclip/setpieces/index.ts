@@ -1,9 +1,13 @@
 import type * as THREE from 'three';
 import type { VClipColorGrade, VClipSetpieceId } from '../../sim/vclip/index.ts';
 import { buildAcousticStageSetpiece } from './acousticStage.ts';
+import { buildApartmentBalconySetpiece } from './apartmentBalcony.ts';
 import { buildBedroomWindowSetpiece } from './bedroomWindow.ts';
+import { buildBusStopRainSetpiece } from './busStopRain.ts';
 import { buildNightCafeSetpiece } from './nightCafe.ts';
+import { buildNightParkSetpiece } from './nightPark.ts';
 import { buildRooftopRainSetpiece } from './rooftopRain.ts';
+import { buildSunsetPierSetpiece } from './sunsetPier.ts';
 import { buildTrainSunsetSetpiece } from './trainSunset.ts';
 import { buildWoodenPierSetpiece } from './woodenPier.ts';
 import type { VClipSetpieceRef } from './types.ts';
@@ -15,6 +19,10 @@ const SETPIECE_BUILDERS: Record<Exclude<VClipSetpieceId, 'none'>, () => VClipSet
   bedroom_window: buildBedroomWindowSetpiece,
   wooden_pier: buildWoodenPierSetpiece,
   acoustic_stage: buildAcousticStageSetpiece,
+  bus_stop_rain: buildBusStopRainSetpiece,
+  night_park: buildNightParkSetpiece,
+  sunset_pier: buildSunsetPierSetpiece,
+  apartment_balcony: buildApartmentBalconySetpiece,
 };
 
 export interface VClipSetpiecesHost {
@@ -23,7 +31,7 @@ export interface VClipSetpiecesHost {
 }
 
 /**
- * Lazy host managing the 6 hero interior/terrace MV setpiece plugins.
+ * Lazy host managing the 10 hero interior/terrace MV setpiece plugins.
  * Disposes previous setpiece resources immediately on switch.
  */
 export function createVClipSetpiecesHost(scene: THREE.Scene): VClipSetpiecesHost {

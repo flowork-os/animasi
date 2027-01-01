@@ -394,3 +394,52 @@ test('Batch 7 final solo & duo plugins register cleanly and one-shot actions sta
   const oc = makeMockRig(); applyOpenCurtain(oc, 5.0, 0, 0, 0, 5.0);
   assert.ok(oc.spine.rotation.x < -0.04, 'stays open smiling into sunlight after pulling curtains');
 });
+
+test('Fase 6 two-stage roulette keeps 81/81 scenes active with balanced role ratios across 60 songs', () => {
+  const moods = ['galau_hujan', 'senja_nostalgia', 'night_drive_neon', 'ceria_musim_semi'] as const;
+  const counts = new Map<string, number>();
+  for (const p of VCLIP_ACTIONS_PLUGINS) counts.set(p.id, 0);
+  const roleTotals: Record<string, number> = { anchor: 0, memory_solo: 0, memory_duo: 0, emotion_burst: 0 };
+
+  let totalSlots = 0;
+  for (let m = 0; m < moods.length; m++) {
+    for (let s = 0; s < 15; s++) {
+      const seed = 10000 + m * 1000 + s * 37;
+      const slots = buildTestSlots(16, seed);
+      const plan = resolveSongScenePlan({
+        seed,
+        moodId: moods[m],
+        cast: 'girl',
+        slots,
+        plugins: VCLIP_ACTIONS_PLUGINS,
+      });
+      // Every song obeys mandatory duo rules & determinism
+      const replay = resolveSongScenePlan({ seed, moodId: moods[m], cast: 'girl', slots, plugins: VCLIP_ACTIONS_PLUGINS });
+      assert.deepEqual(plan, replay);
+      assert.ok(plan.filter((x) => x.role === 'memory_duo').length >= 2);
+      for (let i = 1; i < plan.length; i++) {
+        assert.notEqual(plan[i].actionId, plan[i - 1].actionId);
+        assert.ok(!(plan[i].role === 'memory_duo' && plan[i - 1].role === 'memory_duo'));
+      }
+      for (const r of plan) {
+        counts.set(r.actionId, (counts.get(r.actionId) ?? 0) + 1);
+        roleTotals[r.role]++;
+        totalSlots++;
+      }
+    }
+  }
+
+  const dead = [...counts.entries()].filter(([, c]) => c === 0).map(([id]) => id);
+  assert.deepEqual(dead, [], `expected 0 dead scenes across 60 songs, found: ${dead.join(', ')}`);
+
+  const pct = (k: string) => (roleTotals[k] / totalSlots) * 100;
+  assert.ok(pct('anchor') >= 28 && pct('anchor') <= 38, `anchor out of range: ${pct('anchor').toFixed(1)}%`);
+  assert.ok(pct('memory_solo') >= 28 && pct('memory_solo') <= 40, `memory_solo out of range: ${pct('memory_solo').toFixed(1)}%`);
+  assert.ok(pct('memory_duo') >= 15 && pct('memory_duo') <= 22, `memory_duo out of range: ${pct('memory_duo').toFixed(1)}%`);
+  assert.ok(pct('emotion_burst') >= 11 && pct('emotion_burst') <= 20, `emotion_burst out of range: ${pct('emotion_burst').toFixed(1)}%`);
+
+  // No single scene dominates the catalog (> 10% of all slots)
+  for (const [id, c] of counts.entries()) {
+    assert.ok(c / totalSlots < 0.1, `scene ${id} dominated: ${c}/${totalSlots}`);
+  }
+});

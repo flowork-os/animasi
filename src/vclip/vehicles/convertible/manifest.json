@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "convertible",
+  "label": "Convertible Atap Terbuka",
+  "defaultColor": "#be123c",
+  "lengthM": 4.38,
+  "wheelRadiusM": 0.34
+}

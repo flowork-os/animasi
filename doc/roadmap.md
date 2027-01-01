@@ -10,14 +10,14 @@
 
 ---
 
-## Fase 6 — Pemerataan Acak Direktur (Target 81/81 Adegan Aktif)
-> **Temuan Simulasi (60 lagu / 960 slot):** semua 81 plugin sudah masuk pool, tetapi hanya **60/81** yang pernah terpilih dan **21 adegan belum pernah muncul (`0x`)**: `check_watch`, `cover_face`, `read_letter`, `smash_guitar`, `sweep_desk`, `water_plant`, `write_letter`, `duo_argue`, `duo_awkward_meet`, `duo_cafe_date`, `duo_chase_stay`, `duo_cinema`, `duo_comfort`, `duo_give_flower`, `duo_hug`, `duo_jealous`, `duo_make_up`, `duo_picnic`, `duo_quiet_bench`, `duo_share_scarf`, `duo_train_ride`. Sementara 5 *anchor* mendominasi (`drive_cruise` 92×, `sway_sing` 83×, `walk_normal` 72×, disusul `look_sky` 53×).
+## Fase 6 — Pemerataan Acak Direktur (Target 81/81 Adegan Aktif) — **SELESAI**
+> **Hasil Terverifikasi (60 lagu / 960 slot / 4 mood):** **81/81 adegan aktif (`0` mati)**, `anchor: 32.0%`, `memory_solo: 35.3%`, `memory_duo: 18.6%`, `emotion_burst: 14.1%`, `sceneSelector.ts` `229` baris, `27/27` unit test lulus, `VCLIP_TSC_OK`.
 
-1. [ ] **Ganti *Argmax* ke *Weighted Random Roulette* (`src/sim/vclip/sceneSelector.ts`):** jangan selalu ambil skor #1; pilih secara acak berbobot deterministik berbasis `seed` dari kandidat skor tertinggi supaya ke-81 adegan tetap bisa muncul sesuai mood.
-2. [ ] **Seimbangkan Dominasi 5 *Anchor* (`src/sim/vclip/sceneSelector.ts`):** turunkan bobot berlebih `anchor` (`0.40`) atau longgarkan penalti `sameRolePenalty` untuk `memory_solo`/`emotion_burst`, plus *soft cap* per lagu.
-3. [ ] **Perkuat Variasi & *Anti-Repeat* Tanpa `maxPerSong` (`src/sim/vclip/sceneSelector.ts`):** beri *cooldown* / peluruhan pemakaian lebih tajam pada adegan non-`maxPerSong` (`look_sky`, `play_guitar_solo`, `stretch_sunrise`, dan 5 *anchor*).
-4. [ ] **Audit Tag Emosi & Durasi 21 Adegan Terlewat (`src/vclip/actions/*/manifest.json`):** cek apakah tag emosi terlalu sempit dibanding `MOOD_EMOTIONS` lalu perhalus tanpa mengunci map/warna/karakter.
-5. [ ] **Unit Test Distribusi 81/81 Adegan (`src/sim/vclip/sceneSelector.test.ts`):** uji simulasi 60 lagu (4 mood) agar **seluruh 81 adegan** muncul (`0` adegan mati), deterministik per `seed`, serta aturan `memory_duo` dan durasi `4/8/12/16/20/24` dtk tetap utuh.
+1. [x] **Ganti *Argmax* ke *Weighted Random Roulette* (`src/sim/vclip/sceneSelector.ts`):** memakai *2-stage hierarchical weighted roulette* deterministik berbasis `seed` (tahap 1 pilih `role`, tahap 2 pilih adegan di dalam `role`) sehingga proporsi peran tetap stabil meski jumlah plugin tiap kategori berbeda.
+2. [x] **Seimbangkan Dominasi 5 *Anchor* (`src/sim/vclip/sceneSelector.ts`):** bobot `anchor: 0.36`, `memory_solo: 0.33`, `memory_duo: 0.19`, `emotion_burst: 0.12` (chorus boost `1.6×` burst / `0.8×` anchor), nol dominasi (>10%).
+3. [x] **Perkuat Variasi & *Anti-Repeat* Tanpa `maxPerSong` (`src/sim/vclip/sceneSelector.ts`):** `USAGE_DECAY_PER_PICK = 1.65`, `SAME_ROLE_PENALTY = 0.28`, dan `ROULETTE_SHARPNESS = 1.0`.
+4. [x] **Audit Tag Emosi & Durasi 21 Adegan Terlewat (`src/vclip/actions/*/manifest.json`):** seluruh manifest ternyata sudah memiliki tag emosi yang sehat — akar masalah murni *strict argmax* + dominasi jumlah pool.
+5. [x] **Unit Test Distribusi 81/81 Adegan (`src/sim/vclip/sceneSelector.test.ts`):** test simulasi 60 lagu lintas 4 mood lulus (`27/27`), `0` adegan mati, deterministik per `seed`, aturan `memory_duo` & durasi `4/8/12/16/20/24` dtk utuh.
 
 ---
 

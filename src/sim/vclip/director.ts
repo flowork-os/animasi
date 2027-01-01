@@ -3,10 +3,29 @@ import { extractRoleSequence } from './sceneSelector.ts';
 import type { VClipActiveFrameState, VClipCameraStyle, VClipProjectConfig } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
-export type VClipVisualStyleId = 'cinematic_clean' | 'film_35mm' | 'vhs_90s' | 'anime_soft' | 'watercolor_pastel' | 'noir_film';
-export type VClipTypographyStyleId = 'cinema_serif' | 'editorial_mag' | 'jp_vertical' | 'bold_chorus';
-export type VClipTransitionStyleId = 'dip_black' | 'light_leak' | 'shutter_flash' | 'whip_blur';
-export type VClipFabricPatternId = 'solid' | 'pinstripe' | 'gradient' | 'colorblock' | 'plaid';
+import type { VClipRandomLocks } from './randomRoll.ts';
+import {
+  VCLIP_FABRIC_PATTERNS,
+  VCLIP_FLASHBACK_POOL,
+  VCLIP_TRANSITION_STYLES,
+  VCLIP_TYPOGRAPHY_STYLES,
+  VCLIP_VISUAL_STYLES,
+  type VClipFabricPatternId,
+  type VClipTransitionStyleId,
+  type VClipTypographyStyleId,
+  type VClipVisualStyleId,
+} from './directorOptions.ts';
+
+export {
+  VCLIP_FABRIC_PATTERNS,
+  VCLIP_TRANSITION_STYLES,
+  VCLIP_TYPOGRAPHY_STYLES,
+  VCLIP_VISUAL_STYLES,
+  type VClipFabricPatternId,
+  type VClipTransitionStyleId,
+  type VClipTypographyStyleId,
+  type VClipVisualStyleId,
+};
 
 export interface VClipDirectorSettings {
   seed: number;
@@ -21,46 +40,18 @@ export interface VClipDirectorSettings {
   wardrobePattern: VClipFabricPatternId;
   chaosMode4s?: boolean;
   chaosIntervalSec?: number;
+  locks?: VClipRandomLocks;
+  mixWorldVehicles?: boolean;
 }
-
-export const VCLIP_VISUAL_STYLES: readonly { id: VClipVisualStyleId; label: string }[] = [
-  { id: 'cinematic_clean', label: 'Sinematik Bersih' },
-  { id: 'film_35mm', label: 'Film Analog 35mm' },
-  { id: 'vhs_90s', label: 'VHS Nostalgia 90an' },
-  { id: 'anime_soft', label: 'Anime Lembut' },
-  { id: 'watercolor_pastel', label: 'Watercolor Pastel' },
-  { id: 'noir_film', label: 'Noir Kontras Tinggi' },
-];
-
-export const VCLIP_TYPOGRAPHY_STYLES: readonly { id: VClipTypographyStyleId; label: string }[] = [
-  { id: 'cinema_serif', label: 'Bioskop Serif' },
-  { id: 'editorial_mag', label: 'Editorial Majalah' },
-  { id: 'jp_vertical', label: 'Vertikal MV Jepang' },
-  { id: 'bold_chorus', label: 'Display Chorus Besar' },
-];
-
-export const VCLIP_TRANSITION_STYLES: readonly { id: VClipTransitionStyleId; label: string }[] = [
-  { id: 'dip_black', label: 'Dip to Black' },
-  { id: 'light_leak', label: 'Light Leak Hangat' },
-  { id: 'shutter_flash', label: 'Shutter Flash' },
-  { id: 'whip_blur', label: 'Whip Pan Soft' },
-];
-
-export const VCLIP_FABRIC_PATTERNS: readonly { id: VClipFabricPatternId; label: string }[] = [
-  { id: 'solid', label: 'Polos Halus' },
-  { id: 'pinstripe', label: 'Garis Tipis' },
-  { id: 'gradient', label: 'Gradasi Warna' },
-  { id: 'colorblock', label: 'Blok Kerah' },
-  { id: 'plaid', label: 'Kotak Lembut' },
-];
 
 export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {
   seed: 202601, visualStyle: 'cinematic_clean', typographyStyle: 'cinema_serif', transitionStyle: 'light_leak',
   timeProgression: true, multiCamCuts: true, flashbackEnabled: true, flashbackSetpieceId: 'night_cafe',
   microEventsEnabled: true, wardrobePattern: 'solid', chaosMode4s: true, chaosIntervalSec: 4,
+  locks: {}, mixWorldVehicles: false,
 };
 
-const FLASHBACK_POOL: readonly VClipSetpieceId[] = ['night_cafe', 'train_sunset', 'bedroom_window', 'wooden_pier', 'acoustic_stage', 'rooftop_rain'];
+const FLASHBACK_POOL = VCLIP_FLASHBACK_POOL;
 const WALK_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'side_track', 'dolly_push', 'low_hero', 'crane_reveal', 'over_shoulder', 'diagonal_flyby', 'orbit_chorus'];
 const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'wide_establishing', 'low_hero', 'diagonal_flyby', 'crane_reveal'];
 

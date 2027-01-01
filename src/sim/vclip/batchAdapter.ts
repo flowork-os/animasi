@@ -1,6 +1,7 @@
 import type { BatchJobStatus } from '../videoGen/batchQueue.ts';
 import { buildUniqueDirectorSettings, hashSongSeed } from './director.ts';
 import { parseVClipLyrics } from './lyrics.ts';
+import { applyRandomStyleRoll } from './randomRoll.ts';
 import { buildDefaultVClipStoryboard } from './storyboard.ts';
 import type { VClipAudioAnalysis, VClipProjectConfig } from './types.ts';
 
@@ -133,7 +134,10 @@ export function buildBatchProjectConfig(
   analysis: VClipAudioAnalysis,
 ): VClipProjectConfig {
   const durationSec = Math.max(20, Math.round(analysis.durationSec));
-  return {
+  const baseDirector = buildUniqueDirectorSettings(pair.seed);
+  const locks = template.director?.locks ?? {};
+  const mixWorldVehicles = template.director?.mixWorldVehicles ?? false;
+  const base: VClipProjectConfig = {
     ...template,
     title: pair.title,
     durationSec,
@@ -141,6 +145,7 @@ export function buildBatchProjectConfig(
     beatTimesSec: analysis.beatTimesSec,
     lyrics: parseVClipLyrics(rawLyrics, durationSec),
     segments: buildDefaultVClipStoryboard(durationSec, template.moodId, template.cast, analysis),
-    director: buildUniqueDirectorSettings(pair.seed),
+    director: { ...baseDirector, locks, mixWorldVehicles },
   };
+  return applyRandomStyleRoll(base, pair.seed, locks);
 }

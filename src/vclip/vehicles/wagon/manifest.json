@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "wagon",
+  "label": "Station Wagon",
+  "defaultColor": "#155e75",
+  "lengthM": 4.62,
+  "wheelRadiusM": 0.34
+}

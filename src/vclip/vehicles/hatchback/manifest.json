@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "hatchback",
+  "label": "Hatchback Kota",
+  "defaultColor": "#0284c7",
+  "lengthM": 3.92,
+  "wheelRadiusM": 0.32
+}

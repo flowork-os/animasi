@@ -8,17 +8,10 @@ import type {
 } from './types.ts';
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
+import { ARC_TEMPLATES, VCLIP_STORY_ARCS, type VClipStoryArcId } from './storyArcTemplates.ts';
 import { VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec } from './expressions.ts';
 
-export type VClipStoryArcId = 'none' | 'classic_ballad' | 'night_drive_arc' | 'cinematic_climax';
-export { VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec };
-
-export const VCLIP_STORY_ARCS: readonly { id: VClipStoryArcId; label: string }[] = [
-  { id: 'none', label: 'Bebas (Standar)' },
-  { id: 'classic_ballad', label: 'Ballad Melankolis' },
-  { id: 'night_drive_arc', label: 'Perjalanan Malam' },
-  { id: 'cinematic_climax', label: 'Klimaks Sinematik' },
-];
+export { VCLIP_EXPRESSION_SPECS, VCLIP_STORY_ARCS, type VClipExpressionId, type VClipExpressionVisualSpec, type VClipStoryArcId };
 
 export interface VClipStoryArcFrame {
   speedRampMul: number;
@@ -34,47 +27,6 @@ export interface VClipCharacterActingState {
   windStrength01: number; // 0..1 hair & coat breeze
   timeSec: number;
 }
-
-interface ArcBeatSpec {
-  label: string;
-  sectionKind: VClipSectionKind;
-  ratio: number;
-  energy01: number;
-  worldMapId: string;
-  setpieceId?: VClipSetpieceId;
-  action: VClipAction;
-  duoAction?: VClipAction;
-  weather: VClipSegment['weather'];
-  colorGrade: VClipSegment['colorGrade'];
-  camera: VClipSegment['camera'];
-}
-
-const ARC_TEMPLATES: Record<Exclude<VClipStoryArcId, 'none'>, readonly ArcBeatSpec[]> = {
-  classic_ballad: [
-    { label: 'Intro Sepi', sectionKind: 'intro', ratio: 0.14, energy01: 0.28, worldMapId: 'salju', setpieceId: 'bedroom_window', action: 'sit_think', weather: 'rain_soft', colorGrade: 'sad_rain_blue', camera: 'wide_establishing' },
-    { label: 'Verse 1', sectionKind: 'verse', ratio: 0.18, energy01: 0.44, worldMapId: 'lembah_sakura', action: 'walk_sad', duoAction: 'duo_walk', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'side_track' },
-    { label: 'Chorus 1', sectionKind: 'chorus', ratio: 0.22, energy01: 0.86, worldMapId: 'festival_lampion', action: 'sway_sing', weather: 'lantern_rise', colorGrade: 'warm_sunset', camera: 'orbit_chorus' },
-    { label: 'Bridge Memori', sectionKind: 'bridge', ratio: 0.16, energy01: 0.56, worldMapId: 'pesisir', setpieceId: 'train_sunset', action: 'look_sky', duoAction: 'duo_apart', weather: 'dust_golden', colorGrade: 'monochrome_film', camera: 'over_shoulder' },
-    { label: 'Final Chorus', sectionKind: 'chorus', ratio: 0.18, energy01: 0.94, worldMapId: 'teluk_aurora', action: 'run_dramatic', weather: 'snow_drift', colorGrade: 'cyber_neon', camera: 'low_hero' },
-    { label: 'Outro Resolusi', sectionKind: 'outro', ratio: 0.12, energy01: 0.3, worldMapId: 'pesisir', setpieceId: 'wooden_pier', action: 'sit_bench', weather: 'dust_golden', colorGrade: 'warm_sunset', camera: 'wide_establishing' },
-  ],
-  night_drive_arc: [
-    { label: 'Intro Kota', sectionKind: 'intro', ratio: 0.15, energy01: 0.36, worldMapId: 'kota_cyberpunk', action: 'sit_bench', weather: 'rain_soft', colorGrade: 'cyber_neon', camera: 'wide_establishing' },
-    { label: 'Verse Drive', sectionKind: 'verse', ratio: 0.2, energy01: 0.55, worldMapId: 'sirkuit', action: 'drive_cruise', weather: 'none', colorGrade: 'cyber_neon', camera: 'car_side_rig' },
-    { label: 'Chorus Neon', sectionKind: 'chorus', ratio: 0.22, energy01: 0.9, worldMapId: 'kota_cyberpunk', action: 'car_window_view', weather: 'rain_soft', colorGrade: 'cyber_neon', camera: 'orbit_chorus' },
-    { label: 'Bridge Kafe', sectionKind: 'bridge', ratio: 0.15, energy01: 0.48, worldMapId: 'hutan_kunang', setpieceId: 'night_cafe', action: 'sit_think', duoAction: 'duo_apart', weather: 'dust_golden', colorGrade: 'warm_sunset', camera: 'over_shoulder' },
-    { label: 'Final Drive', sectionKind: 'chorus', ratio: 0.16, energy01: 0.92, worldMapId: 'kota_mini', action: 'drive_cruise', weather: 'lantern_rise', colorGrade: 'warm_sunset', camera: 'low_hero' },
-    { label: 'Outro Fajar', sectionKind: 'outro', ratio: 0.12, energy01: 0.32, worldMapId: 'pesisir', action: 'look_sky', weather: 'dust_golden', colorGrade: 'clean_daylight', camera: 'wide_establishing' },
-  ],
-  cinematic_climax: [
-    { label: 'Intro Sunyi', sectionKind: 'intro', ratio: 0.12, energy01: 0.25, worldMapId: 'gunung', action: 'look_sky', weather: 'snow_drift', colorGrade: 'sad_rain_blue', camera: 'wide_establishing' },
-    { label: 'Verse Awal', sectionKind: 'verse', ratio: 0.18, energy01: 0.5, worldMapId: 'padang', action: 'walk_normal', duoAction: 'duo_walk', weather: 'dust_golden', colorGrade: 'clean_daylight', camera: 'side_track' },
-    { label: 'Chorus 1', sectionKind: 'chorus', ratio: 0.22, energy01: 0.88, worldMapId: 'mega_ramp', action: 'sway_sing', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'low_hero' },
-    { label: 'Bridge Panggung', sectionKind: 'bridge', ratio: 0.16, energy01: 0.62, worldMapId: 'hutan_kunang', setpieceId: 'acoustic_stage', action: 'sway_sing', weather: 'lantern_rise', colorGrade: 'monochrome_film', camera: 'over_shoulder' },
-    { label: 'Klimaks', sectionKind: 'chorus', ratio: 0.2, energy01: 0.98, worldMapId: 'teluk_aurora', action: 'run_dramatic', weather: 'lantern_rise', colorGrade: 'cyber_neon', camera: 'orbit_chorus' },
-    { label: 'Outro Damai', sectionKind: 'outro', ratio: 0.12, energy01: 0.3, worldMapId: 'lembah_sakura', action: 'sit_bench', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'wide_establishing' },
-  ],
-};
 
 /**
  * Generates an intentional, song-length storyboard following a chosen narrative Story Arc.

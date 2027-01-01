@@ -37,6 +37,30 @@ export const VCLIP_OUTFITS_PLUGINS: readonly VClipOutfitManifest[] = [
   {
     "schemaVersion": 1,
     "category": "outfits",
+    "id": "blazer",
+    "label": "Blazer Santai",
+    "defaultColor": "#334155",
+    "defaultAccentColor": "#f1f5f9",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
+    "id": "cardigan",
+    "label": "Cardigan Panjang",
+    "defaultColor": "#b89f8d",
+    "defaultAccentColor": "#f8fafc",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
     "id": "coat",
     "label": "Trench Coat",
     "defaultColor": "#c9a68b",
@@ -61,6 +85,18 @@ export const VCLIP_OUTFITS_PLUGINS: readonly VClipOutfitManifest[] = [
   {
     "schemaVersion": 1,
     "category": "outfits",
+    "id": "flannel",
+    "label": "Kemeja Flannel",
+    "defaultColor": "#993d3d",
+    "defaultAccentColor": "#1f2937",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
     "id": "hoodie",
     "label": "Hoodie Kasual",
     "defaultColor": "#334155",
@@ -77,6 +113,42 @@ export const VCLIP_OUTFITS_PLUGINS: readonly VClipOutfitManifest[] = [
     "label": "Jaket Bomber",
     "defaultColor": "#2d3748",
     "defaultAccentColor": "#cbd5e1",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
+    "id": "sweater",
+    "label": "Sweater Rajut",
+    "defaultColor": "#d6b89c",
+    "defaultAccentColor": "#6b4f3b",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
+    "id": "trench",
+    "label": "Trench Ganda",
+    "defaultColor": "#a89078",
+    "defaultAccentColor": "#2c2523",
+    "supportsGenders": [
+      "girl",
+      "boy"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "outfits",
+    "id": "varsity",
+    "label": "Jaket Varsity",
+    "defaultColor": "#1e3a5f",
+    "defaultAccentColor": "#f1f5f9",
     "supportsGenders": [
       "girl",
       "boy"
@@ -133,6 +205,14 @@ export const VCLIP_SHOES_PLUGINS: readonly VClipShoeManifest[] = [
   {
     "schemaVersion": 1,
     "category": "shoes",
+    "id": "ankle_boots",
+    "label": "Chelsea Boots",
+    "defaultColor": "#3b2f2a",
+    "soleHeight": 0.032
+  },
+  {
+    "schemaVersion": 1,
+    "category": "shoes",
     "id": "boots",
     "label": "Sepatu Boots",
     "defaultColor": "#241e20",
@@ -149,10 +229,34 @@ export const VCLIP_SHOES_PLUGINS: readonly VClipShoeManifest[] = [
   {
     "schemaVersion": 1,
     "category": "shoes",
+    "id": "hightop",
+    "label": "Sneaker High-Top",
+    "defaultColor": "#dc2626",
+    "soleHeight": 0.032
+  },
+  {
+    "schemaVersion": 1,
+    "category": "shoes",
     "id": "loafers",
     "label": "Loafers",
     "defaultColor": "#3b2318",
     "soleHeight": 0.025
+  },
+  {
+    "schemaVersion": 1,
+    "category": "shoes",
+    "id": "oxford_high",
+    "label": "Pantofel Oxford",
+    "defaultColor": "#2b1d16",
+    "soleHeight": 0.028
+  },
+  {
+    "schemaVersion": 1,
+    "category": "shoes",
+    "id": "sandals",
+    "label": "Sandal Pantai",
+    "defaultColor": "#8b6343",
+    "soleHeight": 0.02
   },
   {
     "schemaVersion": 1,
@@ -213,11 +317,65 @@ export const VCLIP_VEHICLES_PLUGINS: readonly VClipVehicleManifest[] = [
   {
     "schemaVersion": 1,
     "category": "vehicles",
+    "id": "campervan",
+    "label": "Campervan Liburan",
+    "defaultColor": "#f59e0b",
+    "lengthM": 4.92,
+    "wheelRadiusM": 0.38
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "convertible",
+    "label": "Convertible Atap Terbuka",
+    "defaultColor": "#be123c",
+    "lengthM": 4.38,
+    "wheelRadiusM": 0.34
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
     "id": "coupe",
     "label": "Coupe Sport",
     "defaultColor": "#9f3b32",
     "lengthM": 4.35,
     "wheelRadiusM": 0.33
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "hatchback",
+    "label": "Hatchback Kota",
+    "defaultColor": "#0284c7",
+    "lengthM": 3.92,
+    "wheelRadiusM": 0.32
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "kei_car",
+    "label": "Kei Car Mungil",
+    "defaultColor": "#10b981",
+    "lengthM": 3.42,
+    "wheelRadiusM": 0.3
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "muscle_classic",
+    "label": "Muscle Car Klasik",
+    "defaultColor": "#1e293b",
+    "lengthM": 4.68,
+    "wheelRadiusM": 0.35
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "pickup_retro",
+    "label": "Pickup Retro",
+    "defaultColor": "#b45309",
+    "lengthM": 4.78,
+    "wheelRadiusM": 0.38
   },
   {
     "schemaVersion": 1,
@@ -245,6 +403,15 @@ export const VCLIP_VEHICLES_PLUGINS: readonly VClipVehicleManifest[] = [
     "defaultColor": "#1f4e5f",
     "lengthM": 4.5,
     "wheelRadiusM": 0.36
+  },
+  {
+    "schemaVersion": 1,
+    "category": "vehicles",
+    "id": "wagon",
+    "label": "Station Wagon",
+    "defaultColor": "#155e75",
+    "lengthM": 4.62,
+    "wheelRadiusM": 0.34
   }
 ];
 export const VCLIP_VEHICLES_IDS: readonly string[] = VCLIP_VEHICLES_PLUGINS.map((p) => p.id);

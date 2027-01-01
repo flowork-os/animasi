@@ -1,4 +1,4 @@
-import { Shuffle, Trash2 } from 'lucide-react';
+import { Lock, Shuffle, Trash2, Unlock } from 'lucide-react';
 import {
   buildMoodEmotionPool,
   DEFAULT_VCLIP_DIRECTOR_SETTINGS,
@@ -14,12 +14,22 @@ import {
   type VClipFabricPatternId,
   type VClipPreExportQcReport,
   type VClipProjectConfig,
+  type VClipRandomLocks,
   type VClipSetpieceId,
   type VClipStoryArcId,
   type VClipTransitionStyleId,
   type VClipTypographyStyleId,
   type VClipVisualStyleId,
 } from '../../../sim/vclip/index.ts';
+
+const LOCK_ITEMS: readonly { key: keyof VClipRandomLocks; label: string }[] = [
+  { key: 'storyArc', label: 'Alur' },
+  { key: 'outfit', label: 'Baju' },
+  { key: 'shoe', label: 'Sepatu' },
+  { key: 'hat', label: 'Topi' },
+  { key: 'prop', label: 'Prop' },
+  { key: 'vehicle', label: 'Mobil' },
+];
 
 interface Props {
   config: VClipProjectConfig;
@@ -169,6 +179,34 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
           <input type="checkbox" checked={dir.microEventsEnabled} onChange={(e) => onUpdateDirector({ microEventsEnabled: e.target.checked })} />
           <span>Micro-Event Hidup</span>
         </label>
+        <label className="flex items-center gap-1.5 cursor-pointer text-sky-200">
+          <input type="checkbox" checked={Boolean(dir.mixWorldVehicles)} onChange={(e) => onUpdateDirector({ mixWorldVehicles: e.target.checked })} />
+          <span>Campur Kendaraan Dunia</span>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span className="text-slate-400 mr-1">Kunci Acak:</span>
+        {LOCK_ITEMS.map(({ key, label }) => {
+          const locked = Boolean(dir.locks?.[key]);
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={locked}
+              aria-label={`Kunci acak ${label}`}
+              onClick={() => onUpdateDirector({ locks: { ...(dir.locks ?? {}), [key]: !locked } })}
+              className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] cursor-pointer ${
+                locked
+                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                  : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              {locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3 opacity-60" />}
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "shoes",
+  "id": "hightop",
+  "label": "Sneaker High-Top",
+  "defaultColor": "#dc2626",
+  "soleHeight": 0.032
+}

@@ -129,10 +129,10 @@ test('VClip plugin registry exposes all 10 categories with valid unique IDs and 
       assert.ok(item.label.trim().length > 0);
     }
   }
-  assert.equal(VCLIP_OUTFITS_PLUGINS.length, 4);
+  assert.equal(VCLIP_OUTFITS_PLUGINS.length, 10);
   assert.equal(VCLIP_HATS_PLUGINS.length, 5);
-  assert.equal(VCLIP_SHOES_PLUGINS.length, 4);
-  assert.equal(VCLIP_VEHICLES_PLUGINS.length, 4);
+  assert.equal(VCLIP_SHOES_PLUGINS.length, 8);
+  assert.equal(VCLIP_VEHICLES_PLUGINS.length, 11);
   assert.equal(VCLIP_STAGES_PLUGINS.length, 10);
   assert.equal(VCLIP_ACTIONS_PLUGINS.length, 81);
   assert.ok(DEFAULT_GIRL_STYLE.outfitId && DEFAULT_GIRL_STYLE.hatId && DEFAULT_GIRL_STYLE.shoeId);
@@ -223,9 +223,9 @@ import { ENTITY_MANIFESTS } from '../../entities/registry.generated.ts';
 
 test('VC-10 world catalog validates 25 real maps, real entities, setpieces, and lane origin picker', () => {
   assert.equal(MAP_IDS.length, 25);
-  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 7);
+  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 11);
   const setpieceIds = new Set(VCLIP_SETPIECE_OPTIONS.map((s) => s.id));
-  assert.equal(setpieceIds.size, 7);
+  assert.equal(setpieceIds.size, 11);
   assert.equal(getVClipSetpieceMeta('train_sunset').isInterior, true);
   assert.equal(getVClipSetpieceMeta('rooftop_rain').allowOutdoorWeather, true);
   assert.equal(getVClipSetpieceMeta('none').isInterior, false);
@@ -605,7 +605,7 @@ import {
 } from './storyArc.ts';
 
 test('VC-14 Story Arc templates structure song pacing, speed ramp, split-screen memory, and character acting', () => {
-  assert.equal(VCLIP_STORY_ARCS.length, 4);
+  assert.equal(VCLIP_STORY_ARCS.length, 8);
 
   const arcSegs = buildStoryArcStoryboard('classic_ballad', 120, 'galau_hujan', 'duo');
   assert.equal(arcSegs.length, 6);
@@ -682,4 +682,91 @@ test('VC-15 Multi-Shorts generates 3 distinct 9:16 windows and offline Lyric-to-
   assert.equal(directed[3].action, 'run_dramatic');
   assert.equal(directed[3].endSec, 100);
 });
+
+import {
+  applyRandomStyleRoll,
+  VCLIP_FABRIC_PATTERNS,
+  VCLIP_OUTFIT_IDS,
+  VCLIP_SHOE_IDS,
+  VCLIP_TRANSITION_STYLES,
+  VCLIP_TYPOGRAPHY_STYLES,
+  VCLIP_VEHICLE_IDS,
+} from './index.ts';
+
+test('Fase 7 enriched pools, deterministic random roll, lock preservation, and optional mixWorldVehicles', () => {
+  assert.equal(VCLIP_OUTFIT_IDS.length, 10);
+  assert.equal(VCLIP_SHOE_IDS.length, 8);
+  assert.equal(VCLIP_VEHICLE_IDS.length, 11);
+  assert.equal(VCLIP_FABRIC_PATTERNS.length, 10);
+  assert.equal(VCLIP_TYPOGRAPHY_STYLES.length, 8);
+  assert.equal(VCLIP_TRANSITION_STYLES.length, 8);
+  assert.equal(VCLIP_STORY_ARCS.length, 8);
+  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 11);
+
+  const base: VClipProjectConfig = {
+    title: 'Fase 7 Test', artist: 'VClip', moodId: 'senja_nostalgia', cast: 'duo',
+    girlStyle: { ...DEFAULT_GIRL_STYLE, outfitId: 'coat', shoeId: 'boots', hatId: 'fedora', propId: 'umbrella' },
+    boyStyle: { ...DEFAULT_BOY_STYLE, outfitId: 'jacket', shoeId: 'loafers', hatId: 'cap', propId: 'scarf' },
+    vehicleId: 'sedan', carColor: '#374151', storyArcId: 'old_reunion',
+    letterbox: true, lyricPosition: 'bottom_center', showTitleCard: true,
+    lyrics: [], segments: buildStoryArcStoryboard('old_reunion', 120, 'senja_nostalgia', 'duo'),
+    durationSec: 120, bpm: 100, beatTimesSec: buildSyntheticBeatGrid(120, 100),
+    director: { ...buildUniqueDirectorSettings(777), chaosMode4s: true, chaosIntervalSec: 4 },
+  };
+
+  // Deterministic across identical seeds
+  const r1 = applyRandomStyleRoll(base, 99123, {});
+  const r2 = applyRandomStyleRoll(base, 99123, {});
+  assert.deepEqual(r1.girlStyle, r2.girlStyle);
+  assert.equal(r1.vehicleId, r2.vehicleId);
+  assert.equal(r1.storyArcId, r2.storyArcId);
+
+  // Locks strictly preserve every locked field across multiple seeds
+  const lockedCfg = applyRandomStyleRoll(base, 444555, {
+    storyArc: true, outfit: true, shoe: true, hat: true, prop: true, vehicle: true,
+  });
+  assert.equal(lockedCfg.storyArcId, 'old_reunion');
+  assert.equal(lockedCfg.girlStyle.outfitId, 'coat');
+  assert.equal(lockedCfg.boyStyle.outfitId, 'jacket');
+  assert.equal(lockedCfg.girlStyle.shoeId, 'boots');
+  assert.equal(lockedCfg.girlStyle.hatId, 'fedora');
+  assert.equal(lockedCfg.girlStyle.propId, 'umbrella');
+  assert.equal(lockedCfg.vehicleId, 'sedan');
+  assert.equal(lockedCfg.carColor, '#374151');
+
+  // Across many seeds, unlocked roll covers newly added outfits, shoes, vehicles, and arcs
+  const seenOutfits = new Set<string>();
+  const seenShoes = new Set<string>();
+  const seenVehicles = new Set<string>();
+  const seenArcs = new Set<string>();
+  for (let i = 1; i <= 120; i++) {
+    const rolled = applyRandomStyleRoll(base, i * 7919, {});
+    if (rolled.girlStyle.outfitId) seenOutfits.add(rolled.girlStyle.outfitId);
+    if (rolled.girlStyle.shoeId) seenShoes.add(rolled.girlStyle.shoeId);
+    if (rolled.vehicleId) seenVehicles.add(rolled.vehicleId);
+    if (rolled.storyArcId) seenArcs.add(rolled.storyArcId);
+  }
+  assert.equal(seenOutfits.size, 10);
+  assert.equal(seenShoes.size, 8);
+  assert.equal(seenVehicles.size, 11);
+  assert.equal(seenArcs.size, 8);
+
+  // mixWorldVehicles: off keeps entityVehicleId undefined, on mixes real world vehicles
+  let mixedCount = 0;
+  const mixedCfg: VClipProjectConfig = {
+    ...base,
+    director: { ...base.director!, mixWorldVehicles: true },
+  };
+  for (let s = 0; s < 30; s++) {
+    const offSlot = resolveVClipChaosSlot(base, s * 4 + 1)!;
+    assert.equal(offSlot.entityVehicleId, undefined);
+    const onSlot = resolveVClipChaosSlot(mixedCfg, s * 4 + 1)!;
+    if (onSlot.entityVehicleId) {
+      assert.ok(VCLIP_REAL_VEHICLE_IDS.includes(onSlot.entityVehicleId));
+      mixedCount++;
+    }
+  }
+  assert.ok(mixedCount > 0, 'mixWorldVehicles=true should emit at least one real world vehicle');
+});
+
 

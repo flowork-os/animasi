@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "vehicles",
+  "id": "muscle_classic",
+  "label": "Muscle Car Klasik",
+  "defaultColor": "#1e293b",
+  "lengthM": 4.68,
+  "wheelRadiusM": 0.35
+}

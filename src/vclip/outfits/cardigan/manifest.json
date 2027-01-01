@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "cardigan",
+  "label": "Cardigan Panjang",
+  "defaultColor": "#b89f8d",
+  "defaultAccentColor": "#f8fafc",
+  "supportsGenders": ["girl", "boy"]
+}

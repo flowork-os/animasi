@@ -71,11 +71,17 @@ export type VClipMapId =
   | 'darat'
   | 'gunung';
 
-export type VClipOutfitId = 'coat' | 'hoodie' | 'jacket' | 'dress';
+export type VClipOutfitId =
+  | 'coat' | 'hoodie' | 'jacket' | 'dress'
+  | 'sweater' | 'flannel' | 'blazer' | 'cardigan' | 'varsity' | 'trench';
 export type VClipHatId = 'none' | 'cap' | 'beanie' | 'fedora' | 'bucket';
-export type VClipShoeId = 'sneakers' | 'boots' | 'loafers' | 'heels';
+export type VClipShoeId =
+  | 'sneakers' | 'boots' | 'loafers' | 'heels'
+  | 'oxford_high' | 'sandals' | 'hightop' | 'ankle_boots';
 export type VClipPropId = 'none' | 'umbrella' | 'guitar' | 'headphones' | 'scarf';
-export type VClipVehicleId = 'sedan' | 'coupe' | 'suv' | 'van';
+export type VClipVehicleId =
+  | 'sedan' | 'coupe' | 'suv' | 'van'
+  | 'convertible' | 'hatchback' | 'pickup_retro' | 'muscle_classic' | 'wagon' | 'campervan' | 'kei_car';
 
 export interface VClipCharacterStyle {
   hairColor: string;

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "flannel",
+  "label": "Kemeja Flannel",
+  "defaultColor": "#993d3d",
+  "defaultAccentColor": "#1f2937",
+  "supportsGenders": ["girl", "boy"]
+}

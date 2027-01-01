@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "category": "outfits",
+  "id": "trench",
+  "label": "Trench Ganda",
+  "defaultColor": "#a89078",
+  "defaultAccentColor": "#2c2523",
+  "supportsGenders": ["girl", "boy"]
+}

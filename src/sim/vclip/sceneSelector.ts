@@ -42,12 +42,18 @@ const MOOD_EMOTIONS: Record<VClipMoodPresetId, readonly VClipEmotionTag[]> = {
   ceria_musim_semi: ['happy', 'love', 'excited', 'hopeful', 'shy', 'relieved', 'awe'],
 };
 
+const ROLE_ORDER: readonly VClipSceneRole[] = ['anchor', 'memory_solo', 'memory_duo', 'emotion_burst'];
+
 const ROLE_BASE_WEIGHT: Record<VClipSceneRole, number> = {
-  anchor: 0.40,
-  memory_solo: 0.28,
-  memory_duo: 0.18,
-  emotion_burst: 0.14,
+  anchor: 0.36,
+  memory_solo: 0.33,
+  memory_duo: 0.19,
+  emotion_burst: 0.12,
 };
+
+const ROULETTE_SHARPNESS = 1.0;
+const SAME_ROLE_PENALTY = 0.28;
+const USAGE_DECAY_PER_PICK = 1.65;
 
 function hashInt(seed: number, slot: number, salt: number): number {
   let h = (seed ^ Math.imul(slot + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b)) >>> 0;
@@ -79,34 +85,20 @@ function scorePlugin(
   plugin: VClipActionManifest,
   slot: VClipSceneSlotInput,
   moodEmotions: readonly VClipEmotionTag[],
-  prevRole: VClipSceneRole | null,
   prevId: string | null,
   usageCount: number,
-  duoCount: number,
-  maxDuoAllowed: number,
   followUpSet: ReadonlySet<string>,
-  seed: number,
-  indexSalt: number,
 ): number {
-  const role = inferRole(plugin);
-  // Hard rules: never repeat the exact same scene back-to-back, never exceed maxPerSong
   if (prevId && plugin.id === prevId) return 0;
   if (plugin.maxPerSong !== undefined && usageCount >= plugin.maxPerSong) return 0;
-  // Mandatory interlude rule: never put 2 memory_duo scenes back-to-back
-  if (role === 'memory_duo' && (prevRole === 'memory_duo' || duoCount >= maxDuoAllowed)) return 0;
 
-  // 1) Emotion match
   const pEmotions = plugin.emotions ?? ['neutral'];
   const matches = pEmotions.filter((e) => moodEmotions.includes(e)).length;
   const emotionScore = matches > 0 ? 1 + matches * 0.45 : 0.48;
 
-  // 2) Energy match (1..5 mapped vs 0..1)
   const targetEnergy = 1 + Math.max(0, Math.min(1, slot.energy01)) * 4;
-  const pEnergy = plugin.energy ?? 2;
-  const energyDiff = Math.abs(targetEnergy - pEnergy);
-  const energyScore = Math.max(0.35, 1.3 - energyDiff * 0.22);
+  const energyScore = Math.max(0.35, 1.3 - Math.abs(targetEnergy - (plugin.energy ?? 2)) * 0.22);
 
-  // 3) Slot duration fit (4s favors short bursts; 16-24s favors narrative scenes)
   const bucket = durBucket(slot.intervalSec);
   const ideal = plugin.idealDur ?? 'medium';
   const durScore = ideal === bucket
@@ -115,28 +107,29 @@ function scorePlugin(
       ? 0.52
       : 0.92;
 
-  // 4) Role target weight (chorus boosts emotion_burst, suppresses excess repeats)
-  let roleWeight = ROLE_BASE_WEIGHT[role];
-  if (slot.isChorus || slot.energy01 >= 0.72) {
-    if (role === 'emotion_burst') roleWeight *= 2.4;
-    if (role === 'anchor') roleWeight *= 0.78;
+  const usagePenalty = 1 / (1 + usageCount * USAGE_DECAY_PER_PICK);
+  const chainBoost = followUpSet.has(plugin.id) ? 2.4 : 1.0;
+
+  return emotionScore * energyScore * durScore * usagePenalty * chainBoost;
+}
+
+function pickWeighted<T>(items: readonly { value: T; weight: number }[], seed: number, slotIndex: number, salt: number): T | null {
+  let total = 0;
+  for (let i = 0; i < items.length; i++) total += items[i].weight;
+  if (total <= 0) return null;
+  let cursor = (hashInt(seed, slotIndex, salt) / 4294967296) * total;
+  for (let i = 0; i < items.length; i++) {
+    cursor -= items[i].weight;
+    if (cursor <= 0) return items[i].value;
   }
-
-  // 5) Anti-repeat penalty + soft usage decay + mini-chain followUp boost
-  const sameRolePenalty = prevRole === role ? 0.28 : 1.0;
-  const usagePenalty = 1 / (1 + usageCount * 0.55);
-  const chainBoost = followUpSet.has(plugin.id) ? 2.15 : 1.0;
-
-  // Subtle deterministic jitter so songs with identical mood still diverge naturally
-  const jitter = 0.85 + (hashInt(seed, slot.slotIndex, indexSalt) % 300) / 1000;
-
-  return emotionScore * energyScore * durScore * roleWeight * sameRolePenalty * usagePenalty * chainBoost * jitter;
+  return items[items.length - 1].value;
 }
 
 /**
- * Pure deterministic 4-factor scene director:
- * skor = kecocokan_emosi × kecocokan_energi × kecocokan_durasi_slot × penalti_anti_ulang
- * Enforces mandatory interlude rule for memory_duo (at least 1 per song, never back-to-back).
+ * Pure deterministic 2-stage hierarchical 4-factor scene director:
+ * 1) Weighted roulette picks role (keeps target ratios stable at any plugin count)
+ * 2) Weighted roulette picks scene inside that role (ensures full catalog rotation)
+ * Enforces mandatory interlude rule for memory_duo (at least 1-2 per song, never back-to-back).
  */
 export function resolveSongScenePlan(opts: VClipSceneSelectionOptions): VClipSelectedScene[] {
   const { seed, moodId, slots, plugins } = opts;
@@ -144,11 +137,13 @@ export function resolveSongScenePlan(opts: VClipSceneSelectionOptions): VClipSel
 
   const moodEmotions = buildMoodEmotionPool(moodId);
   const hasDuoPlugin = plugins.some((p) => inferRole(p) === 'memory_duo');
-  const minDuo = hasDuoPlugin
-    ? (opts.minDuoInterludes ?? (slots.length >= 8 ? 2 : slots.length >= 2 ? 1 : 0))
-    : 0;
-  const maxDuoRatio = opts.maxDuoInterludeRatio ?? 0.28;
-  const maxDuoAllowed = Math.max(minDuo, Math.ceil(slots.length * maxDuoRatio));
+  const minDuo = hasDuoPlugin ? (opts.minDuoInterludes ?? (slots.length >= 8 ? 2 : slots.length >= 2 ? 1 : 0)) : 0;
+  const maxDuoAllowed = Math.max(minDuo, Math.ceil(slots.length * (opts.maxDuoInterludeRatio ?? 0.24)));
+
+  const byRole: Record<VClipSceneRole, VClipActionManifest[]> = {
+    anchor: [], memory_solo: [], memory_duo: [], emotion_burst: [],
+  };
+  for (const p of plugins) byRole[inferRole(p)].push(p);
 
   const usage = new Map<string, number>();
   const results: VClipSelectedScene[] = [];
@@ -158,39 +153,40 @@ export function resolveSongScenePlan(opts: VClipSceneSelectionOptions): VClipSel
     const slot = slots[i];
     const prev = i > 0 ? results[i - 1] : null;
     const prevPlugin = prev ? plugins.find((p) => p.id === prev.actionId) : null;
-    const remainingSlots = slots.length - i;
     const duoDeficit = minDuo - duoCount;
-
-    // Decide deterministically (~50% chance) whether this slot honors previous scene's followUp chain
     const wantsChain = Boolean(prevPlugin?.followUp?.length) && (hashInt(seed, slot.slotIndex, 701) % 100) < 50;
     const followUpSet = new Set<string>(wantsChain ? (prevPlugin?.followUp ?? []) : []);
 
-    // Mandatory interlude guarantee: force a memory_duo slot if nearing the end without enough interludes
-    const mustPickDuo =
-      hasDuoPlugin &&
-      duoDeficit > 0 &&
-      prev?.role !== 'memory_duo' &&
-      remainingSlots <= duoDeficit * 2;
+    const mustPickDuo = hasDuoPlugin && duoDeficit > 0 && prev?.role !== 'memory_duo' && (slots.length - i) <= duoDeficit * 2;
+    const eligibleRoles = mustPickDuo
+      ? (['memory_duo'] as const)
+      : ROLE_ORDER.filter((r) => {
+          if (r === 'memory_duo' && (prev?.role === 'memory_duo' || duoCount >= maxDuoAllowed)) return false;
+          return byRole[r].some((p) => scorePlugin(p, slot, moodEmotions, prev?.actionId ?? null, usage.get(p.id) ?? 0, followUpSet) > 0);
+        });
 
-    const candidates = mustPickDuo
-      ? plugins.filter((p) => inferRole(p) === 'memory_duo' && p.id !== prev?.actionId)
-      : plugins;
+    const roleWeights = eligibleRoles.map((r) => {
+      let w = ROLE_BASE_WEIGHT[r];
+      if (slot.isChorus || slot.energy01 >= 0.72) {
+        if (r === 'emotion_burst') w *= 1.6;
+        if (r === 'anchor') w *= 0.8;
+      }
+      if (prev?.role === r) w *= SAME_ROLE_PENALTY;
+      if (wantsChain && byRole[r].some((p) => followUpSet.has(p.id))) w *= 1.5;
+      return { value: r, weight: w };
+    });
 
-    let best: VClipActionManifest | null = null;
-    let bestScore = -1;
-    for (let j = 0; j < candidates.length; j++) {
-      const p = candidates[j];
-      const s = scorePlugin(
-        p, slot, moodEmotions,
-        prev?.role ?? null, prev?.actionId ?? null,
-        usage.get(p.id) ?? 0, duoCount,
-        mustPickDuo ? maxDuoAllowed + 2 : maxDuoAllowed,
-        followUpSet, seed, 31 + j * 17,
-      );
-      if (s > bestScore) { bestScore = s; best = p; }
-    }
+    const chosenRole = pickWeighted(roleWeights, seed, slot.slotIndex, 1103) ?? eligibleRoles[0];
+    const roleCandidates: { value: VClipActionManifest; weight: number }[] = chosenRole
+      ? byRole[chosenRole]
+          .map((p) => ({
+            value: p,
+            weight: Math.pow(scorePlugin(p, slot, moodEmotions, prev?.actionId ?? null, usage.get(p.id) ?? 0, followUpSet), ROULETTE_SHARPNESS),
+          }))
+          .filter((x) => x.weight > 0)
+      : [];
 
-    // Safe fallback if hard constraints emptied the pool
+    let best: VClipActionManifest | null = pickWeighted(roleCandidates, seed, slot.slotIndex, 1301);
     if (!best) {
       const fallback = plugins.filter((p) => p.id !== prev?.actionId && (inferRole(p) !== 'memory_duo' || prev?.role !== 'memory_duo'));
       const pool = fallback.length > 0 ? fallback : plugins;

@@ -5,7 +5,7 @@ import { isKnownVClipAction, resolveSongScenePlan } from './sceneSelector.ts';
 import type {
   VClipAction, VClipCameraStyle, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId, VClipWeather,
 } from './types.ts';
-import type { VClipSetpieceId } from './worldCatalog.ts';
+import { VCLIP_REAL_VEHICLE_IDS, type VClipSetpieceId } from './worldCatalog.ts';
 
 export const CHAOS_CUT_INTERVAL_SEC = 4;
 export const CHAOS_CUT_CHOICES: readonly number[] = [4, 8, 12, 16, 20, 24];
@@ -19,24 +19,22 @@ const MAP_POOL: readonly VClipMapId[] = [
   'lembah_sakura', 'teluk_aurora', 'festival_lampion', 'kota_cyberpunk', 'pesisir',
   'salju', 'hutan_kunang', 'kota_terbengkalai', 'darat', 'gunung',
 ];
-const GRADE_POOL: readonly VClipColorGrade[] = [
-  'warm_sunset', 'cyber_neon', 'clean_daylight', 'sad_rain_blue', 'monochrome_film',
-];
-const WEATHER_POOL: readonly VClipWeather[] = [
-  'sakura_petals', 'rain_soft', 'dust_golden', 'snow_drift', 'lantern_rise', 'none',
-];
+const GRADE_POOL: readonly VClipColorGrade[] = ['warm_sunset', 'cyber_neon', 'clean_daylight', 'sad_rain_blue', 'monochrome_film'];
+const WEATHER_POOL: readonly VClipWeather[] = ['sakura_petals', 'rain_soft', 'dust_golden', 'snow_drift', 'lantern_rise', 'none'];
 const SETPIECE_POOL: readonly VClipSetpieceId[] = [
-  'train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier', 'acoustic_stage',
+  'train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier',
+  'acoustic_stage', 'bus_stop_rain', 'night_park', 'sunset_pier', 'apartment_balcony',
 ];
-const BUILTIN_VEHICLES: readonly VClipVehicleId[] = ['sedan', 'coupe', 'suv', 'van'];
+const BUILTIN_VEHICLES: readonly VClipVehicleId[] = [
+  'sedan', 'coupe', 'suv', 'van', 'convertible', 'hatchback',
+  'pickup_retro', 'muscle_classic', 'wagon', 'campervan', 'kei_car',
+];
 const WALK_CAMS: readonly VClipCameraStyle[] = [
   'dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus',
 ];
-const CAR_CAMS: readonly VClipCameraStyle[] = [
-  'car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal',
-];
+const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal'];
 const VISUAL_STYLES = ['cinematic_clean', 'film_35mm', 'vhs_90s', 'anime_soft', 'watercolor_pastel', 'noir_film'] as const;
-const TRANSITION_STYLES = ['light_leak', 'dip_black', 'whip_blur', 'shutter_flash'] as const;
+const TRANSITION_STYLES = ['light_leak', 'dip_black', 'whip_blur', 'shutter_flash', 'cross_dissolve', 'zoom_blur', 'film_burn', 'glitch_soft'] as const;
 
 export type ChaosVisualStyle = (typeof VISUAL_STYLES)[number];
 export type ChaosTransitionStyle = (typeof TRANSITION_STYLES)[number];
@@ -220,11 +218,15 @@ export function resolveVClipChaosSlot(
     }
   }
 
+  const entityVehicleId = dir.mixWorldVehicles === true && VCLIP_REAL_VEHICLE_IDS.length > 0 && (hashSlot(seed, slotIndex, 89) % 100) < 42
+    ? pickDistinct(VCLIP_REAL_VEHICLE_IDS, seed, slotIndex, 97)
+    : undefined;
+
   return {
     active: true, slotIndex, intervalSec, slotStartSec, slotEndSec, slotProgress01, cutFlash01,
     mapId, worldMapId, setpieceId, action,
     sceneRole: picked?.role, isDuoInterlude: picked?.isDuoInterlude, dominantEmotion: picked?.dominantEmotion,
-    weather, colorGrade, visualStyle, transitionStyle, camera, carColor, vehicleId, entityVehicleId: undefined,
+    weather, colorGrade, visualStyle, transitionStyle, camera, carColor, vehicleId, entityVehicleId,
   };
 }
 

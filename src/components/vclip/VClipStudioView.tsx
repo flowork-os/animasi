@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  analyzeLyricsToStoryboard, buildDefaultVClipStoryboard, buildStoryArcStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
+  analyzeLyricsToStoryboard, applyRandomStyleRoll, buildDefaultVClipStoryboard, buildStoryArcStoryboard, buildSyntheticBeatGrid, DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE,
   DEFAULT_SAMPLE_LYRICS_ID, DEFAULT_VCLIP_DIRECTOR_SETTINGS, DEFAULT_VCLIP_SPONSOR_SETTINGS,
   evaluatePreExportQc, evaluateVClipFrameState, getColorGradeSpec, parseVClipLyrics, rollUniqueDirectorForQc, VCLIP_ACTIONS, VCLIP_MOOD_PRESETS,
   type VClipCastMode, type VClipDirectorSettings, type VClipMoodPresetId, type VClipMultiShortPlan, type VClipProjectConfig, type VClipSegment, type VClipSponsorSettings, type VClipStoryArcId,
@@ -91,7 +91,10 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
   const handleRollUnique = () =>
     setConfig((prev) => {
       const seedBase = (((prev.director?.seed ?? 202601) * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
-      return { ...prev, director: { ...rollUniqueDirectorForQc(prev, fpHistory, seedBase), chaosMode4s: true, chaosIntervalSec: 4 } };
+      const locks = prev.director?.locks ?? {};
+      const mixWorldVehicles = prev.director?.mixWorldVehicles ?? false;
+      const nextDir = { ...rollUniqueDirectorForQc(prev, fpHistory, seedBase), chaosMode4s: true, chaosIntervalSec: 4, locks, mixWorldVehicles };
+      return applyRandomStyleRoll({ ...prev, director: nextDir }, nextDir.seed, locks);
     });
   const handleClearFpHistory = () => { clearVClipFingerprintHistory(); setFpHistory([]); };
   const handleRestoreProject = useCallback((restoredCfg: VClipProjectConfig, restoredLyrics: string, restoredAudio: DecodedVClipAudio | null) => {

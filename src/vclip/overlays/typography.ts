@@ -1,6 +1,7 @@
 import { DEFAULT_VCLIP_DIRECTOR_SETTINGS } from '../../sim/vclip/director.ts';
 import type { VClipOverlayContext } from './atmosphere.ts';
 import { drawKineticLyricLines } from './kineticLyrics.ts';
+import { drawExtraTitleCard, resolveExtraLyricStyle } from './typographyExtra.ts';
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -16,8 +17,8 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 }
 
 /**
- * Editorial title cards & lyric typography supporting 4 distinct visual layouts:
- * cinema_serif, editorial_mag, jp_vertical, and bold_chorus.
+ * Editorial title cards & lyric typography supporting 8 distinct visual layouts:
+ * cinema_serif, editorial_mag, jp_vertical, bold_chorus, film_yellow, neon_outline, typewriter, karaoke_minimal.
  */
 export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
   const { ctx, width, height, barH, isPortrait, config, frame } = ov;
@@ -81,6 +82,8 @@ export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
         if (ch !== ' ') ctx.fillText(ch, colX, barH + 38 + row * step);
       });
     });
+  } else if (drawExtraTitleCard({ ctx, typo, title, artist, width, height, base, isPortrait })) {
+    // rendered by extra typography plugin
   } else {
     const cx = width * 0.5;
     const cy = isPortrait ? height * 0.19 : height * 0.245;
@@ -110,10 +113,11 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
   ctx.globalAlpha = frame.activeLyric.alpha;
   const scaleMul = typo === 'bold_chorus' && isChorus ? 1.28 : 1.0;
   const baseSize = Math.round(Math.min(width, height) * (isPortrait ? 0.05 : 0.044) * scaleMul);
-  ctx.font = typo === 'editorial_mag' || typo === 'bold_chorus'
+  const extraLyric = resolveExtraLyricStyle(typo, baseSize, isChorus);
+  ctx.font = extraLyric?.font ?? (typo === 'editorial_mag' || typo === 'bold_chorus'
     ? `${isChorus ? 700 : 600} ${baseSize}px "Inter", system-ui, sans-serif`
-    : `500 ${baseSize}px "Fraunces", "Georgia", serif`;
-  ctx.fillStyle = typo === 'bold_chorus' && isChorus ? '#fde68a' : '#f8f5ef';
+    : `500 ${baseSize}px "Fraunces", "Georgia", serif`);
+  ctx.fillStyle = extraLyric?.baseFill ?? (typo === 'bold_chorus' && isChorus ? '#fde68a' : '#f8f5ef');
   ctx.shadowColor = 'rgba(0,0,0,0.82)';
   ctx.shadowBlur = Math.round(baseSize * 0.45);
   ctx.shadowOffsetY = 2;
@@ -142,9 +146,9 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
       maxW,
       textAlign: ctx.textAlign,
       lineProgress01: frame.activeLyric.lineProgress01,
-      baseFill: isChorus ? '#fde68a' : '#f8f5ef',
-      activeFill: '#fbbf24',
-      dimFill: 'rgba(248, 245, 239, 0.52)',
+      baseFill: extraLyric?.baseFill ?? (isChorus ? '#fde68a' : '#f8f5ef'),
+      activeFill: extraLyric?.activeFill ?? '#fbbf24',
+      dimFill: extraLyric?.dimFill ?? 'rgba(248, 245, 239, 0.52)',
     });
   } else {
     lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH, maxW));
