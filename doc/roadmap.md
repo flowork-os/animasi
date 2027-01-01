@@ -1,252 +1,254 @@
-# Roadmap Eksekusi VClip Studio
+# Roadmap Eksekusi VClip Studio (Khusus Item Belum Selesai)
 
-> Setiap item diawali angka dan `[ ]`. Ubah menjadi `[x]` setelah selesai dieksekusi, lolos unit test, lolos build, dan diverifikasi di browser.
+> **Catatan:** Seluruh item yang sudah `[x]` selesai (Fase 1–5: `127` plugin / `81` aksi, `12` ekspresi wajah, `39/39` Memori 1 Orang, `34/34` Memori 2 Orang, dan `50` paket properti 3D) telah dipindahkan ke **`doc/filtur.md` Bagian 13**.
+> Dokumen ini **hanya menyimpan item yang BELUM dieksekusi (`[ ]`)**.
 >
 > **Aturan Baku Setiap Adegan:**
-> - **Nol Hardcode:** semua adegan wajib bebas ganti map, warna baju, aksen, topi, sepatu, rambut, serta warna properti/kendaraan pilihan pengguna.
-> - **Satu Paket (`[PAKET: ...]`):** adegan yang membutuhkan properti atau kendaraan **wajib membawa paket 3D lengkap** di dalam adegan tersebut dan menyembunyikan properti pribadi yang duplikat (mis. gitar/payung di badan/tangan).
-> - **Mode Animasi (`[SEKALI]` vs `[LOOP]`):** adegan aksi dramatis/aksi perubahan keadaan **wajib `[SEKALI]`** menggunakan waktu lokal segmen (`localSec`) lalu lanjut ke pose tenang/santai — **dilarang looping** berulang-ulang di dalam satu slot.
-
-## Fase 1 — Fondasi Plugin, Sync & Ekspresi Emosi
-1. [x] **Perluas Skema Manifest Plugin Adegan (`src/sim/vclip/pluginTypes.ts`):** tambah field `role` (`'anchor' | 'memory_solo' | 'memory_duo' | 'emotion_burst'`), `emotions`, `energy` (`1–5`), `idealDur` (`'short' | 'medium' | 'long'`), `maxPerSong`, `allowedMaps`, `setpiece`, dan `followUp` (tetap backward-compatible dengan plugin aksi lama).
-2. [x] **Update Validator & Auto-Indexer (`scripts/sync-vclip.mjs`):** validasi metadata baru di `manifest.json` setiap folder plugin aksi/adegan dan daftarkan otomatis ke `src/vclip/registry.generated.ts` (*drop-in add & drop-out delete safe*).
-3. [x] **Perluas Ekspresi Wajah Karakter (`src/vclip/characters/buildCharacterCore.ts` & `src/sim/vclip/storyArc.ts`):** tambah ekspresi berbasis `# Emosi` (`angry`, `fear`, `surprise`, `shy`, `crying`, `determined`, `longing`, `relieved`) lengkap dengan alis, mata, mulut, dan kedip natural.
-
-## Fase 2 — Scene Director 4 Faktor & Aturan Selingan 2 Orang
-4. [x] **Hapus Paksa *Slot Ganjil = Mobil* (`src/sim/vclip/chaosDirector.ts`):** jadikan `drive_cruise` & `car_window_view` bagian dari pool `anchor` biasa tanpa mengubah rumus durasi `4 / 8 / 12 / 16 / 20 / 24` detik (`resolveChaosCutWindow`) maupun koleksi 30+ map.
-5. [x] **Bangun Engine Scoring Adegan (`src/sim/vclip/sceneSelector.ts`):** modul pure TypeScript (`<= 250` baris, nol import `three`/DOM) yang menghitung `skor = kecocokan_emosi × kecocokan_energi × kecocokan_durasi_slot × penalti_anti_ulang` dengan proporsi: `anchor` ~40%, `memory_solo` ~25–30%, `memory_duo` **~15–20% (wajib ada, khusus selingan)**, dan `emotion_burst` ~10–15% (naik saat *Chorus* / energi tinggi).
-6. [x] **Enforce Aturan Selingan Wajib 2 Orang:** pastikan dalam setiap lagu **minimal ada 1–2× adegan `memory_duo`** (disisipkan otomatis jika belum muncul sampai menjelang akhir lagu), **dilarang 2× berturut-turut** (*cooldown* minimal 1–2 slot non-duo), dan wajib diapit oleh `anchor` atau `memory_solo` (+ filter *flashback* halus bila mode utama karakter adalah solo).
-7. [x] **Aktifkan *Mini-Chain* (`followUp`) & `maxPerSong`:** dukung peluang 40–60% transisi adegan natural dan batasi momen ikonik agar tidak berulang dalam 1 lagu.
-8. [x] **Unit Test Pure Logic (`src/sim/vclip/sceneSelector.test.ts`):** uji distribusi peran, aturan selingan wajib `memory_duo`, `maxPerSong`, `followUp`, determinisme per seed, non-looping one-shot, dan integritas durasi `4/8/12/16/20/24` detik.
-
-## Fase 3 — Plugin Memori 1 Orang (`src/vclip/actions/<id>/`)
-9. [x] **Batch 1 — Melankolis & Tenang (5 Plugin):** *menulis surat*, *membaca surat/foto lama*, *melamun di jendela hujan*, *memetik bunga* (`[SEKALI]` + paket semak bunga & bunga di tangan), *menyeruput kopi/teh sendirian*.
-10. [x] **Batch 2 — Emosi Meledak & Bangkit (5 Plugin):** *banting gitar* (`[SEKALI]` + paket gitar ikut warna prop), *berteriak ke langit*, *menjatuhkan payung di hujan* (`[SEKALI]` + paket payung ikut warna prop), *mengepak koper* (`[SEKALI]` + paket koper tutup sekali), *merentangkan tangan menyambut sunrise*.
-11. [x] **Batch 3 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *melepas lampion harapan* (`[SEKALI]`), *melempar batu ke air* (`[SEKALI]`), *memeluk lutut di lantai* (`[LOOP]`), *bermain gitar sendirian* (`[LOOP]`), *menerbangkan pesawat kertas* (`[SEKALI]`).
-12. [x] **Batch 4 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *menatap foto lama* (`[SEKALI]`), *merobek surat kenangan* (`[SEKALI]`), *menyiram tanaman* (`[LOOP]`), *mendengarkan headphone* (`[LOOP]`), *menyalakan sparkler* (`[LOOP]`).
-13. [x] **Batch 5 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *memotret kamera retro* (`[SEKALI]`), *melukis di kanvas* (`[LOOP]`), *main ayunan sendirian* (`[LOOP]`), *melihat jam menunggu* (`[LOOP]`), *menutup wajah tertekan* (`[LOOP]`).
-14. [x] **Batch 6 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *menyapu isi meja* (`[SEKALI]`), *memukul meja frustrasi* (`[SEKALI]`), *menatap cermin* (`[LOOP]`), *menutup pintu pergi* (`[SEKALI]`), *meletakkan cincin* (`[SEKALI]`).
-15. [x] **Batch 7 — Penutup Katalog `# Memori (1 Orang)` (6 Plugin Baru — 100% Lengkap):** *berdiri diam di dermaga* (`[LOOP]`), *merobek halaman buku harian* (`[SEKALI]`), *menyusuri rel kereta* (`[LOOP]`), *mengaduk pasir pantai* (`[LOOP]`), *membuka tirai pagi* (`[SEKALI]`), *tersenyum lega ke depan* (`[LOOP]`).
-
-## Fase 4 — Plugin Memori 2 Orang / Selingan Wajib (`src/vclip/actions/<id>/`)
-16. [x] **Batch 1 — Konflik & Perpisahan (4 Plugin):** *bertengkar/berdebat*, *duduk membelakangi*, *satu berjalan pergi meninggalkan* (`[SEKALI]`), *melambaikan tangan berpisah di halte/dermaga*.
-17. [x] **Batch 2 — Romantis & Aktivitas Berdua (5 Plugin):** *berbagi payung saat hujan* (paket payung ikut warna prop), *berpegangan tangan*, *nonton bioskop bersama*, *naik kuda bersama*, *memeluk erat saat sedih*.
-18. [x] **Batch 3 — Lanjutan Katalog `# Memori (2 Orang)` (6 Plugin termasuk Motor):** *boncengan motor* (`[LOOP]`, selesai), *api unggun berdua* (`[LOOP]`), *berdansa pelan bersama* (`[LOOP]`), *memberi bunga kejutan* (`[SEKALI]`), *menatap bintang/kembang api berdua* (`[LOOP]`), *meminta maaf & berbaikan* (`[SEKALI]`).
-19. [x] **Batch 4 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *nonton sunset berdampingan* (`[LOOP]`), *memakaikan syal* (`[SEKALI]`), *piknik berdua* (`[LOOP]`), *ulang tahun tiup lilin* (`[SEKALI]`), *menepuk bahu menenangkan* (`[LOOP]`).
-20. [x] **Batch 5 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *foto bareng selfie* (`[SEKALI]`), *ngopi di kafe berdua* (`[LOOP]`), *duet musik berdua* (`[LOOP]`), *main hujan-hujanan* (`[LOOP]`), *melambai tertawa lepas* (`[LOOP]`).
-21. [x] **Batch 6 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *naik perahu berdua* (`[LOOP]`), *mengembalikan kotak kenangan* (`[SEKALI]`), *bertemu kembali canggung* (`[SEKALI]`), *duduk diam menemani* (`[LOOP]`), *mengejar yang pergi* (`[SEKALI]`).
-22. [x] **Batch 7 — Penutup Katalog `# Memori (2 Orang)` (4 Plugin Baru — 100% Lengkap):** *road trip mobil berdua* (`[LOOP]`), *kereta senja berdua* (`[LOOP]`), *taman hiburan berdua* (`[LOOP]`), *salah paham / cemburu* (`[LOOP]`).
-
-## Fase 5 — Anti-Duplikat, UI Kontrol & Verifikasi
-23. [x] **Integrasi Fingerprint Antar Lagu (`src/sim/vclip/fingerprintHistory.ts`):** simpan urutan `role`, adegan pembuka, dan selingan `memory_duo` pertama ke riwayat.
-24. [x] **UI Ringkas Tab Direktur (`src/components/vclip/tabs/VClipDirectorTab.tsx`):** tampilkan emosi dominan lagu, status selingan 2 orang (*Aktif — Wajib*), serta preview ringkas urutan adegan.
-25. [x] **Adapter Stage 3D & Overlay (`src/engine/vclip/vclipStage.ts`):** sambungkan `localSec` one-shot, posisi tangan (`handRSocket`), warna dinamis properti/kendaraan, suppression prop duplikat, dan *veil flashback* tipis pada selingan solo.
-26. [x] **Verifikasi Akhir:** `npm run vclip:sync`, unit test, `compile_applet`, cek TS VClip, dan uji visual browser (`16:9` & `9:16`).
+> - **Nol Hardcode:** semua adegan wajib bebas ganti map, warna baju, aksen, topi, sepatu, rambut, serta warna properti/kendaraan (`propColor`/`carColor`) pilihan pengguna.
+> - **Satu Paket (`[PAKET: ...]`):** adegan yang membutuhkan properti atau wahana/kendaraan **wajib membawa paket 3D lengkap** di dalam adegan tersebut dan menyembunyikan properti pribadi yang duplikat (mis. gitar/payung di badan/tangan).
+> - **Mode Animasi (`[SEKALI]` vs `[LOOP]`):** adegan aksi dramatis atau perubahan keadaan **wajib `[SEKALI]` (DILARANG LOOPING)** memakai waktu lokal segmen (`localSec`), lalu berhenti rapi di pose tenang/akhir — tidak boleh mengulang-ulang dalam 1 slot.
 
 ---
 
-# Daftar Wajib Satu Paket (`[PAKET]` & `[SEKALI]` / `[LOOP]`)
+## Fase 6 — Pemerataan Acak Direktur (Target 81/81 Adegan Aktif)
+> **Temuan Simulasi (60 lagu / 960 slot):** semua 81 plugin sudah masuk pool, tetapi hanya **60/81** yang pernah terpilih dan **21 adegan belum pernah muncul (`0x`)**: `check_watch`, `cover_face`, `read_letter`, `smash_guitar`, `sweep_desk`, `water_plant`, `write_letter`, `duo_argue`, `duo_awkward_meet`, `duo_cafe_date`, `duo_chase_stay`, `duo_cinema`, `duo_comfort`, `duo_give_flower`, `duo_hug`, `duo_jealous`, `duo_make_up`, `duo_picnic`, `duo_quiet_bench`, `duo_share_scarf`, `duo_train_ride`. Sementara 5 *anchor* mendominasi (`drive_cruise` 92×, `sway_sing` 83×, `walk_normal` 72×, disusul `look_sky` 53×).
 
-| Adegan | Paket 3D Wajib | Mode | Aturan Anti-Hardcode & Anti-Duplikat |
-|---|---|---|---|
-| Memetik bunga (`pick_flower`) | Semak bunga (4 kuntum) di tanah + bunga petikan nempel di tangan | `[SEKALI]` | Petik sekali → berdiri kagumi; kaki bersih dari semak |
-| Banting gitar (`smash_guitar`) | Gitar akustik 3D di tangan → tergeletak di tanah | `[SEKALI]` | Ikut `propColor` pengguna; sembunyikan gitar pribadi |
-| Menjatuhkan payung (`drop_umbrella`) | Payung 3D di tangan → jatuh miring di tanah | `[SEKALI]` | Ikut `propColor` pengguna; sembunyikan payung pribadi |
-| Menulis surat (`write_letter`) | Meja kayu + kertas surat + pena bergerak | `[LOOP]` | Ikut map, baju, dan topi pengguna |
-| Membaca surat/foto (`read_letter`) | Lembar surat/foto bersegel di depan karakter | `[LOOP]` | Ikut map, baju, dan topi pengguna |
-| Menyeruput kopi/teh (`sip_coffee`) | Cangkir kopi/teh + uap panas nempel di tangan | `[LOOP]` | Ikut map, baju, dan topi pengguna |
-| Mengepak koper (`pack_suitcase`) | Koper terbuka → tutup koper menutup sekali | `[SEKALI]` | Tetap tertutup sampai ganti slot |
-| Melepas lampion (`release_lantern`) | Lampion kertas hangat menyala di tangan → melayang ke langit | `[SEKALI]` | Dilepas sekali lalu karakter menatap ke atas |
-| Melempar batu (`throw_stone`) | Batu kecil + 3 cincin riak air meluas | `[SEKALI]` | Dilempar sekali → riak menyebar & karakter mengamati |
-| Main gitar solo (`play_guitar_solo`) | Gitar akustik 3D di dada | `[LOOP]` | Ikut `propColor` pengguna; sembunyikan gitar pribadi |
-| Pesawat kertas (`paper_plane`) | Pesawat kertas lipat di tangan → meluncur jauh | `[SEKALI]` | Dilempar sekali lalu menatap pesawat melayang |
-| Berbagi payung (`duo_umbrella`) | Payung besar transparan di atas dua karakter | `[LOOP]` | Ikut `propColor` pengguna; sembunyikan payung pribadi |
-| Nonton bioskop (`duo_cinema`) | Layar bioskop berkedip + ember popcorn + bangku | `[LOOP]` | Dua karakter duduk berdampingan menghadap layar |
-| Naik kuda bareng (`duo_horse_ride`) | Kuda 3D dengan kaki berlari + sadel tandem | `[LOOP]` | Dua karakter tandem depan-belakang searah hadap kuda |
-| Boncengan motor (`duo_motor_ride`) | Motor 3D (roda berputar, lampu, knalpot) | `[LOOP]` | Warna motor ikut `carColor` pengguna; tandem depan-belakang |
-| Satu berjalan pergi (`duo_walk_away`) | Dua karakter (satu diam, satu menjauh) | `[SEKALI]` | Berjalan menjauh sekali → berhenti & menoleh (nol teleport) |
-| Api unggun berdua (`duo_campfire`) | Tumpukan kayu + api berkobar dinamis + cahaya hangat | `[LOOP]` | Dua karakter duduk berhadapan menghangatkan diri |
-| Memberi bunga kejutan (`duo_give_flower`) | Buket bunga cerah berpindah dari pemberi ke penerima | `[SEKALI]` | Diserahkan sekali → penerima menerima & tersenyum |
-| Menatap bintang (`duo_stargaze`) | Kilau bintang/percik cahaya malam lembut di langit atas | `[LOOP]` | Dua karakter duduk berdampingan menatap langit |
-| Menatap foto lama (`look_photo`) | Bingkai foto kenangan di depan dada | `[SEKALI]` | Ditatap lalu dipeluk lembut tanpa loop |
-| Merobek surat (`tear_letter`) | Surat utuh → terbelah dua + 6 serpihan jatuh | `[SEKALI]` | Robek sekali lalu serpihan jatuh ke lantai |
-| Menyiram tanaman (`water_plant`) | Pot tanaman berbunga + teko siram + tetes air | `[LOOP]` | Warna teko ikut `propColor` pengguna |
-| Pakai headphone (`listen_headphones`) | Headphone over-ear di kepala | `[LOOP]` | Warna bando ikut `propColor` pengguna |
-| Main sparkler (`hold_sparkler`) | Tongkat kembang api + percik emas + cahaya hangat | `[LOOP]` | Terpasang mengikuti tangan kanan karakter |
-| Memakaikan syal (`duo_share_scarf`) | Syal rajut hangat berpindah ke bahu pasangan | `[SEKALI]` | Warna syal ikut `propColor` pengguna |
-| Piknik berdua (`duo_picnic`) | Tikar garis + keranjang piknik + 2 cangkir | `[LOOP]` | Dua karakter duduk santai saling berhadapan |
-| Tiup lilin ulang tahun (`duo_birthday`) | Meja bundar + kue + 3 lilin menyala → asap | `[SEKALI]` | Ditiup sekali lalu lilin padam & bertepuk tangan |
-| Memotret kamera retro (`take_photo`) | Kamera retro + flash cahaya | `[SEKALI]` | Warna trim ikut `propColor`; flash menyala sekali |
-| Melukis di kanvas (`paint_canvas`) | Easel kayu + kanvas lukisan 2 sisi + kuas | `[LOOP]` | Warna cat/matahari ikut `propColor` |
-| Main ayunan (`sit_swing`) | Rangka ayunan kayu + tali + papan dudukan | `[LOOP]` | Gerakan ayunan sinkron dengan pose duduk |
-| Melihat jam menunggu (`check_watch`) | Jam tangan di pergelangan kiri | `[LOOP]` | Warna tali jam ikut `propColor` |
-| Foto bareng selfie (`duo_selfie`) | Ponsel/kamera + flash cahaya | `[SEKALI]` | Warna casing ikut `propColor`; flash sekali |
-| Ngopi di kafe (`duo_cafe_date`) | Meja kafe + 2 kursi + 2 cangkir beruap + lampu | `[LOOP]` | Dua karakter duduk hangat saling berhadapan |
-| Duet musik (`duo_duet_music`) | Gitar akustik + stand mikrofon | `[LOOP]` | Gitar ikut `propColor`; sembunyikan gitar pribadi |
-| Main hujan-hujanan (`duo_play_rain`) | 4 cincin cipratan air di tanah | `[LOOP]` | Dua karakter bermain ceria di hujan |
-| Menyapu isi meja (`sweep_desk`) | Meja kayu + cangkir + buku + kertas | `[SEKALI]` | Cangkir ikut `propColor`; disapu sekali jatuh ke lantai |
-| Memukul meja (`pound_table`) | Meja kayu bergetar saat dipukul | `[SEKALI]` | Pukul sekali → berhenti menunduk |
-| Menatap cermin (`look_mirror`) | Cermin berbingkai 2 sisi | `[LOOP]` | Refleksi tampak dari dua arah kamera |
-| Menutup pintu (`close_door`) | Kusen + daun pintu berengsel + gagang | `[SEKALI]` | Pintu ikut `propColor`; tutup sekali lalu melangkah maju |
-| Meletakkan cincin (`place_ring`) | Meja kayu + kotak beludru + cincin emas | `[SEKALI]` | Kotak ikut `propColor`; diletakkan sekali di atas meja |
-| Naik perahu berdua (`duo_rowboat`) | Perahu kayu berhaluan runcing + 2 dayung + air | `[LOOP]` | Garis tepi perahu ikut `propColor`; dua karakter duduk searah |
-| Mengembalikan kotak kenangan (`duo_return_box`) | Kotak kenangan berpita berpindah tangan | `[SEKALI]` | Pita ikut `propColor`; diserahkan sekali di sisi kamera |
-| Berdiri di dermaga (`stand_pier`) | Papan dermaga kayu + pagar + air | `[LOOP]` | Tutup tiang ikut `propColor` |
-| Merobek halaman buku (`rip_diary`) | Buku harian terbuka + lembaran & 4 serpihan jatuh | `[SEKALI]` | Sampul ikut `propColor`; robek sekali lalu menunduk |
-| Menyusuri rel kereta (`walk_tracks`) | Rel baja ganda + 9 bantalan kayu | `[LOOP]` | Karakter melangkah seimbang di atas rel |
-| Mengaduk pasir pantai (`kick_sand`) | Hamparan pasir + 5 percik debu lembut | `[LOOP]` | Gerakan kaki selaras dengan cipratan pasir |
-| Membuka tirai pagi (`open_curtain`) | Jendela bercahaya pagi + 2 tirai geser | `[SEKALI]` | Tirai ikut `propColor`; terbuka sekali menyisakan lipatan rapi |
-| Road trip mobil (`duo_road_trip`) | Mobil konvertibel atap terbuka + 4 roda berputar + setir | `[LOOP]` | Warna bodi ikut `carColor`; dua karakter duduk berdampingan |
-| Kereta senja (`duo_train_ride`) | Kabin jendela senja + tiang melintas + bangku empuk | `[LOOP]` | Warna kursi ikut `propColor`; dua karakter bersandar santai |
-| Taman hiburan (`duo_amusement_park`) | Bianglala bercahaya berputar + 8 gondola warna | `[LOOP]` | Rangka lampu ikut `propColor`; dua karakter menatap kagum |
+1. [ ] **Ganti *Argmax* ke *Weighted Random Roulette* (`src/sim/vclip/sceneSelector.ts`):** jangan selalu ambil skor #1; pilih secara acak berbobot deterministik berbasis `seed` dari kandidat skor tertinggi supaya ke-81 adegan tetap bisa muncul sesuai mood.
+2. [ ] **Seimbangkan Dominasi 5 *Anchor* (`src/sim/vclip/sceneSelector.ts`):** turunkan bobot berlebih `anchor` (`0.40`) atau longgarkan penalti `sameRolePenalty` untuk `memory_solo`/`emotion_burst`, plus *soft cap* per lagu.
+3. [ ] **Perkuat Variasi & *Anti-Repeat* Tanpa `maxPerSong` (`src/sim/vclip/sceneSelector.ts`):** beri *cooldown* / peluruhan pemakaian lebih tajam pada adegan non-`maxPerSong` (`look_sky`, `play_guitar_solo`, `stretch_sunrise`, dan 5 *anchor*).
+4. [ ] **Audit Tag Emosi & Durasi 21 Adegan Terlewat (`src/vclip/actions/*/manifest.json`):** cek apakah tag emosi terlalu sempit dibanding `MOOD_EMOTIONS` lalu perhalus tanpa mengunci map/warna/karakter.
+5. [ ] **Unit Test Distribusi 81/81 Adegan (`src/sim/vclip/sceneSelector.test.ts`):** uji simulasi 60 lagu (4 mood) agar **seluruh 81 adegan** muncul (`0` adegan mati), deterministik per `seed`, serta aturan `memory_duo` dan durasi `4/8/12/16/20/24` dtk tetap utuh.
 
 ---
 
-# Emosi
+## Fase 7 — Full Random (Alur, Gaya, Teks, Transisi, Memori, Kain, Sepatu, Baju, Mobil) & Perkayaan Aset
+> **Audit Saat Ini:** *Gaya* (`6`), *Transisi* (`4`), *Teks* (`4`), *Kain* (`5`), *Memori* (`6` setpiece + `81` adegan), dan **Mobil bawaan** (`4`: `sedan`, `coupe`, `suv`, `van` + `10` warna `carColor` di `chaosDirector.ts`) **sudah** masuk random; **Alur (`storyArcId`)**, **Sepatu (`shoeId`)**, **Baju (`outfitId`)**, *topi*, dan *prop* **belum** masuk random. Mode non-chaos / *Batch* belum merandom `vehicleId` & `carColor`, dan `entityVehicleId` (`21` unit dunia nyata) sengaja dikosongkan di mode acak dinamis.
 
-## Emosi Dasar (Inti)
-1. [x] Senang (*happy / joy*)
-2. [x] Sedih (*sad*)
-3. [x] Marah (*angry*)
-4. [x] Takut (*fear*)
-5. [x] Terkejut (*surprise*)
-6. [ ] Jijik / Tidak Suka (*disgust*)
-7. [x] Netral / Tenang (*neutral / calm*)
+6. [ ] **Masukkan Alur (`storyArcId`), Baju (`outfitId`), & Sepatu (`shoeId`) ke Random (`director.ts`, `VClipStudioView.tsx`, `batchAdapter.ts`):** ikutkan *Alur*, *Baju*, *Sepatu*, *Topi*, dan *Prop* saat **Acak Unik** & *Batch*, sambil menjaga durasi `4/8/12/16/20/24` dtk.
+7. [ ] **Opsi Kunci Pilihan Pengguna (*Lock*, Nol Hardcode):** sediakan saklar *lock* per kategori agar acak tidak menimpa item/warna favorit pengguna.
+8. [ ] **Perkaya Aset Baju (`src/vclip/outfits/` · 4 → 10 model):** *sweater rajut*, *kemeja flannel*, *blazer santai*, *cardigan panjang*, *jaket varsity*, dan *trench coat*.
+9. [ ] **Perkaya Aset Sepatu (`src/vclip/shoes/` · 4 → 8 model):** *pantofel kulit tinggi*, *sandal kasual/pantai*, *high-top kanvas*, dan *ankle boots*.
+10. [ ] **Perkaya Aset Kain (`director.ts` · 5 → 10 pola):** *polkadot halus*, *floral sakura*, *tie-dye senja*, *batik geometris modern*, dan *herringbone wol*.
+11. [ ] **Perkaya Aset Teks (`director.ts` · 4 → 8 gaya):** *subtitle film kuning*, *neon outline*, *typewriter mesin tik*, dan *karaoke minimalis*.
+12. [ ] **Perkaya Aset Transisi (`director.ts`, `chaosDirector.ts` · 4 → 8 gaya):** *cross-dissolve lembut*, *zoom blur*, *film burn*, dan *glitch halus*.
+13. [ ] **Perkaya Template Alur (`storyArc.ts` · 3 → 7 alur):** *reuni lama*, *patah hati ke bangkit*, *liburan musim panas*, dan *pengakuan senja*.
+14. [ ] **Perkaya Setpiece Memori / Flashback (`worldCatalog.ts` · 6 → 10 setpiece):** *halte hujan*, *taman kota malam*, *dermaga senja*, dan *balkon apartemen*.
+15. [ ] **Ikutkan `vehicleId` & `carColor` ke Random Lagu / Batch (`director.ts`, `batchAdapter.ts`):** agar mode non-chaos & *Batch* ikut merotasi mobil + warna (patuh *lock*).
+16. [ ] **Perkaya Aset Mobil Bawaan (`src/vclip/vehicles/` · 4 → 10+ model):** *convertible / roadster atap terbuka*, *hatchback kompak*, *pickup retro*, *muscle car klasik*, *wagon / estate keluarga*, *campervan / minibus senja*, dan *city / kei car imut* (ikut `carColor`, kabin jernih).
+17. [ ] **Opsi Toggle *Campur Kendaraan Dunia* (`entityVehicleId`, `worldCatalog.ts` · 21 unit):** opsional bila ingin kendaraan dari katalog utama ikut masuk rotasi acak (jaga test `vclip.test.ts`).
+18. [ ] **Unit Test & Verifikasi Visual Fase 7:** seluruh kategori deterministik per `seed`, `npm run vclip:sync` hijau, lolos build & cek browser (`16:9` & `9:16`).
 
-## Emosi Romantis & Hangat
-8. [ ] Cinta (*love*)
-9. [x] Rindu (*longing*)
-10. [x] Malu-malu (*shy / blushing*)
-11. [ ] Kagum / Takjub (*awe / amazed*)
-12. [ ] Penuh Harap (*hopeful*)
-13. [x] Lega (*relieved*)
-14. [ ] Bangga (*proud*)
-15. [ ] Syukur (*grateful*)
-16. [ ] Semangat / Euforia (*excited / euphoric*)
+---
 
-## Emosi Melankolis & Galau
-17. [ ] Patah Hati (*heartbroken*)
-18. [ ] Kecewa (*disappointed*)
-19. [ ] Kesepian (*lonely*)
-20. [ ] Menyesal (*regretful*)
-21. [ ] Hampa / Lelah Batin (*empty / exhausted*)
-22. [ ] Melamun / Nostalgia (*nostalgic*)
+## Fase 8 — Uji Aksi Intro, Random Mood, & Perkayaan Peta / Set / Aksi / Cuaca / Warna / Kamera
+> **Audit Saat Ini:** **Peta** (`25` `MAP_IDS` + `10` stage fallback), **Set** (`6`, `22%` non-mobil), **Aksi** (`81`, lihat Fase 6), **Cuaca** (`6`), **Warna** (`5` grading), dan **Kamera** (`10`) **sudah** random per slot di `chaosDirector.ts`. **Mood** (`galau_hujan`, `senja_nostalgia`, `night_drive_neon`, `ceria_musim_semi`) **belum** random; **Uji Aksi Intro** belum ada (slot `Intro` ditimpa mode acak, ekspresi intro terkunci `'sad'`).
 
-## Emosi Konflik & Tegang
-23. [ ] Cemas / *Overthinking* (*anxious*)
-24. [ ] Cemburu (*jealous*)
-25. [ ] Curiga (*suspicious*)
-26. [ ] Bingung (*confused*)
-27. [ ] Frustrasi (*frustrated*)
-28. [ ] Tertekan (*overwhelmed*)
-29. [x] Berani / Bertekad (*determined / brave*)
+19. [ ] **Panel *Uji Aksi Intro* (Preview Cepat 81+ Aksi):** kunci & putar 1 aksi pilihan (+ kamera & setpiece) di slot `Intro` tanpa terpotong *Acak Dinamis*, dengan filter `[SEKALI]` / `[LOOP]` / Solo / Duo.
+20. [ ] **Perkaya Koreografi & Ekspresi `Intro` (`storyboard.ts`, `storyArc.ts`):** lepas kunci ekspresi `'sad'` pada `intro` — sesuaikan mood lagu; buka pool kamera intro (`wide_establishing`, `crane_reveal`, `dolly_push`, `over_shoulder`, `car_side_rig`).
+21. [ ] **Masukkan 4 Mood ke Random Lagu / Batch (`director.ts`, `batchAdapter.ts`):** plus saklar *lock* & sinkronkan pool aksi `presets.ts` agar memakai seluruh 81+ aksi.
+22. [ ] **Perkaya Preset Mood (`presets.ts` · 4 → 8 mood):** *Fajar Damai / Morning Acoustic*, *Midnight Ballad*, *Summer Roadtrip*, dan *City Pop 90an*.
+23. [ ] **Perkaya Aset Peta (`MAP_IDS` · 25 → 30+ peta):** *perempatan Shibuya malam hujan*, *jembatan layang senja*, *stasiun pedesaan*, *gang lampion Chinatown*, *danau kabut pagi*, dan *tebing laut senja*.
+24. [ ] **Perkaya Set / Setpiece (`worldCatalog.ts` · 6 → 12 setpiece):** *halte bus hujan*, *balkon malam*, *minimarket neon 24 jam*, *perpustakaan hangat*, *pantai api unggun senja*, dan *taman lampu string*.
+25. [ ] **Perkaya Aksi Intro & Transisi (`src/vclip/actions/`):** *membuka pagar/gerbang*, *menyeka kaca berembun*, *berdiri di halte hujan*, *mengikat tali sepatu*, *menyalakan lampu meja*, *keluar terowongan ke cahaya*, *menurunkan kaca mobil*, dan *duo bersandar di pagar kota*.
+26. [ ] **Perkaya Aset Cuaca (`src/vclip/weathers/` · 6 → 11 cuaca):** *hujan deras + kilat jauh*, *kabut pagi tipis*, *daun gugur oranye*, *kunang-kunang malam*, dan *sunshower* (patuh `allowOutdoorWeather`).
+27. [ ] **Perkaya Color Grade (`presets.ts` · 5 → 10 grading):** *Teal & Orange Cinema*, *Golden Hour Honey*, *Pastel Mint Pagi*, *Emerald Forest Mist*, dan *Sepia Kenangan Hangat*.
+28. [ ] **Perkaya Gaya Kamera (`presets.ts` · 10 → 16 gaya):** *dolly zoom (vertigo)*, *pedestal rise*, *silhouette back-track*, *rack focus close-up*, *top-down drone drift*, dan *chase cam rendah roda mobil*.
+29. [ ] **Unit Test & Verifikasi Visual Fase 8:** *Uji Aksi Intro* terisolasi, random deterministik chaos & non-chaos/Batch, lolos build & cek browser (`16:9` & `9:16`).
 
-# Memori (2 Orang)
+---
 
-## Romantis & Manis
-1. [x] Berbagi payung saat hujan — `[PAKET: payung besar]` · `[LOOP]`
-2. [x] Berpegangan tangan sambil jalan santai — `[POSE]` · `[LOOP]`
-3. [x] Menatap bintang atau kembang api berdua — `[PAKET: kilau langit malam]` · `[LOOP]`
-4. [x] Nonton *sunset* / *sunrise* berdampingan — `[POSE]` · `[LOOP]`
-5. [x] Berdansa pelan bersama — `[POSE]` · `[LOOP]`
-6. [x] Memakaikan jaket / syal ke pasangan — `[PAKET: syal]` · `[SEKALI]`
-7. [x] Memberi bunga atau hadiah kejutan — `[PAKET: buket bunga]` · `[SEKALI]`
-8. [x] Foto bareng (*selfie*) / melihat album foto — `[PAKET: kamera/ponsel/album]` · `[SEKALI]`
-9. [x] Piknik berdua di taman — `[PAKET: tikar + keranjang piknik]` · `[LOOP]`
-10. [x] Merayakan ulang tahun (tiup lilin bersama) — `[PAKET: kue + lilin]` · `[SEKALI]`
+## Fase 9 — Multi-Spot & Arah Hadap Dinamis per Map (1 Map = Puluhan–Ratusan Lokasi)
+> **Temuan Audit:** `pickWorldLaneOrigin` cuma loncat di titik `lanes.json`, `mapVariantSeed` dibatasi `% 11`, `headingRotY` belum memutar terrain/latar di `realMapHost.ts`, `laneStrip` abu-abu selalu di tengah untuk semua adegan, dan patch cuma `40×40m` (radius `9–64m`, maks `22` prop).
 
-## Aktivitas & Jalan-Jalan Bareng
-11. [x] Nonton bioskop bersama — `[PAKET: layar bioskop + popcorn + bangku]` · `[LOOP]`
-12. [x] Naik kuda bersama — `[PAKET: kuda 3D tandem]` · `[LOOP]`
-13. [x] Boncengan sepeda / motor — `[PAKET: motor 3D warna carColor]` · `[LOOP]`
-14. [x] *Road trip* di dalam mobil berdua — `[PAKET: mobil 3D]` · `[LOOP]`
-15. [x] Duduk berdampingan di kereta senja — `[PAKET: setpiece kereta]` · `[LOOP]`
-16. [x] Jalan di tepi pantai / main ombak / naik perahu — `[PAKET: perahu / air]` · `[LOOP]`
-17. [x] Main di taman hiburan (bianglala, ayunan, komidi putar) — `[PAKET: wahana]` · `[LOOP]`
-18. [x] Berkemah & duduk di depan api unggun — `[PAKET: api unggun + kayu + cahaya]` · `[LOOP]`
-19. [x] Main hujan-hujanan sambil tertawa — `[PAKET: cuaca hujan]` · `[LOOP]`
-20. [x] Masak bareng / ngopi di kafe malam — `[PAKET: meja kafe + 2 cangkir]` · `[LOOP]`
-21. [x] Bermain musik atau bernyanyi duet — `[PAKET: gitar/mikrofon]` · `[LOOP]`
+30. [ ] **Generator *Spot Anchor* Multi-Zona (`src/sim/vclip/mapSpots.ts`):** pindai `terrain.size`, `waterLevel`, kemiringan, dan objek untuk puluhan–ratusan titik aman (*tengah, tepi utara/selatan/timur/barat, sudut, dekat air, dekat pohon/gedung, & jalur*).
+31. [ ] **Arah Hadap Kamera & Latar Acak (`headingRotY` / 8 Kompas):** putar patch terrain & objek terhadap `yaw` teracak di `realMapHost.ts`.
+32. [ ] **Pisahkan Tipe Spot & Pita Jalan Berdasarkan Adegan:** adegan **mobil** → spot jalur (+ pita jalan); adegan **alam/duduk/pantai/emosional** → spot lapang/tepi air/sudut (**tanpa** pita jalan abu-abu).
+33. [ ] **Random `(mapId, spotId, yawIndex, localOffset)` Anti-Ulang:** ganti `% 11` dengan `hash(seed, slotIndex, mapId)` + `pickShuffleBag`.
+34. [ ] **Perluas Kedalaman Latar (`9–120m`):** pisahkan *midground* & *distant silhouette* agar pindah sisi map benar-benar mengganti latar jauh.
+35. [ ] **Opsi Pilih/Kunci *Spot* Manual di Storyboard:** *Auto Acak*, *Tepi Air*, *Tengah*, *Sudut*, *Acak Spot Berikutnya*.
+36. [ ] **Unit Test & Verifikasi Visual Fase 9:** puluhan kombinasi `(spot, arah)` aman per map, deterministik, lolos cek browser (`16:9` & `9:16`).
 
-## Konflik & Drama
-22. [x] Bertengkar / berdebat panas — `[POSE]` · `[LOOP]`
-23. [x] Diam-diaman / duduk saling membelakangi — `[PAKET: bangku]` · `[LOOP]`
-24. [x] Satu orang berjalan pergi meninggalkan yang lain — `[POSE]` · `[SEKALI]`
-25. [x] Salah paham / cemburu — `[POSE]` · `[LOOP]`
-26. [x] Menjatuhkan atau mengembalikan barang kenangan — `[PAKET: kotak/surat]` · `[SEKALI]`
-27. [x] Bertemu kembali secara canggung — `[POSE]` · `[SEKALI]`
-28. [x] Meminta maaf & berbaikan — `[POSE]` · `[SEKALI]`
+---
 
-## Dukungan & Perpisahan
-29. [x] Memeluk erat saat salah satu menangis — `[POSE]` · `[LOOP]`
-30. [x] Mengusap air mata / menepuk bahu menenangkan — `[POSE]` · `[LOOP]`
-31. [x] Duduk diam saling menemani tanpa banyak kata — `[PAKET: bangku]` · `[LOOP]`
-32. [x] Mengejar yang hendak pergi — `[POSE]` · `[SEKALI]`
-33. [x] Melambaikan tangan berpisah di stasiun / halte / dermaga — `[POSE]` · `[LOOP]`
-34. [x] Saling melambai sambil tertawa lepas — `[POSE]` · `[LOOP]`
+## Fase 10 — Custom Wallpaper Langit / Panorama 360° Seamless
+37. [ ] **Plugin *Sky Wallpaper* (`src/vclip/skies/` + `npm run vclip:sync`):** bawaan (*Pegunungan Salju*, *Lembah Senja*, *Cityline Malam*, *Aurora Utara*, *Awan Pastel*, *Milky Way*, *Kabut Hutan*, *Pantai Tropis*) + mode *Gradasi Klasik*.
+38. [ ] **Auto-Seamless Wrap (360° Equirectangular & Foto 16:9):** rasio ~`2:1` → `SphereGeometry`; foto biasa → silinder *mirror-tiled* (`[gambar | flip-horizontal]`) + *feather seam blend* agar nol patahan saat pan kiri–kanan.
+39. [ ] ***Horizon Fog Skirt* (Lumer Tanah ↔ Wallpaper):** gradasi `fogHex` di pita bawah cakrawala agar terrain menyatu natural.
+40. [ ] ***Auto-Tint* Cahaya + Paralaks Lembut:** sampel warna langit/cakrawala gambar ke `hemiLight`/`fog` (tetap menghormati `colorGrade`), sky dome ikut kamera.
+41. [ ] **Upload Custom Wallpaper & *Lock*:** upload PNG/JPG/WebP + slider *offset rotasi*, *elevasi cakrawala*, dan *blend kabut*.
+42. [ ] **Random Deterministik *Sky Wallpaper* (`chaosDirector.ts`, `director.ts`):** `pickShuffleBag` serasi gelap/terang dengan `colorGrade`.
+43. [ ] **Unit Test & Verifikasi Visual Fase 10:** uji seam wrap `360°` & cek browser (`16:9` & `9:16`).
 
-# Memori (1 Orang)
+---
 
-## Melankolis, Rindu & Merenung
-1. [x] Menulis surat / buku harian — `[PAKET: meja + kertas + pena]` · `[LOOP]`
-2. [x] Membaca ulang surat atau pesan lama — `[PAKET: surat bersegel]` · `[LOOP]`
-3. [x] Menatap foto lama lalu menyimpannya — `[PAKET: bingkai foto]` · `[SEKALI]`
-4. [x] Membakar atau merobek foto / surat kenangan — `[PAKET: surat + bara/serpihan]` · `[SEKALI]`
-5. [x] Melamun di balik jendela kamar saat hujan — `[PAKET: bangku/jendela]` · `[LOOP]`
-6. [x] Memeluk lutut di lantai / sudut kamar — `[POSE]` · `[LOOP]`
-7. [x] Menatap langit malam atau bintang sendirian — `[POSE]` · `[LOOP]`
-8. [x] Berdiri diam di dermaga / jembatan memandang air — `[POSE]` · `[LOOP]`
-9. [x] Melempar batu kecil ke danau atau laut — `[PAKET: batu + riak air]` · `[SEKALI]`
-10. [x] Melepas lampion harapan / meniup lilin sendirian — `[PAKET: lampion hangat]` · `[SEKALI]`
-11. [x] Menunggu lama sambil melihat jam di halte / stasiun — `[PAKET: jam/halte]` · `[LOOP]`
+## Fase 11 — Ekspansi 18 Emosi Wajah Tersisa (`src/sim/vclip/expressions.ts` · 12 → 30 Ekspresi)
+> *12 ekspresi yang sudah `[x]` selesai ada di `doc/filtur.md` (`neutral`, `happy`, `sad`, `singing`, `angry`, `fear`, `surprise`, `shy`, `crying`, `determined`, `longing`, `relieved`). Di bawah ini seluruh emosi yang BELUM ada:*
 
-## Emosi Meledak & Konflik Batin
-12. [x] Banting gitar / menjatuhkan alat musik — `[PAKET: gitar warna propColor]` · `[SEKALI]`
-13. [x] Melempar barang / menyapu isi meja — `[PAKET: meja + barang]` · `[SEKALI]`
-14. [x] Memukul dinding atau meja dengan frustrasi — `[PAKET: dinding/meja]` · `[SEKALI]`
-15. [x] Berteriak ke arah langit, bukit, atau laut — `[POSE]` · `[LOOP]`
-16. [x] Merobek halaman buku harian / kertas sketsa — `[PAKET: buku + kertas]` · `[SEKALI]`
-17. [x] Menjatuhkan atau melempar payung di tengah hujan — `[PAKET: payung warna propColor]` · `[SEKALI]`
-18. [x] Lari kencang tanpa arah di malam hari / hujan — `[POSE]` · `[LOOP]`
-19. [x] Menatap cermin sambil menahan tangis atau marah — `[PAKET: cermin]` · `[LOOP]`
-20. [x] Mengacak rambut / menutup wajah karena tertekan — `[POSE]` · `[LOOP]`
+### Emosi Dasar (Inti) — Sisa 1
+44. [ ] **Jijik / Tidak Suka (`disgust`)** — kerut alis dalam, mata menyipit asimetris, mulut miring turun.
 
-## Tenang, Lembut & Nostalgia
-21. [x] Memetik bunga / meniup bunga dandelion — `[PAKET: semak bunga + bunga tangan]` · `[SEKALI]`
-22. [x] Menyiram tanaman di dekat jendela — `[PAKET: pot tanaman + teko siram]` · `[LOOP]`
-23. [x] Menyeruput kopi atau teh hangat sendirian — `[PAKET: cangkir + uap]` · `[LOOP]`
-24. [x] Bermain gitar, piano, atau biola sendirian — `[PAKET: gitar warna propColor]` · `[LOOP]`
-25. [x] Mendengarkan musik pakai *headphone* sambil memejamkan mata — `[PAKET: headphone]` · `[LOOP]`
-26. [x] Memotret pemandangan dengan kamera lama — `[PAKET: kamera retro]` · `[SEKALI]`
-27. [x] Melukis atau menggambar sketsa — `[PAKET: easel + kanvas + kuas]` · `[LOOP]`
-28. [x] Duduk di ayunan kosong sambil mengayun pelan — `[PAKET: ayunan]` · `[LOOP]`
-29. [x] Berjalan menyusuri jalanan sepi atau rel kereta — `[POSE]` · `[LOOP]`
-30. [x] Menerbangkan pesawat kertas dari atap / bukit — `[PAKET: pesawat kertas]` · `[SEKALI]`
-31. [x] Mengaduk pasir pantai dengan kaki — `[POSE]` · `[LOOP]`
+### Emosi Romantis & Hangat — Sisa 6
+45. [ ] **Cinta (`love`)** — senyum lembut, alis santai, tatapan hangat.
+46. [ ] **Kagum / Takjub (`awe`)** — mata melebar berbinar, alis terangkat tinggi, mulut sedikit terbuka.
+47. [ ] **Penuh Harap (`hopeful`)** — alis terangkat lembut, senyum tipis optimis, mata fokus ke atas/depan.
+48. [ ] **Bangga (`proud`)** — dagu terangkat ringan, alis mantap, senyum miring yakin.
+49. [ ] **Syukur (`grateful`)** — mata hampir terpejam lembut, senyum teduh.
+50. [ ] **Semangat / Euforia (`excited`)** — mata besar cerah, senyum lebar terbuka.
 
-## Bangkit, Harapan & Perjalanan Baru
-32. [x] Mengepak koper / memasukkan barang ke tas — `[PAKET: koper tutup sekali]` · `[SEKALI]`
-33. [x] Menutup pintu rumah lalu melangkah pergi — `[PAKET: pintu]` · `[SEKALI]`
-34. [x] Membuka tirai / jendela menyambut matahari pagi — `[PAKET: tirai/jendela]` · `[SEKALI]`
-35. [x] Meletakkan cincin, kalung, atau barang kenangan di meja — `[PAKET: meja + cincin]` · `[SEKALI]`
-36. [x] Menyalakan kembang api kecil (*sparkler*) sendirian — `[PAKET: sparkler]` · `[LOOP]`
-37. [x] Merentangkan tangan menyambut angin / *sunrise* di bukit — `[POSE]` · `[LOOP]`
-38. [x] Mengendarai mobil sendirian di jalan malam — `[PAKET: mobil warna carColor]` · `[LOOP]`
-39. [x] Tersenyum lega menatap jalan panjang di depan — `[POSE]` · `[LOOP]`
+### Emosi Melankolis & Galau — Sisa 6
+51. [ ] **Patah Hati (`heartbroken`)** — alis dalam naik tajam, mata sayu turun, bibir bergetar terbuka tipis.
+52. [ ] **Kecewa (`disappointed`)** — kelopak mata berat setengah tertutup, mulut datar turun.
+53. [ ] **Kesepian (`lonely`)** — tatapan kosong jauh, alis miring lembut sedih.
+54. [ ] **Menyesal (`regretful`)** — alis melengkung cemas ke dalam, pandangan merunduk.
+55. [ ] **Hampa / Lelah Batin (`empty`)** — mata datar redup, tanpa senyum, kedip lambat.
+56. [ ] **Melamun / Nostalgia (`nostalgic`)** — senyum tipis sendu, pandangan melayang.
+
+### Emosi Konflik & Tegang — Sisa 6
+57. [ ] **Cemas / *Overthinking* (`anxious`)** — alis tegang rapat naik di tengah, mulut rapat tegang, kedip cepat.
+58. [ ] **Cemburu (`jealous`)** — alis menyipit miring tajam, mulut menipis ke samping.
+59. [ ] **Curiga (`suspicious`)** — satu alis turun lebih dalam, mata menyipit fokus menyamping.
+60. [ ] **Bingung (`confused`)** — alis asimetris (satu naik satu datar), mulut sedikit miring.
+61. [ ] **Frustrasi (`frustrated`)** — alis turun rapat, mata tegang terpejam sebagian, mulut terbuka menahan emosi.
+62. [ ] **Tertekan (`overwhelmed`)** — alis tinggi rapat, mata melebar lelah, napas berat.
+
+63. [ ] **Sambungkan 18 Ekspresi Baru ke `storyArc.ts` & `sceneSelector.ts` + Unit Test:** petakan tiap adegan ke ekspresi paling akurat (dan hapus override `intro` selalu `'sad'`), lalu verifikasi visual close-up wajah.
+
+---
+
+## Fase 12 — Ekspansi Besar Katalog Adegan Baru (Semua Kategori)
+> **Seluruh adegan di bawah ini belum dibuat.** Setiap adegan WAJIB memenuhi aturan `[PAKET: ...]` (ikut `propColor`/`carColor`, sembunyikan prop duplikat) dan mematuhi **`[SEKALI]` (DILARANG LOOPING)** vs **`[LOOP]`**.
+
+### A. Memori (2 Orang) — Wahana & Aktivitas Seru Baru
+1. [ ] **Naik kincir angin / bianglala raksasa bareng (`duo_ferris_ride`)** — `[PAKET: kabin gondola kaca + rangka bianglala berputar + lampu warna]` · **`[LOOP]`** *(duduk di dalam gondola naik-turun melihat pemandangan, beda dari `duo_amusement_park` yang berdiri di bawah; rangka ikut `propColor`)*
+2. [ ] **Naik *roller coaster* bareng (`duo_roller_coaster`)** — `[PAKET: rel lengkung naik-turun + gerbong kursi berdua + palang pengaman + ekspresi excited/fear]` · **`[LOOP]`** *(gerbong meluncur di jalur berliku dengan kemiringan & tangan terangkat; bodi ikut `carColor`)*
+3. [ ] **Naik komidi putar / *carousel* bareng (`duo_carousel`)** — `[PAKET: atap kanopi lampu + tiang emas + 2 kuda/kursi naik-turun berputar]` · **`[LOOP]`** *(kanopi ikut `propColor`)*
+4. [ ] **Naik balon udara bareng (`duo_hot_air_balloon`)** — `[PAKET: keranjang anyam + 4 tali + balon besar + burner api lembut]` · **`[LOOP]`** *(kain balon ikut `propColor`)*
+5. [ ] **Naik sepeda tandem bareng (`duo_tandem_bike`)** — `[PAKET: sepeda 2 sadel + roda berputar + keranjang depan]` · **`[LOOP]`** *(rangka ikut `propColor`)*
+6. [ ] **Naik kapal feri / *cruise* di dek luar (`duo_ferry_deck`)** — `[PAKET: pagar dek besi + haluan kapal + angin/buih air]` · **`[LOOP]`** *(dua karakter bersandar menatap laut)*
+7. [ ] **Main layang-layang bareng (`duo_fly_kite`)** — `[PAKET: layang-layang di udara + gulungan benang + tali terhubung]` · **`[LOOP]`** *(layang-layang ikut `propColor`)*
+8. [ ] **Main salju / seluncur es / lempar bola salju (`duo_snow_play`)** — `[PAKET: gundukan salju + manusia salju kecil]` · **`[LOOP]`** *(dua karakter tertawa saling melempar salju lembut)*
+9. [ ] **BBQ / masak mie malam bareng (`duo_night_bbq`)** — `[PAKET: panggangan portabel + bara api + asap + 2 kursi lipat]` · **`[LOOP]`**
+10. [ ] **Main *arcade* / mesin capit boneka (`duo_claw_machine`)** — `[PAKET: kabinet mesin capit bercahaya + joystick + cakar bergerak]` · **`[SEKALI]` — DILARANG LOOPING** *(tarik tuas sekali → boneka terangkat & sorak)*
+11. [ ] **Belanja / jalan di pasar malam lampion (`duo_night_market`)** — `[PAKET: gerobak/tenda kain + untaian lampu + 2 kantong belanja]` · **`[LOOP]`**
+12. [ ] **Karaoke bareng di panggung kecil (`duo_karaoke`)** — `[PAKET: 2 mikrofon + layar lirik kecil + lampu sorot]` · **`[LOOP]`**
+13. [ ] **Naik skuter listrik / *skateboard* berdua (`duo_skating_pair`)** — `[PAKET: 2 skateboard/skuter + roda berputar]` · **`[LOOP]`**
+
+### B. Memori (2 Orang) — Romantis & Manis Baru
+14. [ ] **Saling tukar satu sisi *earphone* (`duo_share_earphone`)** — `[PAKET: kabel + 2 earphone + sembunyikan headphone pribadi]` · **`[SEKALI]` — DILARANG LOOPING** *(dipasang sekali → mendengarkan musik berdampingan)*
+15. [ ] **Menulis / menggantung gembok cinta di pagar (`duo_love_lock`)** — `[PAKET: pagar besi + gembok emas]` · **`[SEKALI]` — DILARANG LOOPING** *(kunci dikaitkan sekali lalu tersenyum)*
+16. [ ] **Mengikat pita harapan di pohon (`duo_wish_ribbon`)** — `[PAKET: cabang pohon + 2 pita warna propColor]` · **`[SEKALI]` — DILARANG LOOPING**
+17. [ ] **Berdansa di bawah untaian lampu *string* (`duo_string_dance`)** — `[PAKET: 2 tiang kayu + lengkung lampu string hangat]` · **`[LOOP]`**
+18. [ ] **Menonton hujan meteor / bintang jatuh (`duo_meteor_shower`)** — `[PAKET: selimut tikar + garis meteor melintas langit]` · **`[LOOP]`**
+19. [ ] **Menyeka rintik hujan / rambut pasangan (`duo_wipe_rain`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(sentuh lembut sekali lalu tersenyum malu)*
+20. [ ] **Berbagi jaket saat kedinginan (`duo_share_jacket`)** — `[PAKET: jaket luar ikut accentColor]` · **`[SEKALI]` — DILARANG LOOPING** *(disampirkan sekali ke bahu pasangan)*
+21. [ ] **Menulis nama di pasir pantai bareng (`duo_draw_sand`)** — `[PAKET: bidang pasir + ranting kayu + simbol hati]` · **`[SEKALI]` — DILARANG LOOPING**
+22. [ ] **Melepas lampion berdua (`duo_release_lantern`)** — `[PAKET: 1 lampion besar hangat dipegang berdua → melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
+
+### C. Memori (2 Orang) — Konflik & Drama Baru
+23. [ ] **Menahan tangan sebelum salah satu pergi (`duo_grab_hand`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(satu melangkah → tangan tertahan → berhenti saling menatap)*
+24. [ ] **Melempar cincin / gelang kenangan ke meja (`duo_throw_ring`)** — `[PAKET: meja kayu + cincin emas memantul tipis]` · **`[SEKALI]` — DILARANG LOOPING** *(dilempar sekali lalu berbalik)*
+25. [ ] **Menutup pintu memisahkan dua sisi (`duo_door_apart`)** — `[PAKET: kusen pintu + daun pintu menutup pelan ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING**
+26. [ ] **Berpapasan & bahu bersenggolan lalu terdiam (`duo_brush_past`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(lewat sekali → berhenti → menoleh samar)*
+27. [ ] **Bertengkar di bawah hujan lalu membisu (`duo_rain_argue`)** — `[PAKET: payung jatuh miring di tengah hujan ikut propColor]` · **`[LOOP]`**
+28. [ ] **Mematikan lampu ruangan lalu pergi (`duo_turn_off_light`)** — `[PAKET: lampu lantai + saklar]` · **`[SEKALI]` — DILARANG LOOPING** *(cahaya redup sekali → karakter keluar frame)*
+
+### D. Memori (2 Orang) — Dukungan & Perpisahan Baru
+29. [ ] **Janji kelingking (*pinky promise*) (`duo_pinky_promise`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(kait tangan sekali lalu tersenyum mantap)*
+30. [ ] **Menarik pasangan ke dalam kereta sebelum pintu tutup (`duo_pull_train`)** — `[PAKET: pintu gerbong kereta geser]` · **`[SEKALI]` — DILARANG LOOPING**
+31. [ ] **Mengantar sampai pagar rumah (`duo_walk_gate`)** — `[PAKET: pagar/gerbang rumah ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang → lambaian tenang)*
+32. [ ] **Duduk di tangga darurat saat lelah (`duo_stairs_rest`)** — `[PAKET: 3 anak tangga beton + lampu temaram]` · **`[LOOP]`**
+33. [ ] **Melepas balon / surat bersama (`duo_release_balloon`)** — `[PAKET: 2 balon warna propColor melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
+34. [ ] **Tos / bersandar punggung kompak (`duo_back_lean`)** — `[POSE]` · **`[LOOP]`**
+
+### E. Memori (1 Orang) — Melankolis, Rindu & Merenung Baru
+35. [ ] **Duduk di halte hujan melihat bus lewat (`wait_bus_rain`)** — `[PAKET: bangku halte + atap halte + siluet bus melintas]` · **`[LOOP]`**
+36. [ ] **Menulis nama di kaca jendela berembun (`foggy_window_write`)** — `[PAKET: jendela kaca buram + goresan jari]` · **`[SEKALI]` — DILARANG LOOPING**
+37. [ ] **Menatap laut dari ujung tebing berangin (`cliff_watch`)** — `[PAKET: batu tebing + pagar kayu tipis + ombak jauh]` · **`[LOOP]`**
+38. [ ] **Menunggu panggilan ponsel di sofa (`wait_phone_call`)** — `[PAKET: sofa + ponsel menyala di tangan]` · **`[LOOP]`**
+39. [ ] **Memegang gelas dingin di meja kosong (`cold_glass_bar`)** — `[PAKET: meja bar/kayu + gelas kaca berisi es]` · **`[LOOP]`**
+40. [ ] **Melihat kalender dengan tanggal dilingkari (`look_calendar`)** — `[PAKET: papan kalender meja + lingkaran merah]` · **`[SEKALI]` — DILARANG LOOPING**
+41. [ ] **Berdiri di tengah jembatan malam berembun (`bridge_night_stand`)** — `[PAKET: pagar jembatan besi + 2 lampu jalan]` · **`[LOOP]`**
+
+### F. Memori (1 Orang) — Emosi Meledak & Konflik Batin Baru
+42. [ ] **Melempar ponsel ke kasur / sofa (`toss_phone_bed`)** — `[PAKET: kasur/sofa + ponsel terlempar & diam]` · **`[SEKALI]` — DILARANG LOOPING**
+43. [ ] **Mendorong kursi sampai jatuh (`push_chair`)** — `[PAKET: kursi kayu yang terguling sekali lalu diam]` · **`[SEKALI]` — DILARANG LOOPING**
+44. [ ] **Meremas kertas lirik lalu membuangnya (`crumple_paper`)** — `[PAKET: lembar kertas → bola kertas jatuh ke lantai]` · **`[SEKALI]` — DILARANG LOOPING**
+45. [ ] **Menjatuhkan bingkai foto ke lantai (`drop_photo_frame`)** — `[PAKET: bingkai foto jatuh miring + 4 serpihan kaca tipis]` · **`[SEKALI]` — DILARANG LOOPING**
+46. [ ] **Berlutut kehabisan tenaga di hujan (`kneel_exhausted`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(turun berlutut sekali → menunduk bernapas berat)*
+47. [ ] **Menggenggam erat pagar besi di angin kencang (`grip_fence_rain`)** — `[PAKET: pagar kawat/besi]` · **`[LOOP]`**
+
+### G. Memori (1 Orang) — Tenang, Lembut & Nostalgia Baru
+48. [ ] **Memutar piringan hitam / *vinyl* (`play_vinyl`)** — `[PAKET: meja + turntable vinyl berputar + lengan jarum]` · **`[SEKALI]` — DILARANG LOOPING** *(turunkan jarum sekali → nikmati musik)*
+49. [ ] **Menyeduh kopi *pour-over* (`brew_pourover`)** — `[PAKET: meja + dripper + teko leher angsa + uap]` · **`[LOOP]`**
+50. [ ] **Menyalakan lilin aromaterapi (`light_candle`)** — `[PAKET: meja + lilin kaca + korek + nyala hangat]` · **`[SEKALI]` — DILARANG LOOPING**
+51. [ ] **Membaca buku di *hammock* / ayunan gantung (`read_hammock`)** — `[PAKET: 2 tiang + kain hammock ayun + buku terbuka]` · **`[LOOP]`**
+52. [ ] **Menerbangkan layang-layang sendirian (`fly_kite_solo`)** — `[PAKET: layang-layang ikut propColor + benang]` · **`[LOOP]`**
+53. [ ] **Memberi makan kucing / burung di taman (`feed_stray_cat`)** — `[PAKET: mangkuk makan + hewan cameo duduk makan]` · **`[SEKALI]` — DILARANG LOOPING**
+54. [ ] **Mencelupkan kaki di tepi sungai / pantai (`dip_feet_water`)** — `[PAKET: tepi batu/dermaga rendah + riak air meluas]` · **`[LOOP]`**
+
+### H. Memori (1 Orang) — Bangkit, Harapan & Perjalanan Baru
+55. [ ] **Membuka pagar / gerbang keluar rumah (`open_gate_out`)** — `[PAKET: pagar + gerbang berengsel ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang sekali → melangkah keluar)*
+56. [ ] **Mengikat tali sepatu siap berlari (`tie_shoelaces`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(jongkok ikat sekali → berdiri tegap)*
+57. [ ] **Naik tangga menuju cahaya atap (`climb_rooftop_stairs`)** — `[PAKET: tangga beton 5 trap + pintu cahaya atas]` · **`[SEKALI]` — DILARANG LOOPING**
+58. [ ] **Menempel stiker tiket baru di koper (`tag_suitcase`)** — `[PAKET: koper ikut propColor + tag warna]` · **`[SEKALI]` — DILARANG LOOPING**
+59. [ ] **Berdiri di haluan kapal menghadap horizon (`stand_boat_bow`)** — `[PAKET: haluan kapal + pagar + buih ombak]` · **`[LOOP]`**
+60. [ ] **Menurunkan kaca mobil menghirup angin (`roll_car_window`)** — `[PAKET: pintu/kaca mobil ikut carColor]` · **`[SEKALI]` — DILARANG LOOPING** *(kaca turun sekali → wajah tersenyum kena angin)*
+61. [ ] **Menyalakan lampu meja kerja baru (`turn_on_lamp`)** — `[PAKET: meja + lampu belajar + cahaya hangat menyala]` · **`[SEKALI]` — DILARANG LOOPING**
+62. [ ] **Keluar dari terowongan menuju cahaya pagi (`exit_tunnel_light`)** — `[PAKET: lengkung terowongan gelap + cahaya terang depan]` · **`[SEKALI]` — DILARANG LOOPING**
+
+---
+
+## Fase 13 — Adegan Reaktif Musik: Panggung, Club, Konser & *Audio Spectrum / EQ* 3D
+> **Catatan Teknis:** mesin sudah punya `audioBands` (`bass`, `mid`, `treble`) & `beatPulse01` di `src/sim/vclip/audioBands.ts` (deterministik *scrub* === *MP4*). Nama "indikator musik" yang dimaksud adalah **Audio Spectrum / Graphic Equalizer (EQ) / VU Meter** — seluruh tiang lampu, speaker, *subwoofer*, laser, lantai dansa, & kerumunan bergerak fisik mengikuti dentuman musik asli.
+>
+> **Upgrade Inti (Opsional):** perluas `audioBands.ts` dari 3 pita (`4 Hz`) ke **8–16 bar spektrum FFT / *filterbank* deterministik** agar gerakan tiang *EQ tower* 3D naik-turun tajam dan realistis per frekuensi.
+
+### A. Fondasi & Setpiece Reaktif Musik
+1. [ ] **Ekspansi Spektrum Multi-Bar Deterministik (`src/sim/vclip/audioBands.ts`):** tambah kurva `spectrum8` / `spectrum16` (pure PCM, nol DOM) agar semua adegan panggung/club/EQ bisa membaca tinggi bar per frekuensi secara identik saat *preview* & *export MP4*.
+2. [ ] **Hook `audioBands` + `beatPulse01` ke Paket Properti Aksi (`actionPropsHost.ts`, `duoPropsHost.ts`):** oper pita frekuensi ke seluruh plugin adegan musik sehingga bukan cuma kamera/cahaya global yang berdenyut, tetapi *mesh* 3D ikut memompa.
+
+### B. Adegan Club, DJ & Lantai Dansa (6 Plugin)
+3. [ ] **Di Dalam Club / Lantai Dansa LED (`club_dance_floor`)** — `[PAKET: grid lantai LED warna-warni + pilar EQ neon + bola disko berputar]` · **`[LOOP]`** · *Trigger: `bass` memompa ubin lantai & pilar bawah; `treble` memicu kilau bola disko; `beatPulse` memicu sapuan lampu.*
+4. [ ] **DJ Booth & *Turntable* Club (`dj_booth_drop`)** — `[PAKET: meja DJ + 2 deck piringan + mixer VU meter LED + backdrop speaker]` · **`[LOOP]`** · *Trigger: `bass` menggetarkan cone speaker; `mid` menggerakkan jarum/bar VU meter; tangan mengayun sesuai BPM; trim ikut `propColor`.*
+5. [ ] **Duo Joget di Tengah Club (`duo_club_dance`)** — `[PAKET: lantai dansa neon + 2 sorot lampu bergerak + partikel bokeh]` · **`[LOOP]`** · *Trigger: gerak bahu/kepala sinkron `beatPulse`; warna sorot ikut `propColor`.*
+6. [ ] **Menatap Dinding *Equalizer* 3D Raksasa (`eq_wall_stage`)** — `[PAKET: dinding 16 tiang Audio Spectrum 3D melengkung + refleksi lantai]` · **`[LOOP]`** · *Trigger: tiap tiang mengikuti tinggi `spectrum16` (bass kiri, mid tengah, treble kanan).*
+7. [ ] **Lorong Neon Berdenyut (`neon_eq_tunnel`)** — `[PAKET: 10 cincin gerbang neon berjajar ke dalam]` · **`[LOOP]`** · *Trigger: `bass` memperbesar radius cincin bergelombang dari belakang ke depan; karakter berjalan mengikuti tempo.*
+8. [ ] **Bagasi Mobil Audio *Subwoofer* (`car_bass_trunk`)** — `[PAKET: mobil ikut `carColor` + 2 speaker subwoofer raksasa bergetar + bar LED EQ]` · **`[LOOP]`** · *Trigger: `bass` memompa membran subwoofer & gelombang cincin udara tipis; lampu neon ikut irama.*
+
+### C. Adegan Panggung & Konser Live (7 Plugin)
+9. [ ] **Bernyanyi di Atas Panggung Besar (`stage_lead_vocal`)** — `[PAKET: stand mikrofon + layar EQ panggung + 4 lampu sorot + monitor lantai]` · **`[LOOP]`** · *Trigger: `mid` menggerakkan *lip-sync*/gestur & grafik vokal; `bass` memicu strobo tipis; `beatPulse` menaikkan flare sorot.*
+10. [ ] **Nonton Konser dari Barisan Penonton (`concert_crowd_solo`)** — `[PAKET: barisan siluet penonton + panggung jauh bercahaya + puluhan *lightstick*]` · **`[LOOP]`** · *Trigger: seluruh penonton & *lightstick* melompat/melambai sinkron `beatPulse`; layar panggung menampilkan EQ.*
+11. [ ] **Nonton Konser Bareng di Festival (`duo_concert_crowd`)** — `[PAKET: pagar barikade + panggung festival + *lightstick* + konfeti]` · **`[LOOP]`** · *Trigger: kedua karakter mengangkat tangan ikut `beatPulse`; `treble` menyalakan kilau kembang api panggung.*
+12. [ ] **Duo Duet di Panggung Sorot Akustik/Rock (`duo_stage_spotlight`)** — `[PAKET: panggung kayu + 2 lampu sorot silang + mic + speaker amp + backdrop EQ]` · **`[LOOP]`** · *Trigger: `mid` mengatur intensitas sorot ke penyanyi; `bass` menggetarkan amp.*
+13. [ ] **Drop Klimaks *Confetti & Pyrotechnic* (`stage_drop_burst`)** — `[PAKET: panggung + 4 semburan percik emas/api tepi + hujan konfeti]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: meledak sekali di puncak awal slot (`localSec`) saat energi tinggi lalu karakter merentangkan tangan.*
+14. [ ] **Ruang *Backstage* Sebelum Naik Panggung (`backstage_ready`)** — `[PAKET: tirai panggung tebal + cahaya sorot bocor dari celah + mic di tangan]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: melangkah keluar dari balik tirai sekali menuju sorot cahaya.*
+15. [ ] **Panggung Atap *Rooftop* DJ Malam (`rooftop_dj_session`)** — `[PAKET: meja DJ + 2 speaker + untaian lampu + EQ ring di belakang]` · **`[LOOP]`** · *Trigger: `bass` membesarkan *EQ ring* dan menggetarkan lampu string.*
+
+### D. Adegan Instrumen Band & Visualizer Artistik (7 Plugin)
+16. [ ] **Main Gitar Listrik + *Amp* Bergetar (`play_electric_guitar`)** — `[PAKET: gitar listrik ikut `propColor` + sembunyikan gitar pribadi + *amplifier* & VU meter]` · **`[LOOP]`** · *Trigger: `mid`/`treble` menggerakkan senar/led *amp* & ayunan strumming cepat; `bass` memompa speaker.*
+17. [ ] **Main Drum Set Reaktif (`play_drum_set`)** — `[PAKET: kick drum + snare + 2 tom + 2 cymbal + stik di tangan]` · **`[LOOP]`** · *Trigger: `bass` memompa *kick drum*; `mid` memicu pukul *snare*; `treble` menggetarkan *cymbal*.*
+18. [ ] **Main Keyboard / Synth LED (`play_synth_keys`)** — `[PAKET: stand keyboard + tuts menyala LED + panel VU bar di belakang]` · **`[LOOP]`** · *Trigger: tuts menyala acak deterministik mengikuti `mid`/`treble`.*
+19. [ ] **Duet Gitaris & Drummer / Band Mini (`duo_band_jam`)** — `[PAKET: amp + gitar listrik + drum mini + lampu panggung]` · **`[LOOP]`** · *Trigger: bass/snare/cymbal selaras `audioBands`, gerak tubuh sinkron BPM.*
+20. [ ] **Berdiri di Tengah *Circular Audio Spectrum* (`circular_eq_ring`)** — `[PAKET: 24 batang EQ melingkar 360° mengelilingi karakter + lantai refleksi]` · **`[LOOP]`** · *Trigger: setiap batang naik-turun mengikuti `spectrum16` (bagus banget buat shot `9:16` Shorts & `16:9` MV!).*
+21. [ ] **Melayang / Berdiri di Depan *Waveform* 3D (`waveform_horizon`)** — `[PAKET: pita gelombang suara 3D raksasa membentang di cakrawala]` · **`[LOOP]`** · *Trigger: bentuk gelombang melengkung real-time mengikuti `mid`/`bass`/`treble`.*
+22. [ ] **Studio Rekaman & *VU Meter* Analog (`studio_mic_booth`)** — `[PAKET: mic kondensor + *pop filter* + kaca ruang kontrol + panel 2 *VU meter* jarum]` · **`[LOOP]`** · *Trigger: jarum *VU meter* melompat akurat mengikuti `mid` vokal saat karakter bernyanyi.*
+
+---
 
 # Rumus Director Adegan (Everything is Plugin)
 
 ## Prinsip yang Tidak Diubah
 - Rumus durasi acak kelipatan 4 detik (`4 / 8 / 12 / 16 / 20 / 24` detik) di `resolveChaosCutWindow` tetap utuh.
-- Koleksi 30+ map/stage & setpiece tetap utuh.
+- Koleksi 25+ peta/stage & setpiece tetap utuh.
 - Prinsip **Everything is Plugin**: setiap adegan adalah plugin mandiri dengan `manifest.json` (`<= 150` baris soft cap / `<= 250` baris hard cap, pure sim terpisah dari 3D & UI).
-- Aturan paksa *slot ganjil = mobil* di `src/sim/vclip/chaosDirector.ts` sudah dihapus.
+- Aturan selingan wajib **`memory_duo`** (1–2× per lagu, tidak pernah berurutan, *flashback veil* saat solo) tetap utuh.
 
 ## Rumus Pemilihan Adegan per Slot
 ```text
 skor(adegan) = kecocokan_emosi × kecocokan_energi × kecocokan_durasi_slot × penalti_anti_ulang
 ```
-- **Anchor / Netral:** ~38–42%
-- **Memori 1 Orang:** ~25–30%
-- **Memori 2 Orang — Selingan Wajib:** ~15–20% (min 1–2× per lagu, tidak pernah berurutan, *flashback veil* tipis saat cast solo)
-- **Ledakan Emosi:** ~10–15% (naik saat *Chorus* / energi tinggi)
+- **Anchor / Netral:** ~30–35%
+- **Memori 1 Orang:** ~30–35%
+- **Memori 2 Orang — Selingan Wajib:** ~15–20%
+- **Ledakan Emosi / Panggung Reaktif Musik:** ~12–18% (melonjak saat *Chorus* / energi tinggi)
+- **Pemilihan Kandidat:** *weighted random roulette* deterministik per `seed` (bukan *argmax* skor #1) sehingga seluruh adegan (kini 81, target **160+**) tampil adil.

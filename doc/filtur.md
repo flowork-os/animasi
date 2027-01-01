@@ -382,4 +382,32 @@ Seluruh 7 mekanisme pembeda visual agar tiap video klip benar-benar unik dan ama
 - **Multi-Camera Cut Rhythm:** pemecahan segmen menjadi beberapa sudut kamera bergantian otomatis.
 - **Procedural Wardrobe Signature** (`src/vclip/characters/wardrobeTexture.ts`): 5 motif kain prosedural (`solid`, `pinstripe`, `gradient`, `colorblock`, `plaid`) + tab **Direktur** dengan tombol **Acak Unik Baru** & indikator **Skor Unik**.
 
+---
+
+## 13. VClip Studio — Scene Director, 81 Plugin Adegan & Ekspresi (Selesai dari `roadmap.md`)
+
+Seluruh item `[x]` dari **Fase 1 s/d Fase 5** di `doc/roadmap.md` telah selesai dibangun, lolos `npm run vclip:sync` (**`127` plugin / `81` aksi**), unit test (`26/26` lulus), build, dan verifikasi visual browser (`16:9` & `9:16`):
+
+### A. Fondasi Plugin, Scene Director & Ekspresi Wajah
+- **Skema Manifest Plugin Adegan (`src/sim/vclip/pluginTypes.ts`, `scripts/sync-vclip.mjs`):** metadata `role` (`anchor | memory_solo | memory_duo | emotion_burst`), `emotions`, `energy` (`1–5`), `idealDur` (`short | medium | long`), `maxPerSong`, `allowedMaps`, `setpiece`, dan `followUp` tervalidasi otomatis ke `src/vclip/registry.generated.ts`.
+- **12 Ekspresi Wajah (`src/sim/vclip/expressions.ts`, `buildCharacterCore.ts`):** `neutral`, `happy`, `sad`, `singing`, `angry`, `fear`, `surprise`, `shy`, `crying`, `determined`, `longing`, dan `relieved` (alis, mata, mulut, kedip natural).
+- **Scene Director 4 Faktor (`src/sim/vclip/sceneSelector.ts`, `chaosDirector.ts`):** menghapus paksa *slot ganjil = mobil*, mempertahankan rumus durasi **`4 / 8 / 12 / 16 / 20 / 24` detik** (`resolveChaosCutWindow`) dan seluruh 25+ peta, menegakkan aturan selingan wajib **`memory_duo` (1–2× per lagu, tidak pernah berurutan, *flashback veil* saat solo)**, `followUp`, `maxPerSong`, serta unit test `sceneSelector.test.ts`.
+- **Anti-Duplikat, UI Direktur & Adapter 3D:** fingerprint urutan `role`/pembuka/selingan (`fingerprintHistory.ts`), info emosi & urutan adegan (`VClipDirectorTab.tsx`), dukungan `localSec` `[SEKALI]` (*no-loop*), `handRSocket`, warna dinamis `propColor`/`carColor`, dan penyembunyian prop pribadi duplikat (`vclipStage.ts`).
+
+### B. Katalog Memori 1 Orang — **39/39 Selesai** (`src/vclip/actions/`)
+- **Melankolis, Rindu & Merenung (11):** `write_letter`, `read_letter`, `look_photo` `[SEKALI]`, `tear_letter` `[SEKALI]`, `window_rain`, `hug_knees`, `look_sky`, `stand_pier`, `throw_stone` `[SEKALI]`, `release_lantern` `[SEKALI]`, `check_watch`.
+- **Emosi Meledak & Konflik Batin (9):** `smash_guitar` `[SEKALI]`, `sweep_desk` `[SEKALI]`, `pound_table` `[SEKALI]`, `shout_sky`, `rip_diary` `[SEKALI]`, `drop_umbrella` `[SEKALI]`, `run_dramatic`, `look_mirror`, `cover_face`.
+- **Tenang, Lembut & Nostalgia (11):** `pick_flower` `[SEKALI]`, `water_plant`, `sip_coffee`, `play_guitar_solo`, `listen_headphones`, `take_photo` `[SEKALI]`, `paint_canvas`, `sit_swing`, `walk_tracks`, `paper_plane` `[SEKALI]`, `kick_sand`.
+- **Bangkit, Harapan & Perjalanan Baru (8):** `pack_suitcase` `[SEKALI]`, `close_door` `[SEKALI]`, `open_curtain` `[SEKALI]`, `place_ring` `[SEKALI]`, `hold_sparkler`, `stretch_sunrise`, `drive_cruise`, `smile_ahead`.
+
+### C. Katalog Memori 2 Orang (Selingan Wajib) — **34/34 Selesai** (`src/vclip/actions/`)
+- **Romantis & Manis (10):** `duo_umbrella`, `duo_hold_hands`, `duo_stargaze`, `duo_watch_sunset`, `duo_slow_dance`, `duo_share_scarf` `[SEKALI]`, `duo_give_flower` `[SEKALI]`, `duo_selfie` `[SEKALI]`, `duo_picnic`, `duo_birthday` `[SEKALI]`.
+- **Aktivitas & Jalan-Jalan Bareng (11):** `duo_cinema`, `duo_horse_ride`, `duo_motor_ride`, `duo_road_trip`, `duo_train_ride`, `duo_rowboat`, `duo_amusement_park` (bianglala latar), `duo_campfire`, `duo_play_rain`, `duo_cafe_date`, `duo_duet_music`.
+- **Konflik & Drama (7):** `duo_argue`, `duo_back_to_back`, `duo_walk_away` `[SEKALI]`, `duo_jealous`, `duo_return_box` `[SEKALI]`, `duo_awkward_meet` `[SEKALI]`, `duo_make_up` `[SEKALI]`.
+- **Dukungan & Perpisahan (6):** `duo_hug`, `duo_comfort`, `duo_quiet_bench`, `duo_chase_stay` `[SEKALI]`, `duo_wave_goodbye`, `duo_happy_wave`.
+
+### D. Aturan Baku & Paket 3D Wajib yang Sudah Aktif
+Seluruh 50 paket adegan berproperti (`pick_flower`, `smash_guitar`, `drop_umbrella`, `write_letter`, `read_letter`, `sip_coffee`, `pack_suitcase`, `release_lantern`, `throw_stone`, `play_guitar_solo`, `paper_plane`, `duo_umbrella`, `duo_cinema`, `duo_horse_ride`, `duo_motor_ride`, `duo_walk_away`, `duo_campfire`, `duo_give_flower`, `duo_stargaze`, `look_photo`, `tear_letter`, `water_plant`, `listen_headphones`, `hold_sparkler`, `duo_share_scarf`, `duo_picnic`, `duo_birthday`, `take_photo`, `paint_canvas`, `sit_swing`, `check_watch`, `duo_selfie`, `duo_cafe_date`, `duo_duet_music`, `duo_play_rain`, `sweep_desk`, `pound_table`, `look_mirror`, `close_door`, `place_ring`, `duo_rowboat`, `duo_return_box`, `stand_pier`, `rip_diary`, `walk_tracks`, `kick_sand`, `open_curtain`, `duo_road_trip`, `duo_train_ride`, `duo_amusement_park`) sudah terpasang lengkap di `soloBatch*Props.ts` / `duoBatch*Props.ts`, mematuhi warna dinamis pengguna (`propColor` / `carColor`), menyembunyikan prop pribadi duplikat, dan memisahkan mode **`[SEKALI]`** (via `localSec`, dilarang looping) vs **`[LOOP]`**.
+
+
 
