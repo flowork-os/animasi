@@ -68,7 +68,7 @@ export function createVClipStage(
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
 
-  const camera = new THREE.PerspectiveCamera(42, initialWidth / Math.max(1, initialHeight), 0.1, 180);
+  const camera = new THREE.PerspectiveCamera(42, initialWidth / Math.max(1, initialHeight), 0.1, 240);
   const hemiLight = new THREE.HemisphereLight('#7fa4cf', '#252936', 0.78);
   const keyLight = new THREE.DirectionalLight('#ffd7a8', 1.8);
   keyLight.position.set(7, 11, 8);
@@ -135,8 +135,8 @@ export function createVClipStage(
     const effSetpiece = dir.effectiveSetpieceId;
     const setpieceActive = setpiecesHost.update(effSetpiece, frame.timeSec, frame.beatPulse01, seg.colorGrade);
     const setpieceMeta = getVClipSetpieceMeta(effSetpiece);
-    const mapVariantSeed = (dir.slotIndex * 7 + ((config.director?.seed ?? 0) % 11)) >>> 0;
-    const realMapActive = !setpieceActive && Boolean(seg.worldMapId) && realMapHost.mount(seg.worldMapId!, seg.colorGrade, mapVariantSeed).active;
+    const realMapRes = !setpieceActive && seg.worldMapId ? realMapHost.mount(seg.worldMapId, seg.colorGrade, { seed: config.director?.seed ?? 202601, slotIndex: dir.slotIndex, action: seg.action, spotFilter: seg.spotZone, spotId: seg.spotId, spotOffset: seg.spotOffset }) : null;
+    const realMapActive = Boolean(realMapRes?.active);
     if (!realMapActive) realMapHost.clear();
 
     keyLight.position.set(Math.cos(dir.sunAzimuthRad) * 10, dir.sunElevY, Math.sin(dir.sunAzimuthRad) * 10);

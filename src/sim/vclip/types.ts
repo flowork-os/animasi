@@ -142,6 +142,9 @@ export interface VClipSegment {
   weather: VClipWeather;
   colorGrade: VClipColorGrade;
   camera: VClipCameraStyle;
+  spotZone?: 'auto' | 'waterfront' | 'center' | 'corner' | 'edge' | 'scenic_prop' | 'lane';
+  spotId?: string;
+  spotOffset?: number;
 }
 
 export type VClipVisualizerStyleId = 'none' | 'bars' | 'ring';

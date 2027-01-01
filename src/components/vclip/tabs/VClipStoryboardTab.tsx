@@ -2,6 +2,7 @@ import {
   VCLIP_CAMERAS,
   VCLIP_COLOR_GRADES,
   VCLIP_SETPIECE_OPTIONS,
+  VCLIP_SPOT_FILTER_OPTIONS,
   type VClipProjectConfig,
   type VClipSegment,
   type VClipSetpieceId,
@@ -111,16 +112,40 @@ export function VClipStoryboardTab({ config, activeSegmentIndex, onSeekToSegment
               {VCLIP_CAMERAS.map((c) => <option key={c.id} value={c.id}>Kam: {c.label}</option>)}
             </select>
           </div>
-          {!activeSeg.worldMapId && (
+          <div className="flex flex-wrap items-center gap-2">
             <select
-              aria-label="Map adegan"
-              value={activeSeg.mapId}
-              onChange={(e) => onUpdateSegment(activeSeg.id, { mapId: e.target.value as VClipSegment['mapId'], worldMapId: undefined, setpieceId: 'none' })}
-              className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-white/10 text-xs text-slate-300"
+              aria-label="Filter Spot Peta"
+              value={activeSeg.spotZone ?? 'auto'}
+              onChange={(e) => onUpdateSegment(activeSeg.id, { spotZone: e.target.value as VClipSegment['spotZone'], spotId: undefined })}
+              className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-sky-400/35 text-xs text-slate-100"
             >
-              {VCLIP_STAGES_PLUGINS.map((m) => <option key={m.id} value={m.id}>Stage Fallback: {m.label}</option>)}
+              {VCLIP_SPOT_FILTER_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>Spot: {opt.label}</option>
+              ))}
             </select>
-          )}
+            <button
+              type="button"
+              onClick={() => onUpdateSegment(activeSeg.id, { spotOffset: (activeSeg.spotOffset ?? 0) + 1, spotId: undefined })}
+              className="px-2.5 py-1.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-medium text-sky-200 cursor-pointer"
+            >
+              Acak Spot Berikutnya
+            </button>
+            {(activeSeg.spotOffset ?? 0) > 0 && (
+              <span className="text-[11px] font-mono-num text-slate-400">
+                Geser Spot #{activeSeg.spotOffset}
+              </span>
+            )}
+            {!activeSeg.worldMapId && (
+              <select
+                aria-label="Map adegan"
+                value={activeSeg.mapId}
+                onChange={(e) => onUpdateSegment(activeSeg.id, { mapId: e.target.value as VClipSegment['mapId'], worldMapId: undefined, setpieceId: 'none' })}
+                className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-white/10 text-xs text-slate-300"
+              >
+                {VCLIP_STAGES_PLUGINS.map((m) => <option key={m.id} value={m.id}>Stage Fallback: {m.label}</option>)}
+              </select>
+            )}
+          </div>
         </div>
       )}
     </div>

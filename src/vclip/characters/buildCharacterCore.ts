@@ -102,28 +102,29 @@ export function buildCharacterCore(
 
   const eyeGeo = tg(new THREE.SphereGeometry(0.012, 8, 8));
   const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-  leftEye.position.set(-0.04, 0.19, 0.108);
+  leftEye.position.set(-0.04, 0.19, 0.112);
   const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-  rightEye.position.set(0.04, 0.19, 0.108);
+  rightEye.position.set(0.04, 0.19, 0.112);
 
   const browGeo = tg(new THREE.BoxGeometry(0.032, 0.006, 0.008));
   const leftBrow = new THREE.Mesh(browGeo, hairMat);
-  leftBrow.position.set(-0.04, 0.218, 0.108);
+  leftBrow.position.set(-0.04, 0.218, 0.111);
   const rightBrow = new THREE.Mesh(browGeo, hairMat);
-  rightBrow.position.set(0.04, 0.218, 0.108);
+  rightBrow.position.set(0.04, 0.218, 0.111);
 
   const mouthMat = tm(new THREE.MeshStandardMaterial({ color: '#7f3a3a', roughness: 0.45, metalness: 0.02 }));
   const mouth = new THREE.Mesh(tg(new THREE.BoxGeometry(0.034, 0.011, 0.009)), mouthMat);
-  mouth.position.set(0, 0.142, 0.109);
+  mouth.position.set(0, 0.142, 0.111);
   mouth.scale.set(1, 0.35, 1);
 
-  const hairCap = new THREE.Mesh(tg(new THREE.SphereGeometry(0.128, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.6)), hairMat);
+  const hairCap = new THREE.Mesh(tg(new THREE.SphereGeometry(0.128, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.54)), hairMat);
   hairCap.scale.set(0.98, 1.07, 1.04);
-  hairCap.position.set(0, 0.19, -0.012);
+  hairCap.position.set(0, 0.20, -0.018);
+  hairCap.rotation.x = -0.50;
   hairCap.castShadow = true;
-  const bangs = new THREE.Mesh(tg(new THREE.BoxGeometry(0.18, 0.055, 0.036)), hairMat);
-  bangs.position.set(0, 0.258, 0.072);
-  bangs.rotation.x = 0.36;
+  const bangs = new THREE.Mesh(tg(new THREE.BoxGeometry(0.155, 0.042, 0.028)), hairMat);
+  bangs.position.set(0, 0.264, 0.068);
+  bangs.rotation.x = 0.20;
   head.add(neck, skull, leftEye, rightEye, leftBrow, rightBrow, mouth, hairCap, bangs);
 
   let hairTail: THREE.Mesh | undefined;

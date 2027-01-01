@@ -36,14 +36,14 @@ export interface VClipSceneSelectionOptions {
 }
 
 const MOOD_EMOTIONS: Record<VClipMoodPresetId, readonly VClipEmotionTag[]> = {
-  galau_hujan: ['sad', 'longing', 'heartbroken', 'lonely', 'regretful', 'nostalgic', 'empty'],
-  senja_nostalgia: ['nostalgic', 'longing', 'hopeful', 'relieved', 'love', 'neutral'],
-  night_drive_neon: ['determined', 'excited', 'anxious', 'lonely', 'angry', 'hopeful'],
-  ceria_musim_semi: ['happy', 'love', 'excited', 'hopeful', 'shy', 'relieved', 'awe'],
-  fajar_damai: ['hopeful', 'relieved', 'happy', 'nostalgic', 'neutral', 'love'],
-  midnight_ballad: ['sad', 'heartbroken', 'regretful', 'lonely', 'empty', 'longing'],
-  summer_roadtrip: ['excited', 'happy', 'hopeful', 'determined', 'awe', 'love'],
-  city_pop_90s: ['nostalgic', 'happy', 'shy', 'love', 'excited', 'relieved'],
+  galau_hujan: ['sad', 'longing', 'heartbroken', 'lonely', 'regretful', 'nostalgic', 'empty', 'disappointed', 'overwhelmed'],
+  senja_nostalgia: ['nostalgic', 'longing', 'hopeful', 'relieved', 'grateful', 'love', 'neutral'],
+  night_drive_neon: ['determined', 'excited', 'anxious', 'lonely', 'angry', 'frustrated', 'jealous', 'suspicious', 'disgust'],
+  ceria_musim_semi: ['happy', 'love', 'excited', 'hopeful', 'grateful', 'proud', 'shy', 'relieved', 'awe'],
+  fajar_damai: ['hopeful', 'relieved', 'grateful', 'proud', 'happy', 'nostalgic', 'neutral', 'love'],
+  midnight_ballad: ['sad', 'heartbroken', 'regretful', 'lonely', 'empty', 'longing', 'disappointed', 'confused', 'anxious'],
+  summer_roadtrip: ['excited', 'happy', 'hopeful', 'proud', 'determined', 'awe', 'love'],
+  city_pop_90s: ['nostalgic', 'happy', 'shy', 'love', 'excited', 'relieved', 'grateful'],
 };
 
 const ROLE_ORDER: readonly VClipSceneRole[] = ['anchor', 'memory_solo', 'memory_duo', 'emotion_burst'];

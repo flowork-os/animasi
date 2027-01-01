@@ -83,6 +83,7 @@ export type VClipEmotionTag =
   | 'nostalgic'
   | 'anxious'
   | 'jealous'
+  | 'suspicious'
   | 'confused'
   | 'frustrated'
   | 'overwhelmed'

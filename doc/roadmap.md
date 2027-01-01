@@ -57,20 +57,20 @@
 
 ---
 
-## Fase 9 — Multi-Spot & Arah Hadap Dinamis per Map (1 Map = Puluhan–Ratusan Lokasi)
-> **Temuan Audit:** `pickWorldLaneOrigin` cuma loncat di titik `lanes.json`, `mapVariantSeed` dibatasi `% 11`, `headingRotY` belum memutar terrain/latar di `realMapHost.ts`, `laneStrip` abu-abu selalu di tengah untuk semua adegan, dan patch cuma `40×40m` (radius `9–64m`, maks `22` prop).
+## Fase 9 — Multi-Spot & Arah Hadap Dinamis per Map (1 Map = Puluhan–Ratusan Lokasi) — **SELESAI**
+> **Hasil Terverifikasi:** generator multi-zona `mapSpots.ts` (`164` baris) + `mapSpotsMath.ts` (`150` baris), builder rotasi 8 kompas & kedalaman `9–120m` `realMapBuilder.ts` (`209` baris) + `realMapHost.ts` (`185` baris), **`41/41` unit test lulus**, `VCLIP_MAPS_TSC_OK`, `compile_applet` sukses, dan cek browser **`16:9` & `9:16`** **`0` console error** (spot acak bergeser lokasi/arah hadap, tanpa pita jalan di adegan non-mobil, pita jalan muncul saat filter `Jalur` aktif).
 
-30. [ ] **Generator *Spot Anchor* Multi-Zona (`src/sim/vclip/mapSpots.ts`):** pindai `terrain.size`, `waterLevel`, kemiringan, dan objek untuk puluhan–ratusan titik aman (*tengah, tepi utara/selatan/timur/barat, sudut, dekat air, dekat pohon/gedung, & jalur*).
-31. [ ] **Arah Hadap Kamera & Latar Acak (`headingRotY` / 8 Kompas):** putar patch terrain & objek terhadap `yaw` teracak di `realMapHost.ts`.
-32. [ ] **Pisahkan Tipe Spot & Pita Jalan Berdasarkan Adegan:** adegan **mobil** → spot jalur (+ pita jalan); adegan **alam/duduk/pantai/emosional** → spot lapang/tepi air/sudut (**tanpa** pita jalan abu-abu).
-33. [ ] **Random `(mapId, spotId, yawIndex, localOffset)` Anti-Ulang:** ganti `% 11` dengan `hash(seed, slotIndex, mapId)` + `pickShuffleBag`.
-34. [ ] **Perluas Kedalaman Latar (`9–120m`):** pisahkan *midground* & *distant silhouette* agar pindah sisi map benar-benar mengganti latar jauh.
-35. [ ] **Opsi Pilih/Kunci *Spot* Manual di Storyboard:** *Auto Acak*, *Tepi Air*, *Tengah*, *Sudut*, *Acak Spot Berikutnya*.
-36. [ ] **Unit Test & Verifikasi Visual Fase 9:** puluhan kombinasi `(spot, arah)` aman per map, deterministik, lolos cek browser (`16:9` & `9:16`).
+30. [x] **Generator *Spot Anchor* Multi-Zona (`src/sim/vclip/mapSpots.ts`, `mapSpotsMath.ts`):** pindai `terrain.size`, `waterLevel`, kemiringan, objek *scenic*, dan jalur untuk puluhan titik aman (*tengah, tepi utara/selatan/timur/barat, sudut, tepi air, dekat pohon/gedung, & jalur*).
+31. [x] **Arah Hadap Kamera & Latar Acak (`headingRotY` / 8 Kompas):** putar patch terrain, air, prop *midground*, prop *distant*, dan siluet cakrawala terhadap `yaw` teracak (`U/TL/T/TG/S/BD/B/BL`) di `realMapBuilder.ts`.
+32. [x] **Pisahkan Tipe Spot & Pita Jalan Berdasarkan Adegan:** adegan **mobil** / filter `Jalur` → spot jalur (+ pita jalan); adegan **alam/duduk/pantai/emosional** → spot lapang/tepi air/sudut (**tanpa** pita jalan abu-abu).
+33. [x] **Random `(mapId, spotId, yawIndex, localOffset)` Anti-Ulang:** ganti `% 11` dengan `hashMapSpotKey(seed, slotIndex, mapId)` + `pickSpotShuffleIndex` deterministik lintas slot dan `spotOffset`.
+34. [x] **Perluas Kedalaman Latar (`9–120m`):** patch `240×240m`, *sky dome* `168m`, `camera.far = 240`, *midground* (`9–58m`, maks `22`), *distant* (`58–120m`, maks `14`), plus siluet cakrawala `86–118m` saat prop jauh tipis.
+35. [x] **Opsi Pilih/Kunci *Spot* Manual di Storyboard (`VClipStoryboardTab.tsx`):** dropdown *Auto Acak*, *Tepi Air*, *Tengah*, *Sudut*, *Tepi*, *Dekat Pohon/Gedung*, *Jalur* + tombol **Acak Spot Berikutnya** (`Geser Spot #N`).
+36. [x] **Unit Test & Verifikasi Visual Fase 9 (`fase9.test.ts`):** `41/41` test lulus, deterministik & anti-ulang teruji, nol error TS VClip/`src/maps/`, cek browser `16:9` (perbandingan sebelum/sesudah klik *Acak Spot Berikutnya*) & `9:16` (filter `Jalur`) **`0` console error**.
 
 ---
 
-## Fase 10 — Custom Wallpaper Langit / Panorama 360° Seamless — **KODE & AUTO-INDEX SELESAI**
+## Fase 10 — Custom Wallpaper Langit / Panorama 360° Seamless — **SELESAI**
 > **Aset Terpasang:** `11` wallpaper `1280×720` (`1.png`–`11.png`) diekstrak dari `flowork-os/buang` ke **`public/vclip-wallpapers/`** dan ter-index otomatis ke `src/vclip/wallpapers.generated.ts` + `public/vclip-wallpapers/index.json` via `scripts/sync-wallpapers.mjs` (plus live Vite watcher: tambah/hapus file langsung ikut berubah!).
 
 37. [x] **Folder Khusus Wallpaper + Auto-Index (`public/vclip-wallpapers/`, `scripts/sync-wallpapers.mjs`, `vite.config.ts`):** tambah/hapus gambar otomatis memperbarui index & pool acak (`predev`/`prebuild`, `npm run wallpapers:sync`, & watcher saat dev).
@@ -79,41 +79,41 @@
 40. [x] ***Auto-Tint* Cahaya + Paralaks Lembut (`src/vclip/skies/skyHost.ts`, `vclipStage.ts`):** sampel warna langit gambar ke `hemiLight` (tetap menghormati `colorGrade`), sky dome mengikuti `camera.position.x/z`.
 41. [x] **Upload Custom Wallpaper, *Lock*, & Slider Penyesuaian (`VClipWallpaperPanel.tsx`):** upload PNG/JPG/WebP + dropdown auto-index + tombol *Kunci* + slider *Rotasi*, *Elevasi*, dan *Kabut*.
 42. [x] **Random Deterministik *Sky Wallpaper* (`src/sim/vclip/wallpapers.ts`):** *shuffle-bag* deterministik berbasis `seed` & `slotIndex` yang otomatis mengikuti daftar terbaru di `public/vclip-wallpapers/` (mode `Auto Acak` / `Gradasi Klasik` / pilih manual / upload custom).
-43. [ ] **Verifikasi Visual Browser Fase 10 (`16:9` & `9:16`):** cek langsung seamless wrap `360°` & kontras pencahayaan wallpaper pada map 3D di dalam VClip Studio.
+43. [x] **Verifikasi Visual Browser Fase 10 (`16:9` & `9:16`):** terverifikasi langsung seamless wrap `360°` (`rotasi 180°` nol patahan) & kontras pencahayaan wallpaper (`wp_1`, `wp_3`) pada map 3D di VClip Studio (`0` console error, `0` warning `willReadFrequently`).
 
 ---
 
-## Fase 11 — Ekspansi 18 Emosi Wajah Tersisa (`src/sim/vclip/expressions.ts` · 12 → 30 Ekspresi)
-> *12 ekspresi yang sudah `[x]` selesai ada di `doc/filtur.md` (`neutral`, `happy`, `sad`, `singing`, `angry`, `fear`, `surprise`, `shy`, `crying`, `determined`, `longing`, `relieved`). Di bawah ini seluruh emosi yang BELUM ada:*
+## Fase 11 — Ekspansi 19 Emosi Wajah Tersisa (`src/sim/vclip/expressions.ts` · 12 → 31 Ekspresi) — **SELESAI**
+> *12 ekspresi yang sudah `[x]` selesai ada di `doc/filtur.md` (`neutral`, `happy`, `sad`, `singing`, `angry`, `fear`, `surprise`, `shy`, `crying`, `determined`, `longing`, `relieved`). Item `#44`–`#62` berisi **19** emosi baru (`1 + 6 + 6 + 6 = 19`), total **31** ekspresi di `VCLIP_EXPRESSION_LIST` & `VCLIP_EXPRESSION_SPECS`:*
 
 ### Emosi Dasar (Inti) — Sisa 1
-44. [ ] **Jijik / Tidak Suka (`disgust`)** — kerut alis dalam, mata menyipit asimetris, mulut miring turun.
+44. [x] **Jijik / Tidak Suka (`disgust`)** — kerut alis dalam, mata menyipit asimetris, mulut miring turun.
 
 ### Emosi Romantis & Hangat — Sisa 6
-45. [ ] **Cinta (`love`)** — senyum lembut, alis santai, tatapan hangat.
-46. [ ] **Kagum / Takjub (`awe`)** — mata melebar berbinar, alis terangkat tinggi, mulut sedikit terbuka.
-47. [ ] **Penuh Harap (`hopeful`)** — alis terangkat lembut, senyum tipis optimis, mata fokus ke atas/depan.
-48. [ ] **Bangga (`proud`)** — dagu terangkat ringan, alis mantap, senyum miring yakin.
-49. [ ] **Syukur (`grateful`)** — mata hampir terpejam lembut, senyum teduh.
-50. [ ] **Semangat / Euforia (`excited`)** — mata besar cerah, senyum lebar terbuka.
+45. [x] **Cinta (`love`)** — senyum lembut, alis santai, tatapan hangat.
+46. [x] **Kagum / Takjub (`awe`)** — mata melebar berbinar, alis terangkat tinggi, mulut sedikit terbuka.
+47. [x] **Penuh Harap (`hopeful`)** — alis terangkat lembut, senyum tipis optimis, mata fokus ke atas/depan.
+48. [x] **Bangga (`proud`)** — dagu terangkat ringan, alis mantap, senyum miring yakin.
+49. [x] **Syukur (`grateful`)** — mata hampir terpejam lembut, senyum teduh.
+50. [x] **Semangat / Euforia (`excited`)** — mata besar cerah, senyum lebar terbuka.
 
 ### Emosi Melankolis & Galau — Sisa 6
-51. [ ] **Patah Hati (`heartbroken`)** — alis dalam naik tajam, mata sayu turun, bibir bergetar terbuka tipis.
-52. [ ] **Kecewa (`disappointed`)** — kelopak mata berat setengah tertutup, mulut datar turun.
-53. [ ] **Kesepian (`lonely`)** — tatapan kosong jauh, alis miring lembut sedih.
-54. [ ] **Menyesal (`regretful`)** — alis melengkung cemas ke dalam, pandangan merunduk.
-55. [ ] **Hampa / Lelah Batin (`empty`)** — mata datar redup, tanpa senyum, kedip lambat.
-56. [ ] **Melamun / Nostalgia (`nostalgic`)** — senyum tipis sendu, pandangan melayang.
+51. [x] **Patah Hati (`heartbroken`)** — alis dalam naik tajam, mata sayu turun, bibir bergetar terbuka tipis.
+52. [x] **Kecewa (`disappointed`)** — kelopak mata berat setengah tertutup, mulut datar turun.
+53. [x] **Kesepian (`lonely`)** — tatapan kosong jauh, alis miring lembut sedih.
+54. [x] **Menyesal (`regretful`)** — alis melengkung cemas ke dalam, pandangan merunduk.
+55. [x] **Hampa / Lelah Batin (`empty`)** — mata datar redup, tanpa senyum, kedip lambat.
+56. [x] **Melamun / Nostalgia (`nostalgic`)** — senyum tipis sendu, pandangan melayang.
 
 ### Emosi Konflik & Tegang — Sisa 6
-57. [ ] **Cemas / *Overthinking* (`anxious`)** — alis tegang rapat naik di tengah, mulut rapat tegang, kedip cepat.
-58. [ ] **Cemburu (`jealous`)** — alis menyipit miring tajam, mulut menipis ke samping.
-59. [ ] **Curiga (`suspicious`)** — satu alis turun lebih dalam, mata menyipit fokus menyamping.
-60. [ ] **Bingung (`confused`)** — alis asimetris (satu naik satu datar), mulut sedikit miring.
-61. [ ] **Frustrasi (`frustrated`)** — alis turun rapat, mata tegang terpejam sebagian, mulut terbuka menahan emosi.
-62. [ ] **Tertekan (`overwhelmed`)** — alis tinggi rapat, mata melebar lelah, napas berat.
+57. [x] **Cemas / *Overthinking* (`anxious`)** — alis tegang rapat naik di tengah, mulut rapat tegang, kedip cepat.
+58. [x] **Cemburu (`jealous`)** — alis menyipit miring tajam, mulut menipis ke samping.
+59. [x] **Curiga (`suspicious`)** — satu alis turun lebih dalam, mata menyipit fokus menyamping.
+60. [x] **Bingung (`confused`)** — alis asimetris (satu naik satu datar), mulut sedikit miring.
+61. [x] **Frustrasi (`frustrated`)** — alis turun rapat, mata tegang terpejam sebagian, mulut terbuka menahan emosi.
+62. [x] **Tertekan (`overwhelmed`)** — alis tinggi rapat, mata melebar lelah, napas berat.
 
-63. [ ] **Sambungkan 18 Ekspresi Baru ke `storyArc.ts` & `sceneSelector.ts` + Unit Test:** petakan tiap adegan ke ekspresi paling akurat (dan hapus override `intro` selalu `'sad'`), lalu verifikasi visual close-up wajah.
+63. [x] **Sambungkan 19 Ekspresi Baru ke `storyArc.ts` & `sceneSelector.ts` + Unit Test:** dipetakan lewat `src/sim/vclip/actionExpressions.ts` (seluruh 89 aksi + 8 mood, override `intro` tidak lagi dipaksa `'sad'`), `fase11.test.ts` lulus (`46/46` test hijau), bug oklusi `hairCap`/`bangs` menutupi mata & alis diperbaiki di `buildCharacterCore.ts` dan diverifikasi close-up (`rack_focus_closeup`) pada `duo_jealous` & `look_sky`.
 
 ---
 

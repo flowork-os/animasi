@@ -170,24 +170,27 @@ export function createVClipCharacterRig(
     },
     applyActing: (acting: VClipCharacterActingState) => {
       const spec = VCLIP_EXPRESSION_SPECS[acting.expression] ?? VCLIP_EXPRESSION_SPECS.neutral;
-      const eyeY = Math.max(0.12, spec.eyeScaleY * (1 - acting.blink01 * 0.88));
-      core.leftEye.scale.y = eyeY;
-      core.rightEye.scale.y = eyeY;
-      core.leftBrow.position.y = spec.browOffsetY;
-      core.rightBrow.position.y = spec.browOffsetY;
-      core.leftBrow.rotation.z = acting.browTiltRad;
-      core.rightBrow.rotation.z = -acting.browTiltRad;
+      const blinkMul = 1 - acting.blink01 * 0.88;
+      core.leftEye.scale.y = Math.max(0.12, spec.eyeScaleY * (spec.leftEyeScaleYMul ?? 1) * blinkMul);
+      core.rightEye.scale.y = Math.max(0.12, spec.eyeScaleY * (spec.rightEyeScaleYMul ?? 1) * blinkMul);
+      core.leftBrow.position.y = spec.browOffsetY + (spec.leftBrowOffsetYDelta ?? 0);
+      core.rightBrow.position.y = spec.browOffsetY + (spec.rightBrowOffsetYDelta ?? 0);
+      core.leftBrow.rotation.z = acting.browTiltRad + (spec.leftBrowTiltOffset ?? 0);
+      core.rightBrow.rotation.z = -acting.browTiltRad + (spec.rightBrowTiltOffset ?? 0);
       const mouthW = acting.expression === 'singing'
         ? 0.88 + acting.mouthOpen01 * 0.42
         : spec.mouthScaleX;
       const mouthH = acting.expression === 'singing'
         ? 0.45 + acting.mouthOpen01 * 1.45
         : spec.mouthScaleY;
+      core.mouth.position.x = spec.mouthOffsetX ?? 0;
+      core.mouth.rotation.z = spec.mouthTiltRad ?? 0;
       core.mouth.scale.set(mouthW, mouthH, 1);
+      if (acting.headPitchOffset) core.head.rotation.x += acting.headPitchOffset;
       const t = acting.timeSec;
       const wind = acting.windStrength01;
       const gust = Math.sin(t * 2.8) * 0.1 + Math.sin(t * 6.1) * 0.04;
-      core.bangs.rotation.x = 0.36 + wind * 0.1 + gust * wind * 0.6;
+      core.bangs.rotation.x = 0.20 + wind * 0.08 + gust * wind * 0.5;
       if (rig.hairTail) {
         rig.hairTail.rotation.x = 0.14 + wind * 0.28 + gust * wind * 1.1;
         rig.hairTail.rotation.z = Math.cos(t * 2.2) * 0.14 * wind;

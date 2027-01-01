@@ -50,7 +50,7 @@ export function buildSeamlessSkyTexture(img: HTMLImageElement): SeamlessSkyTextu
   if (projection === 'equirectangular') {
     canvas.width = panelW;
     canvas.height = panelH;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(img, 0, 0, panelW, panelH);
     const avgSkyRgb = sampleBandRgb(ctx, panelW, 0, panelH * 0.42);
     const horizonRgb = sampleBandRgb(ctx, panelW, panelH * 0.42, panelH * 0.68);
@@ -65,7 +65,7 @@ export function buildSeamlessSkyTexture(img: HTMLImageElement): SeamlessSkyTextu
   // Mirror-tiled seamless panorama: [original | horizontally flipped]
   canvas.width = panelW * 2;
   canvas.height = panelH;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(img, 0, 0, panelW, panelH);
   ctx.save();
   ctx.translate(panelW * 2, 0);

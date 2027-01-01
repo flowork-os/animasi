@@ -2,10 +2,1070 @@
 // Source of truth: src/scenes/<id>/manifest.json
 import type { TourSceneManifest } from './types.ts';
 
-export const TOUR_SCENE_IDS: readonly string[] = [];
+export const TOUR_SCENE_IDS: readonly string[] = ["animal_crossing", "ball_pit_drop", "billboard_flythrough", "bridge_count", "car_wash", "color_splash", "crane_drop", "delivery_dropoff", "domino_chain", "drawbridge_boat", "drive_thru_order", "falling_boulder_dodge", "fragile_bridge", "garage_match", "hide_and_seek_peek", "ice_slide_drift", "jump_ramp_ring", "magnet_collect", "mud_pit", "mystery_box_smash", "pattern_train", "pit_stop_refuel", "rail_crossing", "rocket_countdown", "shadow_stop", "size_gate", "sound_mystery", "speed_bump_bounce", "spot_the_impostor", "squeeze_gate", "toll_gate_count", "traffic_light", "tunnel_surprise"];
 
 export const TOUR_SCENE_MANIFESTS: Readonly<Record<string, TourSceneManifest>> = {
-
+  "animal_crossing": {
+    "schemaVersion": 1,
+    "id": "animal_crossing",
+    "labelId": "Hewan Menyeberang",
+    "labelEn": "Animal Crossing",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.8,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#eab308",
+    "hasCenterOverlay": false
+  },
+  "ball_pit_drop": {
+    "schemaVersion": 1,
+    "id": "ball_pit_drop",
+    "labelId": "Hujan Bola Warna",
+    "labelEn": "Ball Pit Drop",
+    "tags": [
+      "surprise",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.2,
+    "requiresContext": [
+      "mid_tour",
+      "late_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "color_splash",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "mystery_box_smash",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#ec4899",
+    "hasCenterOverlay": false
+  },
+  "billboard_flythrough": {
+    "schemaVersion": 1,
+    "id": "billboard_flythrough",
+    "labelId": "Gerbang Reklame Kilau",
+    "labelEn": "Billboard Flythrough",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 2.8,
+    "cooldownSec": 24,
+    "maxPerEpisode": 1,
+    "weight": 1.2,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#6366f1",
+    "hasCenterOverlay": false
+  },
+  "bridge_count": {
+    "schemaVersion": 1,
+    "id": "bridge_count",
+    "labelId": "Bangun Jembatan",
+    "labelEn": "Build the Bridge",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 6.4,
+    "cooldownSec": 30,
+    "maxPerEpisode": 2,
+    "weight": 1.1,
+    "requiresContext": [
+      "water_gap",
+      "slope"
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#facc15",
+    "hasCenterOverlay": false
+  },
+  "car_wash": {
+    "schemaVersion": 1,
+    "id": "car_wash",
+    "labelId": "Cuci Mobil",
+    "labelEn": "Car Wash",
+    "tags": [
+      "recovery",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 26,
+    "maxPerEpisode": 2,
+    "weight": 1.15,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 6.5
+      }
+    ],
+    "adExclusionRadiusM": 9.5,
+    "accentColor": "#38bdf8",
+    "hasCenterOverlay": false
+  },
+  "color_splash": {
+    "schemaVersion": 1,
+    "id": "color_splash",
+    "labelId": "Cat Warna Kilat",
+    "labelEn": "Color Splash",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.8,
+    "cooldownSec": 24,
+    "maxPerEpisode": 2,
+    "weight": 1.2,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight"
+    ],
+    "adExclusionRadiusM": 9.5,
+    "accentColor": "#fb7185",
+    "hasCenterOverlay": false
+  },
+  "crane_drop": {
+    "schemaVersion": 1,
+    "id": "crane_drop",
+    "labelId": "Derek Turunkan Balok",
+    "labelEn": "Crane Block Drop",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.5,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.05,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
+  "delivery_dropoff": {
+    "schemaVersion": 1,
+    "id": "delivery_dropoff",
+    "labelId": "Antar Paket Rumah",
+    "labelEn": "Delivery Drop-off",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "mid_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "drive_thru_order",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#14b8a6",
+    "hasCenterOverlay": false
+  },
+  "domino_chain": {
+    "schemaVersion": 1,
+    "id": "domino_chain",
+    "labelId": "Rantai Domino",
+    "labelEn": "Domino Chain",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "squeeze_gate",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "mystery_box_smash",
+        "weightBoost": 1.75
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
+  "drawbridge_boat": {
+    "schemaVersion": 1,
+    "id": "drawbridge_boat",
+    "labelId": "Jembatan Angkat & Kapal",
+    "labelEn": "Drawbridge & Boat",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "water_gap",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#0284c7",
+    "hasCenterOverlay": false
+  },
+  "drive_thru_order": {
+    "schemaVersion": 1,
+    "id": "drive_thru_order",
+    "labelId": "Loket Drive-Thru",
+    "labelEn": "Drive-Thru Order",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "pit_stop_refuel",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#fb923c",
+    "hasCenterOverlay": false
+  },
+  "falling_boulder_dodge": {
+    "schemaVersion": 1,
+    "id": "falling_boulder_dodge",
+    "labelId": "Hindar Bola Batu",
+    "labelEn": "Falling Boulder Dodge",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.4,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "slope",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#78716c",
+    "hasCenterOverlay": false
+  },
+  "fragile_bridge": {
+    "schemaVersion": 1,
+    "id": "fragile_bridge",
+    "labelId": "Jembatan Rapuh",
+    "labelEn": "Fragile Bridge",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.4,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.3,
+    "requiresContext": [
+      "water_gap",
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 1.9
+      },
+      {
+        "afterSceneId": "bridge_count",
+        "weightBoost": 1.6
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#0ea5e9",
+    "hasCenterOverlay": false
+  },
+  "garage_match": {
+    "schemaVersion": 1,
+    "id": "garage_match",
+    "labelId": "Pilih Garasi",
+    "labelEn": "Garage Match",
+    "tags": [
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.6,
+    "cooldownSec": 30,
+    "maxPerEpisode": 2,
+    "weight": 1.05,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight"
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#60a5fa",
+    "hasCenterOverlay": true
+  },
+  "hide_and_seek_peek": {
+    "schemaVersion": 1,
+    "id": "hide_and_seek_peek",
+    "labelId": "Petak Umpet Hewan",
+    "labelEn": "Hide & Seek Peek",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.25,
+    "requiresContext": [
+      "wide_flat",
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "animal_crossing",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "shadow_stop",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#10b981",
+    "hasCenterOverlay": true
+  },
+  "ice_slide_drift": {
+    "schemaVersion": 1,
+    "id": "ice_slide_drift",
+    "labelId": "Zona Es & Pin Bowling",
+    "labelEn": "Ice Slide Drift",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "ball_pit_drop",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#38bdf8",
+    "hasCenterOverlay": false
+  },
+  "jump_ramp_ring": {
+    "schemaVersion": 1,
+    "id": "jump_ramp_ring",
+    "labelId": "Ramp Lompat Bintang",
+    "labelEn": "Jump Ramp Ring",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "late_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#f59e0b",
+    "hasCenterOverlay": false
+  },
+  "magnet_collect": {
+    "schemaVersion": 1,
+    "id": "magnet_collect",
+    "labelId": "Magnet Koin & Bintang",
+    "labelEn": "Magnet Collect",
+    "tags": [
+      "action",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "toll_gate_count",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#eab308",
+    "hasCenterOverlay": false
+  },
+  "mud_pit": {
+    "schemaVersion": 1,
+    "id": "mud_pit",
+    "labelId": "Kubangan Lumpur",
+    "labelEn": "Mud Pit",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 2.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "slope",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 9.5,
+    "accentColor": "#92400e",
+    "hasCenterOverlay": false
+  },
+  "mystery_box_smash": {
+    "schemaVersion": 1,
+    "id": "mystery_box_smash",
+    "labelId": "Tabrak Kotak Misteri",
+    "labelEn": "Mystery Box Smash",
+    "tags": [
+      "surprise",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "tunnel_surprise",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#f43f5e",
+    "hasCenterOverlay": false
+  },
+  "pattern_train": {
+    "schemaVersion": 1,
+    "id": "pattern_train",
+    "labelId": "Susun Pola",
+    "labelEn": "Pattern Train",
+    "tags": [
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 2,
+    "weight": 1,
+    "requiresContext": [
+      "long_straight"
+    ],
+    "adExclusionRadiusM": 9.5,
+    "accentColor": "#e879f9",
+    "hasCenterOverlay": false
+  },
+  "pit_stop_refuel": {
+    "schemaVersion": 1,
+    "id": "pit_stop_refuel",
+    "labelId": "Pit Stop Isi Energi",
+    "labelEn": "Pit Stop Refuel",
+    "tags": [
+      "recovery",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1,
+    "requiresContext": [
+      "long_straight",
+      "mid_tour",
+      "late_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2.1
+      },
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#22c55e",
+    "hasCenterOverlay": false
+  },
+  "rail_crossing": {
+    "schemaVersion": 1,
+    "id": "rail_crossing",
+    "labelId": "Perlintasan Kereta",
+    "labelEn": "Rail Crossing",
+    "tags": [
+      "edu",
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.2,
+    "cooldownSec": 32,
+    "maxPerEpisode": 1,
+    "weight": 1.1,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#ef4444",
+    "hasCenterOverlay": false
+  },
+  "rocket_countdown": {
+    "schemaVersion": 1,
+    "id": "rocket_countdown",
+    "labelId": "Peluncuran Roket",
+    "labelEn": "Rocket Countdown",
+    "tags": [
+      "surprise",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5,
+    "cooldownSec": 34,
+    "maxPerEpisode": 1,
+    "weight": 1.25,
+    "requiresContext": [
+      "late_tour",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "ice_slide_drift",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#ef4444",
+    "hasCenterOverlay": true
+  },
+  "shadow_stop": {
+    "schemaVersion": 1,
+    "id": "shadow_stop",
+    "labelId": "Tebak Bayangan",
+    "labelEn": "Shadow Stop",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 6,
+    "cooldownSec": 32,
+    "maxPerEpisode": 2,
+    "weight": 1.25,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#a78bfa",
+    "hasCenterOverlay": true,
+    "supportsCustomQuiz": true
+  },
+  "size_gate": {
+    "schemaVersion": 1,
+    "id": "size_gate",
+    "labelId": "Gerbang Ukuran",
+    "labelEn": "Size Gate",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "garage_match",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "traffic_light",
+        "weightBoost": 1.8
+      }
+    ],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#8b5cf6",
+    "hasCenterOverlay": false
+  },
+  "sound_mystery": {
+    "schemaVersion": 1,
+    "id": "sound_mystery",
+    "labelId": "Tebak Suara",
+    "labelEn": "Sound Mystery",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.8,
+    "cooldownSec": 30,
+    "maxPerEpisode": 2,
+    "weight": 1.25,
+    "requiresContext": [
+      "mid_tour",
+      "late_tour",
+      "long_straight"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "animal_crossing",
+        "weightBoost": 6.5
+      },
+      {
+        "afterSceneId": "rail_crossing",
+        "weightBoost": 4.5
+      }
+    ],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#fbbf24",
+    "hasCenterOverlay": true,
+    "supportsCustomQuiz": true
+  },
+  "speed_bump_bounce": {
+    "schemaVersion": 1,
+    "id": "speed_bump_bounce",
+    "labelId": "Polisi Tidur Pelangi",
+    "labelEn": "Rainbow Speed Bumps",
+    "tags": [
+      "action",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 10,
+    "accentColor": "#f97316",
+    "hasCenterOverlay": false
+  },
+  "spot_the_impostor": {
+    "schemaVersion": 1,
+    "id": "spot_the_impostor",
+    "labelId": "Cari Yang Beda",
+    "labelEn": "Spot the Impostor",
+    "tags": [
+      "edu",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 5.4,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.3,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "shadow_stop",
+        "weightBoost": 2
+      },
+      {
+        "afterSceneId": "pattern_train",
+        "weightBoost": 1.9
+      }
+    ],
+    "adExclusionRadiusM": 11,
+    "accentColor": "#06b6d4",
+    "hasCenterOverlay": true
+  },
+  "squeeze_gate": {
+    "schemaVersion": 1,
+    "id": "squeeze_gate",
+    "labelId": "Bisa Lewat?",
+    "labelEn": "Will It Fit?",
+    "tags": [
+      "action",
+      "surprise"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 26,
+    "maxPerEpisode": 1,
+    "weight": 1.35,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "size_gate",
+        "weightBoost": 1.9
+      },
+      {
+        "afterSceneId": "speed_bump_bounce",
+        "weightBoost": 1.7
+      }
+    ],
+    "adExclusionRadiusM": 12,
+    "accentColor": "#06b6d4",
+    "hasCenterOverlay": true
+  },
+  "toll_gate_count": {
+    "schemaVersion": 1,
+    "id": "toll_gate_count",
+    "labelId": "Gerbang Tol Hitung",
+    "labelEn": "Toll Gate Count",
+    "tags": [
+      "edu",
+      "recovery"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.2,
+    "cooldownSec": 28,
+    "maxPerEpisode": 1,
+    "weight": 1.05,
+    "requiresContext": [
+      "long_straight",
+      "wide_flat",
+      "mid_tour"
+    ],
+    "chainRules": [],
+    "adExclusionRadiusM": 10.5,
+    "accentColor": "#10b981",
+    "hasCenterOverlay": false
+  },
+  "traffic_light": {
+    "schemaVersion": 1,
+    "id": "traffic_light",
+    "labelId": "Lampu Merah",
+    "labelEn": "Traffic Light",
+    "tags": [
+      "edu",
+      "action"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 4.8,
+    "cooldownSec": 26,
+    "maxPerEpisode": 2,
+    "weight": 1.1,
+    "requiresContext": [
+      "long_straight"
+    ],
+    "adExclusionRadiusM": 9,
+    "accentColor": "#34d399",
+    "hasCenterOverlay": true
+  },
+  "tunnel_surprise": {
+    "schemaVersion": 1,
+    "id": "tunnel_surprise",
+    "labelId": "Terowongan Kejutan",
+    "labelEn": "Surprise Tunnel",
+    "tags": [
+      "surprise",
+      "edu"
+    ],
+    "allowedTours": [
+      "az",
+      "shapes",
+      "find_it"
+    ],
+    "durationSec": 3.6,
+    "cooldownSec": 30,
+    "maxPerEpisode": 1,
+    "weight": 1.15,
+    "requiresContext": [
+      "mid_tour",
+      "late_tour",
+      "long_straight"
+    ],
+    "chainRules": [
+      {
+        "afterSceneId": "mud_pit",
+        "weightBoost": 2.2
+      },
+      {
+        "afterSceneId": "jump_ramp_ring",
+        "weightBoost": 2
+      }
+    ],
+    "adExclusionRadiusM": 11.5,
+    "accentColor": "#a855f7",
+    "hasCenterOverlay": false
+  },
 };
 
 export const TOUR_SCENE_LIST: readonly TourSceneManifest[] = TOUR_SCENE_IDS.map(

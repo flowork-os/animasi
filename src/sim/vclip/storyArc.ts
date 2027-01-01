@@ -9,9 +9,10 @@ import type {
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
 import { ARC_TEMPLATES, VCLIP_STORY_ARCS, type VClipStoryArcId } from './storyArcTemplates.ts';
-import { VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec } from './expressions.ts';
+import { VCLIP_EXPRESSION_LIST, VCLIP_EXPRESSION_SPECS, type VClipExpressionId, type VClipExpressionVisualSpec } from './expressions.ts';
+import { resolveActionExpression } from './actionExpressions.ts';
 
-export { VCLIP_EXPRESSION_SPECS, VCLIP_STORY_ARCS, type VClipExpressionId, type VClipExpressionVisualSpec, type VClipStoryArcId };
+export { VCLIP_EXPRESSION_LIST, VCLIP_EXPRESSION_SPECS, VCLIP_STORY_ARCS, type VClipExpressionId, type VClipExpressionVisualSpec, type VClipStoryArcId };
 
 export interface VClipStoryArcFrame {
   speedRampMul: number;
@@ -26,6 +27,7 @@ export interface VClipCharacterActingState {
   browTiltRad: number; // + worried/sad, - energetic
   windStrength01: number; // 0..1 hair & coat breeze
   timeSec: number;
+  headPitchOffset?: number;
 }
 
 /**
@@ -122,52 +124,34 @@ export function evaluateCharacterActing(
   const t = Math.max(0, timeSec) + phaseOffset;
   const mid = Math.max(0, Math.min(1, audioMid01));
 
-  // Natural asymmetric eye blink every ~3.8s
-  const blinkCycle = t % 3.85;
-  let blink01 = 0;
-  if (blinkCycle > 3.55 && blinkCycle < 3.74) {
-    blink01 = Math.sin(((blinkCycle - 3.55) / 0.19) * Math.PI);
-  }
-
-  let expression: VClipExpressionId = emotionOverride ?? 'neutral';
-  if (!emotionOverride) {
-    if (hasLyric || action === 'sway_sing' || action === 'duo_duet_music') expression = 'singing';
-    else if (action === 'smash_guitar' || action === 'duo_argue' || action === 'tear_letter' || action === 'sweep_desk' || action === 'pound_table' || action === 'rip_diary' || action === 'duo_jealous') expression = 'angry';
-    else if (action === 'shout_sky' || action === 'pack_suitcase' || action === 'close_door' || action === 'duo_chase_stay' || action === 'tie_shoelaces') expression = 'determined';
-    else if (action === 'drop_umbrella' || action === 'duo_walk_away' || action === 'hug_knees' || action === 'cover_face') expression = 'crying';
-    else if (action === 'pick_flower' || action === 'duo_umbrella' || action === 'duo_give_flower' || action === 'duo_slow_dance' || action === 'duo_share_scarf' || action === 'duo_awkward_meet' || action === 'kick_sand' || action === 'duo_rail_lean') expression = 'shy';
-    else if (action === 'sip_coffee' || action === 'stretch_sunrise' || action === 'duo_hug' || action === 'duo_campfire' || action === 'duo_make_up' || action === 'water_plant' || action === 'duo_watch_sunset' || action === 'duo_comfort' || action === 'paint_canvas' || action === 'duo_cafe_date' || action === 'duo_rowboat' || action === 'duo_quiet_bench' || action === 'open_curtain' || action === 'smile_ahead' || action === 'duo_train_ride' || action === 'open_gate' || action === 'exit_tunnel_light' || action === 'roll_car_window') expression = 'relieved';
-    else if (action === 'write_letter' || action === 'read_letter' || action === 'window_rain' || action === 'look_sky' || action === 'car_window_view' || action === 'duo_wave_goodbye' || action === 'release_lantern' || action === 'throw_stone' || action === 'play_guitar_solo' || action === 'paper_plane' || action === 'duo_stargaze' || action === 'look_photo' || action === 'listen_headphones' || action === 'take_photo' || action === 'sit_swing' || action === 'check_watch' || action === 'look_mirror' || action === 'place_ring' || action === 'duo_return_box' || action === 'stand_pier' || action === 'walk_tracks' || action === 'wipe_fog_window' || action === 'stand_rain_busstop' || action === 'turn_on_desk_lamp') expression = 'longing';
-    else if (action === 'walk_sad' || action === 'sit_think' || action === 'duo_apart' || action === 'duo_back_to_back') expression = 'sad';
-    else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk' || action === 'duo_hold_hands' || action === 'duo_cinema' || action === 'duo_horse_ride' || action === 'duo_motor_ride' || action === 'hold_sparkler' || action === 'duo_picnic' || action === 'duo_birthday' || action === 'duo_selfie' || action === 'duo_play_rain' || action === 'duo_happy_wave' || action === 'duo_road_trip' || action === 'duo_amusement_park') expression = 'happy';
-    else if (sectionKind === 'intro') {
-      expression = moodId === 'ceria_musim_semi' || moodId === 'summer_roadtrip' || moodId === 'city_pop_90s'
-        ? 'happy'
-        : moodId === 'fajar_damai'
-          ? 'relieved'
-          : moodId === 'senja_nostalgia' || moodId === 'night_drive_neon'
-            ? 'longing'
-            : moodId === 'galau_hujan' || moodId === 'midnight_ballad'
-              ? 'sad'
-              : 'neutral';
-    }
-  }
-
+  const expression = resolveActionExpression(action, sectionKind, hasLyric, moodId, emotionOverride);
   const spec = VCLIP_EXPRESSION_SPECS[expression] ?? VCLIP_EXPRESSION_SPECS.neutral;
+  const blinkRate = spec.blinkRateMul ?? 1;
+  const blinkPeriod = 3.85 / Math.max(0.4, blinkRate);
+  const blinkCycle = t % blinkPeriod;
+  const blinkStart = blinkPeriod - 0.30;
+  let blink01 = 0;
+  if (blinkCycle > blinkStart && blinkCycle < blinkStart + 0.19) {
+    blink01 = Math.sin(((blinkCycle - blinkStart) / 0.19) * Math.PI);
+  }
   const browTiltRad = spec.browTiltRad;
 
   const syllableWave = 0.5 + 0.5 * Math.sin(t * 11.4) * Math.cos(t * 4.1);
   const mouthOpen01 = expression === 'singing'
     ? Math.max(0.14, Math.min(1, syllableWave * (0.38 + mid * 0.62)))
-    : expression === 'happy'
-      ? 0.22
-      : expression === 'surprise'
-        ? 0.72
-        : expression === 'fear' || expression === 'crying'
-          ? 0.45
-          : expression === 'angry'
-            ? 0.28
-            : 0;
+    : expression === 'excited'
+      ? 0.56
+      : expression === 'awe' || expression === 'frustrated'
+        ? 0.52
+        : expression === 'surprise'
+          ? 0.72
+          : expression === 'fear' || expression === 'crying' || expression === 'heartbroken' || expression === 'overwhelmed'
+            ? 0.45
+            : expression === 'angry'
+              ? 0.28
+              : expression === 'happy'
+                ? 0.22
+                : 0;
 
   const baseWind = action === 'run_dramatic' || action === 'drive_cruise' || action === 'car_window_view'
     ? 0.85
@@ -183,5 +167,6 @@ export function evaluateCharacterActing(
     browTiltRad,
     windStrength01,
     timeSec: t,
+    headPitchOffset: spec.headPitchOffset ?? 0,
   };
 }
