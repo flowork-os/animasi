@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_quiet_bench",
+  "label": "Duduk Diam Menemani",
+  "duoOnly": true,
+  "isSitting": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "sad", "longing", "nostalgic", "neutral"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_hold_hands", "duo_watch_sunset", "sit_bench"]
+}

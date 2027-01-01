@@ -279,3 +279,96 @@ test('Batch 3 solo & duo plugins register cleanly and one-shot actions stay sett
   const mu = makeMockRig(); applyDuoMakeUp(mu, 4.0, 0, 0, 0, 4.0);
   assert.ok(mu.rightShoulder.rotation.x < -0.5, 'stays in warm reconciliation reach');
 });
+
+import { applyLookPhoto } from '../../vclip/actions/look_photo/index.ts';
+import { applyTearLetter } from '../../vclip/actions/tear_letter/index.ts';
+import { applyDuoShareScarf } from '../../vclip/actions/duo_share_scarf/index.ts';
+import { applyDuoBirthday } from '../../vclip/actions/duo_birthday/index.ts';
+
+test('Batch 4 solo & duo plugins register cleanly and one-shot actions stay settled', () => {
+  const map = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+  const soloRoles: Record<string, string> = {
+    look_photo: 'memory_solo', tear_letter: 'emotion_burst', water_plant: 'memory_solo',
+    listen_headphones: 'memory_solo', hold_sparkler: 'memory_solo',
+  };
+  for (const [id, role] of Object.entries(soloRoles)) {
+    assert.equal(map.get(id)?.role, role, `expected ${role} for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const duoIds = ['duo_watch_sunset', 'duo_share_scarf', 'duo_picnic', 'duo_birthday', 'duo_comfort'] as const;
+  for (const id of duoIds) {
+    assert.equal(map.get(id)?.role, 'memory_duo', `expected memory_duo for ${id}`);
+    assert.equal(map.get(id)?.duoOnly, true, `expected duoOnly for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const lp = makeMockRig(); applyLookPhoto(lp, 5.0, 0, 0, 0, 5.0);
+  assert.ok(lp.head.rotation.x > 0.2, 'keeps looking softly at photo after tucking');
+  const tl = makeMockRig(); applyTearLetter(tl, 5.0, 0, 0, 0, 5.0);
+  assert.ok(tl.rightShoulder.rotation.x > -0.3, 'arms drop down after tearing letter once');
+  const ss = makeMockRig(); applyDuoShareScarf(ss, 5.0, 0, 0, 0, 5.0);
+  assert.ok(ss.leftElbow.rotation.x < -0.5, 'receiver holds draped scarf warmly');
+  const bd = makeMockRig(); applyDuoBirthday(bd, 5.0, 0, 0, 0, 5.0);
+  assert.ok(bd.spine.rotation.x < 0.05, 'rises back up cheering after blowing out candles');
+});
+
+import { applyTakePhoto } from '../../vclip/actions/take_photo/index.ts';
+import { applyDuoSelfie } from '../../vclip/actions/duo_selfie/index.ts';
+
+test('Batch 5 solo & duo plugins register cleanly and one-shot actions stay settled', () => {
+  const map = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+  const soloRoles: Record<string, string> = {
+    take_photo: 'memory_solo', paint_canvas: 'memory_solo', sit_swing: 'memory_solo',
+    check_watch: 'memory_solo', cover_face: 'emotion_burst',
+  };
+  for (const [id, role] of Object.entries(soloRoles)) {
+    assert.equal(map.get(id)?.role, role, `expected ${role} for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const duoIds = ['duo_selfie', 'duo_cafe_date', 'duo_duet_music', 'duo_play_rain', 'duo_happy_wave'] as const;
+  for (const id of duoIds) {
+    assert.equal(map.get(id)?.role, 'memory_duo', `expected memory_duo for ${id}`);
+    assert.equal(map.get(id)?.duoOnly, true, `expected duoOnly for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const tp = makeMockRig(); applyTakePhoto(tp, 5.0, 0, 0, 0, 5.0);
+  assert.ok(tp.head.rotation.x > 0.1, 'looks down admiring photo after shutter flash');
+  const ds = makeMockRig(); applyDuoSelfie(ds, 5.0, 0, 1.0, 0, 5.0);
+  assert.ok(ds.rightShoulder.rotation.x > -1.0, 'relaxes arm after selfie flash');
+});
+
+import { applySweepDesk } from '../../vclip/actions/sweep_desk/index.ts';
+import { applyPoundTable } from '../../vclip/actions/pound_table/index.ts';
+import { applyCloseDoor } from '../../vclip/actions/close_door/index.ts';
+import { applyPlaceRing } from '../../vclip/actions/place_ring/index.ts';
+import { applyDuoChaseStay } from '../../vclip/actions/duo_chase_stay/index.ts';
+
+test('Batch 6 solo & duo plugins register cleanly and one-shot actions stay settled', () => {
+  const map = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+  const soloRoles: Record<string, string> = {
+    sweep_desk: 'emotion_burst', pound_table: 'emotion_burst',
+    look_mirror: 'memory_solo', close_door: 'memory_solo', place_ring: 'memory_solo',
+  };
+  for (const [id, role] of Object.entries(soloRoles)) {
+    assert.equal(map.get(id)?.role, role, `expected ${role} for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const duoIds = ['duo_rowboat', 'duo_return_box', 'duo_awkward_meet', 'duo_quiet_bench', 'duo_chase_stay'] as const;
+  for (const id of duoIds) {
+    assert.equal(map.get(id)?.role, 'memory_duo', `expected memory_duo for ${id}`);
+    assert.equal(map.get(id)?.duoOnly, true, `expected duoOnly for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const sd = makeMockRig(); applySweepDesk(sd, 5.0, 0, 0, 0, 5.0);
+  assert.ok(sd.rightShoulder.rotation.x > -0.5, 'arm settles after sweeping desk');
+  const pt = makeMockRig(); applyPoundTable(pt, 5.0, 0, 0, 0, 5.0);
+  assert.ok(pt.spine.rotation.x > 0.25, 'remains bowed on table after single pound');
+  const cd = makeMockRig(); applyCloseDoor(cd, 5.0, 0, 0, 0, 5.0);
+  assert.ok(cd.rightShoulder.rotation.x > -0.2, 'arm drops after closing door');
+  const pr = makeMockRig(); applyPlaceRing(pr, 5.0, 0, 0, 0, 5.0);
+  assert.ok(pr.head.rotation.x > 0.25, 'looks down quietly after setting ring');
+  const cs = makeMockRig(); applyDuoChaseStay(cs, 5.0, 0, 0, 0, 5.0);
+  assert.ok(cs.spine.rotation.y > 1.5, 'partner turns back after stopping');
+});
+
+
+

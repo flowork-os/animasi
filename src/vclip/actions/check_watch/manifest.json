@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "check_watch",
+  "label": "Melihat Jam Menunggu",
+  "role": "memory_solo",
+  "emotions": ["anxious", "longing", "lonely", "sad", "disappointed"],
+  "energy": 1,
+  "idealDur": "medium",
+  "followUp": ["walk_sad", "sit_think", "look_sky"]
+}

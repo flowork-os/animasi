@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_picnic",
+  "label": "Piknik Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "relieved", "love", "nostalgic", "grateful"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_hold_hands", "pick_flower", "sip_coffee"]
+}

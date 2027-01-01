@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "look_photo",
+  "label": "Menatap Foto Lama",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "longing", "sad", "relieved", "grateful"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["sit_think", "read_letter", "look_sky"]
+}

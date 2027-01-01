@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "paint_canvas",
+  "label": "Melukis di Kanvas",
+  "role": "memory_solo",
+  "emotions": ["relieved", "nostalgic", "hopeful", "neutral", "longing"],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": ["look_photo", "sip_coffee", "stretch_sunrise"]
+}

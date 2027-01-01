@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_return_box",
+  "label": "Mengembalikan Kotak Kenangan",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["sad", "regretful", "heartbroken", "longing", "relieved"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_walk_away", "duo_wave_goodbye", "place_ring"]
+}

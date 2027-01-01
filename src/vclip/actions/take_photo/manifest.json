@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "take_photo",
+  "label": "Memotret Kamera Retro",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "awe", "happy", "hopeful", "relieved"],
+  "energy": 2,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["look_photo", "look_sky", "walk_normal"]
+}

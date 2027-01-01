@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_chase_stay",
+  "label": "Mengejar Yang Pergi",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["heartbroken", "fear", "determined", "longing", "crying"],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_make_up", "duo_walk_away"]
+}

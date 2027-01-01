@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_share_scarf",
+  "label": "Memakaikan Syal",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["love", "shy", "relieved", "grateful", "hopeful"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_hold_hands", "sip_coffee"]
+}

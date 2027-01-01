@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "close_door",
+  "label": "Menutup Pintu Pergi",
+  "role": "memory_solo",
+  "emotions": ["determined", "sad", "relieved", "hopeful", "regretful"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["walk_normal", "pack_suitcase", "stretch_sunrise"]
+}

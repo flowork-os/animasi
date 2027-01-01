@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_watch_sunset",
+  "label": "Nonton Sunset Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "love", "longing", "nostalgic", "hopeful"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_hold_hands", "look_sky", "stretch_sunrise"]
+}

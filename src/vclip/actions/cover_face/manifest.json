@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "cover_face",
+  "label": "Menutup Wajah Tertekan",
+  "role": "emotion_burst",
+  "emotions": ["overwhelmed", "crying", "sad", "frustrated", "regretful"],
+  "energy": 3,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["hug_knees", "walk_sad", "look_sky"]
+}

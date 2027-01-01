@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "pound_table",
+  "label": "Memukul Meja Frustrasi",
+  "role": "emotion_burst",
+  "emotions": ["angry", "frustrated", "overwhelmed", "determined"],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["cover_face", "shout_sky", "sit_think"]
+}

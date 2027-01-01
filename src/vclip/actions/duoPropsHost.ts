@@ -3,6 +3,9 @@ import type { VClipAction } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 import { createDuoBatch3Props } from './duoBatch3Props.ts';
+import { createDuoBatch4Props } from './duoBatch4Props.ts';
+import { createDuoBatch5Props } from './duoBatch5Props.ts';
+import { createDuoBatch6Props } from './duoBatch6Props.ts';
 
 export interface VClipDuoPropsHost {
   update: (
@@ -148,6 +151,9 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const motor = buildMotorKit();
   root.add(umbrella.group, cinema.group, horse.group, motor.group);
   const batch3 = createDuoBatch3Props(root);
+  const batch4 = createDuoBatch4Props(root);
+  const batch5 = createDuoBatch5Props(root);
+  const batch6 = createDuoBatch6Props(root);
 
   const update = (
     action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean,
@@ -190,12 +196,15 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
       for (const w of motor.wheels) w.rotation.z = timeSec * 16;
     }
     batch3.update(action, sitX, anchors, timeSec, lt);
+    batch4.update(action, sitX, anchors, timeSec, lt, propColor);
+    batch5.update(action, sitX, anchors, timeSec, lt, propColor);
+    batch6.update(action, sitX, anchors, timeSec, lt, propColor);
   };
 
   return {
     update,
     dispose: () => {
-      batch3.dispose();
+      batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose();
       disposeObject3D(umbrella.group);
       disposeObject3D(cinema.group);
       disposeObject3D(horse.group);

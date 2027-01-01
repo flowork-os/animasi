@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_rowboat",
+  "label": "Naik Perahu Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "love", "happy", "nostalgic", "awe"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_watch_sunset", "duo_stargaze", "duo_hold_hands"]
+}

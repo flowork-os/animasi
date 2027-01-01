@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_birthday",
+  "label": "Tiup Lilin Bersama",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "grateful", "love", "hopeful", "excited"],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_hold_hands", "duo_slow_dance"]
+}

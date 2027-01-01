@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "place_ring",
+  "label": "Meletakkan Cincin",
+  "role": "memory_solo",
+  "emotions": ["heartbroken", "regretful", "relieved", "sad", "longing"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["close_door", "walk_sad", "look_sky"]
+}

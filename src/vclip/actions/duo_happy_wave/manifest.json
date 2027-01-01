@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_happy_wave",
+  "label": "Melambai Tertawa Lepas",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "excited", "grateful", "hopeful", "relieved"],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_walk", "duo_hold_hands", "walk_normal"]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_play_rain",
+  "label": "Main Hujan-Hujanan",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "excited", "relieved", "love", "awe"],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_umbrella", "duo_hug", "run_dramatic"]
+}

@@ -23,17 +23,23 @@
 9. [x] **Batch 1 — Melankolis & Tenang (5 Plugin):** *menulis surat*, *membaca surat/foto lama*, *melamun di jendela hujan*, *memetik bunga* (`[SEKALI]` + paket semak bunga & bunga di tangan), *menyeruput kopi/teh sendirian*.
 10. [x] **Batch 2 — Emosi Meledak & Bangkit (5 Plugin):** *banting gitar* (`[SEKALI]` + paket gitar ikut warna prop), *berteriak ke langit*, *menjatuhkan payung di hujan* (`[SEKALI]` + paket payung ikut warna prop), *mengepak koper* (`[SEKALI]` + paket koper tutup sekali), *merentangkan tangan menyambut sunrise*.
 11. [x] **Batch 3 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *melepas lampion harapan* (`[SEKALI]`), *melempar batu ke air* (`[SEKALI]`), *memeluk lutut di lantai* (`[LOOP]`), *bermain gitar sendirian* (`[LOOP]`), *menerbangkan pesawat kertas* (`[SEKALI]`).
+12. [x] **Batch 4 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *menatap foto lama* (`[SEKALI]`), *merobek surat kenangan* (`[SEKALI]`), *menyiram tanaman* (`[LOOP]`), *mendengarkan headphone* (`[LOOP]`), *menyalakan sparkler* (`[LOOP]`).
+13. [x] **Batch 5 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *memotret kamera retro* (`[SEKALI]`), *melukis di kanvas* (`[LOOP]`), *main ayunan sendirian* (`[LOOP]`), *melihat jam menunggu* (`[LOOP]`), *menutup wajah tertekan* (`[LOOP]`).
+14. [x] **Batch 6 — Lanjutan Katalog `# Memori (1 Orang)` (5 Plugin Baru):** *menyapu isi meja* (`[SEKALI]`), *memukul meja frustrasi* (`[SEKALI]`), *menatap cermin* (`[LOOP]`), *menutup pintu pergi* (`[SEKALI]`), *meletakkan cincin* (`[SEKALI]`).
 
 ## Fase 4 — Plugin Memori 2 Orang / Selingan Wajib (`src/vclip/actions/<id>/`)
-12. [x] **Batch 1 — Konflik & Perpisahan (4 Plugin):** *bertengkar/berdebat*, *duduk membelakangi*, *satu berjalan pergi meninggalkan* (`[SEKALI]`), *melambaikan tangan berpisah di halte/dermaga*.
-13. [x] **Batch 2 — Romantis & Aktivitas Berdua (5 Plugin):** *berbagi payung saat hujan* (paket payung ikut warna prop), *berpegangan tangan*, *nonton bioskop bersama*, *naik kuda bersama*, *memeluk erat saat sedih*.
-14. [x] **Batch 3 — Lanjutan Katalog `# Memori (2 Orang)` (6 Plugin termasuk Motor):** *boncengan motor* (`[LOOP]`, selesai), *api unggun berdua* (`[LOOP]`), *berdansa pelan bersama* (`[LOOP]`), *memberi bunga kejutan* (`[SEKALI]`), *menatap bintang/kembang api berdua* (`[LOOP]`), *meminta maaf & berbaikan* (`[SEKALI]`).
+15. [x] **Batch 1 — Konflik & Perpisahan (4 Plugin):** *bertengkar/berdebat*, *duduk membelakangi*, *satu berjalan pergi meninggalkan* (`[SEKALI]`), *melambaikan tangan berpisah di halte/dermaga*.
+16. [x] **Batch 2 — Romantis & Aktivitas Berdua (5 Plugin):** *berbagi payung saat hujan* (paket payung ikut warna prop), *berpegangan tangan*, *nonton bioskop bersama*, *naik kuda bersama*, *memeluk erat saat sedih*.
+17. [x] **Batch 3 — Lanjutan Katalog `# Memori (2 Orang)` (6 Plugin termasuk Motor):** *boncengan motor* (`[LOOP]`, selesai), *api unggun berdua* (`[LOOP]`), *berdansa pelan bersama* (`[LOOP]`), *memberi bunga kejutan* (`[SEKALI]`), *menatap bintang/kembang api berdua* (`[LOOP]`), *meminta maaf & berbaikan* (`[SEKALI]`).
+18. [x] **Batch 4 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *nonton sunset berdampingan* (`[LOOP]`), *memakaikan syal* (`[SEKALI]`), *piknik berdua* (`[LOOP]`), *ulang tahun tiup lilin* (`[SEKALI]`), *menepuk bahu menenangkan* (`[LOOP]`).
+19. [x] **Batch 5 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *foto bareng selfie* (`[SEKALI]`), *ngopi di kafe berdua* (`[LOOP]`), *duet musik berdua* (`[LOOP]`), *main hujan-hujanan* (`[LOOP]`), *melambai tertawa lepas* (`[LOOP]`).
+20. [x] **Batch 6 — Lanjutan Katalog `# Memori (2 Orang)` (5 Plugin Baru):** *naik perahu berdua* (`[LOOP]`), *mengembalikan kotak kenangan* (`[SEKALI]`), *bertemu kembali canggung* (`[SEKALI]`), *duduk diam menemani* (`[LOOP]`), *mengejar yang pergi* (`[SEKALI]`).
 
 ## Fase 5 — Anti-Duplikat, UI Kontrol & Verifikasi
-15. [x] **Integrasi Fingerprint Antar Lagu (`src/sim/vclip/fingerprintHistory.ts`):** simpan urutan `role`, adegan pembuka, dan selingan `memory_duo` pertama ke riwayat.
-16. [x] **UI Ringkas Tab Direktur (`src/components/vclip/tabs/VClipDirectorTab.tsx`):** tampilkan emosi dominan lagu, status selingan 2 orang (*Aktif — Wajib*), serta preview ringkas urutan adegan.
-17. [x] **Adapter Stage 3D & Overlay (`src/engine/vclip/vclipStage.ts`):** sambungkan `localSec` one-shot, posisi tangan (`handRSocket`), warna dinamis properti/kendaraan, suppression prop duplikat, dan *veil flashback* tipis pada selingan solo.
-18. [x] **Verifikasi Akhir:** `npm run vclip:sync`, unit test, `compile_applet`, cek TS VClip, dan uji visual browser (`16:9` & `9:16`).
+21. [x] **Integrasi Fingerprint Antar Lagu (`src/sim/vclip/fingerprintHistory.ts`):** simpan urutan `role`, adegan pembuka, dan selingan `memory_duo` pertama ke riwayat.
+22. [x] **UI Ringkas Tab Direktur (`src/components/vclip/tabs/VClipDirectorTab.tsx`):** tampilkan emosi dominan lagu, status selingan 2 orang (*Aktif — Wajib*), serta preview ringkas urutan adegan.
+23. [x] **Adapter Stage 3D & Overlay (`src/engine/vclip/vclipStage.ts`):** sambungkan `localSec` one-shot, posisi tangan (`handRSocket`), warna dinamis properti/kendaraan, suppression prop duplikat, dan *veil flashback* tipis pada selingan solo.
+24. [x] **Verifikasi Akhir:** `npm run vclip:sync`, unit test, `compile_applet`, cek TS VClip, dan uji visual browser (`16:9` & `9:16`).
 
 ---
 
@@ -60,6 +66,29 @@
 | Api unggun berdua (`duo_campfire`) | Tumpukan kayu + api berkobar dinamis + cahaya hangat | `[LOOP]` | Dua karakter duduk berhadapan menghangatkan diri |
 | Memberi bunga kejutan (`duo_give_flower`) | Buket bunga cerah berpindah dari pemberi ke penerima | `[SEKALI]` | Diserahkan sekali → penerima menerima & tersenyum |
 | Menatap bintang (`duo_stargaze`) | Kilau bintang/percik cahaya malam lembut di langit atas | `[LOOP]` | Dua karakter duduk berdampingan menatap langit |
+| Menatap foto lama (`look_photo`) | Bingkai foto kenangan di depan dada | `[SEKALI]` | Ditatap lalu dipeluk lembut tanpa loop |
+| Merobek surat (`tear_letter`) | Surat utuh → terbelah dua + 6 serpihan jatuh | `[SEKALI]` | Robek sekali lalu serpihan jatuh ke lantai |
+| Menyiram tanaman (`water_plant`) | Pot tanaman berbunga + teko siram + tetes air | `[LOOP]` | Warna teko ikut `propColor` pengguna |
+| Pakai headphone (`listen_headphones`) | Headphone over-ear di kepala | `[LOOP]` | Warna bando ikut `propColor` pengguna |
+| Main sparkler (`hold_sparkler`) | Tongkat kembang api + percik emas + cahaya hangat | `[LOOP]` | Terpasang mengikuti tangan kanan karakter |
+| Memakaikan syal (`duo_share_scarf`) | Syal rajut hangat berpindah ke bahu pasangan | `[SEKALI]` | Warna syal ikut `propColor` pengguna |
+| Piknik berdua (`duo_picnic`) | Tikar garis + keranjang piknik + 2 cangkir | `[LOOP]` | Dua karakter duduk santai saling berhadapan |
+| Tiup lilin ulang tahun (`duo_birthday`) | Meja bundar + kue + 3 lilin menyala → asap | `[SEKALI]` | Ditiup sekali lalu lilin padam & bertepuk tangan |
+| Memotret kamera retro (`take_photo`) | Kamera retro + flash cahaya | `[SEKALI]` | Warna trim ikut `propColor`; flash menyala sekali |
+| Melukis di kanvas (`paint_canvas`) | Easel kayu + kanvas lukisan 2 sisi + kuas | `[LOOP]` | Warna cat/matahari ikut `propColor` |
+| Main ayunan (`sit_swing`) | Rangka ayunan kayu + tali + papan dudukan | `[LOOP]` | Gerakan ayunan sinkron dengan pose duduk |
+| Melihat jam menunggu (`check_watch`) | Jam tangan di pergelangan kiri | `[LOOP]` | Warna tali jam ikut `propColor` |
+| Foto bareng selfie (`duo_selfie`) | Ponsel/kamera + flash cahaya | `[SEKALI]` | Warna casing ikut `propColor`; flash sekali |
+| Ngopi di kafe (`duo_cafe_date`) | Meja kafe + 2 kursi + 2 cangkir beruap + lampu | `[LOOP]` | Dua karakter duduk hangat saling berhadapan |
+| Duet musik (`duo_duet_music`) | Gitar akustik + stand mikrofon | `[LOOP]` | Gitar ikut `propColor`; sembunyikan gitar pribadi |
+| Main hujan-hujanan (`duo_play_rain`) | 4 cincin cipratan air di tanah | `[LOOP]` | Dua karakter bermain ceria di hujan |
+| Menyapu isi meja (`sweep_desk`) | Meja kayu + cangkir + buku + kertas | `[SEKALI]` | Cangkir ikut `propColor`; disapu sekali jatuh ke lantai |
+| Memukul meja (`pound_table`) | Meja kayu bergetar saat dipukul | `[SEKALI]` | Pukul sekali → berhenti menunduk |
+| Menatap cermin (`look_mirror`) | Cermin berbingkai 2 sisi | `[LOOP]` | Refleksi tampak dari dua arah kamera |
+| Menutup pintu (`close_door`) | Kusen + daun pintu berengsel + gagang | `[SEKALI]` | Pintu ikut `propColor`; tutup sekali lalu melangkah maju |
+| Meletakkan cincin (`place_ring`) | Meja kayu + kotak beludru + cincin emas | `[SEKALI]` | Kotak ikut `propColor`; diletakkan sekali di atas meja |
+| Naik perahu berdua (`duo_rowboat`) | Perahu kayu berhaluan runcing + 2 dayung + air | `[LOOP]` | Garis tepi perahu ikut `propColor`; dua karakter duduk searah |
+| Mengembalikan kotak kenangan (`duo_return_box`) | Kotak kenangan berpita berpindah tangan | `[SEKALI]` | Pita ikut `propColor`; diserahkan sekali di sisi kamera |
 
 ---
 
@@ -108,13 +137,13 @@
 1. [x] Berbagi payung saat hujan — `[PAKET: payung besar]` · `[LOOP]`
 2. [x] Berpegangan tangan sambil jalan santai — `[POSE]` · `[LOOP]`
 3. [x] Menatap bintang atau kembang api berdua — `[PAKET: kilau langit malam]` · `[LOOP]`
-4. [ ] Nonton *sunset* / *sunrise* berdampingan — `[POSE]` · `[LOOP]`
+4. [x] Nonton *sunset* / *sunrise* berdampingan — `[POSE]` · `[LOOP]`
 5. [x] Berdansa pelan bersama — `[POSE]` · `[LOOP]`
-6. [ ] Memakaikan jaket / syal ke pasangan — `[PAKET: syal]` · `[SEKALI]`
+6. [x] Memakaikan jaket / syal ke pasangan — `[PAKET: syal]` · `[SEKALI]`
 7. [x] Memberi bunga atau hadiah kejutan — `[PAKET: buket bunga]` · `[SEKALI]`
-8. [ ] Foto bareng (*selfie*) / melihat album foto — `[PAKET: kamera/ponsel/album]` · `[SEKALI]`
-9. [ ] Piknik berdua di taman — `[PAKET: tikar + keranjang piknik]` · `[LOOP]`
-10. [ ] Merayakan ulang tahun (tiup lilin bersama) — `[PAKET: kue + lilin]` · `[SEKALI]`
+8. [x] Foto bareng (*selfie*) / melihat album foto — `[PAKET: kamera/ponsel/album]` · `[SEKALI]`
+9. [x] Piknik berdua di taman — `[PAKET: tikar + keranjang piknik]` · `[LOOP]`
+10. [x] Merayakan ulang tahun (tiup lilin bersama) — `[PAKET: kue + lilin]` · `[SEKALI]`
 
 ## Aktivitas & Jalan-Jalan Bareng
 11. [x] Nonton bioskop bersama — `[PAKET: layar bioskop + popcorn + bangku]` · `[LOOP]`
@@ -122,75 +151,75 @@
 13. [x] Boncengan sepeda / motor — `[PAKET: motor 3D warna carColor]` · `[LOOP]`
 14. [ ] *Road trip* di dalam mobil berdua — `[PAKET: mobil 3D]` · `[LOOP]`
 15. [ ] Duduk berdampingan di kereta senja — `[PAKET: setpiece kereta]` · `[LOOP]`
-16. [ ] Jalan di tepi pantai / main ombak / naik perahu — `[PAKET: perahu / air]` · `[LOOP]`
+16. [x] Jalan di tepi pantai / main ombak / naik perahu — `[PAKET: perahu / air]` · `[LOOP]`
 17. [ ] Main di taman hiburan (bianglala, ayunan, komidi putar) — `[PAKET: wahana]` · `[LOOP]`
 18. [x] Berkemah & duduk di depan api unggun — `[PAKET: api unggun + kayu + cahaya]` · `[LOOP]`
-19. [ ] Main hujan-hujanan sambil tertawa — `[PAKET: cuaca hujan]` · `[LOOP]`
-20. [ ] Masak bareng / ngopi di kafe malam — `[PAKET: meja kafe + 2 cangkir]` · `[LOOP]`
-21. [ ] Bermain musik atau bernyanyi duet — `[PAKET: gitar/mikrofon]` · `[LOOP]`
+19. [x] Main hujan-hujanan sambil tertawa — `[PAKET: cuaca hujan]` · `[LOOP]`
+20. [x] Masak bareng / ngopi di kafe malam — `[PAKET: meja kafe + 2 cangkir]` · `[LOOP]`
+21. [x] Bermain musik atau bernyanyi duet — `[PAKET: gitar/mikrofon]` · `[LOOP]`
 
 ## Konflik & Drama
 22. [x] Bertengkar / berdebat panas — `[POSE]` · `[LOOP]`
 23. [x] Diam-diaman / duduk saling membelakangi — `[PAKET: bangku]` · `[LOOP]`
 24. [x] Satu orang berjalan pergi meninggalkan yang lain — `[POSE]` · `[SEKALI]`
 25. [ ] Salah paham / cemburu — `[POSE]` · `[LOOP]`
-26. [ ] Menjatuhkan atau mengembalikan barang kenangan — `[PAKET: kotak/surat]` · `[SEKALI]`
-27. [ ] Bertemu kembali secara canggung — `[POSE]` · `[SEKALI]`
+26. [x] Menjatuhkan atau mengembalikan barang kenangan — `[PAKET: kotak/surat]` · `[SEKALI]`
+27. [x] Bertemu kembali secara canggung — `[POSE]` · `[SEKALI]`
 28. [x] Meminta maaf & berbaikan — `[POSE]` · `[SEKALI]`
 
 ## Dukungan & Perpisahan
 29. [x] Memeluk erat saat salah satu menangis — `[POSE]` · `[LOOP]`
-30. [ ] Mengusap air mata / menepuk bahu menenangkan — `[POSE]` · `[LOOP]`
-31. [ ] Duduk diam saling menemani tanpa banyak kata — `[PAKET: bangku]` · `[LOOP]`
-32. [ ] Mengejar yang hendak pergi — `[POSE]` · `[SEKALI]`
+30. [x] Mengusap air mata / menepuk bahu menenangkan — `[POSE]` · `[LOOP]`
+31. [x] Duduk diam saling menemani tanpa banyak kata — `[PAKET: bangku]` · `[LOOP]`
+32. [x] Mengejar yang hendak pergi — `[POSE]` · `[SEKALI]`
 33. [x] Melambaikan tangan berpisah di stasiun / halte / dermaga — `[POSE]` · `[LOOP]`
-34. [ ] Saling melambai sambil tertawa lepas — `[POSE]` · `[LOOP]`
+34. [x] Saling melambai sambil tertawa lepas — `[POSE]` · `[LOOP]`
 
 # Memori (1 Orang)
 
 ## Melankolis, Rindu & Merenung
 1. [x] Menulis surat / buku harian — `[PAKET: meja + kertas + pena]` · `[LOOP]`
 2. [x] Membaca ulang surat atau pesan lama — `[PAKET: surat bersegel]` · `[LOOP]`
-3. [ ] Menatap foto lama lalu menyimpannya — `[PAKET: bingkai foto]` · `[SEKALI]`
-4. [ ] Membakar atau merobek foto / surat kenangan — `[PAKET: surat + bara/serpihan]` · `[SEKALI]`
+3. [x] Menatap foto lama lalu menyimpannya — `[PAKET: bingkai foto]` · `[SEKALI]`
+4. [x] Membakar atau merobek foto / surat kenangan — `[PAKET: surat + bara/serpihan]` · `[SEKALI]`
 5. [x] Melamun di balik jendela kamar saat hujan — `[PAKET: bangku/jendela]` · `[LOOP]`
 6. [x] Memeluk lutut di lantai / sudut kamar — `[POSE]` · `[LOOP]`
 7. [x] Menatap langit malam atau bintang sendirian — `[POSE]` · `[LOOP]`
 8. [ ] Berdiri diam di dermaga / jembatan memandang air — `[POSE]` · `[LOOP]`
 9. [x] Melempar batu kecil ke danau atau laut — `[PAKET: batu + riak air]` · `[SEKALI]`
 10. [x] Melepas lampion harapan / meniup lilin sendirian — `[PAKET: lampion hangat]` · `[SEKALI]`
-11. [ ] Menunggu lama sambil melihat jam di halte / stasiun — `[PAKET: jam/halte]` · `[LOOP]`
+11. [x] Menunggu lama sambil melihat jam di halte / stasiun — `[PAKET: jam/halte]` · `[LOOP]`
 
 ## Emosi Meledak & Konflik Batin
 12. [x] Banting gitar / menjatuhkan alat musik — `[PAKET: gitar warna propColor]` · `[SEKALI]`
-13. [ ] Melempar barang / menyapu isi meja — `[PAKET: meja + barang]` · `[SEKALI]`
-14. [ ] Memukul dinding atau meja dengan frustrasi — `[PAKET: dinding/meja]` · `[SEKALI]`
+13. [x] Melempar barang / menyapu isi meja — `[PAKET: meja + barang]` · `[SEKALI]`
+14. [x] Memukul dinding atau meja dengan frustrasi — `[PAKET: dinding/meja]` · `[SEKALI]`
 15. [x] Berteriak ke arah langit, bukit, atau laut — `[POSE]` · `[LOOP]`
 16. [ ] Merobek halaman buku harian / kertas sketsa — `[PAKET: buku + kertas]` · `[SEKALI]`
 17. [x] Menjatuhkan atau melempar payung di tengah hujan — `[PAKET: payung warna propColor]` · `[SEKALI]`
 18. [x] Lari kencang tanpa arah di malam hari / hujan — `[POSE]` · `[LOOP]`
-19. [ ] Menatap cermin sambil menahan tangis atau marah — `[PAKET: cermin]` · `[LOOP]`
-20. [ ] Mengacak rambut / menutup wajah karena tertekan — `[POSE]` · `[LOOP]`
+19. [x] Menatap cermin sambil menahan tangis atau marah — `[PAKET: cermin]` · `[LOOP]`
+20. [x] Mengacak rambut / menutup wajah karena tertekan — `[POSE]` · `[LOOP]`
 
 ## Tenang, Lembut & Nostalgia
 21. [x] Memetik bunga / meniup bunga dandelion — `[PAKET: semak bunga + bunga tangan]` · `[SEKALI]`
-22. [ ] Menyiram tanaman di dekat jendela — `[PAKET: pot tanaman + teko siram]` · `[LOOP]`
+22. [x] Menyiram tanaman di dekat jendela — `[PAKET: pot tanaman + teko siram]` · `[LOOP]`
 23. [x] Menyeruput kopi atau teh hangat sendirian — `[PAKET: cangkir + uap]` · `[LOOP]`
 24. [x] Bermain gitar, piano, atau biola sendirian — `[PAKET: gitar warna propColor]` · `[LOOP]`
-25. [ ] Mendengarkan musik pakai *headphone* sambil memejamkan mata — `[PAKET: headphone]` · `[LOOP]`
-26. [ ] Memotret pemandangan dengan kamera lama — `[PAKET: kamera retro]` · `[SEKALI]`
-27. [ ] Melukis atau menggambar sketsa — `[PAKET: easel + kanvas + kuas]` · `[LOOP]`
-28. [ ] Duduk di ayunan kosong sambil mengayun pelan — `[PAKET: ayunan]` · `[LOOP]`
+25. [x] Mendengarkan musik pakai *headphone* sambil memejamkan mata — `[PAKET: headphone]` · `[LOOP]`
+26. [x] Memotret pemandangan dengan kamera lama — `[PAKET: kamera retro]` · `[SEKALI]`
+27. [x] Melukis atau menggambar sketsa — `[PAKET: easel + kanvas + kuas]` · `[LOOP]`
+28. [x] Duduk di ayunan kosong sambil mengayun pelan — `[PAKET: ayunan]` · `[LOOP]`
 29. [ ] Berjalan menyusuri jalanan sepi atau rel kereta — `[POSE]` · `[LOOP]`
 30. [x] Menerbangkan pesawat kertas dari atap / bukit — `[PAKET: pesawat kertas]` · `[SEKALI]`
 31. [ ] Mengaduk pasir pantai dengan kaki — `[POSE]` · `[LOOP]`
 
 ## Bangkit, Harapan & Perjalanan Baru
 32. [x] Mengepak koper / memasukkan barang ke tas — `[PAKET: koper tutup sekali]` · `[SEKALI]`
-33. [ ] Menutup pintu rumah lalu melangkah pergi — `[PAKET: pintu]` · `[SEKALI]`
+33. [x] Menutup pintu rumah lalu melangkah pergi — `[PAKET: pintu]` · `[SEKALI]`
 34. [ ] Membuka tirai / jendela menyambut matahari pagi — `[PAKET: tirai/jendela]` · `[SEKALI]`
-35. [ ] Meletakkan cincin, kalung, atau barang kenangan di meja — `[PAKET: meja + cincin]` · `[SEKALI]`
-36. [ ] Menyalakan kembang api kecil (*sparkler*) sendirian — `[PAKET: sparkler]` · `[LOOP]`
+35. [x] Meletakkan cincin, kalung, atau barang kenangan di meja — `[PAKET: meja + cincin]` · `[SEKALI]`
+36. [x] Menyalakan kembang api kecil (*sparkler*) sendirian — `[PAKET: sparkler]` · `[LOOP]`
 37. [x] Merentangkan tangan menyambut angin / *sunrise* di bukit — `[POSE]` · `[LOOP]`
 38. [x] Mengendarai mobil sendirian di jalan malam — `[PAKET: mobil warna carColor]` · `[LOOP]`
 39. [ ] Tersenyum lega menatap jalan panjang di depan — `[POSE]` · `[LOOP]`

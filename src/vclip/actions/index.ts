@@ -42,6 +42,36 @@ import { applyWalkNormal } from './walk_normal/index.ts';
 import { applyWalkSad } from './walk_sad/index.ts';
 import { applyWindowRain } from './window_rain/index.ts';
 import { applyWriteLetter } from './write_letter/index.ts';
+import { applyLookPhoto } from './look_photo/index.ts';
+import { applyTearLetter } from './tear_letter/index.ts';
+import { applyWaterPlant } from './water_plant/index.ts';
+import { applyListenHeadphones } from './listen_headphones/index.ts';
+import { applyHoldSparkler } from './hold_sparkler/index.ts';
+import { applyDuoWatchSunset } from './duo_watch_sunset/index.ts';
+import { applyDuoShareScarf } from './duo_share_scarf/index.ts';
+import { applyDuoPicnic } from './duo_picnic/index.ts';
+import { applyDuoBirthday } from './duo_birthday/index.ts';
+import { applyDuoComfort } from './duo_comfort/index.ts';
+import { applyTakePhoto } from './take_photo/index.ts';
+import { applyPaintCanvas } from './paint_canvas/index.ts';
+import { applySitSwing } from './sit_swing/index.ts';
+import { applyCheckWatch } from './check_watch/index.ts';
+import { applyCoverFace } from './cover_face/index.ts';
+import { applyDuoSelfie } from './duo_selfie/index.ts';
+import { applyDuoCafeDate } from './duo_cafe_date/index.ts';
+import { applyDuoDuetMusic } from './duo_duet_music/index.ts';
+import { applyDuoPlayRain } from './duo_play_rain/index.ts';
+import { applyDuoHappyWave } from './duo_happy_wave/index.ts';
+import { applySweepDesk } from './sweep_desk/index.ts';
+import { applyPoundTable } from './pound_table/index.ts';
+import { applyLookMirror } from './look_mirror/index.ts';
+import { applyCloseDoor } from './close_door/index.ts';
+import { applyPlaceRing } from './place_ring/index.ts';
+import { applyDuoRowboat } from './duo_rowboat/index.ts';
+import { applyDuoReturnBox } from './duo_return_box/index.ts';
+import { applyDuoAwkwardMeet } from './duo_awkward_meet/index.ts';
+import { applyDuoQuietBench } from './duo_quiet_bench/index.ts';
+import { applyDuoChaseStay } from './duo_chase_stay/index.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
@@ -63,6 +93,19 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   play_guitar_solo: applyPlayGuitarSolo, paper_plane: applyPaperPlane,
   duo_campfire: applyDuoCampfire, duo_slow_dance: applyDuoSlowDance, duo_give_flower: applyDuoGiveFlower,
   duo_stargaze: applyDuoStargaze, duo_make_up: applyDuoMakeUp,
+  look_photo: applyLookPhoto, tear_letter: applyTearLetter, water_plant: applyWaterPlant,
+  listen_headphones: applyListenHeadphones, hold_sparkler: applyHoldSparkler,
+  duo_watch_sunset: applyDuoWatchSunset, duo_share_scarf: applyDuoShareScarf,
+  duo_picnic: applyDuoPicnic, duo_birthday: applyDuoBirthday, duo_comfort: applyDuoComfort,
+  take_photo: applyTakePhoto, paint_canvas: applyPaintCanvas, sit_swing: applySitSwing,
+  check_watch: applyCheckWatch, cover_face: applyCoverFace,
+  duo_selfie: applyDuoSelfie, duo_cafe_date: applyDuoCafeDate, duo_duet_music: applyDuoDuetMusic,
+  duo_play_rain: applyDuoPlayRain, duo_happy_wave: applyDuoHappyWave,
+  sweep_desk: applySweepDesk, pound_table: applyPoundTable, look_mirror: applyLookMirror,
+  close_door: applyCloseDoor, place_ring: applyPlaceRing,
+  duo_rowboat: applyDuoRowboat, duo_return_box: applyDuoReturnBox,
+  duo_awkward_meet: applyDuoAwkwardMeet, duo_quiet_bench: applyDuoQuietBench,
+  duo_chase_stay: applyDuoChaseStay,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));

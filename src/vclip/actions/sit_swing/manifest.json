@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "sit_swing",
+  "label": "Main Ayunan Sendirian",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "lonely", "longing", "sad", "relieved"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["look_sky", "sit_bench", "walk_sad"]
+}

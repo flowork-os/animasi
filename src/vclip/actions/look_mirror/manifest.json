@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "look_mirror",
+  "label": "Menatap Cermin",
+  "role": "memory_solo",
+  "emotions": ["sad", "crying", "regretful", "lonely", "determined"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["cover_face", "pack_suitcase", "look_sky"]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_cafe_date",
+  "label": "Ngopi di Kafe Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "love", "happy", "nostalgic", "shy"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["sip_coffee", "duo_hold_hands", "duo_watch_sunset"]
+}

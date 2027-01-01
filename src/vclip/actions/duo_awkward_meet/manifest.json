@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_awkward_meet",
+  "label": "Bertemu Kembali Canggung",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["shy", "longing", "sad", "surprise", "anxious"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_make_up", "duo_quiet_bench", "duo_hold_hands"]
+}

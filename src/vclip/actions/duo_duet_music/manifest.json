@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_duet_music",
+  "label": "Duet Musik Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "excited", "love", "hopeful", "determined"],
+  "energy": 4,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["sway_sing", "play_guitar_solo", "duo_slow_dance"]
+}

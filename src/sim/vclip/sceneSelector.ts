@@ -5,6 +5,9 @@ import type {
   VClipSceneRole,
 } from './pluginTypes.ts';
 import type { VClipAction, VClipMoodPresetId } from './types.ts';
+import { VCLIP_ACTIONS } from './presets.ts';
+
+const KNOWN_ACTION_SET = new Set<string>(VCLIP_ACTIONS.map((a) => a.id));
 
 export interface VClipSceneSlotInput {
   slotIndex: number;
@@ -226,14 +229,5 @@ export function extractRoleSequence(plan: readonly VClipSelectedScene[]): string
 }
 
 export function isKnownVClipAction(id: string): id is VClipAction {
-  return [
-    'walk_normal', 'walk_sad', 'run_dramatic', 'sit_bench', 'sit_think',
-    'look_sky', 'sway_sing', 'drive_cruise', 'car_window_view', 'duo_walk', 'duo_apart',
-    'write_letter', 'read_letter', 'window_rain', 'pick_flower', 'sip_coffee',
-    'smash_guitar', 'shout_sky', 'drop_umbrella', 'pack_suitcase', 'stretch_sunrise',
-    'duo_argue', 'duo_back_to_back', 'duo_walk_away', 'duo_wave_goodbye',
-    'duo_umbrella', 'duo_hold_hands', 'duo_cinema', 'duo_horse_ride', 'duo_hug', 'duo_motor_ride',
-    'release_lantern', 'throw_stone', 'hug_knees', 'play_guitar_solo', 'paper_plane',
-    'duo_campfire', 'duo_slow_dance', 'duo_give_flower', 'duo_stargaze', 'duo_make_up',
-  ].includes(id);
+  return KNOWN_ACTION_SET.has(id);
 }

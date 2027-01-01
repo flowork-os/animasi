@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "listen_headphones",
+  "label": "Pakai Headphone",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "relieved", "lonely", "longing", "neutral"],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": ["sway_sing", "look_sky", "walk_normal"]
+}

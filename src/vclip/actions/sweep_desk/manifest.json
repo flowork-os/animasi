@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "sweep_desk",
+  "label": "Menyapu Isi Meja",
+  "role": "emotion_burst",
+  "emotions": ["angry", "frustrated", "heartbroken", "overwhelmed"],
+  "energy": 5,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["cover_face", "hug_knees", "walk_sad"]
+}

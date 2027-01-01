@@ -102,6 +102,63 @@ export function applyDuoCharacterStaging(
     boyRig.root.position.set(sitX, sy, -0.62);
     girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
     boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_watch_sunset') {
+    girlRig.root.position.set(ax, sy, 0.28);
+    boyRig.root.position.set(ax, sy, -0.28);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_share_scarf' || action === 'duo_comfort') {
+    girlRig.root.position.set(ax, sy, 0.42);
+    boyRig.root.position.set(ax, sy, -0.42);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_picnic') {
+    girlRig.root.position.set(ax, sy, 0.72);
+    boyRig.root.position.set(ax, sy, -0.72);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_birthday') {
+    girlRig.root.position.set(ax + 0.34, sy, 0.38);
+    boyRig.root.position.set(ax + 0.34, sy, -0.38);
+    girlRig.root.rotation.set(0, -Math.PI * 0.72, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.28, 0);
+  } else if (action === 'duo_selfie') {
+    girlRig.root.position.set(ax, sy, 0.24);
+    boyRig.root.position.set(ax, sy, -0.24);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_cafe_date') {
+    girlRig.root.position.set(ax, sy, 0.66);
+    boyRig.root.position.set(ax, sy, -0.66);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_duet_music' || action === 'duo_play_rain' || action === 'duo_happy_wave') {
+    girlRig.root.position.set(ax, sy, 0.52);
+    boyRig.root.position.set(ax, sy, -0.52);
+    girlRig.root.rotation.set(0, -Math.PI * 0.38, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.38, 0);
+  } else if (action === 'duo_rowboat') {
+    const bob = Math.sin(timeSec * 1.4) * 0.025;
+    boyRig.root.position.set(ax - 0.34, sy + bob + 0.06, 0);
+    girlRig.root.position.set(ax + 0.42, sy + bob + 0.06, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_return_box' || action === 'duo_awkward_meet') {
+    girlRig.root.position.set(ax, sy, 0.44);
+    boyRig.root.position.set(ax, sy, -0.44);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_quiet_bench') {
+    girlRig.root.position.set(sitX, sy, -0.08);
+    boyRig.root.position.set(sitX, sy, -0.62);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_chase_stay') {
+    const step = Math.min(0.65, lt * 0.48);
+    boyRig.root.position.set(ax, sy, -0.92 + step);
+    girlRig.root.position.set(ax, sy, 0.52 + Math.min(0.35, lt * 0.2));
+    boyRig.root.rotation.set(0, 0, 0);
+    girlRig.root.rotation.set(0, 0, 0);
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;
     girlRig.root.position.set(ax, sy, sep * 0.52);

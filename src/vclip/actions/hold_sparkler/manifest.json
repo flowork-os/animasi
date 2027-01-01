@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "hold_sparkler",
+  "label": "Main Kembang Api",
+  "role": "memory_solo",
+  "emotions": ["happy", "hopeful", "nostalgic", "awe", "excited"],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["stretch_sunrise", "look_sky", "duo_stargaze"]
+}

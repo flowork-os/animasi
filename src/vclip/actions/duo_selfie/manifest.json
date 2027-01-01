@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_selfie",
+  "label": "Foto Bareng Selfie",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "love", "excited", "nostalgic", "shy"],
+  "energy": 3,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["duo_hold_hands", "duo_picnic", "look_photo"]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "water_plant",
+  "label": "Menyiram Tanaman",
+  "role": "memory_solo",
+  "emotions": ["relieved", "neutral", "hopeful", "grateful", "nostalgic"],
+  "energy": 1,
+  "idealDur": "medium",
+  "followUp": ["sip_coffee", "stretch_sunrise", "look_sky"]
+}

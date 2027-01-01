@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "tear_letter",
+  "label": "Merobek Surat",
+  "role": "emotion_burst",
+  "emotions": ["heartbroken", "angry", "frustrated", "regretful", "sad"],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["hug_knees", "walk_sad", "look_sky"]
+}

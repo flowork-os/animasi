@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_comfort",
+  "label": "Menepuk Bahu Tenang",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "sad", "crying", "love", "longing"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_hold_hands", "walk_normal"]
+}
