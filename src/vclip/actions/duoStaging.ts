@@ -2,6 +2,7 @@ import type { VClipAction } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import type { VClipCharacterRig } from '../characters/index.ts';
 import { applyDuoFase12Staging } from './duoFase12Staging.ts';
+import { applyDuoFase13Staging } from './duoFase13Staging.ts';
 
 /**
  * Deterministic 2-person blocking & spacing for all memory_duo / duo cast scenes.
@@ -182,6 +183,8 @@ export function applyDuoCharacterStaging(
     girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
     boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
   } else if (applyDuoFase12Staging(action, anchors, timeSec, lt, girlRig, boyRig)) {
+    return;
+  } else if (applyDuoFase13Staging(action, anchors, girlRig, boyRig)) {
     return;
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;

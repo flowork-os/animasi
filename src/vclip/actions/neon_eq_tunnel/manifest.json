@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "neon_eq_tunnel",
+  "label": "Lorong Neon Berdenyut",
+  "role": "anchor",
+  "isMoving": true,
+  "moveSpeed": 1.45,
+  "emotions": [
+    "determined",
+    "awe",
+    "excited"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "eq_wall_stage",
+    "club_dance_floor"
+  ]
+}

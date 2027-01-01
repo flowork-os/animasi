@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "concert_crowd_solo",
+  "label": "Nonton Konser Sendiri",
+  "role": "memory_solo",
+  "emotions": [
+    "awe",
+    "excited",
+    "happy",
+    "nostalgic"
+  ],
+  "energy": 4,
+  "idealDur": "long",
+  "followUp": [
+    "stage_lead_vocal",
+    "waveform_horizon"
+  ]
+}

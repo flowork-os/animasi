@@ -200,40 +200,38 @@
 
 ---
 
-## Fase 13 — Adegan Reaktif Musik: Panggung, Club, Konser & *Audio Spectrum / EQ* 3D
-> **Catatan Teknis:** mesin sudah punya `audioBands` (`bass`, `mid`, `treble`) & `beatPulse01` di `src/sim/vclip/audioBands.ts` (deterministik *scrub* === *MP4*). Nama "indikator musik" yang dimaksud adalah **Audio Spectrum / Graphic Equalizer (EQ) / VU Meter** — seluruh tiang lampu, speaker, *subwoofer*, laser, lantai dansa, & kerumunan bergerak fisik mengikuti dentuman musik asli.
->
-> **Upgrade Inti (Opsional):** perluas `audioBands.ts` dari 3 pita (`4 Hz`) ke **8–16 bar spektrum FFT / *filterbank* deterministik** agar gerakan tiang *EQ tower* 3D naik-turun tajam dan realistis per frekuensi.
+## Fase 13 — Adegan Reaktif Musik: Panggung, Club, Konser & *Audio Spectrum / EQ* 3D — **SELESAI**
+> **SELESAI:** Ekspansi **`spectrum8` / `spectrum16` deterministik** (`src/sim/vclip/audioSpectrum.ts`, *scrub* === *MP4*), hook penuh `audioBands` + `beatPulse01` ke `actionPropsHost.ts` & `duoPropsHost.ts`, serta **`20` plugin adegan musik baru** (`4` duo + `16` solo; `2` `[SEKALI]` + `18` `[LOOP]`) = **`168` total aksi** (`242` total plugin VClip).
 
 ### A. Fondasi & Setpiece Reaktif Musik
-1. [ ] **Ekspansi Spektrum Multi-Bar Deterministik (`src/sim/vclip/audioBands.ts`):** tambah kurva `spectrum8` / `spectrum16` (pure PCM, nol DOM) agar semua adegan panggung/club/EQ bisa membaca tinggi bar per frekuensi secara identik saat *preview* & *export MP4*.
-2. [ ] **Hook `audioBands` + `beatPulse01` ke Paket Properti Aksi (`actionPropsHost.ts`, `duoPropsHost.ts`):** oper pita frekuensi ke seluruh plugin adegan musik sehingga bukan cuma kamera/cahaya global yang berdenyut, tetapi *mesh* 3D ikut memompa.
+1. [x] **Ekspansi Spektrum Multi-Bar Deterministik (`src/sim/vclip/audioBands.ts`):** tambah kurva `spectrum8` / `spectrum16` (pure PCM, nol DOM) agar semua adegan panggung/club/EQ bisa membaca tinggi bar per frekuensi secara identik saat *preview* & *export MP4*.
+2. [x] **Hook `audioBands` + `beatPulse01` ke Paket Properti Aksi (`actionPropsHost.ts`, `duoPropsHost.ts`):** oper pita frekuensi ke seluruh plugin adegan musik sehingga bukan cuma kamera/cahaya global yang berdenyut, tetapi *mesh* 3D ikut memompa.
 
 ### B. Adegan Club, DJ & Lantai Dansa (6 Plugin)
-3. [ ] **Di Dalam Club / Lantai Dansa LED (`club_dance_floor`)** — `[PAKET: grid lantai LED warna-warni + pilar EQ neon + bola disko berputar]` · **`[LOOP]`** · *Trigger: `bass` memompa ubin lantai & pilar bawah; `treble` memicu kilau bola disko; `beatPulse` memicu sapuan lampu.*
-4. [ ] **DJ Booth & *Turntable* Club (`dj_booth_drop`)** — `[PAKET: meja DJ + 2 deck piringan + mixer VU meter LED + backdrop speaker]` · **`[LOOP]`** · *Trigger: `bass` menggetarkan cone speaker; `mid` menggerakkan jarum/bar VU meter; tangan mengayun sesuai BPM; trim ikut `propColor`.*
-5. [ ] **Duo Joget di Tengah Club (`duo_club_dance`)** — `[PAKET: lantai dansa neon + 2 sorot lampu bergerak + partikel bokeh]` · **`[LOOP]`** · *Trigger: gerak bahu/kepala sinkron `beatPulse`; warna sorot ikut `propColor`.*
-6. [ ] **Menatap Dinding *Equalizer* 3D Raksasa (`eq_wall_stage`)** — `[PAKET: dinding 16 tiang Audio Spectrum 3D melengkung + refleksi lantai]` · **`[LOOP]`** · *Trigger: tiap tiang mengikuti tinggi `spectrum16` (bass kiri, mid tengah, treble kanan).*
-7. [ ] **Lorong Neon Berdenyut (`neon_eq_tunnel`)** — `[PAKET: 10 cincin gerbang neon berjajar ke dalam]` · **`[LOOP]`** · *Trigger: `bass` memperbesar radius cincin bergelombang dari belakang ke depan; karakter berjalan mengikuti tempo.*
-8. [ ] **Bagasi Mobil Audio *Subwoofer* (`car_bass_trunk`)** — `[PAKET: mobil ikut `carColor` + 2 speaker subwoofer raksasa bergetar + bar LED EQ]` · **`[LOOP]`** · *Trigger: `bass` memompa membran subwoofer & gelombang cincin udara tipis; lampu neon ikut irama.*
+3. [x] **Di Dalam Club / Lantai Dansa LED (`club_dance_floor`)** — `[PAKET: grid lantai LED warna-warni + pilar EQ neon + bola disko berputar]` · **`[LOOP]`** · *Trigger: `bass` memompa ubin lantai & pilar bawah; `treble` memicu kilau bola disko; `beatPulse` memicu sapuan lampu.*
+4. [x] **DJ Booth & *Turntable* Club (`dj_booth_drop`)** — `[PAKET: meja DJ + 2 deck piringan + mixer VU meter LED + backdrop speaker]` · **`[LOOP]`** · *Trigger: `bass` menggetarkan cone speaker; `mid` menggerakkan jarum/bar VU meter; tangan mengayun sesuai BPM; trim ikut `propColor`.*
+5. [x] **Duo Joget di Tengah Club (`duo_club_dance`)** — `[PAKET: lantai dansa neon + 2 sorot lampu bergerak + partikel bokeh]` · **`[LOOP]`** · *Trigger: gerak bahu/kepala sinkron `beatPulse`; warna sorot ikut `propColor`.*
+6. [x] **Menatap Dinding *Equalizer* 3D Raksasa (`eq_wall_stage`)** — `[PAKET: dinding 16 tiang Audio Spectrum 3D melengkung + refleksi lantai]` · **`[LOOP]`** · *Trigger: tiap tiang mengikuti tinggi `spectrum16` (bass kiri, mid tengah, treble kanan).*
+7. [x] **Lorong Neon Berdenyut (`neon_eq_tunnel`)** — `[PAKET: 10 cincin gerbang neon berjajar ke dalam]` · **`[LOOP]`** · *Trigger: `bass` memperbesar radius cincin bergelombang dari belakang ke depan; karakter berjalan mengikuti tempo.*
+8. [x] **Bagasi Mobil Audio *Subwoofer* (`car_bass_trunk`)** — `[PAKET: mobil ikut `carColor` + 2 speaker subwoofer raksasa bergetar + bar LED EQ]` · **`[LOOP]`** · *Trigger: `bass` memompa membran subwoofer & gelombang cincin udara tipis; lampu neon ikut irama.*
 
 ### C. Adegan Panggung & Konser Live (7 Plugin)
-9. [ ] **Bernyanyi di Atas Panggung Besar (`stage_lead_vocal`)** — `[PAKET: stand mikrofon + layar EQ panggung + 4 lampu sorot + monitor lantai]` · **`[LOOP]`** · *Trigger: `mid` menggerakkan *lip-sync*/gestur & grafik vokal; `bass` memicu strobo tipis; `beatPulse` menaikkan flare sorot.*
-10. [ ] **Nonton Konser dari Barisan Penonton (`concert_crowd_solo`)** — `[PAKET: barisan siluet penonton + panggung jauh bercahaya + puluhan *lightstick*]` · **`[LOOP]`** · *Trigger: seluruh penonton & *lightstick* melompat/melambai sinkron `beatPulse`; layar panggung menampilkan EQ.*
-11. [ ] **Nonton Konser Bareng di Festival (`duo_concert_crowd`)** — `[PAKET: pagar barikade + panggung festival + *lightstick* + konfeti]` · **`[LOOP]`** · *Trigger: kedua karakter mengangkat tangan ikut `beatPulse`; `treble` menyalakan kilau kembang api panggung.*
-12. [ ] **Duo Duet di Panggung Sorot Akustik/Rock (`duo_stage_spotlight`)** — `[PAKET: panggung kayu + 2 lampu sorot silang + mic + speaker amp + backdrop EQ]` · **`[LOOP]`** · *Trigger: `mid` mengatur intensitas sorot ke penyanyi; `bass` menggetarkan amp.*
-13. [ ] **Drop Klimaks *Confetti & Pyrotechnic* (`stage_drop_burst`)** — `[PAKET: panggung + 4 semburan percik emas/api tepi + hujan konfeti]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: meledak sekali di puncak awal slot (`localSec`) saat energi tinggi lalu karakter merentangkan tangan.*
-14. [ ] **Ruang *Backstage* Sebelum Naik Panggung (`backstage_ready`)** — `[PAKET: tirai panggung tebal + cahaya sorot bocor dari celah + mic di tangan]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: melangkah keluar dari balik tirai sekali menuju sorot cahaya.*
-15. [ ] **Panggung Atap *Rooftop* DJ Malam (`rooftop_dj_session`)** — `[PAKET: meja DJ + 2 speaker + untaian lampu + EQ ring di belakang]` · **`[LOOP]`** · *Trigger: `bass` membesarkan *EQ ring* dan menggetarkan lampu string.*
+9. [x] **Bernyanyi di Atas Panggung Besar (`stage_lead_vocal`)** — `[PAKET: stand mikrofon + layar EQ panggung + 4 lampu sorot + monitor lantai]` · **`[LOOP]`** · *Trigger: `mid` menggerakkan *lip-sync*/gestur & grafik vokal; `bass` memicu strobo tipis; `beatPulse` menaikkan flare sorot.*
+10. [x] **Nonton Konser dari Barisan Penonton (`concert_crowd_solo`)** — `[PAKET: barisan siluet penonton + panggung jauh bercahaya + puluhan *lightstick*]` · **`[LOOP]`** · *Trigger: seluruh penonton & *lightstick* melompat/melambai sinkron `beatPulse`; layar panggung menampilkan EQ.*
+11. [x] **Nonton Konser Bareng di Festival (`duo_concert_crowd`)** — `[PAKET: pagar barikade + panggung festival + *lightstick* + konfeti]` · **`[LOOP]`** · *Trigger: kedua karakter mengangkat tangan ikut `beatPulse`; `treble` menyalakan kilau kembang api panggung.*
+12. [x] **Duo Duet di Panggung Sorot Akustik/Rock (`duo_stage_spotlight`)** — `[PAKET: panggung kayu + 2 lampu sorot silang + mic + speaker amp + backdrop EQ]` · **`[LOOP]`** · *Trigger: `mid` mengatur intensitas sorot ke penyanyi; `bass` menggetarkan amp.*
+13. [x] **Drop Klimaks *Confetti & Pyrotechnic* (`stage_drop_burst`)** — `[PAKET: panggung + 4 semburan percik emas/api tepi + hujan konfeti]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: meledak sekali di puncak awal slot (`localSec`) saat energi tinggi lalu karakter merentangkan tangan.*
+14. [x] **Ruang *Backstage* Sebelum Naik Panggung (`backstage_ready`)** — `[PAKET: tirai panggung tebal + cahaya sorot bocor dari celah + mic di tangan]` · **`[SEKALI]` — DILARANG LOOPING** · *Trigger: melangkah keluar dari balik tirai sekali menuju sorot cahaya.*
+15. [x] **Panggung Atap *Rooftop* DJ Malam (`rooftop_dj_session`)** — `[PAKET: meja DJ + 2 speaker + untaian lampu + EQ ring di belakang]` · **`[LOOP]`** · *Trigger: `bass` membesarkan *EQ ring* dan menggetarkan lampu string.*
 
 ### D. Adegan Instrumen Band & Visualizer Artistik (7 Plugin)
-16. [ ] **Main Gitar Listrik + *Amp* Bergetar (`play_electric_guitar`)** — `[PAKET: gitar listrik ikut `propColor` + sembunyikan gitar pribadi + *amplifier* & VU meter]` · **`[LOOP]`** · *Trigger: `mid`/`treble` menggerakkan senar/led *amp* & ayunan strumming cepat; `bass` memompa speaker.*
-17. [ ] **Main Drum Set Reaktif (`play_drum_set`)** — `[PAKET: kick drum + snare + 2 tom + 2 cymbal + stik di tangan]` · **`[LOOP]`** · *Trigger: `bass` memompa *kick drum*; `mid` memicu pukul *snare*; `treble` menggetarkan *cymbal*.*
-18. [ ] **Main Keyboard / Synth LED (`play_synth_keys`)** — `[PAKET: stand keyboard + tuts menyala LED + panel VU bar di belakang]` · **`[LOOP]`** · *Trigger: tuts menyala acak deterministik mengikuti `mid`/`treble`.*
-19. [ ] **Duet Gitaris & Drummer / Band Mini (`duo_band_jam`)** — `[PAKET: amp + gitar listrik + drum mini + lampu panggung]` · **`[LOOP]`** · *Trigger: bass/snare/cymbal selaras `audioBands`, gerak tubuh sinkron BPM.*
-20. [ ] **Berdiri di Tengah *Circular Audio Spectrum* (`circular_eq_ring`)** — `[PAKET: 24 batang EQ melingkar 360° mengelilingi karakter + lantai refleksi]` · **`[LOOP]`** · *Trigger: setiap batang naik-turun mengikuti `spectrum16` (bagus banget buat shot `9:16` Shorts & `16:9` MV!).*
-21. [ ] **Melayang / Berdiri di Depan *Waveform* 3D (`waveform_horizon`)** — `[PAKET: pita gelombang suara 3D raksasa membentang di cakrawala]` · **`[LOOP]`** · *Trigger: bentuk gelombang melengkung real-time mengikuti `mid`/`bass`/`treble`.*
-22. [ ] **Studio Rekaman & *VU Meter* Analog (`studio_mic_booth`)** — `[PAKET: mic kondensor + *pop filter* + kaca ruang kontrol + panel 2 *VU meter* jarum]` · **`[LOOP]`** · *Trigger: jarum *VU meter* melompat akurat mengikuti `mid` vokal saat karakter bernyanyi.*
+16. [x] **Main Gitar Listrik + *Amp* Bergetar (`play_electric_guitar`)** — `[PAKET: gitar listrik ikut `propColor` + sembunyikan gitar pribadi + *amplifier* & VU meter]` · **`[LOOP]`** · *Trigger: `mid`/`treble` menggerakkan senar/led *amp* & ayunan strumming cepat; `bass` memompa speaker.*
+17. [x] **Main Drum Set Reaktif (`play_drum_set`)** — `[PAKET: kick drum + snare + 2 tom + 2 cymbal + stik di tangan]` · **`[LOOP]`** · *Trigger: `bass` memompa *kick drum*; `mid` memicu pukul *snare*; `treble` menggetarkan *cymbal*.*
+18. [x] **Main Keyboard / Synth LED (`play_synth_keys`)** — `[PAKET: stand keyboard + tuts menyala LED + panel VU bar di belakang]` · **`[LOOP]`** · *Trigger: tuts menyala acak deterministik mengikuti `mid`/`treble`.*
+19. [x] **Duet Gitaris & Drummer / Band Mini (`duo_band_jam`)** — `[PAKET: amp + gitar listrik + drum mini + lampu panggung]` · **`[LOOP]`** · *Trigger: bass/snare/cymbal selaras `audioBands`, gerak tubuh sinkron BPM.*
+20. [x] **Berdiri di Tengah *Circular Audio Spectrum* (`circular_eq_ring`)** — `[PAKET: 24 batang EQ melingkar 360° mengelilingi karakter + lantai refleksi]` · **`[LOOP]`** · *Trigger: setiap batang naik-turun mengikuti `spectrum16` (bagus banget buat shot `9:16` Shorts & `16:9` MV!).*
+21. [x] **Melayang / Berdiri di Depan *Waveform* 3D (`waveform_horizon`)** — `[PAKET: pita gelombang suara 3D raksasa membentang di cakrawala]` · **`[LOOP]`** · *Trigger: bentuk gelombang melengkung real-time mengikuti `mid`/`bass`/`treble`.*
+22. [x] **Studio Rekaman & *VU Meter* Analog (`studio_mic_booth`)** — `[PAKET: mic kondensor + *pop filter* + kaca ruang kontrol + panel 2 *VU meter* jarum]` · **`[LOOP]`** · *Trigger: jarum *VU meter* melompat akurat mengikuti `mid` vokal saat karakter bernyanyi.*
 
 ---
 

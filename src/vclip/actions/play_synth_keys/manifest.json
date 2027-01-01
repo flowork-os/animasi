@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "play_synth_keys",
+  "label": "Keyboard Synth LED",
+  "role": "memory_solo",
+  "emotions": [
+    "relieved",
+    "nostalgic",
+    "hopeful",
+    "happy"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "studio_mic_booth",
+    "circular_eq_ring"
+  ]
+}

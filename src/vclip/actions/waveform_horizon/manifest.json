@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "waveform_horizon",
+  "label": "Waveform 3D Cakrawala",
+  "role": "anchor",
+  "emotions": [
+    "awe",
+    "hopeful",
+    "nostalgic",
+    "longing"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "circular_eq_ring",
+    "look_sky"
+  ]
+}

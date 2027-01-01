@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_concert_crowd",
+  "label": "Konser Festival Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "awe",
+    "love",
+    "happy"
+  ],
+  "energy": 5,
+  "idealDur": "long",
+  "followUp": [
+    "duo_stage_spotlight",
+    "duo_club_dance"
+  ]
+}

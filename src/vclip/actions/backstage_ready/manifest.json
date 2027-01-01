@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "backstage_ready",
+  "label": "Backstage Naik Panggung",
+  "role": "memory_solo",
+  "maxPerSong": 1,
+  "emotions": [
+    "determined",
+    "anxious",
+    "hopeful"
+  ],
+  "energy": 3,
+  "idealDur": "short",
+  "followUp": [
+    "stage_lead_vocal",
+    "stage_drop_burst"
+  ]
+}

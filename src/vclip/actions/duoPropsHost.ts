@@ -11,6 +11,8 @@ import { createDuoBatch8Props } from './duoBatch8Props.ts';
 import { createDuoBatch9AProps } from './duoBatch9AProps.ts';
 import { createDuoBatch9BProps } from './duoBatch9BProps.ts';
 import { createDuoBatch10Props } from './duoBatch10Props.ts';
+import { createDuoMusicProps } from './duoMusicProps.ts';
+import type { VClipAudioBandsFrame } from '../../sim/vclip/types.ts';
 
 export interface VClipDuoPropsHost {
   update: (
@@ -22,6 +24,8 @@ export interface VClipDuoPropsHost {
     propColor?: string,
     vehicleColor?: string,
     localSec?: number,
+    bands?: VClipAudioBandsFrame,
+    beat?: number,
   ) => void;
   dispose: () => void;
 }
@@ -164,10 +168,11 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const batch9A = createDuoBatch9AProps(root);
   const batch9B = createDuoBatch9BProps(root);
   const batch10 = createDuoBatch10Props(root);
+  const music = createDuoMusicProps(root);
 
   const update = (
     action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean,
-    propColor?: string, vehicleColor?: string, localSec?: number,
+    propColor?: string, vehicleColor?: string, localSec?: number, bands?: VClipAudioBandsFrame, beat = 0,
   ) => {
     umbrella.group.visible = false;
     cinema.group.visible = false;
@@ -214,13 +219,14 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
     batch9A.update(action, anchors, timeSec, propColor, vehicleColor);
     batch9B.update(action, anchors, timeSec, lt, propColor);
     batch10.update(action, anchors, timeSec, lt, propColor);
+    music.update(action, anchors, timeSec, propColor, bands, beat);
   };
 
   return {
     update,
     dispose: () => {
       batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose(); batch8.dispose();
-      batch9A.dispose(); batch9B.dispose(); batch10.dispose();
+      batch9A.dispose(); batch9B.dispose(); batch10.dispose(); music.dispose();
       disposeObject3D(umbrella.group);
       disposeObject3D(cinema.group);
       disposeObject3D(horse.group);

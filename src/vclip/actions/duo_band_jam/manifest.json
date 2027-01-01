@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_band_jam",
+  "label": "Duet Band Mini",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "proud",
+    "happy"
+  ],
+  "energy": 5,
+  "idealDur": "long",
+  "followUp": [
+    "duo_stage_spotlight",
+    "duo_concert_crowd"
+  ]
+}

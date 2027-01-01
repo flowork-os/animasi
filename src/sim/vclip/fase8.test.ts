@@ -58,8 +58,8 @@ test('Fase 8 enriched catalogs reach exact target counts and valid CSS filters',
   assert.equal(VCLIP_COLOR_GRADES.length, 10);
   assert.equal(VCLIP_CAMERAS.length, 16);
   assert.equal(VCLIP_WEATHERS.length, 11);
-  assert.equal(VCLIP_ACTIONS.length, 148);
-  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 148);
+  assert.equal(VCLIP_ACTIONS.length, 168);
+  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 168);
   assert.equal(VCLIP_WEATHER_PLUGINS.length, 11);
   assert.ok(VCLIP_CAMERAS_PLUGINS.length >= 12);
   assert.equal(MAP_IDS.length, 31);

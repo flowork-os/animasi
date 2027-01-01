@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "dj_booth_drop",
+  "label": "DJ Booth & Turntable",
+  "role": "emotion_burst",
+  "emotions": [
+    "proud",
+    "excited",
+    "determined"
+  ],
+  "energy": 5,
+  "idealDur": "long",
+  "followUp": [
+    "club_dance_floor",
+    "rooftop_dj_session"
+  ]
+}

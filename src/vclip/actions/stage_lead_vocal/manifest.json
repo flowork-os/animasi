@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "stage_lead_vocal",
+  "label": "Vokalis Panggung Besar",
+  "role": "emotion_burst",
+  "emotions": [
+    "hopeful",
+    "proud",
+    "excited",
+    "determined"
+  ],
+  "energy": 5,
+  "idealDur": "long",
+  "followUp": [
+    "stage_drop_burst",
+    "concert_crowd_solo"
+  ]
+}

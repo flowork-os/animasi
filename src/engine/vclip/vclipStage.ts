@@ -189,7 +189,7 @@ export function createVClipStage(
     const isDuoActive = config.cast === 'duo' || isDuoOnlyVClipAction(action);
     girlRig.root.visible = showActors && (isDuoActive || config.cast === 'girl');
     boyRig.root.visible = showActors && (isDuoActive || config.cast === 'boy');
-    const hideDupProp = action === 'smash_guitar' || action === 'play_guitar_solo' || action === 'duo_duet_music' || action === 'drop_umbrella' || action === 'duo_umbrella' || action === 'duo_rain_argue' || action === 'duo_share_earphone';
+    const hideDupProp = action === 'smash_guitar' || action === 'play_guitar_solo' || action === 'play_electric_guitar' || action === 'duo_band_jam' || action === 'duo_duet_music' || action === 'drop_umbrella' || action === 'duo_umbrella' || action === 'duo_rain_argue' || action === 'duo_share_earphone';
     girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
     girlRig.setActionPropHidden(hideDupProp); boyRig.setActionPropHidden(hideDupProp);
     const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
@@ -212,8 +212,8 @@ export function createVClipStage(
       applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid, localSec); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid, localSec);
       const propRig = config.cast === 'boy' ? boyRig : girlRig;
       propRig.getRightHandWorldPos(handTmp);
-      actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors, localSec, propStyle.propColor, handTmp);
-      duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor, localSec);
+      actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors, localSec, propStyle.propColor, handTmp, vehColor, bands, frame.beatPulse01);
+      duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor, localSec, bands, frame.beatPulse01);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0, undefined, config.moodId)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35, undefined, config.moodId));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }

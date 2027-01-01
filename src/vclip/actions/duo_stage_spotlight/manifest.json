@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_stage_spotlight",
+  "label": "Duet Sorot Panggung",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "hopeful",
+    "love",
+    "proud",
+    "awe"
+  ],
+  "energy": 4,
+  "idealDur": "long",
+  "followUp": [
+    "duo_concert_crowd",
+    "duo_band_jam"
+  ]
+}

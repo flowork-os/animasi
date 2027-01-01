@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "car_bass_trunk",
+  "label": "Bagasi Mobil Subwoofer",
+  "role": "emotion_burst",
+  "emotions": [
+    "proud",
+    "excited",
+    "happy"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "drive_cruise",
+    "dj_booth_drop"
+  ]
+}

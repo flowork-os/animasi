@@ -15,6 +15,7 @@ import {
   EXTRA_VCLIP_WEATHERS,
 } from './presetsExtra.ts';
 import { FASE12_VCLIP_ACTIONS } from './presetsFase12.ts';
+import { FASE13_VCLIP_ACTIONS } from './presetsFase13.ts';
 
 export interface VClipMoodPreset {
   id: VClipMoodPresetId;
@@ -128,6 +129,7 @@ export const VCLIP_ACTIONS: readonly { id: VClipAction; label: string; usesCar?:
   { id: 'duo_jealous', label: 'Salah Paham / Cemburu', duoOnly: true },
   ...EXTRA_VCLIP_ACTIONS,
   ...FASE12_VCLIP_ACTIONS,
+  ...FASE13_VCLIP_ACTIONS,
 ];
 
 export const VCLIP_WEATHERS: readonly { id: VClipWeather; label: string }[] = [

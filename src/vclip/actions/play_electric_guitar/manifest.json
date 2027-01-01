@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "play_electric_guitar",
+  "label": "Gitar Listrik & Amp",
+  "role": "emotion_burst",
+  "emotions": [
+    "determined",
+    "excited",
+    "proud"
+  ],
+  "energy": 5,
+  "idealDur": "long",
+  "followUp": [
+    "stage_lead_vocal",
+    "play_drum_set"
+  ]
+}

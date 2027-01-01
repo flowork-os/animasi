@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "play_drum_set",
+  "label": "Drum Set Reaktif",
+  "role": "emotion_burst",
+  "emotions": [
+    "excited",
+    "determined",
+    "proud"
+  ],
+  "energy": 5,
+  "idealDur": "medium",
+  "followUp": [
+    "play_electric_guitar",
+    "play_synth_keys"
+  ]
+}

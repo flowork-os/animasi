@@ -38,8 +38,8 @@ test('Fase 12 adds 59 new plugins (34 duo + 25 solo) reaching 148 total actions'
   assert.equal(FASE12_VCLIP_ACTIONS.length, 59);
   assert.equal(Object.keys(FASE12_DUO_ACTIONS).length, 34);
   assert.equal(Object.keys(FASE12_SOLO_ACTIONS).length, 25);
-  assert.equal(VCLIP_ACTIONS.length, 148);
-  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 148);
+  assert.equal(VCLIP_ACTIONS.length, 168);
+  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 168);
 
   const pluginMap = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
   for (const act of FASE12_VCLIP_ACTIONS) {

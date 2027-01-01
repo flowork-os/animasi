@@ -92,6 +92,8 @@ import { applyRollCarWindow } from './roll_car_window/index.ts';
 import { applyDuoRailLean } from './duo_rail_lean/index.ts';
 import { FASE12_DUO_ACTIONS } from './fase12DuoActions.ts';
 import { FASE12_SOLO_ACTIONS } from './fase12SoloActions.ts';
+import { FASE13_DUO_ACTIONS } from './fase13DuoActions.ts';
+import { FASE13_SOLO_ACTIONS } from './fase13SoloActions.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
@@ -136,6 +138,8 @@ const ACTION_PLUGINS: Partial<Record<VClipAction, ActionFn>> = {
   roll_car_window: applyRollCarWindow, duo_rail_lean: applyDuoRailLean,
   ...FASE12_DUO_ACTIONS,
   ...FASE12_SOLO_ACTIONS,
+  ...FASE13_DUO_ACTIONS,
+  ...FASE13_SOLO_ACTIONS,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "studio_mic_booth",
+  "label": "Studio Rekaman VU Meter",
+  "role": "memory_solo",
+  "emotions": [
+    "hopeful",
+    "nostalgic",
+    "determined",
+    "relieved"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "play_synth_keys",
+    "stage_lead_vocal"
+  ]
+}

@@ -11,11 +11,16 @@ import { createSoloBatch7Props } from './soloBatch7Props.ts';
 import { createSoloBatch8Props } from './soloBatch8Props.ts';
 import { createSoloBatch9Props } from './soloBatch9Props.ts';
 import { createSoloBatch10Props } from './soloBatch10Props.ts';
+import { createSoloClubProps } from './soloClubProps.ts';
+import { createSoloStageProps } from './soloStageProps.ts';
+import { createSoloInstrumentProps } from './soloInstrumentProps.ts';
+import type { VClipAudioBandsFrame } from '../../sim/vclip/types.ts';
 
 export interface VClipActionPropsHost {
   update: (
     action: VClipAction, actorPos: THREE.Vector3, actorRotY: number, timeSec: number,
     visible: boolean, localSec?: number, propColor?: string, handWorldPos?: THREE.Vector3,
+    carColor?: string, bands?: VClipAudioBandsFrame, beat?: number,
   ) => void;
   dispose: () => void;
 }
@@ -127,10 +132,14 @@ export function createActionPropsHost(scene: THREE.Scene): VClipActionPropsHost 
   const batch8 = createSoloBatch8Props(root);
   const batch9 = createSoloBatch9Props(root);
   const batch10 = createSoloBatch10Props(root);
+  const club = createSoloClubProps(root);
+  const stage = createSoloStageProps(root);
+  const inst = createSoloInstrumentProps(root);
 
   const update = (
     action: VClipAction, actorPos: THREE.Vector3, actorRotY: number, timeSec: number,
     visible: boolean, localSec?: number, propColor?: string, handWorldPos?: THREE.Vector3,
+    carColor?: string, bands?: VClipAudioBandsFrame, beat = 0,
   ) => {
     for (const obj of all) obj.visible = false;
     root.visible = visible; if (!visible) return;
@@ -207,13 +216,16 @@ export function createActionPropsHost(scene: THREE.Scene): VClipActionPropsHost 
     batch8.update(action, timeSec, lt, propColor);
     batch9.update(action, timeSec, lt, propColor);
     batch10.update(action, timeSec, lt, propColor);
+    club.update(action, timeSec, lt, propColor, carColor, bands, beat);
+    stage.update(action, timeSec, lt, propColor, bands, beat);
+    inst.update(action, timeSec, lt, propColor, bands, beat);
   };
 
   return {
     update,
     dispose: () => {
       batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose(); batch8.dispose();
-      batch9.dispose(); batch10.dispose();
+      batch9.dispose(); batch10.dispose(); club.dispose(); stage.dispose(); inst.dispose();
       guitar.dispose(); umbrella.dispose();
       [desk.group, letter, flowerPatch, flower, coffee.group, suitcase.group].forEach(disposeObject3D);
       scene.remove(root);

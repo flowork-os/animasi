@@ -1,4 +1,6 @@
 import type { VClipAudioBandsFrame, VClipMultiBandCurves } from './types.ts';
+import { computeSpectrum16Bins, synthesizeSpectrumFromBands } from './audioSpectrum.ts';
+export { SPECTRUM16_BAND_HZ, downsampleSpectrum8, synthesizeSpectrumFromBands } from './audioSpectrum.ts';
 
 const DEFAULT_BANDS_HZ = 4; // 0.25s per bin: crisp beat/vocal/hat resolution, compact JSON
 const BASS_CUTOFF_HZ = 220;
@@ -71,6 +73,7 @@ export function computeMultiBandCurves(
     bass: normalizeCurve(rawBass),
     mid: normalizeCurve(rawMid),
     treble: normalizeCurve(rawTreble),
+    spectrum16: computeSpectrum16Bins(monoSamples, safeSr, binSamples, binCount),
   };
 }
 
@@ -100,22 +103,26 @@ export function sampleAudioBands(
     const bassRaw = interpBin(multiBand.bass, pos);
     const midRaw = interpBin(multiBand.mid, pos);
     const trebleRaw = interpBin(multiBand.treble, pos);
-    return {
+    const base = {
       bass: clamp01(bassRaw * 0.72 + beatPulse01 * 0.42),
       mid: clamp01(midRaw * 0.85 + sectionEnergy01 * 0.2),
       treble: clamp01(trebleRaw * 0.85 + Math.abs(Math.sin(timeSec * 7.2)) * 0.14 * sectionEnergy01),
     };
+    const spec = synthesizeSpectrumFromBands(base, beatPulse01, timeSec, bpm, sectionEnergy01, multiBand);
+    return { ...base, ...spec };
   }
   const safeBpm = Math.max(60, Math.min(180, bpm || 90));
   const beatHz = safeBpm / 60;
   const energy = clamp01(sectionEnergy01 || 0.55);
   const hatPhase = (timeSec * beatHz * 2) % 1;
   const hatSpike = Math.exp(-hatPhase * 8.5);
-  return {
+  const base = {
     bass: clamp01(beatPulse01 * 0.88 + energy * 0.22),
     mid: clamp01(energy * (0.58 + 0.34 * (0.5 + 0.5 * Math.sin(timeSec * beatHz * Math.PI)))),
     treble: clamp01(hatSpike * 0.65 * energy + (0.2 + 0.15 * Math.sin(timeSec * 5.4)) * energy),
   };
+  const spec = synthesizeSpectrumFromBands(base, beatPulse01, timeSec, safeBpm, energy);
+  return { ...base, ...spec };
 }
 
 /**
@@ -147,14 +154,20 @@ export function buildVisualizerBars(
   const half = (count - 1) * 0.5;
   for (let i = 0; i < count; i++) {
     const normDist = half > 0 ? Math.abs(i - half) / half : 0; // 0 center (bass), 1 edges (treble)
-    const baseEnergy =
-      normDist < 0.38
-        ? bands.bass * (1 - normDist * 0.28) + bands.mid * normDist * 0.28
-        : normDist < 0.72
-          ? bands.mid * 0.8 + bands.bass * 0.15 + bands.treble * 0.15
-          : bands.treble * 0.82 + bands.mid * 0.18;
-    const ripple = 0.62 + 0.38 * Math.sin(timeSec * (4.2 + normDist * 5.0) + i * 0.78);
-    out[i] = Math.round(clamp01(0.2 + baseEnergy * 0.8 * ripple) * 1000) / 1000;
+    if (bands.spectrum16 && bands.spectrum16.length >= 16) {
+      const idx = Math.min(15, Math.round(normDist * 15));
+      const v = bands.spectrum16[idx] ?? 0.2;
+      out[i] = Math.round(clamp01(0.14 + v * 0.86) * 1000) / 1000;
+    } else {
+      const baseEnergy =
+        normDist < 0.38
+          ? bands.bass * (1 - normDist * 0.28) + bands.mid * normDist * 0.28
+          : normDist < 0.72
+            ? bands.mid * 0.8 + bands.bass * 0.15 + bands.treble * 0.15
+            : bands.treble * 0.82 + bands.mid * 0.18;
+      const ripple = 0.62 + 0.38 * Math.sin(timeSec * (4.2 + normDist * 5.0) + i * 0.78);
+      out[i] = Math.round(clamp01(0.2 + baseEnergy * 0.8 * ripple) * 1000) / 1000;
+    }
   }
   return out;
 }

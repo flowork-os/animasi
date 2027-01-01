@@ -395,7 +395,7 @@ test('Batch 7 final solo & duo plugins register cleanly and one-shot actions sta
   assert.ok(oc.spine.rotation.x < -0.04, 'stays open smiling into sunlight after pulling curtains');
 });
 
-test('Fase 6 two-stage roulette keeps 148/148 scenes active with balanced role ratios across 200 songs', () => {
+test('Fase 6 two-stage roulette keeps 168/168 scenes active with balanced role ratios across 200 songs', () => {
   const moods = ['galau_hujan', 'senja_nostalgia', 'night_drive_neon', 'ceria_musim_semi'] as const;
   const counts = new Map<string, number>();
   for (const p of VCLIP_ACTIONS_PLUGINS) counts.set(p.id, 0);
