@@ -81,6 +81,27 @@ export function applyDuoCharacterStaging(
     girlRig.root.position.set(ax + 0.36, sy + 0.35 + vib, 0.02);
     boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
     girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_campfire') {
+    girlRig.root.position.set(ax, sy, 0.88);
+    boyRig.root.position.set(ax, sy, -0.88);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_slow_dance') {
+    const turn = Math.sin(timeSec * 0.55) * 0.38;
+    girlRig.root.position.set(ax, sy, 0.22);
+    boyRig.root.position.set(ax, sy, -0.22);
+    girlRig.root.rotation.set(0, Math.PI + turn, 0);
+    boyRig.root.rotation.set(0, turn, 0);
+  } else if (action === 'duo_give_flower' || action === 'duo_make_up') {
+    girlRig.root.position.set(ax, sy, 0.42);
+    boyRig.root.position.set(ax, sy, -0.42);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_stargaze') {
+    girlRig.root.position.set(sitX, sy, -0.08);
+    boyRig.root.position.set(sitX, sy, -0.62);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;
     girlRig.root.position.set(ax, sy, sep * 0.52);

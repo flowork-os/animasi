@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_slow_dance",
+  "label": "Berdansa Pelan",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["love", "happy", "shy", "relieved", "nostalgic"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_hold_hands", "look_sky"]
+}

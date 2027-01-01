@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { VClipAction } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import { disposeObject3D } from '../disposeObject.ts';
+import { createDuoBatch3Props } from './duoBatch3Props.ts';
 
 export interface VClipDuoPropsHost {
   update: (
@@ -12,6 +13,7 @@ export interface VClipDuoPropsHost {
     visible: boolean,
     propColor?: string,
     vehicleColor?: string,
+    localSec?: number,
   ) => void;
   dispose: () => void;
 }
@@ -145,10 +147,11 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const horse = buildHorseKit();
   const motor = buildMotorKit();
   root.add(umbrella.group, cinema.group, horse.group, motor.group);
+  const batch3 = createDuoBatch3Props(root);
 
   const update = (
     action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean,
-    propColor?: string, vehicleColor?: string,
+    propColor?: string, vehicleColor?: string, localSec?: number,
   ) => {
     umbrella.group.visible = false;
     cinema.group.visible = false;
@@ -157,6 +160,7 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
     root.visible = visible;
     if (!visible) return;
     const sy = anchors.sidewalkY;
+    const lt = Math.max(0, localSec ?? timeSec);
 
     if (action === 'duo_umbrella') {
       umbrella.canopyMat.color.set(propColor || '#bae6fd');
@@ -185,11 +189,13 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
       motor.group.rotation.set(0, 0, Math.sin(timeSec * 2.2) * 0.025);
       for (const w of motor.wheels) w.rotation.z = timeSec * 16;
     }
+    batch3.update(action, sitX, anchors, timeSec, lt);
   };
 
   return {
     update,
     dispose: () => {
+      batch3.dispose();
       disposeObject3D(umbrella.group);
       disposeObject3D(cinema.group);
       disposeObject3D(horse.group);

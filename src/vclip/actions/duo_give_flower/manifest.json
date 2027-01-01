@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_give_flower",
+  "label": "Memberi Bunga",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["shy", "love", "happy", "hopeful", "grateful"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hold_hands", "duo_hug", "pick_flower"]
+}

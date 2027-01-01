@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "play_guitar_solo",
+  "label": "Main Gitar Solo",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "longing", "hopeful", "relieved", "happy"],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": ["sway_sing", "look_sky", "sip_coffee"]
+}

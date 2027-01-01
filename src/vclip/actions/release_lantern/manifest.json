@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "release_lantern",
+  "label": "Melepas Lampion",
+  "role": "memory_solo",
+  "emotions": ["hopeful", "longing", "relieved", "nostalgic", "awe"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["look_sky", "stretch_sunrise", "sit_bench"]
+}

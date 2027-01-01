@@ -247,3 +247,35 @@ test('duo_motor_ride registers as memory_duo and one-shot actions do not loop ba
   assert.equal(wStop.leftHip.rotation.x, 0);
   assert.ok(wStop.head.rotation.y > 0.3, 'should gently look back after pausing');
 });
+
+import { applyReleaseLantern } from '../../vclip/actions/release_lantern/index.ts';
+import { applyThrowStone } from '../../vclip/actions/throw_stone/index.ts';
+import { applyPaperPlane } from '../../vclip/actions/paper_plane/index.ts';
+import { applyDuoGiveFlower } from '../../vclip/actions/duo_give_flower/index.ts';
+import { applyDuoMakeUp } from '../../vclip/actions/duo_make_up/index.ts';
+
+test('Batch 3 solo & duo plugins register cleanly and one-shot actions stay settled', () => {
+  const soloIds = ['release_lantern', 'throw_stone', 'hug_knees', 'play_guitar_solo', 'paper_plane'] as const;
+  const duoIds = ['duo_campfire', 'duo_slow_dance', 'duo_give_flower', 'duo_stargaze', 'duo_make_up'] as const;
+  const map = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+  for (const id of soloIds) {
+    assert.equal(map.get(id)?.role, 'memory_solo', `expected memory_solo for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  for (const id of duoIds) {
+    const p = map.get(id);
+    assert.equal(p?.role, 'memory_duo', `expected memory_duo for ${id}`);
+    assert.equal(p?.duoOnly, true, `expected duoOnly for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const lan = makeMockRig(); applyReleaseLantern(lan, 6.0, 0, 0, 0, 6.0);
+  assert.ok(lan.head.rotation.x < -0.3, 'should keep looking up after releasing lantern');
+  const st = makeMockRig(); applyThrowStone(st, 5.0, 0, 0, 0, 5.0);
+  assert.ok(st.rightShoulder.rotation.x > -0.2, 'stone throw arm stays relaxed after throw');
+  const pp = makeMockRig(); applyPaperPlane(pp, 5.0, 0, 0, 0, 5.0);
+  assert.ok(pp.head.rotation.x < -0.15, 'keeps watching paper plane after toss');
+  const gf = makeMockRig(); applyDuoGiveFlower(gf, 4.0, 0, 0, 0, 4.0);
+  assert.ok(gf.rightElbow.rotation.x < -0.5, 'receiver keeps holding bouquet');
+  const mu = makeMockRig(); applyDuoMakeUp(mu, 4.0, 0, 0, 0, 4.0);
+  assert.ok(mu.rightShoulder.rotation.x < -0.5, 'stays in warm reconciliation reach');
+});

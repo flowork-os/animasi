@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_make_up",
+  "label": "Berbaikan",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "regretful", "hopeful", "love", "grateful"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_hug", "duo_hold_hands", "stretch_sunrise"]
+}

@@ -68,6 +68,16 @@ export const VCLIP_ACTIONS: readonly { id: VClipAction; label: string; usesCar?:
   { id: 'duo_horse_ride', label: 'Naik Kuda Bersama', duoOnly: true },
   { id: 'duo_hug', label: 'Memeluk Erat', duoOnly: true },
   { id: 'duo_motor_ride', label: 'Boncengan Motor', duoOnly: true },
+  { id: 'release_lantern', label: 'Melepas Lampion' },
+  { id: 'throw_stone', label: 'Melempar Batu ke Air' },
+  { id: 'hug_knees', label: 'Memeluk Lutut' },
+  { id: 'play_guitar_solo', label: 'Main Gitar Solo' },
+  { id: 'paper_plane', label: 'Pesawat Kertas' },
+  { id: 'duo_campfire', label: 'Api Unggun Berdua', duoOnly: true },
+  { id: 'duo_slow_dance', label: 'Berdansa Pelan', duoOnly: true },
+  { id: 'duo_give_flower', label: 'Memberi Bunga Kejutan', duoOnly: true },
+  { id: 'duo_stargaze', label: 'Menatap Bintang Berdua', duoOnly: true },
+  { id: 'duo_make_up', label: 'Meminta Maaf & Berbaikan', duoOnly: true },
 ];
 
 export const VCLIP_WEATHERS: readonly { id: VClipWeather; label: string }[] = [

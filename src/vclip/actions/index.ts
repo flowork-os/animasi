@@ -9,17 +9,26 @@ import { applyDuoArgue } from './duo_argue/index.ts';
 import { applyDuoBackToBack } from './duo_back_to_back/index.ts';
 import { applyDuoCinema } from './duo_cinema/index.ts';
 import { applyDuoHoldHands } from './duo_hold_hands/index.ts';
+import { applyDuoCampfire } from './duo_campfire/index.ts';
+import { applyDuoGiveFlower } from './duo_give_flower/index.ts';
 import { applyDuoHorseRide } from './duo_horse_ride/index.ts';
 import { applyDuoHug } from './duo_hug/index.ts';
+import { applyDuoMakeUp } from './duo_make_up/index.ts';
 import { applyDuoMotorRide } from './duo_motor_ride/index.ts';
+import { applyDuoSlowDance } from './duo_slow_dance/index.ts';
+import { applyDuoStargaze } from './duo_stargaze/index.ts';
 import { applyDuoUmbrella } from './duo_umbrella/index.ts';
 import { applyDuoWalk } from './duo_walk/index.ts';
 import { applyDuoWalkAway } from './duo_walk_away/index.ts';
 import { applyDuoWaveGoodbye } from './duo_wave_goodbye/index.ts';
+import { applyHugKnees } from './hug_knees/index.ts';
 import { applyLookSky } from './look_sky/index.ts';
 import { applyPackSuitcase } from './pack_suitcase/index.ts';
+import { applyPaperPlane } from './paper_plane/index.ts';
 import { applyPickFlower } from './pick_flower/index.ts';
+import { applyPlayGuitarSolo } from './play_guitar_solo/index.ts';
 import { applyReadLetter } from './read_letter/index.ts';
+import { applyReleaseLantern } from './release_lantern/index.ts';
 import { applyRunDramatic } from './run_dramatic/index.ts';
 import { applyShoutSky } from './shout_sky/index.ts';
 import { applySipCoffee } from './sip_coffee/index.ts';
@@ -28,6 +37,7 @@ import { applySitThink } from './sit_think/index.ts';
 import { applySmashGuitar } from './smash_guitar/index.ts';
 import { applyStretchSunrise } from './stretch_sunrise/index.ts';
 import { applySwaySing } from './sway_sing/index.ts';
+import { applyThrowStone } from './throw_stone/index.ts';
 import { applyWalkNormal } from './walk_normal/index.ts';
 import { applyWalkSad } from './walk_sad/index.ts';
 import { applyWindowRain } from './window_rain/index.ts';
@@ -49,6 +59,10 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   duo_umbrella: applyDuoUmbrella, duo_hold_hands: applyDuoHoldHands,
   duo_cinema: applyDuoCinema, duo_horse_ride: applyDuoHorseRide, duo_hug: applyDuoHug,
   duo_motor_ride: applyDuoMotorRide,
+  release_lantern: applyReleaseLantern, throw_stone: applyThrowStone, hug_knees: applyHugKnees,
+  play_guitar_solo: applyPlayGuitarSolo, paper_plane: applyPaperPlane,
+  duo_campfire: applyDuoCampfire, duo_slow_dance: applyDuoSlowDance, duo_give_flower: applyDuoGiveFlower,
+  duo_stargaze: applyDuoStargaze, duo_make_up: applyDuoMakeUp,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));

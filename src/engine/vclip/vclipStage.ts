@@ -187,7 +187,7 @@ export function createVClipStage(
     const isDuoActive = config.cast === 'duo' || isDuoOnlyVClipAction(action);
     girlRig.root.visible = showActors && (isDuoActive || config.cast === 'girl');
     boyRig.root.visible = showActors && (isDuoActive || config.cast === 'boy');
-    const hideDupProp = action === 'smash_guitar' || action === 'drop_umbrella' || action === 'duo_umbrella';
+    const hideDupProp = action === 'smash_guitar' || action === 'play_guitar_solo' || action === 'drop_umbrella' || action === 'duo_umbrella';
     girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
     girlRig.setActionPropHidden(hideDupProp); boyRig.setActionPropHidden(hideDupProp);
     const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
@@ -211,7 +211,7 @@ export function createVClipStage(
       const propRig = config.cast === 'boy' ? boyRig : girlRig;
       propRig.getRightHandWorldPos(handTmp);
       actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors, localSec, propStyle.propColor, handTmp);
-      duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor);
+      duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor, localSec);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }

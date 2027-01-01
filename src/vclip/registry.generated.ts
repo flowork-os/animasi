@@ -387,6 +387,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_campfire",
+    "label": "Api Unggun Berdua",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "relieved",
+      "love",
+      "nostalgic",
+      "hopeful",
+      "happy"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_stargaze",
+      "look_sky",
+      "sit_bench"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_cinema",
     "label": "Nonton Bioskop Bersama",
     "isSitting": true,
@@ -406,6 +429,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "duo_hold_hands",
       "sit_bench",
       "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_give_flower",
+    "label": "Memberi Bunga",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "shy",
+      "love",
+      "happy",
+      "hopeful",
+      "grateful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_hold_hands",
+      "duo_hug",
+      "pick_flower"
     ]
   },
   {
@@ -484,6 +530,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_make_up",
+    "label": "Berbaikan",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "relieved",
+      "regretful",
+      "hopeful",
+      "love",
+      "grateful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_hug",
+      "duo_hold_hands",
+      "stretch_sunrise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_motor_ride",
     "label": "Boncengan Motor",
     "isMoving": true,
@@ -504,6 +573,53 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "look_sky",
       "duo_hold_hands",
       "stretch_sunrise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_slow_dance",
+    "label": "Berdansa Pelan",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "love",
+      "happy",
+      "shy",
+      "relieved",
+      "nostalgic"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_hug",
+      "duo_hold_hands",
+      "look_sky"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_stargaze",
+    "label": "Menatap Bintang",
+    "isSitting": true,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "awe",
+      "love",
+      "longing",
+      "hopeful",
+      "relieved"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "release_lantern",
+      "duo_hold_hands"
     ]
   },
   {
@@ -601,6 +717,27 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "hug_knees",
+    "label": "Memeluk Lutut",
+    "role": "memory_solo",
+    "emotions": [
+      "lonely",
+      "heartbroken",
+      "crying",
+      "sad",
+      "overwhelmed"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "look_sky",
+      "walk_sad",
+      "release_lantern"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "look_sky",
     "label": "Menatap Langit",
     "role": "memory_solo",
@@ -643,6 +780,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "paper_plane",
+    "label": "Pesawat Kertas",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "nostalgic",
+      "relieved",
+      "excited",
+      "longing"
+    ],
+    "energy": 3,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "stretch_sunrise",
+      "look_sky",
+      "walk_normal"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "pick_flower",
     "label": "Memetik Bunga",
     "role": "memory_solo",
@@ -664,6 +823,27 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "play_guitar_solo",
+    "label": "Main Gitar Solo",
+    "role": "memory_solo",
+    "emotions": [
+      "nostalgic",
+      "longing",
+      "hopeful",
+      "relieved",
+      "happy"
+    ],
+    "energy": 3,
+    "idealDur": "long",
+    "followUp": [
+      "sway_sing",
+      "look_sky",
+      "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "read_letter",
     "label": "Membaca Surat / Foto",
     "role": "memory_solo",
@@ -679,6 +859,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "window_rain",
       "walk_sad",
       "look_sky"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "release_lantern",
+    "label": "Melepas Lampion",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "longing",
+      "relieved",
+      "nostalgic",
+      "awe"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "stretch_sunrise",
+      "sit_bench"
     ]
   },
   {
@@ -853,6 +1055,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "run_dramatic",
       "walk_normal",
       "duo_walk"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "throw_stone",
+    "label": "Melempar Batu",
+    "role": "memory_solo",
+    "emotions": [
+      "lonely",
+      "nostalgic",
+      "sad",
+      "regretful",
+      "empty"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "walk_sad",
+      "sit_think"
     ]
   },
   {

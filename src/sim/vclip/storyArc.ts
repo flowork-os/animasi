@@ -181,10 +181,10 @@ export function evaluateCharacterActing(
     if (hasLyric || action === 'sway_sing') expression = 'singing';
     else if (action === 'smash_guitar' || action === 'duo_argue') expression = 'angry';
     else if (action === 'shout_sky' || action === 'pack_suitcase') expression = 'determined';
-    else if (action === 'drop_umbrella' || action === 'duo_walk_away') expression = 'crying';
-    else if (action === 'pick_flower' || action === 'duo_umbrella') expression = 'shy';
-    else if (action === 'sip_coffee' || action === 'stretch_sunrise' || action === 'duo_hug') expression = 'relieved';
-    else if (action === 'write_letter' || action === 'read_letter' || action === 'window_rain' || action === 'look_sky' || action === 'car_window_view' || action === 'duo_wave_goodbye') expression = 'longing';
+    else if (action === 'drop_umbrella' || action === 'duo_walk_away' || action === 'hug_knees') expression = 'crying';
+    else if (action === 'pick_flower' || action === 'duo_umbrella' || action === 'duo_give_flower' || action === 'duo_slow_dance') expression = 'shy';
+    else if (action === 'sip_coffee' || action === 'stretch_sunrise' || action === 'duo_hug' || action === 'duo_campfire' || action === 'duo_make_up') expression = 'relieved';
+    else if (action === 'write_letter' || action === 'read_letter' || action === 'window_rain' || action === 'look_sky' || action === 'car_window_view' || action === 'duo_wave_goodbye' || action === 'release_lantern' || action === 'throw_stone' || action === 'play_guitar_solo' || action === 'paper_plane' || action === 'duo_stargaze') expression = 'longing';
     else if (action === 'walk_sad' || action === 'sit_think' || action === 'duo_apart' || action === 'duo_back_to_back' || sectionKind === 'intro') expression = 'sad';
     else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk' || action === 'duo_hold_hands' || action === 'duo_cinema' || action === 'duo_horse_ride' || action === 'duo_motor_ride') expression = 'happy';
   }

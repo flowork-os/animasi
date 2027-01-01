@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_campfire",
+  "label": "Api Unggun Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["relieved", "love", "nostalgic", "hopeful", "happy"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_stargaze", "look_sky", "sit_bench"]
+}

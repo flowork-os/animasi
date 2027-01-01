@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "hug_knees",
+  "label": "Memeluk Lutut",
+  "role": "memory_solo",
+  "emotions": ["lonely", "heartbroken", "crying", "sad", "overwhelmed"],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": ["look_sky", "walk_sad", "release_lantern"]
+}

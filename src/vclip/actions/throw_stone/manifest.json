@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "throw_stone",
+  "label": "Melempar Batu",
+  "role": "memory_solo",
+  "emotions": ["lonely", "nostalgic", "sad", "regretful", "empty"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["look_sky", "walk_sad", "sit_think"]
+}

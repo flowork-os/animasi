@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_stargaze",
+  "label": "Menatap Bintang",
+  "isSitting": true,
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["awe", "love", "longing", "hopeful", "relieved"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["look_sky", "release_lantern", "duo_hold_hands"]
+}

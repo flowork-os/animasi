@@ -233,5 +233,7 @@ export function isKnownVClipAction(id: string): id is VClipAction {
     'smash_guitar', 'shout_sky', 'drop_umbrella', 'pack_suitcase', 'stretch_sunrise',
     'duo_argue', 'duo_back_to_back', 'duo_walk_away', 'duo_wave_goodbye',
     'duo_umbrella', 'duo_hold_hands', 'duo_cinema', 'duo_horse_ride', 'duo_hug', 'duo_motor_ride',
+    'release_lantern', 'throw_stone', 'hug_knees', 'play_guitar_solo', 'paper_plane',
+    'duo_campfire', 'duo_slow_dance', 'duo_give_flower', 'duo_stargaze', 'duo_make_up',
   ].includes(id);
 }

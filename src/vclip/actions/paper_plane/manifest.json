@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "paper_plane",
+  "label": "Pesawat Kertas",
+  "role": "memory_solo",
+  "emotions": ["hopeful", "nostalgic", "relieved", "excited", "longing"],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["stretch_sunrise", "look_sky", "walk_normal"]
+}
