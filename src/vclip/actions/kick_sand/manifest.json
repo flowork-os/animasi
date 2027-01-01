@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "kick_sand",
+  "label": "Mengaduk Pasir Pantai",
+  "role": "memory_solo",
+  "emotions": ["shy", "longing", "lonely", "nostalgic", "sad"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["stand_pier", "duo_watch_sunset", "throw_stone"]
+}

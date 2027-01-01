@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_train_ride",
+  "label": "Kereta Senja Berdua",
+  "duoOnly": true,
+  "isSitting": true,
+  "role": "memory_duo",
+  "emotions": ["nostalgic", "relieved", "love", "longing", "shy"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_watch_sunset", "duo_quiet_bench", "duo_wave_goodbye"]
+}

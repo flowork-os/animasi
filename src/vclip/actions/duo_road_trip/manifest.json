@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_road_trip",
+  "label": "Road Trip Mobil Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "excited", "love", "relieved", "nostalgic"],
+  "energy": 4,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_watch_sunset", "duo_motor_ride", "duo_happy_wave"]
+}

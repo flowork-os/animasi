@@ -384,6 +384,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_amusement_park",
+    "label": "Taman Hiburan Berdua",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "happy",
+      "excited",
+      "awe",
+      "love",
+      "grateful"
+    ],
+    "energy": 4,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_selfie",
+      "duo_stargaze",
+      "duo_happy_wave"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_apart",
     "label": "Duo Berpisah",
     "duoOnly": true,
@@ -756,6 +779,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_jealous",
+    "label": "Salah Paham / Cemburu",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "jealous",
+      "disappointed",
+      "angry",
+      "sad",
+      "confused"
+    ],
+    "energy": 3,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_argue",
+      "duo_back_to_back",
+      "duo_make_up"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_make_up",
     "label": "Berbaikan",
     "duoOnly": true,
@@ -897,6 +943,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_road_trip",
+    "label": "Road Trip Mobil Berdua",
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "happy",
+      "excited",
+      "love",
+      "relieved",
+      "nostalgic"
+    ],
+    "energy": 4,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_watch_sunset",
+      "duo_motor_ride",
+      "duo_happy_wave"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_rowboat",
     "label": "Naik Perahu Berdua",
     "duoOnly": true,
@@ -1008,6 +1077,30 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "look_sky",
       "release_lantern",
       "duo_hold_hands"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "duo_train_ride",
+    "label": "Kereta Senja Berdua",
+    "duoOnly": true,
+    "isSitting": true,
+    "role": "memory_duo",
+    "emotions": [
+      "nostalgic",
+      "relieved",
+      "love",
+      "longing",
+      "shy"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "duo_watch_sunset",
+      "duo_quiet_bench",
+      "duo_wave_goodbye"
     ]
   },
   {
@@ -1171,6 +1264,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "kick_sand",
+    "label": "Mengaduk Pasir Pantai",
+    "role": "memory_solo",
+    "emotions": [
+      "shy",
+      "longing",
+      "lonely",
+      "nostalgic",
+      "sad"
+    ],
+    "energy": 1,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "stand_pier",
+      "duo_watch_sunset",
+      "throw_stone"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "listen_headphones",
     "label": "Pakai Headphone",
     "role": "memory_solo",
@@ -1251,6 +1366,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "followUp": [
       "sway_sing",
       "walk_normal"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "open_curtain",
+    "label": "Membuka Tirai Pagi",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "relieved",
+      "happy",
+      "determined",
+      "grateful"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "stretch_sunrise",
+      "smile_ahead",
+      "water_plant"
     ]
   },
   {
@@ -1448,6 +1585,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "rip_diary",
+    "label": "Merobek Halaman Buku",
+    "role": "emotion_burst",
+    "emotions": [
+      "angry",
+      "heartbroken",
+      "regretful",
+      "crying",
+      "determined"
+    ],
+    "energy": 4,
+    "idealDur": "short",
+    "maxPerSong": 1,
+    "followUp": [
+      "tear_letter",
+      "hug_knees",
+      "close_door"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "run_dramatic",
     "label": "Lari Dramatis",
     "isMoving": true,
@@ -1596,6 +1755,50 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "walk_sad",
       "sit_think",
       "drop_umbrella"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "smile_ahead",
+    "label": "Tersenyum Lega ke Depan",
+    "role": "memory_solo",
+    "emotions": [
+      "relieved",
+      "hopeful",
+      "happy",
+      "grateful",
+      "proud"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_normal",
+      "stretch_sunrise",
+      "duo_happy_wave"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "stand_pier",
+    "label": "Berdiri Diam di Dermaga",
+    "role": "memory_solo",
+    "emotions": [
+      "longing",
+      "lonely",
+      "relieved",
+      "nostalgic",
+      "sad"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "throw_stone",
+      "look_sky",
+      "duo_watch_sunset"
     ]
   },
   {
@@ -1770,6 +1973,30 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "sit_think",
       "look_sky",
       "duo_apart"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "walk_tracks",
+    "label": "Menyusuri Rel Kereta",
+    "isMoving": true,
+    "moveSpeed": 0.9,
+    "role": "memory_solo",
+    "emotions": [
+      "lonely",
+      "longing",
+      "nostalgic",
+      "hopeful",
+      "sad"
+    ],
+    "energy": 2,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "smile_ahead",
+      "duo_train_ride"
     ]
   },
   {

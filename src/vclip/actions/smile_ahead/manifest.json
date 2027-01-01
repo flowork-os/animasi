@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "smile_ahead",
+  "label": "Tersenyum Lega ke Depan",
+  "role": "memory_solo",
+  "emotions": ["relieved", "hopeful", "happy", "grateful", "proud"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["walk_normal", "stretch_sunrise", "duo_happy_wave"]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "stand_pier",
+  "label": "Berdiri Diam di Dermaga",
+  "role": "memory_solo",
+  "emotions": ["longing", "lonely", "relieved", "nostalgic", "sad"],
+  "energy": 1,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["throw_stone", "look_sky", "duo_watch_sunset"]
+}

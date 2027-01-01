@@ -370,5 +370,27 @@ test('Batch 6 solo & duo plugins register cleanly and one-shot actions stay sett
   assert.ok(cs.spine.rotation.y > 1.5, 'partner turns back after stopping');
 });
 
+import { applyRipDiary } from '../../vclip/actions/rip_diary/index.ts';
+import { applyOpenCurtain } from '../../vclip/actions/open_curtain/index.ts';
 
-
+test('Batch 7 final solo & duo plugins register cleanly and one-shot actions stay settled', () => {
+  const map = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
+  const soloRoles: Record<string, string> = {
+    stand_pier: 'memory_solo', rip_diary: 'emotion_burst', walk_tracks: 'memory_solo',
+    kick_sand: 'memory_solo', open_curtain: 'memory_solo', smile_ahead: 'memory_solo',
+  };
+  for (const [id, role] of Object.entries(soloRoles)) {
+    assert.equal(map.get(id)?.role, role, `expected ${role} for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const duoIds = ['duo_road_trip', 'duo_train_ride', 'duo_amusement_park', 'duo_jealous'] as const;
+  for (const id of duoIds) {
+    assert.equal(map.get(id)?.role, 'memory_duo', `expected memory_duo for ${id}`);
+    assert.equal(map.get(id)?.duoOnly, true, `expected duoOnly for ${id}`);
+    assert.equal(isKnownVClipAction(id), true);
+  }
+  const rd = makeMockRig(); applyRipDiary(rd, 5.0, 0, 0, 0, 5.0);
+  assert.ok(rd.rightShoulder.rotation.x > -0.6, 'arms settle down after ripping diary page once');
+  const oc = makeMockRig(); applyOpenCurtain(oc, 5.0, 0, 0, 0, 5.0);
+  assert.ok(oc.spine.rotation.x < -0.04, 'stays open smiling into sunlight after pulling curtains');
+});

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "rip_diary",
+  "label": "Merobek Halaman Buku",
+  "role": "emotion_burst",
+  "emotions": ["angry", "heartbroken", "regretful", "crying", "determined"],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": ["tear_letter", "hug_knees", "close_door"]
+}

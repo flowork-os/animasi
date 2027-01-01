@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "open_curtain",
+  "label": "Membuka Tirai Pagi",
+  "role": "memory_solo",
+  "emotions": ["hopeful", "relieved", "happy", "determined", "grateful"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["stretch_sunrise", "smile_ahead", "water_plant"]
+}

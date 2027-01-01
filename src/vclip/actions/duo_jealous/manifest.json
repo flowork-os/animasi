@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_jealous",
+  "label": "Salah Paham / Cemburu",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["jealous", "disappointed", "angry", "sad", "confused"],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["duo_argue", "duo_back_to_back", "duo_make_up"]
+}

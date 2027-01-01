@@ -159,6 +159,22 @@ export function applyDuoCharacterStaging(
     girlRig.root.position.set(ax, sy, 0.52 + Math.min(0.35, lt * 0.2));
     boyRig.root.rotation.set(0, 0, 0);
     girlRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_road_trip') {
+    const vib = Math.sin(timeSec * 18) * 0.008;
+    boyRig.root.position.set(ax - 0.14, sy + 0.18 + vib, -0.34);
+    girlRig.root.position.set(ax - 0.14, sy + 0.18 + vib, 0.34);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_amusement_park') {
+    girlRig.root.position.set(ax, sy, 0.38);
+    boyRig.root.position.set(ax, sy, -0.38);
+    girlRig.root.rotation.set(0, -Math.PI * 0.72, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.28, 0);
+  } else if (action === 'duo_jealous') {
+    girlRig.root.position.set(ax, sy, 0.48);
+    boyRig.root.position.set(ax, sy, -0.48);
+    girlRig.root.rotation.set(0, Math.PI, 0);
+    boyRig.root.rotation.set(0, 0, 0);
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;
     girlRig.root.position.set(ax, sy, sep * 0.52);

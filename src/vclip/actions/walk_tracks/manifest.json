@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "walk_tracks",
+  "label": "Menyusuri Rel Kereta",
+  "isMoving": true,
+  "moveSpeed": 0.9,
+  "role": "memory_solo",
+  "emotions": ["lonely", "longing", "nostalgic", "hopeful", "sad"],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["look_sky", "smile_ahead", "duo_train_ride"]
+}

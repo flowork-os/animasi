@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_amusement_park",
+  "label": "Taman Hiburan Berdua",
+  "duoOnly": true,
+  "role": "memory_duo",
+  "emotions": ["happy", "excited", "awe", "love", "grateful"],
+  "energy": 4,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": ["duo_selfie", "duo_stargaze", "duo_happy_wave"]
+}

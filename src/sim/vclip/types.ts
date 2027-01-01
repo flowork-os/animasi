@@ -18,7 +18,9 @@ export type VClipAction =
   | 'take_photo' | 'paint_canvas' | 'sit_swing' | 'check_watch' | 'cover_face'
   | 'duo_selfie' | 'duo_cafe_date' | 'duo_duet_music' | 'duo_play_rain' | 'duo_happy_wave'
   | 'sweep_desk' | 'pound_table' | 'look_mirror' | 'close_door' | 'place_ring'
-  | 'duo_rowboat' | 'duo_return_box' | 'duo_awkward_meet' | 'duo_quiet_bench' | 'duo_chase_stay';
+  | 'duo_rowboat' | 'duo_return_box' | 'duo_awkward_meet' | 'duo_quiet_bench' | 'duo_chase_stay'
+  | 'stand_pier' | 'rip_diary' | 'walk_tracks' | 'kick_sand' | 'open_curtain' | 'smile_ahead'
+  | 'duo_road_trip' | 'duo_train_ride' | 'duo_amusement_park' | 'duo_jealous';
 
 export type VClipWeather =
   | 'none'

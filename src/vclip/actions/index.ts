@@ -72,6 +72,16 @@ import { applyDuoReturnBox } from './duo_return_box/index.ts';
 import { applyDuoAwkwardMeet } from './duo_awkward_meet/index.ts';
 import { applyDuoQuietBench } from './duo_quiet_bench/index.ts';
 import { applyDuoChaseStay } from './duo_chase_stay/index.ts';
+import { applyStandPier } from './stand_pier/index.ts';
+import { applyRipDiary } from './rip_diary/index.ts';
+import { applyWalkTracks } from './walk_tracks/index.ts';
+import { applyKickSand } from './kick_sand/index.ts';
+import { applyOpenCurtain } from './open_curtain/index.ts';
+import { applySmileAhead } from './smile_ahead/index.ts';
+import { applyDuoRoadTrip } from './duo_road_trip/index.ts';
+import { applyDuoTrainRide } from './duo_train_ride/index.ts';
+import { applyDuoAmusementPark } from './duo_amusement_park/index.ts';
+import { applyDuoJealous } from './duo_jealous/index.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
@@ -106,6 +116,10 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   duo_rowboat: applyDuoRowboat, duo_return_box: applyDuoReturnBox,
   duo_awkward_meet: applyDuoAwkwardMeet, duo_quiet_bench: applyDuoQuietBench,
   duo_chase_stay: applyDuoChaseStay,
+  stand_pier: applyStandPier, rip_diary: applyRipDiary, walk_tracks: applyWalkTracks,
+  kick_sand: applyKickSand, open_curtain: applyOpenCurtain, smile_ahead: applySmileAhead,
+  duo_road_trip: applyDuoRoadTrip, duo_train_ride: applyDuoTrainRide,
+  duo_amusement_park: applyDuoAmusementPark, duo_jealous: applyDuoJealous,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
