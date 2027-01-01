@@ -39,6 +39,8 @@ export interface VClipCharacterRig {
   coatTail?: THREE.Mesh;
   updateStyle: (style: VClipCharacterStyle) => void;
   setInVehicle: (inVehicle: boolean) => void;
+  setActionPropHidden: (hidden: boolean) => void;
+  getRightHandWorldPos: (out: THREE.Vector3) => THREE.Vector3;
   applyActing: (acting: VClipCharacterActingState) => void;
   updatePropOrientation: () => void;
   dispose: () => void;
@@ -60,6 +62,14 @@ export function createVClipCharacterRig(
   let activeProp: VClipActiveProp | null = null;
   let activePatternKey = '';
   let inVehicle = false;
+  let actionPropHidden = false;
+
+  const syncPropVisibility = () => {
+    if (!activeProp) return;
+    const hideForCar = inVehicle && (activeProp.id === 'umbrella' || activeProp.id === 'guitar');
+    const hideForAct = actionPropHidden && (activeProp.id === 'umbrella' || activeProp.id === 'guitar');
+    activeProp.mount.group.visible = !hideForCar && !hideForAct;
+  };
 
   const rig: VClipCharacterRig = {
     gender: core.gender,
@@ -142,17 +152,21 @@ export function createVClipCharacterRig(
       } else if (activeProp) {
         activeProp.mount.setColor(propColor);
       }
-      if (activeProp) {
-        activeProp.mount.group.visible = !(inVehicle && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
-      }
+      syncPropVisibility();
       if (rig.coatTail) rig.coatTail.visible = !inVehicle;
     },
     setInVehicle: (flag: boolean) => {
       inVehicle = flag;
       if (rig.coatTail) rig.coatTail.visible = !flag;
-      if (activeProp) {
-        activeProp.mount.group.visible = !(flag && (activeProp.id === 'umbrella' || activeProp.id === 'guitar'));
-      }
+      syncPropVisibility();
+    },
+    setActionPropHidden: (hidden: boolean) => {
+      actionPropHidden = hidden;
+      syncPropVisibility();
+    },
+    getRightHandWorldPos: (out: THREE.Vector3) => {
+      core.root.updateMatrixWorld(true);
+      return core.handRSocket.getWorldPosition(out);
     },
     applyActing: (acting: VClipCharacterActingState) => {
       const spec = VCLIP_EXPRESSION_SPECS[acting.expression] ?? VCLIP_EXPRESSION_SPECS.neutral;

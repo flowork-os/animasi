@@ -118,6 +118,7 @@ export function createVClipStage(
   let latestAdSamples: VClipAdVisibilitySample[] = [];
   let appliedMap: VClipMapId | null = null;
   let appliedGrade: VClipColorGrade | null = null;
+  const handTmp = new THREE.Vector3();
 
   const resize = (width: number, height: number, dpr = 1) => {
     const safeW = Math.max(2, Math.round(width)), safeH = Math.max(2, Math.round(height));
@@ -186,28 +187,31 @@ export function createVClipStage(
     const isDuoActive = config.cast === 'duo' || isDuoOnlyVClipAction(action);
     girlRig.root.visible = showActors && (isDuoActive || config.cast === 'girl');
     boyRig.root.visible = showActors && (isDuoActive || config.cast === 'boy');
+    const hideDupProp = action === 'smash_guitar' || action === 'drop_umbrella' || action === 'duo_umbrella';
     girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
+    girlRig.setActionPropHidden(hideDupProp); boyRig.setActionPropHidden(hideDupProp);
+    const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
+    const actT = frame.timeSec * arc.speedRampMul;
+    const localSec = Math.max(0, (frame.timeSec - (chaos ? chaos.slotStartSec : seg.startSec)) * arc.speedRampMul);
+    const propStyle = config.cast === 'boy' ? config.boyStyle : config.girlStyle;
+    const vehColor = chaos ? chaos.carColor : config.carColor;
 
     if (isCar) {
       if (config.cast === 'girl') { attach(girlRig.root, vehicle.seatAnchor); girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0); }
       else if (config.cast === 'boy') { attach(boyRig.root, vehicle.seatAnchor); boyRig.root.position.set(0, 0, 0); boyRig.root.rotation.set(0, 0, 0); }
-      else {
-        attach(boyRig.root, vehicle.seatAnchor); attach(girlRig.root, vehicle.passengerAnchor);
-        boyRig.root.position.set(0, 0, 0); boyRig.root.rotation.set(0, 0, 0);
-        girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0);
-      }
-      const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
-      const actT = frame.timeSec * arc.speedRampMul;
-      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid); actionPropsHost.update(action, girlRig.root.position, girlRig.root.rotation.y, actT, false); duoPropsHost.update(action, 0, anchors, actT, false);
+      else { attach(boyRig.root, vehicle.seatAnchor); attach(girlRig.root, vehicle.passengerAnchor); boyRig.root.position.set(0, 0, 0); boyRig.root.rotation.set(0, 0, 0); girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0); }
+      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid, localSec); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid, localSec);
+      actionPropsHost.update(action, girlRig.root.position, girlRig.root.rotation.y, actT, false); duoPropsHost.update(action, 0, anchors, actT, false);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
       const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
-      applyDuoCharacterStaging(action, isSit, isDuoActive, sitX, anchors, frame.timeSec, girlRig, boyRig);
-      const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);
-      const actT = frame.timeSec * arc.speedRampMul;
-      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid);
-      const propRig = config.cast === 'boy' ? boyRig : girlRig; actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors); duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive);
+      applyDuoCharacterStaging(action, isSit, isDuoActive, sitX, anchors, frame.timeSec, girlRig, boyRig, localSec);
+      applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid, localSec); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid, localSec);
+      const propRig = config.cast === 'boy' ? boyRig : girlRig;
+      propRig.getRightHandWorldPos(handTmp);
+      actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors, localSec, propStyle.propColor, handTmp);
+      duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor);
       girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }

@@ -34,7 +34,8 @@ export type VClipAction =
   | 'duo_hold_hands'
   | 'duo_cinema'
   | 'duo_horse_ride'
-  | 'duo_hug';
+  | 'duo_hug'
+  | 'duo_motor_ride';
 
 export type VClipWeather =
   | 'none'

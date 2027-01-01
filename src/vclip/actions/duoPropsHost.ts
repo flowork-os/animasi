@@ -4,24 +4,32 @@ import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 
 export interface VClipDuoPropsHost {
-  update: (action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean) => void;
+  update: (
+    action: VClipAction,
+    sitX: number,
+    anchors: VClipStageAnchors,
+    timeSec: number,
+    visible: boolean,
+    propColor?: string,
+    vehicleColor?: string,
+  ) => void;
   dispose: () => void;
 }
 
-function buildSharedUmbrella(): THREE.Group {
-  const g = new THREE.Group();
+function buildSharedUmbrella(): { group: THREE.Group; canopyMat: THREE.MeshPhysicalMaterial } {
+  const group = new THREE.Group();
   const metal = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.25, metalness: 0.8 });
-  const canopy = new THREE.MeshPhysicalMaterial({
-    color: '#bae6fd', transparent: true, opacity: 0.48, roughness: 0.14, side: THREE.DoubleSide,
+  const canopyMat = new THREE.MeshPhysicalMaterial({
+    color: '#bae6fd', transparent: true, opacity: 0.66, roughness: 0.14, side: THREE.DoubleSide,
   });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.38, 8), metal);
-  shaft.position.y = 1.38;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.84, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), canopy);
-  dome.position.y = 1.56;
-  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.02, 0.12, 8), metal);
-  tip.position.y = 2.42;
-  g.add(shaft, dome, tip);
-  return g;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.44, 8), metal);
+  shaft.position.y = 1.40;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.88, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), canopyMat);
+  dome.position.y = 1.58;
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.022, 0.12, 8), metal);
+  tip.position.y = 2.48;
+  group.add(shaft, dome, tip);
+  return { group, canopyMat };
 }
 
 function buildCinemaKit(): { group: THREE.Group; screenMat: THREE.MeshStandardMaterial } {
@@ -34,15 +42,9 @@ function buildCinemaKit(): { group: THREE.Group; screenMat: THREE.MeshStandardMa
   frame.position.set(-2.9, 1.85, -0.35);
   const screen = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.05, 3.55), screenMat);
   screen.position.set(-2.83, 1.85, -0.35);
-  const bucket = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.1, 0.075, 0.18, 10),
-    new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.5 }),
-  );
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.075, 0.18, 10), new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.5 }));
   bucket.position.set(-0.22, 0.72, -0.35);
-  const corn = new THREE.Mesh(
-    new THREE.SphereGeometry(0.095, 8, 6),
-    new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.8 }),
-  );
+  const corn = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 6), new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.8 }));
   corn.scale.set(1, 0.55, 1);
   corn.position.set(-0.22, 0.82, -0.35);
   group.add(frame, screen, bucket, corn);
@@ -77,8 +79,61 @@ function buildHorseKit(): { group: THREE.Group; legs: THREE.Mesh[] } {
   return { group, legs };
 }
 
+function buildMotorKit(): { group: THREE.Group; paintMat: THREE.MeshStandardMaterial; wheels: THREE.Mesh[] } {
+  const group = new THREE.Group();
+  const paintMat = new THREE.MeshStandardMaterial({ color: '#e11d48', roughness: 0.32, metalness: 0.42 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.62, metalness: 0.25 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.92 });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.2, metalness: 0.85 });
+
+  const makeWheel = (wx: number) => {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.085, 10, 20), tireMat);
+    w.position.set(wx, 0.4, 0);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 10), chrome);
+    hub.rotation.x = Math.PI * 0.5;
+    w.add(hub);
+    group.add(w);
+    return w;
+  };
+  const frontW = makeWheel(-0.82);
+  const rearW = makeWheel(0.78);
+
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.26, 0.28), dark);
+  frame.position.set(0.02, 0.56, 0);
+  const tank = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.36), paintMat);
+  tank.position.set(-0.26, 0.84, 0);
+  tank.rotation.z = -0.14;
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.14, 0.34), new THREE.MeshStandardMaterial({ color: '#1e1b18', roughness: 0.88 }));
+  seat.position.set(0.28, 0.78, 0);
+  const tailFairing = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.32), paintMat);
+  tailFairing.position.set(0.82, 0.82, 0);
+  tailFairing.rotation.z = 0.2;
+  const fork = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.24), chrome);
+  fork.position.set(-0.68, 0.72, 0);
+  fork.rotation.z = -0.32;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.68, 8), chrome);
+  bar.rotation.x = Math.PI * 0.5;
+  bar.position.set(-0.56, 1.06, 0);
+  const headlight = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 10, 8),
+    new THREE.MeshStandardMaterial({ color: '#fef9c3', emissive: '#fde047', emissiveIntensity: 1.6 }),
+  );
+  headlight.position.set(-0.82, 0.86, 0);
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.92, 10), chrome);
+  exhaust.rotation.z = Math.PI * 0.5;
+  exhaust.position.set(0.55, 0.44, 0.21);
+  const tailLight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.08, 0.2),
+    new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#ef4444', emissiveIntensity: 1.4 }),
+  );
+  tailLight.position.set(1.0, 0.82, 0);
+
+  group.add(frame, tank, seat, tailFairing, fork, bar, headlight, exhaust, tailLight);
+  return { group, paintMat, wheels: [frontW, rearW] };
+}
+
 /**
- * Lightweight, disposable 3D prop overlay host for Fase 4 memory_duo interludes.
+ * Disposable 3D prop overlay host for memory_duo interludes.
  */
 export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const root = new THREE.Group();
@@ -88,20 +143,26 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const umbrella = buildSharedUmbrella();
   const cinema = buildCinemaKit();
   const horse = buildHorseKit();
-  root.add(umbrella, cinema.group, horse.group);
+  const motor = buildMotorKit();
+  root.add(umbrella.group, cinema.group, horse.group, motor.group);
 
-  const update = (action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean) => {
-    umbrella.visible = false;
+  const update = (
+    action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean,
+    propColor?: string, vehicleColor?: string,
+  ) => {
+    umbrella.group.visible = false;
     cinema.group.visible = false;
     horse.group.visible = false;
+    motor.group.visible = false;
     root.visible = visible;
     if (!visible) return;
     const sy = anchors.sidewalkY;
 
     if (action === 'duo_umbrella') {
-      umbrella.visible = true;
-      umbrella.position.set(anchors.actorOrigin.x, sy, 0);
-      umbrella.rotation.set(0.1 + Math.sin(timeSec * 1.4) * 0.03, 0, -0.05);
+      umbrella.canopyMat.color.set(propColor || '#bae6fd');
+      umbrella.group.visible = true;
+      umbrella.group.position.set(anchors.actorOrigin.x, sy, 0);
+      umbrella.group.rotation.set(0.08 + Math.sin(timeSec * 1.4) * 0.03, 0, -0.05);
     } else if (action === 'duo_cinema') {
       cinema.group.visible = true;
       cinema.group.position.set(sitX, sy, 0);
@@ -116,15 +177,23 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
         const phase = i < 2 ? 0 : Math.PI;
         leg.rotation.x = Math.sin(timeSec * 6.5 + phase + (i % 2) * 0.5) * 0.42;
       });
+    } else if (action === 'duo_motor_ride') {
+      const vib = Math.sin(timeSec * 22) * 0.008;
+      motor.paintMat.color.set(vehicleColor || '#e11d48');
+      motor.group.visible = true;
+      motor.group.position.set(anchors.actorOrigin.x, sy + vib, 0.02);
+      motor.group.rotation.set(0, 0, Math.sin(timeSec * 2.2) * 0.025);
+      for (const w of motor.wheels) w.rotation.z = timeSec * 16;
     }
   };
 
   return {
     update,
     dispose: () => {
-      disposeObject3D(umbrella);
+      disposeObject3D(umbrella.group);
       disposeObject3D(cinema.group);
       disposeObject3D(horse.group);
+      disposeObject3D(motor.group);
       scene.remove(root);
     },
   };

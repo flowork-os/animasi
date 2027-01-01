@@ -186,7 +186,7 @@ export function evaluateCharacterActing(
     else if (action === 'sip_coffee' || action === 'stretch_sunrise' || action === 'duo_hug') expression = 'relieved';
     else if (action === 'write_letter' || action === 'read_letter' || action === 'window_rain' || action === 'look_sky' || action === 'car_window_view' || action === 'duo_wave_goodbye') expression = 'longing';
     else if (action === 'walk_sad' || action === 'sit_think' || action === 'duo_apart' || action === 'duo_back_to_back' || sectionKind === 'intro') expression = 'sad';
-    else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk' || action === 'duo_hold_hands' || action === 'duo_cinema' || action === 'duo_horse_ride') expression = 'happy';
+    else if (sectionKind === 'chorus' || action === 'run_dramatic' || action === 'duo_walk' || action === 'duo_hold_hands' || action === 'duo_cinema' || action === 'duo_horse_ride' || action === 'duo_motor_ride') expression = 'happy';
   }
 
   const spec = VCLIP_EXPRESSION_SPECS[expression] ?? VCLIP_EXPRESSION_SPECS.neutral;

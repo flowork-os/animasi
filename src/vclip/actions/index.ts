@@ -11,6 +11,7 @@ import { applyDuoCinema } from './duo_cinema/index.ts';
 import { applyDuoHoldHands } from './duo_hold_hands/index.ts';
 import { applyDuoHorseRide } from './duo_horse_ride/index.ts';
 import { applyDuoHug } from './duo_hug/index.ts';
+import { applyDuoMotorRide } from './duo_motor_ride/index.ts';
 import { applyDuoUmbrella } from './duo_umbrella/index.ts';
 import { applyDuoWalk } from './duo_walk/index.ts';
 import { applyDuoWalkAway } from './duo_walk_away/index.ts';
@@ -32,7 +33,7 @@ import { applyWalkSad } from './walk_sad/index.ts';
 import { applyWindowRain } from './window_rain/index.ts';
 import { applyWriteLetter } from './write_letter/index.ts';
 
-type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number) => void;
+type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
 const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   walk_normal: applyWalkNormal, walk_sad: applyWalkSad, run_dramatic: applyRunDramatic,
@@ -47,6 +48,7 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   duo_walk_away: applyDuoWalkAway, duo_wave_goodbye: applyDuoWaveGoodbye,
   duo_umbrella: applyDuoUmbrella, duo_hold_hands: applyDuoHoldHands,
   duo_cinema: applyDuoCinema, duo_horse_ride: applyDuoHorseRide, duo_hug: applyDuoHug,
+  duo_motor_ride: applyDuoMotorRide,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));
@@ -69,9 +71,9 @@ function resetRig(rig: VClipCharacterRig) {
 
 export function applyVClipCharacterPose(
   rig: VClipCharacterRig, action: VClipAction, timeSec: number,
-  beatPulse01: number, phaseOffset = 0, vocalMid01 = beatPulse01,
+  beatPulse01: number, phaseOffset = 0, vocalMid01 = beatPulse01, localSec?: number,
 ): void {
   resetRig(rig);
   const fn = ACTION_PLUGINS[action] ?? applyWalkNormal;
-  fn(rig, timeSec + phaseOffset, beatPulse01, phaseOffset, vocalMid01);
+  fn(rig, timeSec + phaseOffset, beatPulse01, phaseOffset, vocalMid01, localSec ?? timeSec);
 }

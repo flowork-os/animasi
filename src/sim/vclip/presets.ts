@@ -67,6 +67,7 @@ export const VCLIP_ACTIONS: readonly { id: VClipAction; label: string; usesCar?:
   { id: 'duo_cinema', label: 'Nonton Bioskop Bersama', duoOnly: true },
   { id: 'duo_horse_ride', label: 'Naik Kuda Bersama', duoOnly: true },
   { id: 'duo_hug', label: 'Memeluk Erat', duoOnly: true },
+  { id: 'duo_motor_ride', label: 'Boncengan Motor', duoOnly: true },
 ];
 
 export const VCLIP_WEATHERS: readonly { id: VClipWeather; label: string }[] = [

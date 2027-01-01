@@ -4,6 +4,7 @@ import { VCLIP_ACTIONS_PLUGINS } from '../../vclip/registry.generated.ts';
 import type { VClipActionManifest } from './pluginTypes.ts';
 import {
   extractRoleSequence,
+  isKnownVClipAction,
   resolveSongScenePlan,
   summarizeSceneRoleDistribution,
   type VClipSceneSlotInput,
@@ -186,4 +187,63 @@ test('Fase 5 fingerprint encodes role sequence, opening, and duo interlude, and 
   const manualCfg = { ...cfg, director: { ...cfg.director, chaosMode4s: false } };
   const dSoloDuo = evaluateDirectorFrame(manualCfg, evaluateVClipFrameState(manualCfg, 1));
   assert.equal(dSoloDuo.isDuoInterlude, true, 'solo cast playing duo_* scene must enable flashback veil');
+});
+
+import { applyDropUmbrella } from '../../vclip/actions/drop_umbrella/index.ts';
+import { applyPackSuitcase } from '../../vclip/actions/pack_suitcase/index.ts';
+import { applyPickFlower } from '../../vclip/actions/pick_flower/index.ts';
+import { applySmashGuitar } from '../../vclip/actions/smash_guitar/index.ts';
+import { applyDuoWalkAway } from '../../vclip/actions/duo_walk_away/index.ts';
+
+function makeMockRig() {
+  const vec = () => ({ x: 0, y: 0, z: 0, set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; } });
+  const node = () => ({ position: vec(), rotation: vec() });
+  return {
+    hips: node(), spine: node(), head: node(),
+    leftShoulder: node(), leftElbow: node(), rightShoulder: node(), rightElbow: node(),
+    leftHip: node(), leftKnee: node(), rightHip: node(), rightKnee: node(),
+    hairTail: node(), coatTail: node(),
+  } as unknown as Parameters<typeof applySmashGuitar>[0];
+}
+
+test('duo_motor_ride registers as memory_duo and one-shot actions do not loop back to wind-up', () => {
+  const motor = VCLIP_ACTIONS_PLUGINS.find((p) => p.id === 'duo_motor_ride');
+  assert.ok(motor, 'duo_motor_ride plugin must exist in registry');
+  assert.equal(motor.role, 'memory_duo');
+  assert.equal(motor.duoOnly, true);
+  assert.equal(isKnownVClipAction('duo_motor_ride'), true);
+  assert.equal(evaluateCharacterActing(1, 'chorus', 'duo_motor_ride', false, 0.5).expression, 'happy');
+
+  // smash_guitar must wind up at lt=0.4s (< -1.5) and stay settled upright at lt=3.5s & lt=8.0s (> -0.2)
+  const gWind = makeMockRig(); applySmashGuitar(gWind, 0.4, 0, 0, 0, 0.4);
+  const gAfterA = makeMockRig(); applySmashGuitar(gAfterA, 3.5, 0, 0, 0, 3.5);
+  const gAfterB = makeMockRig(); applySmashGuitar(gAfterB, 8.0, 0, 0, 0, 8.0);
+  assert.ok(gWind.rightShoulder.rotation.x < -1.5);
+  assert.ok(gAfterA.rightShoulder.rotation.x > -0.2);
+  assert.ok(gAfterB.rightShoulder.rotation.x > -0.2);
+
+  // drop_umbrella must stay released at lt=3.5s & lt=7.2s (never snaps back up to -1.12)
+  const uAfterA = makeMockRig(); applyDropUmbrella(uAfterA, 3.5, 0, 0, 0, 3.5);
+  const uAfterB = makeMockRig(); applyDropUmbrella(uAfterB, 7.2, 0, 0, 0, 7.2);
+  assert.ok(uAfterA.rightShoulder.rotation.x > -0.2);
+  assert.ok(uAfterB.rightShoulder.rotation.x > -0.2);
+
+  // pick_flower bends once at lt=0.8s and stays standing admiring at lt=3.0s & lt=7.0s
+  const fPick = makeMockRig(); applyPickFlower(fPick, 0.8, 0, 0, 0, 0.8);
+  const fHoldA = makeMockRig(); applyPickFlower(fHoldA, 3.0, 0, 0, 0, 3.0);
+  const fHoldB = makeMockRig(); applyPickFlower(fHoldB, 7.0, 0, 0, 0, 7.0);
+  assert.ok(fPick.hips.position.y < 0.7);
+  assert.ok(fHoldA.hips.position.y > 0.85);
+  assert.ok(fHoldB.hips.position.y > 0.85);
+
+  // pack_suitcase crouches while packing (lt=0.8s) and stays standing after closing (lt=5.0s)
+  const sPack = makeMockRig(); applyPackSuitcase(sPack, 0.8, 0, 0, 0, 0.8);
+  const sDone = makeMockRig(); applyPackSuitcase(sDone, 5.0, 0, 0, 0, 5.0);
+  assert.ok(sPack.hips.position.y < 0.72);
+  assert.ok(sDone.hips.position.y > 0.85);
+
+  // duo_walk_away leaving actor stops walking after 5.6s
+  const wStop = makeMockRig(); applyDuoWalkAway(wStop, 7.0, 0, 1.35, 0, 7.0);
+  assert.equal(wStop.leftHip.rotation.x, 0);
+  assert.ok(wStop.head.rotation.y > 0.3, 'should gently look back after pausing');
 });

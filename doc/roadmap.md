@@ -28,7 +28,7 @@
 15. [x] **Integrasi Fingerprint Antar Lagu (`src/sim/vclip/fingerprintHistory.ts`):** simpan urutan `role` dan adegan pembuka/memori ke riwayat agar lagu baru menghindari struktur cerita yang sama.
 16. [x] **UI Ringkas Tab Direktur (`src/components/vclip/tabs/VClipDirectorTab.tsx`):** tampilkan emosi/mood dominan lagu, status selingan 2 orang (*Aktif — Selingan Wajib*), serta preview ringkas urutan adegan hasil rumus (tanpa clutter UI).
 17. [x] **Adapter Stage 3D & Overlay (`src/engine/vclip/vclipStage.ts`):** sambungkan selector baru + *veil flashback* tipis khusus selingan `memory_duo` pada cast solo (pastikan `dispose()` bersih agar RAM datar saat batch 4K/8K).
-18. [ ] **Verifikasi Akhir:** jalankan `npm run vclip:sync`, unit test (`npx --yes tsx --test src/sim/vclip/vclip.test.ts src/sim/vclip/sceneSelector.test.ts`), `compile_applet`, `lint_applet` (khusus area VClip 0 error), dan uji visual di browser (`16:9` & `9:16`).
+18. [x] **Verifikasi Akhir:** jalankan `npm run vclip:sync`, unit test (`npx --yes tsx --test src/sim/vclip/vclip.test.ts src/sim/vclip/sceneSelector.test.ts`), `compile_applet`, `lint_applet` (khusus area VClip 0 error), dan uji visual di browser (`16:9` & `9:16`).
 
 ---
 
@@ -88,7 +88,7 @@
 ## Aktivitas & Jalan-Jalan Bareng
 11. [x] Nonton bioskop bersama
 12. [x] Naik kuda bersama
-13. [ ] Boncengan sepeda / motor
+13. [x] Boncengan sepeda / motor
 14. [ ] *Road trip* di dalam mobil berdua
 15. [ ] Duduk berdampingan di kereta senja
 16. [ ] Jalan di tepi pantai / main ombak / naik perahu

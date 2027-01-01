@@ -14,10 +14,12 @@ export function applyDuoCharacterStaging(
   timeSec: number,
   girlRig: VClipCharacterRig,
   boyRig: VClipCharacterRig,
+  localSec?: number,
 ): void {
   const ax = anchors.actorOrigin.x;
   const sy = anchors.sidewalkY;
   const az = anchors.actorOrigin.z;
+  const lt = Math.max(0, localSec ?? timeSec);
 
   if (action === 'duo_back_to_back') {
     girlRig.root.position.set(sitX, sy, -0.02);
@@ -52,7 +54,7 @@ export function applyDuoCharacterStaging(
     girlRig.root.rotation.set(0, Math.PI, 0);
     boyRig.root.rotation.set(0, 0, 0);
   } else if (action === 'duo_walk_away') {
-    const drift = Math.min(1.6, ((timeSec * 0.28) % 1) * 1.45);
+    const drift = Math.min(2.6, Math.min(lt, 4.8) * 0.52);
     girlRig.root.position.set(ax, sy, 0.36);
     boyRig.root.position.set(ax, sy, -0.36 - drift);
     girlRig.root.rotation.set(0, Math.PI, 0);
@@ -71,6 +73,12 @@ export function applyDuoCharacterStaging(
     const gallop = Math.sin(timeSec * 5.2) * 0.045;
     boyRig.root.position.set(ax - 0.16, sy + 0.48 + gallop, 0.02);
     girlRig.root.position.set(ax + 0.24, sy + 0.50 + gallop, 0.02);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+  } else if (action === 'duo_motor_ride') {
+    const vib = Math.sin(timeSec * 22) * 0.008;
+    boyRig.root.position.set(ax - 0.02, sy + 0.32 + vib, 0.02);
+    girlRig.root.position.set(ax + 0.36, sy + 0.35 + vib, 0.02);
     boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
     girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
   } else {

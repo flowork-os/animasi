@@ -484,6 +484,31 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_motor_ride",
+    "label": "Boncengan Motor",
+    "isMoving": true,
+    "moveSpeed": 4.2,
+    "duoOnly": true,
+    "role": "memory_duo",
+    "emotions": [
+      "excited",
+      "love",
+      "happy",
+      "hopeful",
+      "determined"
+    ],
+    "energy": 4,
+    "idealDur": "long",
+    "maxPerSong": 1,
+    "followUp": [
+      "look_sky",
+      "duo_hold_hands",
+      "stretch_sunrise"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_umbrella",
     "label": "Berbagi Payung Hujan",
     "isMoving": true,
