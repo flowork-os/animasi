@@ -134,7 +134,7 @@ test('VClip plugin registry exposes all 10 categories with valid unique IDs and 
   assert.equal(VCLIP_SHOES_PLUGINS.length, 8);
   assert.equal(VCLIP_VEHICLES_PLUGINS.length, 11);
   assert.equal(VCLIP_STAGES_PLUGINS.length, 10);
-  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 81);
+  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 89);
   assert.ok(DEFAULT_GIRL_STYLE.outfitId && DEFAULT_GIRL_STYLE.hatId && DEFAULT_GIRL_STYLE.shoeId);
   assert.ok(DEFAULT_BOY_STYLE.outfitId && DEFAULT_BOY_STYLE.hatId && DEFAULT_BOY_STYLE.shoeId);
 });
@@ -221,11 +221,11 @@ import {
 import { MAP_IDS } from '../../maps/registry.generated.ts';
 import { ENTITY_MANIFESTS } from '../../entities/registry.generated.ts';
 
-test('VC-10 world catalog validates 25 real maps, real entities, setpieces, and lane origin picker', () => {
-  assert.equal(MAP_IDS.length, 25);
-  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 11);
+test('VC-10 world catalog validates 31 real maps, real entities, setpieces, and lane origin picker', () => {
+  assert.equal(MAP_IDS.length, 31);
+  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 15);
   const setpieceIds = new Set(VCLIP_SETPIECE_OPTIONS.map((s) => s.id));
-  assert.equal(setpieceIds.size, 11);
+  assert.equal(setpieceIds.size, 15);
   assert.equal(getVClipSetpieceMeta('train_sunset').isInterior, true);
   assert.equal(getVClipSetpieceMeta('rooftop_rain').allowOutdoorWeather, true);
   assert.equal(getVClipSetpieceMeta('none').isInterior, false);
@@ -701,7 +701,7 @@ test('Fase 7 enriched pools, deterministic random roll, lock preservation, and o
   assert.equal(VCLIP_TYPOGRAPHY_STYLES.length, 8);
   assert.equal(VCLIP_TRANSITION_STYLES.length, 8);
   assert.equal(VCLIP_STORY_ARCS.length, 8);
-  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 11);
+  assert.equal(VCLIP_SETPIECE_OPTIONS.length, 15);
 
   const base: VClipProjectConfig = {
     title: 'Fase 7 Test', artist: 'VClip', moodId: 'senja_nostalgia', cast: 'duo',

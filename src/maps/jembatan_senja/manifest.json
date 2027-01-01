@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jembatan_senja",
+  "kind": "standard",
+  "order": 23,
+  "name": "Jembatan Layang Senja",
+  "description": "Koridor jalan layang panjang menghadap matahari terbenam keemasan di atas sungai kota.",
+  "terrainPreset": "jembatan_senja",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.8,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "sunset", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}

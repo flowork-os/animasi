@@ -5,6 +5,7 @@ import type { VClipSetpieceId } from './worldCatalog.ts';
 
 import type { VClipRandomLocks } from './randomRoll.ts';
 import type { VClipWallpaperSettings } from './wallpapers.ts';
+import { isIntroTestActiveAt, type VClipIntroTestOverride } from './introTest.ts';
 import {
   VCLIP_FABRIC_PATTERNS,
   VCLIP_FLASHBACK_POOL,
@@ -44,6 +45,7 @@ export interface VClipDirectorSettings {
   locks?: VClipRandomLocks;
   mixWorldVehicles?: boolean;
   wallpaper?: VClipWallpaperSettings;
+  introTest?: VClipIntroTestOverride;
 }
 
 export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {
@@ -131,8 +133,9 @@ export function evaluateDirectorFrame(
 
   // 1) Multi-cam human-edited cut rhythm synced to ~6s / beat-aware window inside segments
   // When 4-second Chaos mode is active, the chaos slot already picks a fresh distinct camera every 4s.
-  let activeCamera: VClipCameraStyle = chaos ? chaos.camera : seg.camera;
-  if (!chaos && dir.multiCamCuts) {
+  const introLocked = isIntroTestActiveAt(config, seg);
+  let activeCamera: VClipCameraStyle = introLocked ? seg.camera : (chaos ? chaos.camera : seg.camera);
+  if (!introLocked && !chaos && dir.multiCamCuts) {
     const cutLen = seg.energy01 > 0.7 ? 3.8 : 5.6;
     const subIdx = Math.floor(Math.max(0, frame.timeSec - seg.startSec) / cutLen);
     if (subIdx > 0) {
@@ -198,9 +201,9 @@ export function evaluateDirectorFrame(
     licensePlateCode: `${c1}${c2}-${digits}`,
     visualStyle: chaos ? chaos.visualStyle : dir.visualStyle,
     transitionStyle: chaos ? chaos.transitionStyle : dir.transitionStyle,
-    chaosActive: Boolean(chaos),
+    chaosActive: Boolean(chaos && !introLocked),
     slotIndex: chaos ? chaos.slotIndex : 0,
-    slotProgress01: chaos ? chaos.slotProgress01 : frame.segmentProgress01,
+    slotProgress01: introLocked ? frame.segmentProgress01 : (chaos ? chaos.slotProgress01 : frame.segmentProgress01),
   };
 }
 

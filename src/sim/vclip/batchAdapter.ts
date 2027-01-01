@@ -137,15 +137,21 @@ export function buildBatchProjectConfig(
   const baseDirector = buildUniqueDirectorSettings(pair.seed);
   const locks = template.director?.locks ?? {};
   const mixWorldVehicles = template.director?.mixWorldVehicles ?? false;
-  const base: VClipProjectConfig = {
-    ...template,
-    title: pair.title,
-    durationSec,
-    bpm: analysis.bpm,
-    beatTimesSec: analysis.beatTimesSec,
-    lyrics: parseVClipLyrics(rawLyrics, durationSec),
-    segments: buildDefaultVClipStoryboard(durationSec, template.moodId, template.cast, analysis),
-    director: { ...baseDirector, locks, mixWorldVehicles },
+  const rolled = applyRandomStyleRoll(
+    {
+      ...template,
+      title: pair.title,
+      durationSec,
+      bpm: analysis.bpm,
+      beatTimesSec: analysis.beatTimesSec,
+      lyrics: parseVClipLyrics(rawLyrics, durationSec),
+      director: { ...baseDirector, locks, mixWorldVehicles },
+    },
+    pair.seed,
+    locks,
+  );
+  return {
+    ...rolled,
+    segments: buildDefaultVClipStoryboard(durationSec, rolled.moodId, rolled.cast, analysis),
   };
-  return applyRandomStyleRoll(base, pair.seed, locks);
 }

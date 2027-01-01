@@ -26,8 +26,14 @@ import mapPlugin_21_lembah_sakura from './lembah_sakura/index.ts';
 import mapPlugin_22_festival_lampion from './festival_lampion/index.ts';
 import mapPlugin_23_teluk_aurora from './teluk_aurora/index.ts';
 import mapPlugin_24_hutan_kunang from './hutan_kunang/index.ts';
+import mapPlugin_25_perempatan_shibuya from './perempatan_shibuya/index.ts';
+import mapPlugin_26_jembatan_senja from './jembatan_senja/index.ts';
+import mapPlugin_27_stasiun_pedesaan from './stasiun_pedesaan/index.ts';
+import mapPlugin_28_gang_chinatown from './gang_chinatown/index.ts';
+import mapPlugin_29_danau_kabut from './danau_kabut/index.ts';
+import mapPlugin_30_tebing_laut from './tebing_laut/index.ts';
 
-export const MAP_IDS: readonly string[] = ["padang", "parade_warna", "pesisir", "tanjakan_bola", "kebun_traktor", "ladang", "pantai_pesawat", "sirkuit", "darat", "laut", "udara", "gunung", "salju", "pelabuhan_kontainer", "gunung_berapi", "kota_cyberpunk", "gurun_ngarai", "kota_terbengkalai", "kota_mini", "taman_dino", "mega_ramp", "lembah_sakura", "festival_lampion", "teluk_aurora", "hutan_kunang"];
+export const MAP_IDS: readonly string[] = ["padang", "parade_warna", "pesisir", "tanjakan_bola", "kebun_traktor", "ladang", "pantai_pesawat", "sirkuit", "darat", "laut", "udara", "gunung", "salju", "pelabuhan_kontainer", "gunung_berapi", "kota_cyberpunk", "gurun_ngarai", "kota_terbengkalai", "kota_mini", "taman_dino", "mega_ramp", "lembah_sakura", "festival_lampion", "teluk_aurora", "hutan_kunang", "perempatan_shibuya", "jembatan_senja", "stasiun_pedesaan", "gang_chinatown", "danau_kabut", "tebing_laut"];
 
 export const MAP_MANIFESTS: Readonly<Record<string, MapManifest>> = {
   "padang": {
@@ -744,6 +750,187 @@ export const MAP_MANIFESTS: Readonly<Record<string, MapManifest>> = {
     "tags": [
       "standard",
       "water"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "perempatan_shibuya": {
+    "schemaVersion": 1,
+    "id": "perempatan_shibuya",
+    "kind": "standard",
+    "order": 22,
+    "name": "Perempatan Shibuya Malam Hujan",
+    "description": "Simpang metropolitan ramai bernuansa biru neon dengan trotoar basah, gedung tinggi, dan lampu jalan rapat.",
+    "terrainPreset": "perempatan_shibuya",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": null,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "night",
+      "vclip"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "jembatan_senja": {
+    "schemaVersion": 1,
+    "id": "jembatan_senja",
+    "kind": "standard",
+    "order": 23,
+    "name": "Jembatan Layang Senja",
+    "description": "Koridor jalan layang panjang menghadap matahari terbenam keemasan di atas sungai kota.",
+    "terrainPreset": "jembatan_senja",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": -0.8,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "sunset",
+      "vclip"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "stasiun_pedesaan": {
+    "schemaVersion": 1,
+    "id": "stasiun_pedesaan",
+    "kind": "standard",
+    "order": 24,
+    "name": "Stasiun Pedesaan",
+    "description": "Peron kereta kayu tenang di tepi perbukitan hijau dengan angin sore dan rumah kecil bernuansa nostalgia.",
+    "terrainPreset": "stasiun_pedesaan",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": null,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "countryside",
+      "vclip"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "gang_chinatown": {
+    "schemaVersion": 1,
+    "id": "gang_chinatown",
+    "kind": "standard",
+    "order": 25,
+    "name": "Gang Lampion Chinatown",
+    "description": "Lorong malam hangat penuh cahaya lampion merah-emas dengan facade kayu klasik dan jalan batu.",
+    "terrainPreset": "gang_chinatown",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": null,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "night",
+      "vclip"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "danau_kabut": {
+    "schemaVersion": 1,
+    "id": "danau_kabut",
+    "kind": "standard",
+    "order": 26,
+    "name": "Danau Kabut Pagi",
+    "description": "Tepian danau tenang diselimuti kabut tipis fajar pastel dengan bukit pinus di kejauhan.",
+    "terrainPreset": "danau_kabut",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": -0.35,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "morning",
+      "vclip"
+    ],
+    "recommendedModes": [
+      "spell",
+      "guess_sound",
+      "colors",
+      "az",
+      "shapes",
+      "quiz",
+      "track",
+      "battle",
+      "free",
+      "manual"
+    ]
+  },
+  "tebing_laut": {
+    "schemaVersion": 1,
+    "id": "tebing_laut",
+    "kind": "standard",
+    "order": 27,
+    "name": "Tebing Laut Senja",
+    "description": "Jalan pesisir tinggi di atas tebing batu menghadap samudra senja oranye keemasan.",
+    "terrainPreset": "tebing_laut",
+    "terrainSize": 360,
+    "gridRes": 65,
+    "waterLevel": -2.2,
+    "safeHalfM": 158.4,
+    "tags": [
+      "standard",
+      "coastal",
+      "sunset",
+      "vclip"
     ],
     "recommendedModes": [
       "spell",
@@ -5311,6 +5498,1098 @@ export const MAP_AD_SLOTS: Readonly<Record<string, MapAdSlotsFile>> = {
       }
     ]
   },
+  "perempatan_shibuya": {
+    "schemaVersion": 1,
+    "mapId": "perempatan_shibuya",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "perempatan_shibuya_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "perempatan_shibuya_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "perempatan_shibuya_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "perempatan_shibuya_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "perempatan_shibuya_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "perempatan_shibuya_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
+  "jembatan_senja": {
+    "schemaVersion": 1,
+    "mapId": "jembatan_senja",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "jembatan_senja_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "jembatan_senja_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "jembatan_senja_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "jembatan_senja_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "jembatan_senja_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "jembatan_senja_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
+  "stasiun_pedesaan": {
+    "schemaVersion": 1,
+    "mapId": "stasiun_pedesaan",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "stasiun_pedesaan_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "stasiun_pedesaan_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "stasiun_pedesaan_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "stasiun_pedesaan_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "stasiun_pedesaan_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "stasiun_pedesaan_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
+  "gang_chinatown": {
+    "schemaVersion": 1,
+    "mapId": "gang_chinatown",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "gang_chinatown_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "gang_chinatown_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "gang_chinatown_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "gang_chinatown_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "gang_chinatown_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "gang_chinatown_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
+  "danau_kabut": {
+    "schemaVersion": 1,
+    "mapId": "danau_kabut",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "danau_kabut_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "danau_kabut_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "danau_kabut_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "danau_kabut_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "danau_kabut_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "danau_kabut_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
+  "tebing_laut": {
+    "schemaVersion": 1,
+    "mapId": "tebing_laut",
+    "brandingExclusionZones": [
+      {
+        "id": "floworkos_sign",
+        "x": -20,
+        "z": -24,
+        "radius": 46
+      },
+      {
+        "id": "subscribe_sign",
+        "x": 20,
+        "z": -24,
+        "radius": 46
+      }
+    ],
+    "slots": [
+      {
+        "id": "tebing_laut_side_01_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 28,
+        "z": 24,
+        "headingRotY": -2.28,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "tebing_laut_side_02_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -44,
+        "z": 24,
+        "headingRotY": 2.07,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "tebing_laut_side_03_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "billboard",
+        "x": 100,
+        "z": -6,
+        "headingRotY": -1.51,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "tebing_laut_side_04_16x9",
+        "format": "16:9",
+        "kind": "side",
+        "style": "videotron",
+        "x": -3.06,
+        "z": 89.39,
+        "headingRotY": 3.11,
+        "inwardTiltRad": 0.28,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "tebing_laut_gate_01_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "videotron",
+        "x": 9.95,
+        "z": 23.02,
+        "headingRotY": 0,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      },
+      {
+        "id": "tebing_laut_gate_02_9x16",
+        "format": "9:16",
+        "kind": "shorts_gate",
+        "style": "billboard",
+        "x": 76,
+        "z": 6,
+        "headingRotY": -1.57,
+        "inwardTiltRad": 0,
+        "groundOffsetY": 0,
+        "maxScale": 1,
+        "clearanceRadius": 8,
+        "protected": true,
+        "clearanceY": 4.9,
+        "driveHalfSpanM": 4.45,
+        "decalOffsetForwardM": 8.6,
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ]
+      }
+    ]
+  },
 };
 
 export const MAP_LANES: Readonly<Record<string, MapLanesFile>> = {
@@ -6614,6 +7893,270 @@ export const MAP_LANES: Readonly<Record<string, MapLanesFile>> = {
       }
     ]
   },
+  "perempatan_shibuya": {
+    "schemaVersion": 1,
+    "mapId": "perempatan_shibuya",
+    "lanes": [
+      {
+        "id": "perempatan_shibuya_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "perempatan_shibuya_side_01_16x9",
+        "pair9x16SlotId": "perempatan_shibuya_gate_01_9x16"
+      }
+    ]
+  },
+  "jembatan_senja": {
+    "schemaVersion": 1,
+    "mapId": "jembatan_senja",
+    "lanes": [
+      {
+        "id": "jembatan_senja_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "jembatan_senja_side_01_16x9",
+        "pair9x16SlotId": "jembatan_senja_gate_01_9x16"
+      }
+    ]
+  },
+  "stasiun_pedesaan": {
+    "schemaVersion": 1,
+    "mapId": "stasiun_pedesaan",
+    "lanes": [
+      {
+        "id": "stasiun_pedesaan_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "stasiun_pedesaan_side_01_16x9",
+        "pair9x16SlotId": "stasiun_pedesaan_gate_01_9x16"
+      }
+    ]
+  },
+  "gang_chinatown": {
+    "schemaVersion": 1,
+    "mapId": "gang_chinatown",
+    "lanes": [
+      {
+        "id": "gang_chinatown_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "gang_chinatown_side_01_16x9",
+        "pair9x16SlotId": "gang_chinatown_gate_01_9x16"
+      }
+    ]
+  },
+  "danau_kabut": {
+    "schemaVersion": 1,
+    "mapId": "danau_kabut",
+    "lanes": [
+      {
+        "id": "danau_kabut_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "danau_kabut_side_01_16x9",
+        "pair9x16SlotId": "danau_kabut_gate_01_9x16"
+      }
+    ]
+  },
+  "tebing_laut": {
+    "schemaVersion": 1,
+    "mapId": "tebing_laut",
+    "lanes": [
+      {
+        "id": "tebing_laut_primary_lane",
+        "label": "Jalur Utama Aman",
+        "widthM": 9,
+        "kind": "loop",
+        "points": [
+          {
+            "x": 0,
+            "z": 24
+          },
+          {
+            "x": 0,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": -26
+          },
+          {
+            "x": 24,
+            "z": 24
+          }
+        ],
+        "modes": [
+          "spell",
+          "guess_sound",
+          "colors",
+          "az",
+          "shapes",
+          "quiz",
+          "track",
+          "battle",
+          "free",
+          "manual"
+        ],
+        "pair16x9SlotId": "tebing_laut_side_01_16x9",
+        "pair9x16SlotId": "tebing_laut_gate_01_9x16"
+      }
+    ]
+  },
 };
 
 export const MAP_BUNDLE_PLUGINS: readonly MapPlugin[] = [
@@ -6642,4 +8185,10 @@ export const MAP_BUNDLE_PLUGINS: readonly MapPlugin[] = [
   mapPlugin_22_festival_lampion,
   mapPlugin_23_teluk_aurora,
   mapPlugin_24_hutan_kunang,
+  mapPlugin_25_perempatan_shibuya,
+  mapPlugin_26_jembatan_senja,
+  mapPlugin_27_stasiun_pedesaan,
+  mapPlugin_28_gang_chinatown,
+  mapPlugin_29_danau_kabut,
+  mapPlugin_30_tebing_laut,
 ];

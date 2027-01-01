@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "stasiun_pedesaan",
+  "kind": "standard",
+  "order": 24,
+  "name": "Stasiun Pedesaan",
+  "description": "Peron kereta kayu tenang di tepi perbukitan hijau dengan angin sore dan rumah kecil bernuansa nostalgia.",
+  "terrainPreset": "stasiun_pedesaan",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "countryside", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}

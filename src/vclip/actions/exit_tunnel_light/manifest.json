@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "exit_tunnel_light",
+  "label": "Keluar Terowongan Cahaya",
+  "role": "anchor",
+  "isMoving": true,
+  "moveSpeed": 1.65,
+  "emotions": ["hopeful", "relieved", "determined", "awe", "happy"],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": ["stretch_sunrise", "smile_ahead", "look_sky"]
+}

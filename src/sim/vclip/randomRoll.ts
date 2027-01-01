@@ -1,7 +1,9 @@
 import { createSeededRng } from './director.ts';
+import { VCLIP_MOOD_LIST } from './presets.ts';
 import { VCLIP_STORY_ARCS, type VClipStoryArcId } from './storyArcTemplates.ts';
 import type {
   VClipHatId,
+  VClipMoodPresetId,
   VClipOutfitId,
   VClipProjectConfig,
   VClipPropId,
@@ -10,6 +12,7 @@ import type {
 } from './types.ts';
 
 export interface VClipRandomLocks {
+  mood?: boolean;
   storyArc?: boolean;
   outfit?: boolean;
   shoe?: boolean;
@@ -59,6 +62,10 @@ export function applyRandomStyleRoll(
   const rng = createSeededRng((seed ^ 0x9e3779b9) >>> 0);
   const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rng() * arr.length) % arr.length];
 
+  const moodId: VClipMoodPresetId = locks.mood
+    ? prev.moodId
+    : pick(VCLIP_MOOD_LIST).id;
+
   const storyArcId: VClipStoryArcId = locks.storyArc
     ? (prev.storyArcId ?? 'none')
     : (rng() < 0.14 ? 'none' : pick(NON_NONE_ARCS));
@@ -76,6 +83,7 @@ export function applyRandomStyleRoll(
 
   return {
     ...prev,
+    moodId,
     storyArcId,
     vehicleId,
     carColor,

@@ -1087,6 +1087,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "duo_rail_lean",
+    "label": "Duo Bersandar Pagar Kota",
+    "role": "memory_duo",
+    "duoOnly": true,
+    "emotions": [
+      "nostalgic",
+      "longing",
+      "love",
+      "relieved",
+      "hopeful",
+      "shy"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "duo_watch_sunset",
+      "duo_hold_hands",
+      "duo_stargaze"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "duo_return_box",
     "label": "Mengembalikan Kotak Kenangan",
     "duoOnly": true,
@@ -1388,6 +1411,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "exit_tunnel_light",
+    "label": "Keluar Terowongan Cahaya",
+    "role": "anchor",
+    "isMoving": true,
+    "moveSpeed": 1.65,
+    "emotions": [
+      "hopeful",
+      "relieved",
+      "determined",
+      "awe",
+      "happy"
+    ],
+    "energy": 3,
+    "idealDur": "long",
+    "followUp": [
+      "stretch_sunrise",
+      "smile_ahead",
+      "look_sky"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "hold_sparkler",
     "label": "Main Kembang Api",
     "role": "memory_solo",
@@ -1555,6 +1601,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "stretch_sunrise",
       "smile_ahead",
       "water_plant"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "open_gate",
+    "label": "Membuka Pagar / Gerbang",
+    "role": "memory_solo",
+    "emotions": [
+      "hopeful",
+      "determined",
+      "nostalgic",
+      "relieved",
+      "shy"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "walk_normal",
+      "smile_ahead",
+      "look_sky"
     ]
   },
   {
@@ -1774,6 +1842,30 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "roll_car_window",
+    "label": "Menurunkan Kaca Mobil",
+    "role": "anchor",
+    "usesVehicle": true,
+    "isSitting": true,
+    "emotions": [
+      "relieved",
+      "nostalgic",
+      "hopeful",
+      "excited",
+      "happy"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "drive_cruise",
+      "car_window_view",
+      "sway_sing"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "run_dramatic",
     "label": "Lari Dramatis",
     "isMoving": true,
@@ -1971,6 +2063,29 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "stand_rain_busstop",
+    "label": "Berdiri di Halte Hujan",
+    "role": "anchor",
+    "setpiece": "bus_stop_rain",
+    "emotions": [
+      "sad",
+      "lonely",
+      "longing",
+      "empty",
+      "nostalgic",
+      "anxious"
+    ],
+    "energy": 1,
+    "idealDur": "long",
+    "followUp": [
+      "check_watch",
+      "drop_umbrella",
+      "duo_umbrella"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "stretch_sunrise",
     "label": "Menyambut Sunrise",
     "role": "memory_solo",
@@ -2101,6 +2216,50 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
   {
     "schemaVersion": 1,
     "category": "actions",
+    "id": "tie_shoelaces",
+    "label": "Mengikat Tali Sepatu",
+    "role": "anchor",
+    "emotions": [
+      "determined",
+      "hopeful",
+      "neutral",
+      "nostalgic",
+      "shy"
+    ],
+    "energy": 2,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "run_dramatic",
+      "walk_normal",
+      "smile_ahead"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "turn_on_desk_lamp",
+    "label": "Menyalakan Lampu Meja",
+    "role": "memory_solo",
+    "emotions": [
+      "nostalgic",
+      "sad",
+      "longing",
+      "relieved",
+      "lonely"
+    ],
+    "energy": 1,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "write_letter",
+      "read_letter",
+      "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
     "id": "walk_normal",
     "label": "Jalan Santai",
     "isMoving": true,
@@ -2208,6 +2367,28 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
       "look_sky",
       "walk_sad",
       "sip_coffee"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "category": "actions",
+    "id": "wipe_fog_window",
+    "label": "Menyeka Kaca Berembun",
+    "role": "memory_solo",
+    "emotions": [
+      "longing",
+      "sad",
+      "nostalgic",
+      "lonely",
+      "heartbroken"
+    ],
+    "energy": 1,
+    "idealDur": "medium",
+    "maxPerSong": 1,
+    "followUp": [
+      "window_rain",
+      "look_photo",
+      "sit_think"
     ]
   },
   {
@@ -2365,6 +2546,13 @@ export const VCLIP_WEATHER_PLUGINS: readonly VClipWeatherManifest[] = [
   {
     "schemaVersion": 1,
     "category": "weather",
+    "id": "autumn_leaves",
+    "label": "Daun Gugur Oranye",
+    "particleKind": "points"
+  },
+  {
+    "schemaVersion": 1,
+    "category": "weather",
     "id": "dust_golden",
     "label": "Debu Senja",
     "particleKind": "points"
@@ -2372,8 +2560,29 @@ export const VCLIP_WEATHER_PLUGINS: readonly VClipWeatherManifest[] = [
   {
     "schemaVersion": 1,
     "category": "weather",
+    "id": "fireflies_night",
+    "label": "Kunang-Kunang Malam",
+    "particleKind": "points"
+  },
+  {
+    "schemaVersion": 1,
+    "category": "weather",
+    "id": "heavy_storm",
+    "label": "Hujan Deras + Kilat",
+    "particleKind": "rain"
+  },
+  {
+    "schemaVersion": 1,
+    "category": "weather",
     "id": "lantern_rise",
     "label": "Lampion Melayang",
+    "particleKind": "points"
+  },
+  {
+    "schemaVersion": 1,
+    "category": "weather",
+    "id": "morning_mist",
+    "label": "Kabut Pagi Tipis",
     "particleKind": "points"
   },
   {
@@ -2403,6 +2612,13 @@ export const VCLIP_WEATHER_PLUGINS: readonly VClipWeatherManifest[] = [
     "id": "snow_drift",
     "label": "Salju Tipis",
     "particleKind": "points"
+  },
+  {
+    "schemaVersion": 1,
+    "category": "weather",
+    "id": "sunshower",
+    "label": "Gerimis Senja (Sunshower)",
+    "particleKind": "rain"
   }
 ];
 export const VCLIP_WEATHER_IDS: readonly string[] = VCLIP_WEATHER_PLUGINS.map((p) => p.id);
@@ -2418,8 +2634,22 @@ export const VCLIP_CAMERAS_PLUGINS: readonly VClipCameraManifest[] = [
   {
     "schemaVersion": 1,
     "category": "cameras",
+    "id": "dolly_zoom",
+    "label": "Dolly Zoom (Vertigo)",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
     "id": "low_hero",
     "label": "Low Angle Hero",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "low_wheel_chase",
+    "label": "Chase Cam Roda Mobil",
     "vehicleCompatible": true
   },
   {
@@ -2439,8 +2669,36 @@ export const VCLIP_CAMERAS_PLUGINS: readonly VClipCameraManifest[] = [
   {
     "schemaVersion": 1,
     "category": "cameras",
+    "id": "pedestal_rise",
+    "label": "Pedestal Rise",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "rack_focus_closeup",
+    "label": "Rack Focus Close-Up",
+    "vehicleCompatible": false
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
     "id": "side_track",
     "label": "Side Tracking",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "silhouette_backtrack",
+    "label": "Silhouette Back-Track",
+    "vehicleCompatible": false
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "topdown_drone",
+    "label": "Top-Down Drone Drift",
     "vehicleCompatible": true
   },
   {

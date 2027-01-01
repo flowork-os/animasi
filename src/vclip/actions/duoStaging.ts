@@ -175,6 +175,11 @@ export function applyDuoCharacterStaging(
     boyRig.root.position.set(ax, sy, -0.48);
     girlRig.root.rotation.set(0, Math.PI, 0);
     boyRig.root.rotation.set(0, 0, 0);
+  } else if (action === 'duo_rail_lean') {
+    girlRig.root.position.set(ax - 0.08, sy, 0.34);
+    boyRig.root.position.set(ax - 0.08, sy, -0.34);
+    girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+    boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;
     girlRig.root.position.set(ax, sy, sep * 0.52);

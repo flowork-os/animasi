@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "roll_car_window",
+  "label": "Menurunkan Kaca Mobil",
+  "role": "anchor",
+  "usesVehicle": true,
+  "isSitting": true,
+  "emotions": ["relieved", "nostalgic", "hopeful", "excited", "happy"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["drive_cruise", "car_window_view", "sway_sing"]
+}

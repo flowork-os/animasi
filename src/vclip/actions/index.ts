@@ -82,6 +82,14 @@ import { applyDuoRoadTrip } from './duo_road_trip/index.ts';
 import { applyDuoTrainRide } from './duo_train_ride/index.ts';
 import { applyDuoAmusementPark } from './duo_amusement_park/index.ts';
 import { applyDuoJealous } from './duo_jealous/index.ts';
+import { applyOpenGate } from './open_gate/index.ts';
+import { applyWipeFogWindow } from './wipe_fog_window/index.ts';
+import { applyStandRainBusstop } from './stand_rain_busstop/index.ts';
+import { applyTieShoelaces } from './tie_shoelaces/index.ts';
+import { applyTurnOnDeskLamp } from './turn_on_desk_lamp/index.ts';
+import { applyExitTunnelLight } from './exit_tunnel_light/index.ts';
+import { applyRollCarWindow } from './roll_car_window/index.ts';
+import { applyDuoRailLean } from './duo_rail_lean/index.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
@@ -120,6 +128,10 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   kick_sand: applyKickSand, open_curtain: applyOpenCurtain, smile_ahead: applySmileAhead,
   duo_road_trip: applyDuoRoadTrip, duo_train_ride: applyDuoTrainRide,
   duo_amusement_park: applyDuoAmusementPark, duo_jealous: applyDuoJealous,
+  open_gate: applyOpenGate, wipe_fog_window: applyWipeFogWindow,
+  stand_rain_busstop: applyStandRainBusstop, tie_shoelaces: applyTieShoelaces,
+  turn_on_desk_lamp: applyTurnOnDeskLamp, exit_tunnel_light: applyExitTunnelLight,
+  roll_car_window: applyRollCarWindow, duo_rail_lean: applyDuoRailLean,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));

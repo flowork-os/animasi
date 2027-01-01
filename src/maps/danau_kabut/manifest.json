@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "danau_kabut",
+  "kind": "standard",
+  "order": 26,
+  "name": "Danau Kabut Pagi",
+  "description": "Tepian danau tenang diselimuti kabut tipis fajar pastel dengan bukit pinus di kejauhan.",
+  "terrainPreset": "danau_kabut",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -0.35,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "morning", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}

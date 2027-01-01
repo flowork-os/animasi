@@ -10,6 +10,10 @@ import { buildRooftopRainSetpiece } from './rooftopRain.ts';
 import { buildSunsetPierSetpiece } from './sunsetPier.ts';
 import { buildTrainSunsetSetpiece } from './trainSunset.ts';
 import { buildWoodenPierSetpiece } from './woodenPier.ts';
+import { buildNeonKonbiniSetpiece } from './neonKonbini.ts';
+import { buildWarmLibrarySetpiece } from './warmLibrary.ts';
+import { buildBeachCampfireSetpiece } from './beachCampfire.ts';
+import { buildStringLightParkSetpiece } from './stringLightPark.ts';
 import type { VClipSetpieceRef } from './types.ts';
 
 const SETPIECE_BUILDERS: Record<Exclude<VClipSetpieceId, 'none'>, () => VClipSetpieceRef> = {
@@ -23,6 +27,10 @@ const SETPIECE_BUILDERS: Record<Exclude<VClipSetpieceId, 'none'>, () => VClipSet
   night_park: buildNightParkSetpiece,
   sunset_pier: buildSunsetPierSetpiece,
   apartment_balcony: buildApartmentBalconySetpiece,
+  neon_konbini: buildNeonKonbiniSetpiece,
+  warm_library: buildWarmLibrarySetpiece,
+  beach_campfire: buildBeachCampfireSetpiece,
+  string_light_park: buildStringLightParkSetpiece,
 };
 
 export interface VClipSetpiecesHost {

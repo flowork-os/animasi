@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mapId": "perempatan_shibuya",
+  "brandingExclusionZones": [
+    {
+      "id": "floworkos_sign",
+      "x": -20,
+      "z": -24,
+      "radius": 46
+    },
+    {
+      "id": "subscribe_sign",
+      "x": 20,
+      "z": -24,
+      "radius": 46
+    }
+  ],
+  "slots": [
+    {
+      "id": "perempatan_shibuya_side_01_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 28,
+      "z": 24,
+      "headingRotY": -2.28,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "perempatan_shibuya_side_02_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": -44,
+      "z": 24,
+      "headingRotY": 2.07,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "perempatan_shibuya_side_03_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "billboard",
+      "x": 100,
+      "z": -6,
+      "headingRotY": -1.51,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "perempatan_shibuya_side_04_16x9",
+      "format": "16:9",
+      "kind": "side",
+      "style": "videotron",
+      "x": -3.06,
+      "z": 89.39,
+      "headingRotY": 3.11,
+      "inwardTiltRad": 0.28,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "perempatan_shibuya_gate_01_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "videotron",
+      "x": 9.95,
+      "z": 23.02,
+      "headingRotY": 0,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    },
+    {
+      "id": "perempatan_shibuya_gate_02_9x16",
+      "format": "9:16",
+      "kind": "shorts_gate",
+      "style": "billboard",
+      "x": 76,
+      "z": 6,
+      "headingRotY": -1.57,
+      "inwardTiltRad": 0,
+      "groundOffsetY": 0,
+      "maxScale": 1,
+      "clearanceRadius": 8,
+      "protected": true,
+      "clearanceY": 4.9,
+      "driveHalfSpanM": 4.45,
+      "decalOffsetForwardM": 8.6,
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ]
+    }
+  ]
+}

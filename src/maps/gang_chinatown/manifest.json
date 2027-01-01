@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gang_chinatown",
+  "kind": "standard",
+  "order": 25,
+  "name": "Gang Lampion Chinatown",
+  "description": "Lorong malam hangat penuh cahaya lampion merah-emas dengan facade kayu klasik dan jalan batu.",
+  "terrainPreset": "gang_chinatown",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "night", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}

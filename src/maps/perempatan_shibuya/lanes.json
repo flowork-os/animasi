@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "mapId": "perempatan_shibuya",
+  "lanes": [
+    {
+      "id": "perempatan_shibuya_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 0,
+          "z": 24
+        },
+        {
+          "x": 0,
+          "z": -26
+        },
+        {
+          "x": 24,
+          "z": -26
+        },
+        {
+          "x": 24,
+          "z": 24
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "perempatan_shibuya_side_01_16x9",
+      "pair9x16SlotId": "perempatan_shibuya_gate_01_9x16"
+    }
+  ]
+}

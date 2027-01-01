@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "tie_shoelaces",
+  "label": "Mengikat Tali Sepatu",
+  "role": "anchor",
+  "emotions": ["determined", "hopeful", "neutral", "nostalgic", "shy"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["run_dramatic", "walk_normal", "smile_ahead"]
+}

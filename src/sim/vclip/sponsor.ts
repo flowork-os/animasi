@@ -45,6 +45,11 @@ const DIEGETIC_TINTS: Readonly<Record<VClipColorGrade, VClipDiegeticTint>> = {
   cyber_neon: { tintHex: '#4c1d95', tintStrength: 0.24, emissiveIntensity: 1.05, borderHex: '#ec4899' },
   monochrome_film: { tintHex: '#33363b', tintStrength: 0.58, emissiveIntensity: 0.42, borderHex: '#d1d5db' },
   clean_daylight: { tintHex: '#f8fafc', tintStrength: 0.06, emissiveIntensity: 0.28, borderHex: '#f59e0b' },
+  teal_orange: { tintHex: '#155e75', tintStrength: 0.22, emissiveIntensity: 0.78, borderHex: '#fb923c' },
+  golden_honey: { tintHex: '#92400e', tintStrength: 0.2, emissiveIntensity: 0.56, borderHex: '#fbbf24' },
+  pastel_mint: { tintHex: '#99f6e4', tintStrength: 0.1, emissiveIntensity: 0.34, borderHex: '#2dd4bf' },
+  emerald_mist: { tintHex: '#064e3b', tintStrength: 0.26, emissiveIntensity: 0.72, borderHex: '#34d399' },
+  sepia_warm: { tintHex: '#78350f', tintStrength: 0.34, emissiveIntensity: 0.48, borderHex: '#d97706' },
 };
 
 export function getVClipDiegeticAdTint(grade: VClipColorGrade): VClipDiegeticTint {

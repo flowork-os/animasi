@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "stand_rain_busstop",
+  "label": "Berdiri di Halte Hujan",
+  "role": "anchor",
+  "setpiece": "bus_stop_rain",
+  "emotions": ["sad", "lonely", "longing", "empty", "nostalgic", "anxious"],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": ["check_watch", "drop_umbrella", "duo_umbrella"]
+}

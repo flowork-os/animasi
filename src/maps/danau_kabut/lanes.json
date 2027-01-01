@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "mapId": "danau_kabut",
+  "lanes": [
+    {
+      "id": "danau_kabut_primary_lane",
+      "label": "Jalur Utama Aman",
+      "widthM": 9,
+      "kind": "loop",
+      "points": [
+        {
+          "x": 0,
+          "z": 24
+        },
+        {
+          "x": 0,
+          "z": -26
+        },
+        {
+          "x": 24,
+          "z": -26
+        },
+        {
+          "x": 24,
+          "z": 24
+        }
+      ],
+      "modes": [
+        "spell",
+        "guess_sound",
+        "colors",
+        "az",
+        "shapes",
+        "quiz",
+        "track",
+        "battle",
+        "free",
+        "manual"
+      ],
+      "pair16x9SlotId": "danau_kabut_side_01_16x9",
+      "pair9x16SlotId": "danau_kabut_gate_01_9x16"
+    }
+  ]
+}

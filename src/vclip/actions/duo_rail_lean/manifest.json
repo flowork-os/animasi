@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_rail_lean",
+  "label": "Duo Bersandar Pagar Kota",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": ["nostalgic", "longing", "love", "relieved", "hopeful", "shy"],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": ["duo_watch_sunset", "duo_hold_hands", "duo_stargaze"]
+}

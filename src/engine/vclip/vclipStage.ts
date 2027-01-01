@@ -141,7 +141,7 @@ export function createVClipStage(
 
     keyLight.position.set(Math.cos(dir.sunAzimuthRad) * 10, dir.sunElevY, Math.sin(dir.sunAzimuthRad) * 10);
 
-    const chaos = resolveVClipChaosSlot(config, frame.timeSec);
+    const chaos = dir.chaosActive ? resolveVClipChaosSlot(config, frame.timeSec) : null;
     const bands = frame.audioBands ?? { bass: frame.beatPulse01, mid: frame.beatPulse01, treble: frame.beatPulse01 };
     const gNow = getColorGradeSpec(seg.colorGrade);
     if (appliedMap !== seg.mapId || appliedGrade !== seg.colorGrade) {
@@ -162,7 +162,7 @@ export function createVClipStage(
     boyRig.updateStyle({ ...config.boyStyle, pattern: config.boyStyle.pattern ?? pat });
 
     const action = seg.action;
-    const isCar = !setpieceActive && (action === 'drive_cruise' || action === 'car_window_view');
+    const isCar = !setpieceActive && (action === 'drive_cruise' || action === 'car_window_view' || action === 'roll_car_window');
     const isSit = isSittingVClipAction(action);
     const isMove = isMovingVClipAction(action);
     const scrollZ = isCar ? frame.timeSec * 8.2 : isMove ? frame.timeSec * getVClipActionMoveSpeed(action) : 0;
@@ -204,7 +204,7 @@ export function createVClipStage(
       else { attach(boyRig.root, vehicle.seatAnchor); attach(girlRig.root, vehicle.passengerAnchor); boyRig.root.position.set(0, 0, 0); boyRig.root.rotation.set(0, 0, 0); girlRig.root.position.set(0, 0, 0); girlRig.root.rotation.set(0, 0, 0); }
       applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid, localSec); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 0.4, bands.mid, localSec);
       actionPropsHost.update(action, girlRig.root.position, girlRig.root.rotation.y, actT, false); duoPropsHost.update(action, 0, anchors, actT, false);
-      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
+      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0, undefined, config.moodId)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35, undefined, config.moodId));
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
       const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
@@ -214,7 +214,7 @@ export function createVClipStage(
       propRig.getRightHandWorldPos(handTmp);
       actionPropsHost.update(action, propRig.root.position, propRig.root.rotation.y, actT, showActors, localSec, propStyle.propColor, handTmp);
       duoPropsHost.update(action, sitX, anchors, actT, showActors && isDuoActive, propStyle.propColor, vehColor, localSec);
-      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35));
+      girlRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 0, undefined, config.moodId)); boyRig.applyActing(evaluateCharacterActing(frame.timeSec, seg.sectionKind, action, Boolean(frame.activeLyric), bands.mid, 1.35, undefined, config.moodId));
       girlRig.updatePropOrientation(); boyRig.updatePropOrientation();
     }
     const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather; weatherSys.group.visible = showWeather;

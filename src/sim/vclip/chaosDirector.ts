@@ -15,24 +15,13 @@ export const VCLIP_CHAOS_CAR_COLORS: readonly string[] = [
   '#06b6d4', '#f97316', '#f8fafc', '#ec4899', '#84cc16',
 ];
 
-const MAP_POOL: readonly VClipMapId[] = [
-  'lembah_sakura', 'teluk_aurora', 'festival_lampion', 'kota_cyberpunk', 'pesisir',
-  'salju', 'hutan_kunang', 'kota_terbengkalai', 'darat', 'gunung',
-];
-const GRADE_POOL: readonly VClipColorGrade[] = ['warm_sunset', 'cyber_neon', 'clean_daylight', 'sad_rain_blue', 'monochrome_film'];
-const WEATHER_POOL: readonly VClipWeather[] = ['sakura_petals', 'rain_soft', 'dust_golden', 'snow_drift', 'lantern_rise', 'none'];
-const SETPIECE_POOL: readonly VClipSetpieceId[] = [
-  'train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier',
-  'acoustic_stage', 'bus_stop_rain', 'night_park', 'sunset_pier', 'apartment_balcony',
-];
-const BUILTIN_VEHICLES: readonly VClipVehicleId[] = [
-  'sedan', 'coupe', 'suv', 'van', 'convertible', 'hatchback',
-  'pickup_retro', 'muscle_classic', 'wagon', 'campervan', 'kei_car',
-];
-const WALK_CAMS: readonly VClipCameraStyle[] = [
-  'dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus',
-];
-const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal'];
+const MAP_POOL: readonly VClipMapId[] = ['lembah_sakura', 'teluk_aurora', 'festival_lampion', 'kota_cyberpunk', 'pesisir', 'salju', 'hutan_kunang', 'kota_terbengkalai', 'darat', 'gunung'];
+const GRADE_POOL: readonly VClipColorGrade[] = ['warm_sunset', 'cyber_neon', 'clean_daylight', 'sad_rain_blue', 'monochrome_film', 'teal_orange', 'golden_honey', 'pastel_mint', 'emerald_mist', 'sepia_warm'];
+const WEATHER_POOL: readonly VClipWeather[] = ['sakura_petals', 'rain_soft', 'dust_golden', 'snow_drift', 'lantern_rise', 'none', 'heavy_storm', 'morning_mist', 'autumn_leaves', 'fireflies_night', 'sunshower'];
+const SETPIECE_POOL: readonly VClipSetpieceId[] = ['train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier', 'acoustic_stage', 'bus_stop_rain', 'night_park', 'sunset_pier', 'apartment_balcony', 'neon_konbini', 'warm_library', 'beach_campfire', 'string_light_park'];
+const BUILTIN_VEHICLES: readonly VClipVehicleId[] = ['sedan', 'coupe', 'suv', 'van', 'convertible', 'hatchback', 'pickup_retro', 'muscle_classic', 'wagon', 'campervan', 'kei_car'];
+const WALK_CAMS: readonly VClipCameraStyle[] = ['dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus', 'dolly_zoom', 'pedestal_rise', 'silhouette_backtrack', 'rack_focus_closeup', 'topdown_drone'];
+const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal', 'low_wheel_chase', 'topdown_drone'];
 const VISUAL_STYLES = ['cinematic_clean', 'film_35mm', 'vhs_90s', 'anime_soft', 'watercolor_pastel', 'noir_film'] as const;
 const TRANSITION_STYLES = ['light_leak', 'dip_black', 'whip_blur', 'shutter_flash', 'cross_dissolve', 'zoom_blur', 'film_burn', 'glitch_soft'] as const;
 
@@ -112,9 +101,7 @@ function pickShuffleBag<T>(arr: readonly T[], seed: number, slot: number, salt: 
   return arr[deck[pos]];
 }
 
-function isCarAction(a: VClipAction): boolean {
-  return a === 'drive_cruise' || a === 'car_window_view';
-}
+const isCarAction = (a: VClipAction): boolean => a === 'drive_cruise' || a === 'car_window_view' || a === 'roll_car_window';
 
 /**
  * Resolves the active variable-duration slot using random non-repeating multiples of 4s:
@@ -238,6 +225,11 @@ export function getVClipVisualFilterCss(visualStyle: ChaosVisualStyle, colorGrad
   if (colorGrade === 'warm_sunset') return 'saturate(1.26) contrast(1.06) sepia(0.14)';
   if (colorGrade === 'cyber_neon') return 'saturate(1.38) contrast(1.14) hue-rotate(-8deg)';
   if (colorGrade === 'clean_daylight') return 'saturate(1.14) brightness(1.05) contrast(1.04)';
+  if (colorGrade === 'teal_orange') return 'saturate(1.22) contrast(1.12) hue-rotate(-4deg)';
+  if (colorGrade === 'golden_honey') return 'saturate(1.3) brightness(1.04) sepia(0.18)';
+  if (colorGrade === 'pastel_mint') return 'saturate(1.08) brightness(1.08) contrast(0.98)';
+  if (colorGrade === 'emerald_mist') return 'saturate(1.12) contrast(1.08) hue-rotate(8deg)';
+  if (colorGrade === 'sepia_warm') return 'sepia(0.45) contrast(1.06) brightness(0.98)';
   if (visualStyle === 'noir_film') return 'grayscale(1) contrast(1.24)';
   if (visualStyle === 'vhs_90s') return 'saturate(1.18) contrast(1.08)';
   if (visualStyle === 'watercolor_pastel') return 'saturate(1.1) brightness(1.08)';

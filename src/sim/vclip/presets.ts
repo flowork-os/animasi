@@ -7,6 +7,13 @@ import type {
   VClipMoodPresetId,
   VClipWeather,
 } from './types.ts';
+import {
+  EXTRA_VCLIP_ACTIONS,
+  EXTRA_VCLIP_CAMERAS,
+  EXTRA_VCLIP_COLOR_GRADES,
+  EXTRA_VCLIP_MOOD_PRESETS,
+  EXTRA_VCLIP_WEATHERS,
+} from './presetsExtra.ts';
 
 export interface VClipMoodPreset {
   id: VClipMoodPresetId;
@@ -118,6 +125,7 @@ export const VCLIP_ACTIONS: readonly { id: VClipAction; label: string; usesCar?:
   { id: 'duo_train_ride', label: 'Kereta Senja Berdua', duoOnly: true },
   { id: 'duo_amusement_park', label: 'Taman Hiburan Berdua', duoOnly: true },
   { id: 'duo_jealous', label: 'Salah Paham / Cemburu', duoOnly: true },
+  ...EXTRA_VCLIP_ACTIONS,
 ];
 
 export const VCLIP_WEATHERS: readonly { id: VClipWeather; label: string }[] = [
@@ -127,6 +135,7 @@ export const VCLIP_WEATHERS: readonly { id: VClipWeather; label: string }[] = [
   { id: 'snow_drift', label: 'Salju Tipis' },
   { id: 'dust_golden', label: 'Debu Senja' },
   { id: 'lantern_rise', label: 'Lampion Melayang' },
+  ...EXTRA_VCLIP_WEATHERS,
 ];
 
 export const VCLIP_COLOR_GRADES: readonly {
@@ -231,6 +240,7 @@ export const VCLIP_COLOR_GRADES: readonly {
     exposure: 1.05,
     isNight: false,
   },
+  ...EXTRA_VCLIP_COLOR_GRADES,
 ];
 
 export const VCLIP_CAMERAS: readonly { id: VClipCameraStyle; label: string }[] = [
@@ -244,6 +254,7 @@ export const VCLIP_CAMERAS: readonly { id: VClipCameraStyle; label: string }[] =
   { id: 'crane_reveal', label: 'Crane Boom Reveal' },
   { id: 'cockpit_hood', label: 'POV Kaca Depan' },
   { id: 'diagonal_flyby', label: 'Diagonal Flyby' },
+  ...EXTRA_VCLIP_CAMERAS,
 ];
 
 export const VCLIP_MOOD_PRESETS: Readonly<Record<VClipMoodPresetId, VClipMoodPreset>> = {
@@ -303,6 +314,7 @@ export const VCLIP_MOOD_PRESETS: Readonly<Record<VClipMoodPresetId, VClipMoodPre
     carColor: '#e2e8f0',
     swatchHex: '#ec7fa9',
   },
+  ...EXTRA_VCLIP_MOOD_PRESETS,
 };
 
 export const VCLIP_MOOD_LIST: readonly VClipMoodPreset[] = Object.values(VCLIP_MOOD_PRESETS);

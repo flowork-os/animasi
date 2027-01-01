@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "open_gate",
+  "label": "Membuka Pagar / Gerbang",
+  "role": "memory_solo",
+  "emotions": ["hopeful", "determined", "nostalgic", "relieved", "shy"],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["walk_normal", "smile_ahead", "look_sky"]
+}

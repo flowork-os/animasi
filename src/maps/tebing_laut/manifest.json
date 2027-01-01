@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "tebing_laut",
+  "kind": "standard",
+  "order": 27,
+  "name": "Tebing Laut Senja",
+  "description": "Jalan pesisir tinggi di atas tebing batu menghadap samudra senja oranye keemasan.",
+  "terrainPreset": "tebing_laut",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": -2.2,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "coastal", "sunset", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}

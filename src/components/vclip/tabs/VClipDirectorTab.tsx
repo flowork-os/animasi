@@ -22,8 +22,10 @@ import {
   type VClipVisualStyleId,
 } from '../../../sim/vclip/index.ts';
 import { VClipWallpaperPanel } from './VClipWallpaperPanel.tsx';
+import { VClipIntroTestPanel } from './VClipIntroTestPanel.tsx';
 
 const LOCK_ITEMS: readonly { key: keyof VClipRandomLocks; label: string }[] = [
+  { key: 'mood', label: 'Mood' },
   { key: 'storyArc', label: 'Alur' },
   { key: 'outfit', label: 'Baju' },
   { key: 'shoe', label: 'Sepatu' },
@@ -39,12 +41,13 @@ interface Props {
   onApplyStoryArc: (arcId: VClipStoryArcId) => void;
   onRollUnique: () => void;
   onClearHistory: () => void;
+  onSeekToIntro?: () => void;
 }
 
 const ACTION_LABEL = new Map<string, string>(VCLIP_ACTIONS.map((a) => [a.id, a.label]));
 const ROLE_TAG: Record<string, string> = { anchor: 'A', memory_solo: 'S', memory_duo: 'D', emotion_burst: 'E' };
 
-export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplyStoryArc, onRollUnique, onClearHistory }: Props) {
+export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplyStoryArc, onRollUnique, onClearHistory, onSeekToIntro }: Props) {
   const dir = config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS;
   const scoreColor = qcReport.level === 'risk' ? 'text-rose-300' : qcReport.level === 'warn' ? 'text-amber-300' : 'text-emerald-300';
   const moodEmotions = buildMoodEmotionPool(config.moodId).slice(0, 3).join(' · ');
@@ -209,6 +212,12 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
           );
         })}
       </div>
+
+      <VClipIntroTestPanel
+        value={dir.introTest}
+        onChange={(introTest) => onUpdateDirector({ introTest })}
+        onSeekToIntro={() => onSeekToIntro?.()}
+      />
 
       <VClipWallpaperPanel
         value={dir.wallpaper}

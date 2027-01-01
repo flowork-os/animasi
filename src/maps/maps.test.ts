@@ -15,12 +15,12 @@ import {
 } from '../sim/adBillboards.ts';
 import { computeNeonPlanksLayout } from '../engine/neonPlanks.ts';
 
-describe('All 25 Isolated Map Bundles & Precision Reklame', () => {
-  it('registers 25 maps (21 standard + 4 kids) with calibrated dual-format adSlots and lanes', () => {
+describe('All 31 Isolated Map Bundles & Precision Reklame', () => {
+  it('registers 31 maps (27 standard + 4 kids) with calibrated dual-format adSlots and lanes', () => {
     const ids = listMapIds();
-    assert.equal(ids.length, 25);
-    assert.equal(MAP_PLUGINS.length, 25);
-    assert.equal(STANDARD_MAP_PLUGINS.length, 21);
+    assert.equal(ids.length, 31);
+    assert.equal(MAP_PLUGINS.length, 31);
+    assert.equal(STANDARD_MAP_PLUGINS.length, 27);
     assert.equal(KIDS_MAP_PLUGINS.length, 4);
 
     for (const id of ids) {

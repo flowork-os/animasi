@@ -20,7 +20,9 @@ export type VClipAction =
   | 'sweep_desk' | 'pound_table' | 'look_mirror' | 'close_door' | 'place_ring'
   | 'duo_rowboat' | 'duo_return_box' | 'duo_awkward_meet' | 'duo_quiet_bench' | 'duo_chase_stay'
   | 'stand_pier' | 'rip_diary' | 'walk_tracks' | 'kick_sand' | 'open_curtain' | 'smile_ahead'
-  | 'duo_road_trip' | 'duo_train_ride' | 'duo_amusement_park' | 'duo_jealous';
+  | 'duo_road_trip' | 'duo_train_ride' | 'duo_amusement_park' | 'duo_jealous'
+  | 'open_gate' | 'wipe_fog_window' | 'stand_rain_busstop' | 'tie_shoelaces'
+  | 'turn_on_desk_lamp' | 'exit_tunnel_light' | 'roll_car_window' | 'duo_rail_lean';
 
 export type VClipWeather =
   | 'none'
@@ -28,14 +30,24 @@ export type VClipWeather =
   | 'sakura_petals'
   | 'snow_drift'
   | 'dust_golden'
-  | 'lantern_rise';
+  | 'lantern_rise'
+  | 'heavy_storm'
+  | 'morning_mist'
+  | 'autumn_leaves'
+  | 'fireflies_night'
+  | 'sunshower';
 
 export type VClipColorGrade =
   | 'sad_rain_blue'
   | 'warm_sunset'
   | 'cyber_neon'
   | 'monochrome_film'
-  | 'clean_daylight';
+  | 'clean_daylight'
+  | 'teal_orange'
+  | 'golden_honey'
+  | 'pastel_mint'
+  | 'emerald_mist'
+  | 'sepia_warm';
 
 export type VClipCameraStyle =
   | 'wide_establishing'
@@ -47,13 +59,23 @@ export type VClipCameraStyle =
   | 'dolly_push'
   | 'crane_reveal'
   | 'cockpit_hood'
-  | 'diagonal_flyby';
+  | 'diagonal_flyby'
+  | 'dolly_zoom'
+  | 'pedestal_rise'
+  | 'silhouette_backtrack'
+  | 'rack_focus_closeup'
+  | 'topdown_drone'
+  | 'low_wheel_chase';
 
 export type VClipMoodPresetId =
   | 'galau_hujan'
   | 'senja_nostalgia'
   | 'night_drive_neon'
-  | 'ceria_musim_semi';
+  | 'ceria_musim_semi'
+  | 'fajar_damai'
+  | 'midnight_ballad'
+  | 'summer_roadtrip'
+  | 'city_pop_90s';
 
 export type VClipLyricPosition = 'bottom_center' | 'left_editorial' | 'center_lyric_video';
 

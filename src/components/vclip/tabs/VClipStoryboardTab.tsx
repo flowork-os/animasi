@@ -58,12 +58,12 @@ export function VClipStoryboardTab({ config, activeSegmentIndex, onSeekToSegment
         <div className="space-y-2">
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
             <select
-              aria-label="Peta Asli (25 Map)"
+              aria-label={`Peta Asli (${MAP_IDS.length} Map)`}
               value={activeSeg.worldMapId ?? ''}
               onChange={(e) => onUpdateSegment(activeSeg.id, { worldMapId: e.target.value || undefined, setpieceId: e.target.value ? 'none' : activeSeg.setpieceId })}
               className="px-2 py-1.5 rounded-md bg-[#181e2a] border border-amber-400/40 text-xs text-slate-100"
             >
-              <option value="">25 Peta: Auto / Stage</option>
+              <option value="">{MAP_IDS.length} Peta: Auto / Stage</option>
               {MAP_IDS.map((id) => (
                 <option key={id} value={id}>{MAP_MANIFESTS[id]?.name ?? id}</option>
               ))}

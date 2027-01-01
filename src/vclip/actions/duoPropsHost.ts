@@ -7,6 +7,7 @@ import { createDuoBatch4Props } from './duoBatch4Props.ts';
 import { createDuoBatch5Props } from './duoBatch5Props.ts';
 import { createDuoBatch6Props } from './duoBatch6Props.ts';
 import { createDuoBatch7Props } from './duoBatch7Props.ts';
+import { createDuoBatch8Props } from './duoBatch8Props.ts';
 
 export interface VClipDuoPropsHost {
   update: (
@@ -156,6 +157,7 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
   const batch5 = createDuoBatch5Props(root);
   const batch6 = createDuoBatch6Props(root);
   const batch7 = createDuoBatch7Props(root);
+  const batch8 = createDuoBatch8Props(root);
 
   const update = (
     action: VClipAction, sitX: number, anchors: VClipStageAnchors, timeSec: number, visible: boolean,
@@ -202,12 +204,13 @@ export function createDuoPropsHost(scene: THREE.Scene): VClipDuoPropsHost {
     batch5.update(action, sitX, anchors, timeSec, lt, propColor);
     batch6.update(action, sitX, anchors, timeSec, lt, propColor);
     batch7.update(action, sitX, anchors, timeSec, lt, propColor, vehicleColor);
+    batch8.update(action, anchors, propColor);
   };
 
   return {
     update,
     dispose: () => {
-      batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose();
+      batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose(); batch8.dispose();
       disposeObject3D(umbrella.group);
       disposeObject3D(cinema.group);
       disposeObject3D(horse.group);

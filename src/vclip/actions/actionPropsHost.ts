@@ -8,6 +8,7 @@ import { createSoloBatch4Props } from './soloBatch4Props.ts';
 import { createSoloBatch5Props } from './soloBatch5Props.ts';
 import { createSoloBatch6Props } from './soloBatch6Props.ts';
 import { createSoloBatch7Props } from './soloBatch7Props.ts';
+import { createSoloBatch8Props } from './soloBatch8Props.ts';
 
 export interface VClipActionPropsHost {
   update: (
@@ -121,6 +122,7 @@ export function createActionPropsHost(scene: THREE.Scene): VClipActionPropsHost 
   const batch5 = createSoloBatch5Props(root);
   const batch6 = createSoloBatch6Props(root);
   const batch7 = createSoloBatch7Props(root);
+  const batch8 = createSoloBatch8Props(root);
 
   const update = (
     action: VClipAction, actorPos: THREE.Vector3, actorRotY: number, timeSec: number,
@@ -198,12 +200,13 @@ export function createActionPropsHost(scene: THREE.Scene): VClipActionPropsHost 
     batch5.update(action, timeSec, lt, propColor, hasHand, _localHand);
     batch6.update(action, timeSec, lt, propColor, hasHand, _localHand);
     batch7.update(action, timeSec, lt, propColor, hasHand, _localHand);
+    batch8.update(action, timeSec, lt, propColor);
   };
 
   return {
     update,
     dispose: () => {
-      batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose();
+      batch3.dispose(); batch4.dispose(); batch5.dispose(); batch6.dispose(); batch7.dispose(); batch8.dispose();
       guitar.dispose(); umbrella.dispose();
       [desk.group, letter, flowerPatch, flower, coffee.group, suitcase.group].forEach(disposeObject3D);
       scene.remove(root);

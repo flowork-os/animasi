@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { VClipAction, VClipCameraStyle } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import { isSittingVClipAction } from '../actions/index.ts';
+import { EXTRA_CAMERA_PLUGINS, type ExtraCameraId } from './extraCameras.ts';
 
 export interface VClipCameraContext {
   camera: THREE.PerspectiveCamera;
@@ -18,7 +19,7 @@ type CameraFn = (ctx: VClipCameraContext, pos: THREE.Vector3, target: THREE.Vect
 const ease = (p: number) => p * p * (3 - 2 * p);
 
 function focusFor(action: VClipAction, anchors: VClipStageAnchors): { x: number; y: number; z: number; isCar: boolean } {
-  const isCar = action === 'drive_cruise' || action === 'car_window_view';
+  const isCar = action === 'drive_cruise' || action === 'car_window_view' || action === 'roll_car_window';
   if (isCar) return { x: anchors.vehicleOrigin.x, y: 1.24, z: anchors.vehicleOrigin.z, isCar: true };
   const isSit = isSittingVClipAction(action);
   return { x: isSit ? anchors.actorSittingOrigin.x : anchors.actorOrigin.x, y: isSit ? 1.02 : 1.26, z: -0.3, isCar: false };
@@ -124,6 +125,12 @@ const CAMERA_PLUGINS: Record<VClipCameraStyle, CameraFn> = {
     const drop = f.isCar ? 0.55 : 1.7;
     pos.set(f.x + (span * 0.85 - e * span * 1.65) * d, f.y + topH - e * drop, f.z + (span * 0.75 - e * span * 1.4) * d);
   },
+  dolly_zoom: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.dolly_zoom(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  pedestal_rise: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.pedestal_rise(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  silhouette_backtrack: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.silhouette_backtrack(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  rack_focus_closeup: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.rack_focus_closeup(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.24 : 1.0, pos, target); },
+  topdown_drone: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.topdown_drone(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.32 : 1.0, pos, target); },
+  low_wheel_chase: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.low_wheel_chase(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.26 : 1.0, pos, target); },
 };
 
 const _camPos = new THREE.Vector3();
@@ -156,12 +163,20 @@ export function updateVClipCamera(
   anchors: VClipStageAnchors = DEFAULT_ANCHORS,
   bassPulse01 = beatPulse01,
 ): void {
-  const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
-  fn({ camera, action, segProgress01, timeSec, beatPulse01, isPortrait, anchors }, _camPos, _camTarget);
+  const extraFn = (EXTRA_CAMERA_PLUGINS as Record<string, typeof EXTRA_CAMERA_PLUGINS[ExtraCameraId]>)[style];
+  const ctx: VClipCameraContext = { camera, action, segProgress01, timeSec, beatPulse01, isPortrait, anchors };
+  const customFov = extraFn
+    ? extraFn(ctx, focusFor(action, anchors), ease(segProgress01), isPortrait ? 1.28 : 1.0, _camPos, _camTarget)
+    : undefined;
+  if (!extraFn) {
+    const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
+    fn(ctx, _camPos, _camTarget);
+  }
   // Subtle organic handheld breathe (zero jitter or stepped threshold)
   _camPos.x += Math.sin(timeSec * 0.52) * 0.028;
   _camPos.y += Math.cos(timeSec * 0.44) * 0.018;
-  const targetFov = 42 - bassPulse01 * 1.4 + Math.sin(timeSec * 0.45) * 0.45;
+  const baseFov = typeof customFov === 'number' ? customFov : 42;
+  const targetFov = baseFov - bassPulse01 * 1.4 + Math.sin(timeSec * 0.45) * 0.45;
   camera.fov += (targetFov - camera.fov) * 0.14;
   camera.updateProjectionMatrix();
 

@@ -2,6 +2,7 @@ import { sampleAudioBands } from './audioBands.ts';
 import { resolveVClipChaosSlot } from './chaosDirector.ts';
 import { findActiveLyricLine } from './lyrics.ts';
 import { VCLIP_MOOD_PRESETS } from './presets.ts';
+import { applyIntroTestOverride, isIntroTestActiveAt } from './introTest.ts';
 import {
   evaluateSponsorEndSlateAlpha,
   evaluateSponsorLowerThirdAlpha,
@@ -19,11 +20,15 @@ import type {
   VClipSegment,
 } from './types.ts';
 
+const INTRO_CAMERAS: readonly VClipCameraStyle[] = [
+  'wide_establishing', 'crane_reveal', 'dolly_push', 'over_shoulder', 'pedestal_rise',
+];
+
 function pickCameraForAction(action: VClipAction, section: VClipSectionKind, idx: number): VClipCameraStyle {
-  if (action === 'drive_cruise' || action === 'car_window_view') {
-    return idx % 2 === 0 ? 'car_side_rig' : 'wide_establishing';
+  if (action === 'drive_cruise' || action === 'car_window_view' || action === 'roll_car_window') {
+    return section === 'intro' ? 'car_side_rig' : (idx % 2 === 0 ? 'car_side_rig' : 'wide_establishing');
   }
-  if (section === 'intro') return 'wide_establishing';
+  if (section === 'intro') return INTRO_CAMERAS[Math.abs(idx) % INTRO_CAMERAS.length];
   if (section === 'chorus') return idx % 2 === 0 ? 'orbit_chorus' : 'low_hero';
   if (section === 'bridge') return 'over_shoulder';
   return idx % 2 === 0 ? 'side_track' : 'wide_establishing';
@@ -161,19 +166,22 @@ export function evaluateVClipFrameState(
     else titleCardAlpha = 1;
   }
 
-  const chaos = resolveVClipChaosSlot(config, timeSec);
-  const effSegment = chaos
-    ? {
-        ...segment,
-        mapId: chaos.mapId,
-        worldMapId: chaos.worldMapId,
-        setpieceId: chaos.setpieceId,
-        action: chaos.action,
-        weather: chaos.weather,
-        colorGrade: chaos.colorGrade,
-        camera: chaos.camera,
-      }
-    : segment;
+  const introLocked = isIntroTestActiveAt(config, segment);
+  const chaos = introLocked ? null : resolveVClipChaosSlot(config, timeSec);
+  const effSegment = introLocked
+    ? applyIntroTestOverride(segment, config)
+    : chaos
+      ? {
+          ...segment,
+          mapId: chaos.mapId,
+          worldMapId: chaos.worldMapId,
+          setpieceId: chaos.setpieceId,
+          action: chaos.action,
+          weather: chaos.weather,
+          colorGrade: chaos.colorGrade,
+          camera: chaos.camera,
+        }
+      : segment;
   const effProgress01 = chaos ? chaos.slotProgress01 : segmentProgress01;
   const effFade01 = chaos ? Math.max(fadeBlack01, chaos.cutFlash01) : fadeBlack01;
 

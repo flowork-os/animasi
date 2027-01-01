@@ -9,7 +9,11 @@ export type VClipSetpieceId =
   | 'bus_stop_rain'
   | 'night_park'
   | 'sunset_pier'
-  | 'apartment_balcony';
+  | 'apartment_balcony'
+  | 'neon_konbini'
+  | 'warm_library'
+  | 'beach_campfire'
+  | 'string_light_park';
 
 export interface VClipSetpieceAdAnchor {
   x: number;
@@ -39,6 +43,10 @@ export const VCLIP_SETPIECE_OPTIONS: readonly VClipSetpieceMeta[] = [
   { id: 'night_park', label: 'Taman Kota Malam', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 3.4, y: 1.7, z: -2.8, rotY: -Math.PI * 0.35, scale: 0.64 } },
   { id: 'sunset_pier', label: 'Dermaga Senja', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 3.6, y: 1.8, z: -2.9, rotY: -Math.PI * 0.36, scale: 0.66 } },
   { id: 'apartment_balcony', label: 'Balkon Apartemen', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 2.8, y: 1.8, z: -1.9, rotY: -Math.PI * 0.3, scale: 0.54 } },
+  { id: 'neon_konbini', label: 'Minimarket Neon 24 Jam', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 2.9, y: 2.2, z: -2.6, rotY: -Math.PI * 0.25, scale: 0.56 } },
+  { id: 'warm_library', label: 'Perpustakaan Hangat', isInterior: true, allowOutdoorWeather: false, adAnchor: { x: 2.8, y: 2.1, z: -2.8, rotY: -Math.PI * 0.4, scale: 0.52 } },
+  { id: 'beach_campfire', label: 'Pantai Api Unggun Senja', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 3.4, y: 1.6, z: -2.6, rotY: -Math.PI * 0.35, scale: 0.62 } },
+  { id: 'string_light_park', label: 'Taman Lampu String', isInterior: true, allowOutdoorWeather: true, adAnchor: { x: 3.2, y: 1.8, z: -2.4, rotY: -Math.PI * 0.32, scale: 0.58 } },
 ];
 
 export function getVClipSetpieceMeta(id?: VClipSetpieceId | string | null): VClipSetpieceMeta {

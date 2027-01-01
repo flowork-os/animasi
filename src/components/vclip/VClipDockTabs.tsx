@@ -152,6 +152,7 @@ export function VClipDockTabs(p: VClipDockTabsProps) {
             onApplyStoryArc={p.onApplyStoryArc}
             onRollUnique={p.onRollUnique}
             onClearHistory={p.onClearHistory}
+            onSeekToIntro={() => { if (p.config.segments[0]) p.onSeekToSegment(p.config.segments[0]); }}
           />
         )}
         {p.tab === 'sponsor' && (

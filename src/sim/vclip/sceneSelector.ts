@@ -40,6 +40,10 @@ const MOOD_EMOTIONS: Record<VClipMoodPresetId, readonly VClipEmotionTag[]> = {
   senja_nostalgia: ['nostalgic', 'longing', 'hopeful', 'relieved', 'love', 'neutral'],
   night_drive_neon: ['determined', 'excited', 'anxious', 'lonely', 'angry', 'hopeful'],
   ceria_musim_semi: ['happy', 'love', 'excited', 'hopeful', 'shy', 'relieved', 'awe'],
+  fajar_damai: ['hopeful', 'relieved', 'happy', 'nostalgic', 'neutral', 'love'],
+  midnight_ballad: ['sad', 'heartbroken', 'regretful', 'lonely', 'empty', 'longing'],
+  summer_roadtrip: ['excited', 'happy', 'hopeful', 'determined', 'awe', 'love'],
+  city_pop_90s: ['nostalgic', 'happy', 'shy', 'love', 'excited', 'relieved'],
 };
 
 const ROLE_ORDER: readonly VClipSceneRole[] = ['anchor', 'memory_solo', 'memory_duo', 'emotion_burst'];

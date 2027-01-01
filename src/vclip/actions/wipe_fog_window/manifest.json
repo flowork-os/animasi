@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "wipe_fog_window",
+  "label": "Menyeka Kaca Berembun",
+  "role": "memory_solo",
+  "emotions": ["longing", "sad", "nostalgic", "lonely", "heartbroken"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["window_rain", "look_photo", "sit_think"]
+}

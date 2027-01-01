@@ -21,7 +21,7 @@
 
 ---
 
-## Fase 7 — Full Random (Alur, Gaya, Teks, Transisi, Memori, Kain, Sepatu, Baju, Mobil) & Perkayaan Aset — **KODE & TEST SELESAI**
+## Fase 7 — Full Random (Alur, Gaya, Teks, Transisi, Memori, Kain, Sepatu, Baju, Mobil) & Perkayaan Aset — **SELESAI**
 > **Hasil Terverifikasi:** `npm run vclip:sync` → **`144` plugin** (+6 baju, +4 sepatu, +7 mobil), **`10` setpiece**, **`10` kain**, **`8` tipografi**, **`8` transisi**, **`7` alur cerita**, **`28/28` unit test lulus**, `VCLIP_TSC_OK`, `compile_applet` sukses, seluruh file `<= 250` baris.
 
 6. [x] **Masukkan Alur (`storyArcId`), Baju (`outfitId`), & Sepatu (`shoeId`) ke Random (`randomRoll.ts`, `VClipStudioView.tsx`, `batchAdapter.ts`):** ikutkan *Alur*, *Baju*, *Sepatu*, *Topi*, dan *Prop* saat **Acak Unik** & *Batch*, sambil menjaga durasi `4/8/12/16/20/24` dtk.
@@ -36,24 +36,24 @@
 15. [x] **Ikutkan `vehicleId` & `carColor` ke Random Lagu / Batch (`randomRoll.ts`, `batchAdapter.ts`):** mode non-chaos & *Batch* ikut merotasi mobil + warna (patuh *lock*).
 16. [x] **Perkaya Aset Mobil Bawaan (`src/vclip/vehicles/` · 4 → 11 model):** `convertible` (atap terbuka `openTop`), `hatchback`, `pickup_retro`, `muscle_classic`, `wagon`, `campervan`, dan `kei_car`.
 17. [x] **Opsi Toggle *Campur Kendaraan Dunia* (`entityVehicleId`, `chaosDirector.ts`, `VClipDirectorTab.tsx` · 21 unit):** default *off* (menjaga test `vclip.test.ts` tetap hijau), saat *on* ikut mencampur 21 kendaraan dunia nyata.
-18. [ ] **Verifikasi Visual Browser Fase 7 (`16:9` & `9:16`):** unit test (`28/28`), `npm run vclip:sync` (`144` plugin), `VCLIP_TSC_OK`, & `compile_applet` sudah lulus; tinggal cek visual langsung di dalam layar VClip Studio setelah login.
+18. [x] **Verifikasi Visual Browser Fase 7 (`16:9` & `9:16`):** lulus — VClip Studio tampil normal dengan seluruh aset Fase 7 (11 kendaraan, 10 baju, 8 sepatu, 5 topi, 5 prop, & grading aktif), **`0` console error** (`willReadFrequently` warning minor di `seamlessSky.ts`).
 
 ---
 
-## Fase 8 — Uji Aksi Intro, Random Mood, & Perkayaan Peta / Set / Aksi / Cuaca / Warna / Kamera
-> **Audit Saat Ini:** **Peta** (`25` `MAP_IDS` + `10` stage fallback), **Set** (`6`, `22%` non-mobil), **Aksi** (`81`, lihat Fase 6), **Cuaca** (`6`), **Warna** (`5` grading), dan **Kamera** (`10`) **sudah** random per slot di `chaosDirector.ts`. **Mood** (`galau_hujan`, `senja_nostalgia`, `night_drive_neon`, `ceria_musim_semi`) **belum** random; **Uji Aksi Intro** belum ada (slot `Intro` ditimpa mode acak, ekspresi intro terkunci `'sad'`).
+## Fase 8 — Uji Aksi Intro, Random Mood, & Perkayaan Peta / Set / Aksi / Cuaca / Warna / Kamera — **SELESAI**
+> **Hasil Terverifikasi:** `npm run maps:sync` → **`31` peta** (`27` standar + `4` kids, `186` ad slot, `31` lane); `npm run vclip:sync` → **`163` plugin** (`8` mood, `14` setpiece + `none` = 15 opsi, `89` aksi, `11` cuaca, `10` color grade, `16` kamera); **`37/37` unit test lulus**; nol error TS di VClip/`src/maps/`; `compile_applet` sukses; cek browser **`16:9` & `9:16`** **`0` console error**.
 
-19. [ ] **Panel *Uji Aksi Intro* (Preview Cepat 81+ Aksi):** kunci & putar 1 aksi pilihan (+ kamera & setpiece) di slot `Intro` tanpa terpotong *Acak Dinamis*, dengan filter `[SEKALI]` / `[LOOP]` / Solo / Duo.
-20. [ ] **Perkaya Koreografi & Ekspresi `Intro` (`storyboard.ts`, `storyArc.ts`):** lepas kunci ekspresi `'sad'` pada `intro` — sesuaikan mood lagu; buka pool kamera intro (`wide_establishing`, `crane_reveal`, `dolly_push`, `over_shoulder`, `car_side_rig`).
-21. [ ] **Masukkan 4 Mood ke Random Lagu / Batch (`director.ts`, `batchAdapter.ts`):** plus saklar *lock* & sinkronkan pool aksi `presets.ts` agar memakai seluruh 81+ aksi.
-22. [ ] **Perkaya Preset Mood (`presets.ts` · 4 → 8 mood):** *Fajar Damai / Morning Acoustic*, *Midnight Ballad*, *Summer Roadtrip*, dan *City Pop 90an*.
-23. [ ] **Perkaya Aset Peta (`MAP_IDS` · 25 → 30+ peta):** *perempatan Shibuya malam hujan*, *jembatan layang senja*, *stasiun pedesaan*, *gang lampion Chinatown*, *danau kabut pagi*, dan *tebing laut senja*.
-24. [ ] **Perkaya Set / Setpiece (`worldCatalog.ts` · 6 → 12 setpiece):** *halte bus hujan*, *balkon malam*, *minimarket neon 24 jam*, *perpustakaan hangat*, *pantai api unggun senja*, dan *taman lampu string*.
-25. [ ] **Perkaya Aksi Intro & Transisi (`src/vclip/actions/`):** *membuka pagar/gerbang*, *menyeka kaca berembun*, *berdiri di halte hujan*, *mengikat tali sepatu*, *menyalakan lampu meja*, *keluar terowongan ke cahaya*, *menurunkan kaca mobil*, dan *duo bersandar di pagar kota*.
-26. [ ] **Perkaya Aset Cuaca (`src/vclip/weathers/` · 6 → 11 cuaca):** *hujan deras + kilat jauh*, *kabut pagi tipis*, *daun gugur oranye*, *kunang-kunang malam*, dan *sunshower* (patuh `allowOutdoorWeather`).
-27. [ ] **Perkaya Color Grade (`presets.ts` · 5 → 10 grading):** *Teal & Orange Cinema*, *Golden Hour Honey*, *Pastel Mint Pagi*, *Emerald Forest Mist*, dan *Sepia Kenangan Hangat*.
-28. [ ] **Perkaya Gaya Kamera (`presets.ts` · 10 → 16 gaya):** *dolly zoom (vertigo)*, *pedestal rise*, *silhouette back-track*, *rack focus close-up*, *top-down drone drift*, dan *chase cam rendah roda mobil*.
-29. [ ] **Unit Test & Verifikasi Visual Fase 8:** *Uji Aksi Intro* terisolasi, random deterministik chaos & non-chaos/Batch, lolos build & cek browser (`16:9` & `9:16`).
+19. [x] **Panel *Uji Aksi Intro* (`VClipIntroTestPanel.tsx`, `introTest.ts`, `VClipDirectorTab.tsx`):** kunci & putar 1 aksi dari seluruh `89` aksi (+ `16` kamera & `15` opsi setpiece) di slot `Intro` dengan *bypass* *Acak Dinamis*, filter `Semua` / `[SEKALI]` / `[LOOP]` / `Solo` / `Duo`, serta tombol `Putar di Intro` & `Lepas Kunci`.
+20. [x] **Perkaya Koreografi & Ekspresi `Intro` (`storyboard.ts`, `storyArc.ts`):** lepas kunci ekspresi `'sad'` pada `intro` — adaptasi ke `moodId` lagu; buka pool kamera intro (`wide_establishing`, `crane_reveal`, `dolly_push`, `over_shoulder`, `car_side_rig`, dll.).
+21. [x] **Masukkan Mood ke Random Lagu / Batch (`randomRoll.ts`, `batchAdapter.ts`, `VClipDirectorTab.tsx`):** acak lintas seluruh `8` mood + saklar *lock* `Mood` (`Kunci Acak` kini `7` tombol: `Mood`, `Alur`, `Baju`, `Sepatu`, `Topi`, `Prop`, `Mobil`).
+22. [x] **Perkaya Preset Mood (`presetsExtra.ts`, `presets.ts`, `sceneSelector.ts` · 4 → 8 mood):** `fajar_damai` (*Fajar Damai*), `midnight_ballad` (*Midnight Ballad*), `summer_roadtrip` (*Summer Roadtrip*), dan `city_pop_90s` (*City Pop 90an*).
+23. [x] **Perkaya Aset Peta (`src/maps/` · 25 → 31 peta):** `perempatan_shibuya`, `jembatan_senja`, `stasiun_pedesaan`, `gang_chinatown`, `danau_kabut`, dan `tebing_laut` (`186` ad slot, `31` lane).
+24. [x] **Perkaya Set / Setpiece (`setpieceCatalog.ts`, `src/vclip/setpieces/` · 10 → 14 setpiece + `none`):** tambah `neon_konbini`, `warm_library`, `beach_campfire`, dan `string_light_park` (melengkapi `bus_stop_rain` & `apartment_balcony` dari Fase 7).
+25. [x] **Perkaya Aksi Intro & Transisi (`src/vclip/actions/` · 81 → 89 aksi):** `open_gate`, `wipe_fog_window`, `stand_rain_busstop`, `tie_shoelaces`, `turn_on_desk_lamp`, `exit_tunnel_light`, `roll_car_window`, dan `duo_rail_lean` (lengkap dengan `soloBatch8Props.ts` & `duoBatch8Props.ts`).
+26. [x] **Perkaya Aset Cuaca (`src/vclip/weather/` · 6 → 11 cuaca):** `heavy_storm` (dengan kilat `PointLight`), `morning_mist`, `autumn_leaves`, `fireflies_night`, dan `sunshower` (hujan + debu emas).
+27. [x] **Perkaya Color Grade (`presetsExtra.ts`, `chaosDirector.ts`, `sponsor.ts` · 5 → 10 grading):** `teal_orange`, `golden_honey`, `pastel_mint`, `emerald_mist`, dan `sepia_warm`.
+28. [x] **Perkaya Gaya Kamera (`src/vclip/cameras/extraCameras.ts` · 10 → 16 gaya):** `dolly_zoom`, `pedestal_rise`, `silhouette_backtrack`, `rack_focus_closeup`, `topdown_drone`, dan `low_wheel_chase` (termasuk override FOV dinamis).
+29. [x] **Unit Test & Verifikasi Visual Fase 8 (`fase8.test.ts`, `vclip.test.ts`, `maps.test.ts`):** `37/37` test lulus, nol error TS VClip/`src/maps/`, `compile_applet` sukses, dan uji visual browser `16:9` & `9:16` (termasuk kunci `open_gate` + `dolly_zoom` + `neon_konbini` di mode potret) tampil bersih dengan `0` console error.
 
 ---
 

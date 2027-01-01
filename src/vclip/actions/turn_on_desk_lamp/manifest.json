@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "turn_on_desk_lamp",
+  "label": "Menyalakan Lampu Meja",
+  "role": "memory_solo",
+  "emotions": ["nostalgic", "sad", "longing", "relieved", "lonely"],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": ["write_letter", "read_letter", "sip_coffee"]
+}

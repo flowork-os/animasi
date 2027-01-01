@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "perempatan_shibuya",
+  "kind": "standard",
+  "order": 22,
+  "name": "Perempatan Shibuya Malam Hujan",
+  "description": "Simpang metropolitan ramai bernuansa biru neon dengan trotoar basah, gedung tinggi, dan lampu jalan rapat.",
+  "terrainPreset": "perempatan_shibuya",
+  "terrainSize": 360,
+  "gridRes": 65,
+  "waterLevel": null,
+  "safeHalfM": 158.4,
+  "tags": ["standard", "night", "vclip"],
+  "recommendedModes": ["spell", "guess_sound", "colors", "az", "shapes", "quiz", "track", "battle", "free", "manual"]
+}
