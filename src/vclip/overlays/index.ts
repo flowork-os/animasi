@@ -12,6 +12,7 @@ import { drawShortsHookOutro } from './shortsHookOutro.ts';
 import { drawSponsorEndSlate, drawSponsorLowerThird } from './sponsorOverlay.ts';
 import { drawTransitionFX } from './transitions.ts';
 import { drawEditorialLyrics, drawEditorialTitleCard } from './typography.ts';
+import { drawHybridMediaOverlay } from './hybridMediaOverlay.ts';
 import { drawVisualStyleFX } from './visualStyleOverlay.ts';
 
 const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
@@ -24,6 +25,7 @@ const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
   drawSponsorLowerThird,
   drawAudioVisualizer,
   drawEditorialLyrics,
+  drawHybridMediaOverlay,
   drawSponsorEndSlate,
   drawShortsHookOutro,
   drawTransitionFX,

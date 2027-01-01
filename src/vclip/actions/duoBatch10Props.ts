@@ -104,8 +104,9 @@ export function createDuoBatch10Props(root: THREE.Group): DuoBatch10PropsHost {
       for (const o of all) o.visible = false;
       colorMat.color.set(propColor || '#ec4899');
       const ax = anchors.actorOrigin.x;
+      const az = anchors.actorOrigin.z;
       const sy = anchors.sidewalkY;
-      const show = (o: THREE.Object3D) => { o.position.set(ax, sy, 0); o.visible = true; };
+      const show = (o: THREE.Object3D) => { o.position.set(ax, sy, az); o.visible = true; };
 
       if (action === 'duo_share_earphone') show(earphone);
       else if (action === 'duo_love_lock') { padlock.position.y = 0.98 - Math.min(1, Math.max(0, (lt - 0.3) / 0.9)) * 0.12; show(loveLock); }

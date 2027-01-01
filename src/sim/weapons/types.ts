@@ -29,7 +29,11 @@ export type WeaponArchetype =
   | 'aurora_lance'
   | 'kitsune_orb'
   | 'sniper_rail'
-  | 'energy_bolt';
+  | 'energy_bolt'
+  | 'abrams_apfsds'
+  | 'leopard_l55'
+  | 'merkava_he'
+  | 't90_atgm';
 
 export type WeaponFireMode =
   | 'projectile'

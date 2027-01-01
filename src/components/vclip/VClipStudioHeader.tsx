@@ -30,12 +30,12 @@ export function VClipStudioHeader(p: VClipStudioHeaderProps) {
         </div>
       </div>
       <div className="hidden sm:flex items-center gap-1.5">
-        {(['16:9', '9:16'] as const).map((asp) => (
+        {(['16:9', '9:16', '21:9'] as const).map((asp) => (
           <button
             key={asp}
             type="button"
             onClick={() => p.onChangeAspect(asp)}
-            className={`px-2.5 py-1 rounded text-xs font-mono-num border cursor-pointer ${
+            className={`px-2.5 py-1 rounded text-xs font-mono-num border cursor-pointer whitespace-nowrap ${
               p.previewAspect === asp
                 ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
                 : 'bg-white/5 text-slate-400 border-white/10 hover:text-slate-200'
@@ -44,15 +44,6 @@ export function VClipStudioHeader(p: VClipStudioHeaderProps) {
             {asp}
           </button>
         ))}
-        <button
-          type="button"
-          onClick={p.onToggleLetterbox}
-          className={`px-2.5 py-1 rounded text-xs border cursor-pointer whitespace-nowrap ${
-            p.letterbox ? 'bg-white/12 text-slate-100 border-white/25' : 'bg-white/5 text-slate-400 border-white/10'
-          }`}
-        >
-          21:9
-        </button>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button

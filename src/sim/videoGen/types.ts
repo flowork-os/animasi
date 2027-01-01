@@ -1,7 +1,7 @@
 import type { EpisodeLang } from '../eduAutoDirector.ts';
 import type { SceneMoodId } from '../sceneDirector/types.ts';
 
-export type VideoGenAspect = '16:9' | '9:16';
+export type VideoGenAspect = '16:9' | '9:16' | '21:9';
 export type VideoGenResolution = '720p' | '1080p' | '2k' | '4k' | '8k';
 export type VideoGenFps = 30 | 60;
 export type VideoGenMuxCodec = 'avc' | 'hevc' | 'vp9' | 'av1';

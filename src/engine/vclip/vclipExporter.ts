@@ -107,7 +107,7 @@ export async function exportVClipToMp4(
     includeAudio: Boolean(req.audioBuffer),
     includeMusic: Boolean(req.audioBuffer),
     streamToDisk: req.useDiskStream,
-    outputName: `vclip-${req.config.title || 'mv'}-${req.clipMode === 'chorus_shorts' ? 'shorts-9x16' : `${req.resolution}-16x9`}.mp4`,
+    outputName: `vclip-${req.config.title || 'mv'}-${req.aspect === '9:16' ? 'shorts-9x16' : req.aspect === '21:9' ? `${req.resolution}-21x9` : `${req.resolution}-16x9`}.mp4`,
   });
 
   const caps = await detectVideoGenCapabilities(plan.width, plan.height, plan.fps);

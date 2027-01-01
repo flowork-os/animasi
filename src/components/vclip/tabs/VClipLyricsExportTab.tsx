@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Shuffle } from 'lucide-react';
 import type { VClipLyricPosition, VClipMultiShortPlan, VClipPreExportQcReport, VClipProjectConfig, VClipVisualizerStyleId } from '../../../sim/vclip/index.ts';
 import type { VideoGenFps, VideoGenResolution } from '../../../sim/videoGen/index.ts';
 import { VClipMultiShortsSection } from './VClipMultiShortsSection.tsx';
+import { VClipVisualDnaPanel } from './VClipVisualDnaPanel.tsx';
 
 interface Props {
   config: VClipProjectConfig;
@@ -102,6 +103,7 @@ export function VClipLyricsExportTab(p: Props) {
             <option value="none">Visualizer: Mati</option>
           </select>
         </div>
+        <VClipVisualDnaPanel config={p.config} onUpdateConfig={p.onUpdateConfig} />
       </div>
 
       <div className="lg:col-span-6 space-y-2.5">

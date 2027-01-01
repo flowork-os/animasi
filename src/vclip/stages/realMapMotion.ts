@@ -30,17 +30,19 @@ export function buildRealMapMotionMarkers(
 ): { dashGroup: THREE.Group | null; postGroup: THREE.Group | null; walkGroup: THREE.Group | null } {
   if (!showRoadStrip) {
     const walkGroup = new THREE.Group();
-    const stoneMat = new THREE.MeshStandardMaterial({ color: isDark ? '#525f73' : '#9aa3ad', roughness: 0.9 });
-    const stoneGeo = new THREE.CylinderGeometry(0.28, 0.32, 0.04, 7);
-    const tuftMat = new THREE.MeshStandardMaterial({ color: isDark ? '#274238' : '#4f7a49', roughness: 0.92 });
-    const tuftGeo = new THREE.ConeGeometry(0.16, 0.28, 5);
+    walkGroup.visible = false;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: isDark ? '#525f73' : '#9aa3ad', roughness: 0.94 });
+    const stoneGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.03, 7);
+    const tuftMat = new THREE.MeshStandardMaterial({ color: isDark ? '#2d473e' : '#587851', roughness: 0.96 });
+    const tuftGeo = new THREE.DodecahedronGeometry(0.11, 0);
+    tuftGeo.scale(1.25, 0.48, 1.15);
     for (let z = -32; z <= 32; z += WALK_MARKER_REPEAT_M) {
       const stone = new THREE.Mesh(stoneGeo, stoneMat);
-      stone.position.set(1.05, 0.02, z);
+      stone.position.set(1.05, 0.015, z);
       walkGroup.add(stone);
       for (const side of [-1, 1]) {
         const tuft = new THREE.Mesh(tuftGeo, tuftMat);
-        tuft.position.set(1.05 + side * 1.45, 0.14, z + (side > 0 ? 0.9 : -0.6));
+        tuft.position.set(1.05 + side * 1.9, 0.04, z + (side > 0 ? 1.1 : -0.8));
         walkGroup.add(tuft);
       }
     }
@@ -92,6 +94,7 @@ export function updateRealMapMotion(motion: BuiltRealMapMotion, scrollZ: number)
     motion.postGroup.position.z = computeRepeatScrollOffset(scrollZ, ROADSIDE_POST_REPEAT_M);
   }
   if (motion.walkGroup) {
+    motion.walkGroup.visible = scrollZ > 0.001;
     motion.walkGroup.position.z = computeRepeatScrollOffset(scrollZ, WALK_MARKER_REPEAT_M);
   }
   if (motion.laneTex) {

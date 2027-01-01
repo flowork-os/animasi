@@ -1,4 +1,5 @@
 import { DEFAULT_VCLIP_DIRECTOR_SETTINGS } from '../../sim/vclip/director.ts';
+import { resolveProjectVisualDna } from '../../sim/vclip/visualDna.ts';
 import type { VClipOverlayContext } from './atmosphere.ts';
 import { drawKineticLyricLines } from './kineticLyrics.ts';
 import { drawExtraTitleCard, resolveExtraLyricStyle } from './typographyExtra.ts';
@@ -24,6 +25,7 @@ export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
   const { ctx, width, height, barH, isPortrait, config, frame } = ov;
   if (frame.titleCardAlpha <= 0.01 || !config.title.trim()) return;
   const typo = (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).typographyStyle;
+  const dna = resolveProjectVisualDna(config);
   const title = config.title.trim();
   const artist = config.artist.trim().toUpperCase();
   const base = Math.round(Math.min(width, height) * (isPortrait ? 0.068 : 0.058));
@@ -84,19 +86,27 @@ export function drawEditorialTitleCard(ov: VClipOverlayContext): void {
     });
   } else if (drawExtraTitleCard({ ctx, typo, title, artist, width, height, base, isPortrait })) {
     // rendered by extra typography plugin
+  } else if (dna?.titleLayout === 'bottom_left' && !isPortrait) {
+    const x = Math.round(width * 0.065), y = height - barH - Math.round(height * 0.24);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = dna.lyricAccentHex; ctx.fillRect(x, y - 10, Math.round(base * 0.85), 3);
+    ctx.font = `700 ${base}px ${dna.lyricFontFamily}`; ctx.fillStyle = dna.lyricBaseHex;
+    ctx.strokeText(title, x, y, width * 0.65); ctx.fillText(title, x, y, width * 0.65);
+    if (artist) {
+      ctx.font = `500 ${Math.round(base * 0.32)}px "Inter", system-ui, sans-serif`;
+      ctx.fillStyle = dna.lyricAccentHex; ctx.fillText(artist, x, y + base * 1.12, width * 0.56);
+    }
   } else {
     const cx = width * 0.5;
-    const cy = isPortrait ? height * 0.19 : height * 0.245;
+    const cy = dna?.titleLayout === 'clean_upper' ? (isPortrait ? height * 0.14 : height * 0.175) : (isPortrait ? height * 0.19 : height * 0.245);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = typo === 'bold_chorus'
-      ? `800 ${Math.round(base * 1.12)}px "Inter", system-ui, sans-serif`
-      : `600 ${base}px "Fraunces", "Georgia", serif`;
-    ctx.fillStyle = '#f8f5ef';
-    ctx.strokeText(title, cx, cy, width * 0.82);
-    ctx.fillText(title, cx, cy, width * 0.82);
+    const fontFamily = dna?.lyricFontFamily ?? (typo === 'bold_chorus' ? '"Inter", system-ui, sans-serif' : '"Fraunces", "Georgia", serif');
+    ctx.font = `${typo === 'bold_chorus' ? 800 : 600} ${Math.round(base * (typo === 'bold_chorus' ? 1.12 : 1))}px ${fontFamily}`;
+    ctx.fillStyle = dna?.lyricBaseHex ?? '#f8f5ef';
+    ctx.strokeText(title, cx, cy, width * 0.82); ctx.fillText(title, cx, cy, width * 0.82);
     if (artist) {
       ctx.font = `500 ${Math.round(base * 0.34)}px "Inter", system-ui, sans-serif`;
-      ctx.fillStyle = 'rgba(245, 200, 120, 0.92)';
+      ctx.fillStyle = dna?.lyricAccentHex ?? 'rgba(245, 200, 120, 0.92)';
       ctx.fillText(artist, cx, cy + base * 0.9, width * 0.72);
     }
   }
@@ -107,6 +117,7 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
   const { ctx, width, height, barH, isPortrait, config, frame } = ov;
   if (!frame.activeLyric || frame.activeLyric.alpha <= 0.01) return;
   const typo = (config.director ?? DEFAULT_VCLIP_DIRECTOR_SETTINGS).typographyStyle;
+  const dna = resolveProjectVisualDna(config);
   const isChorus = frame.segment.sectionKind === 'chorus';
 
   ctx.save();
@@ -114,10 +125,8 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
   const scaleMul = typo === 'bold_chorus' && isChorus ? 1.28 : 1.0;
   const baseSize = Math.round(Math.min(width, height) * (isPortrait ? 0.05 : 0.044) * scaleMul);
   const extraLyric = resolveExtraLyricStyle(typo, baseSize, isChorus);
-  ctx.font = extraLyric?.font ?? (typo === 'editorial_mag' || typo === 'bold_chorus'
-    ? `${isChorus ? 700 : 600} ${baseSize}px "Inter", system-ui, sans-serif`
-    : `500 ${baseSize}px "Fraunces", "Georgia", serif`);
-  ctx.fillStyle = extraLyric?.baseFill ?? (typo === 'bold_chorus' && isChorus ? '#fde68a' : '#f8f5ef');
+  ctx.font = extraLyric?.font ?? `${isChorus ? 700 : 500} ${baseSize}px ${dna?.lyricFontFamily ?? '"Fraunces", "Georgia", serif'}`;
+  ctx.fillStyle = extraLyric?.baseFill ?? (isChorus ? (dna?.lyricAccentHex ?? '#fde68a') : (dna?.lyricBaseHex ?? '#f8f5ef'));
   ctx.shadowColor = 'rgba(0,0,0,0.82)';
   ctx.shadowBlur = Math.round(baseSize * 0.45);
   ctx.shadowOffsetY = 2;
@@ -146,9 +155,9 @@ export function drawEditorialLyrics(ov: VClipOverlayContext): void {
       maxW,
       textAlign: ctx.textAlign,
       lineProgress01: frame.activeLyric.lineProgress01,
-      baseFill: extraLyric?.baseFill ?? (isChorus ? '#fde68a' : '#f8f5ef'),
-      activeFill: extraLyric?.activeFill ?? '#fbbf24',
-      dimFill: extraLyric?.dimFill ?? 'rgba(248, 245, 239, 0.52)',
+      baseFill: extraLyric?.baseFill ?? (isChorus ? (dna?.lyricAccentHex ?? '#fde68a') : (dna?.lyricBaseHex ?? '#f8f5ef')),
+      activeFill: extraLyric?.activeFill ?? (dna?.lyricAccentHex ?? '#fbbf24'),
+      dimFill: extraLyric?.dimFill ?? (dna?.lyricDimRgba ?? 'rgba(248, 245, 239, 0.52)'),
     });
   } else {
     lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH, maxW));

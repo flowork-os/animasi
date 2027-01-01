@@ -19,11 +19,11 @@ export function applyClimbRooftopStairs(
   const frac = stepF - stepIdx;
   const smoothFrac = frac * frac * (3 - 2 * frac);
 
-  // Sync hips Y & root forward Z to exact stair riser/tread geometry
-  const groundY = (stepIdx + smoothFrac) * STEP_RISE_M + 0.08;
+  // Sync hips Y & root forward Z to exact stair riser/tread geometry (root.y already includes sidewalkY)
+  const groundY = STEP_RISE_M + (stepIdx + smoothFrac) * STEP_RISE_M;
   const forwardZ = (stepIdx + smoothFrac) * STEP_TREAD_M;
   rig.hips.position.y = 0.88 + groundY;
-  rig.hips.position.z = forwardZ * 0.25;
+  rig.hips.position.z = 0;
   if (rig.root) rig.root.position.z = forwardZ;
 
   // One-shot alternating knee lift matched to each step transition

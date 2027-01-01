@@ -59,7 +59,7 @@ function buildTrainKit(): { group: THREE.Group; seatMat: THREE.MeshStandardMater
   const group = new THREE.Group();
   const wallMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.72 });
   const seatMat = new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.82 });
-  const winMat = new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+  const winMat = new THREE.MeshPhysicalMaterial({ color: '#e0f2fe', roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.85, 0.1), wallMat); backWall.position.set(-0.35, 0.42, -1.25);
   const topWall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.1), wallMat); topWall.position.set(-0.35, 2.25, -1.25);
   const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.4, 0.14), wallMat); sideL.position.set(-1.62, 1.2, -1.25);

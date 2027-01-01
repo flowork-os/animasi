@@ -1,6 +1,7 @@
 import type { VClipSetpieceId } from './worldCatalog.ts';
 import type { VClipDirectorSettings, VClipFabricPatternId } from './director.ts';
 import type { VClipStoryArcId } from './storyArc.ts';
+import type { VClipHybridMediaConfig } from './visualDna.ts';
 
 export type VClipCastMode = 'girl' | 'boy' | 'duo';
 
@@ -204,6 +205,10 @@ export interface VClipProjectConfig {
     showEndSlate: boolean;
   };
   director?: VClipDirectorSettings;
+  sceneryOnly?: boolean;
+  visualDnaEnabled?: boolean;
+  visualDnaKey?: string;
+  hybridMedia?: VClipHybridMediaConfig;
   activeShortOverlay?: {
     startSec: number;
     endSec: number;

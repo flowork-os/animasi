@@ -21,7 +21,7 @@ function fmtTime(sec: number): string {
 export function VClipTimelineBar(p: Props) {
   const dur = Math.max(1, p.config.durationSec);
   return (
-    <div className="w-full max-w-[1040px] flex items-center gap-3 px-1">
+    <div className="w-full shrink-0 flex items-center gap-3 px-3 py-1 bg-[#0b0d12]">
       <button
         type="button"
         onClick={p.onTogglePlay}

@@ -185,18 +185,19 @@ export function updateVClipCamera(
   if (angleProfile && !focus.isCar) {
     const dx = _camPos.x - _camTarget.x;
     const dz = _camPos.z - _camTarget.z;
-    const baseDist = Math.max(2.1, Math.hypot(dx, dz));
-    const newDist = Math.max(2.1, Math.min(9.5, baseDist * angleProfile.spec.distMul));
-    const rotRad = (angleProfile.azimuthDeg % 120 - 60) * (Math.PI / 180) * 0.55 * angleProfile.sideSign;
+    const baseDist = Math.max(2.0, Math.hypot(dx, dz));
+    const wideBoost = angleProfile.angleClass === 'ultra_wide_vista' ? 1.55 : angleProfile.angleClass === 'side_long_lens' ? 1.45 : 1.0;
+    const newDist = Math.max(1.9, Math.min(22.0, baseDist * angleProfile.spec.distMul * wideBoost));
+    const rotRad = angleProfile.azimuthRad * angleProfile.sideSign;
     const c = Math.cos(rotRad), s = Math.sin(rotRad);
-    const rx = (dx * c - dz * s) / baseDist * newDist;
-    const rz = (dx * s + dz * c) / baseDist * newDist;
+    const rx = ((dx * c - dz * s) / baseDist) * newDist;
+    const rz = ((dx * s + dz * c) / baseDist) * newDist;
     _camPos.x = _camTarget.x + rx;
     _camPos.z = _camTarget.z + rz;
-    const maxCamY = angleProfile.angleClass === 'elevated_aerial' ? 3.2 : 2.35;
-    _camPos.y = Math.max(0.46, Math.min(maxCamY, _camPos.y + angleProfile.spec.heightOffsetM));
-    // Gentle horizon balance & rule-of-thirds horizontal lead
-    _camTarget.y += angleProfile.angleClass === 'elevated_aerial' ? 0.05 : 0.24;
+    const maxCamY = angleProfile.angleClass === 'elevated_aerial' ? 8.5 : angleProfile.angleClass === 'ultra_wide_vista' ? 5.2 : 3.4;
+    const elevBoost = angleProfile.angleClass === 'elevated_aerial' ? 2.6 : 0;
+    _camPos.y = Math.max(0.42, Math.min(maxCamY, _camPos.y + angleProfile.spec.heightOffsetM + elevBoost));
+    _camTarget.y += angleProfile.angleClass === 'elevated_aerial' ? 0.05 : 0.22;
     _camTarget.x += angleProfile.spec.ruleOfThirdsX * (isPortrait ? 0.35 : 0.65);
   }
   _camPos.x += Math.sin(timeSec * 0.52) * 0.028;

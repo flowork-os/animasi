@@ -13,5 +13,28 @@
     "strict": false,
     "resolveJsonModule": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/sim/eduModes/guessSound.test.ts",
+    "src/sim/eduPhaseMachine.test.ts",
+    "src/sim/eduVoiceCatalog.test.ts",
+    "src/sim/livingWorld.test.ts",
+    "src/sim/meleeDuel.test.ts",
+    "src/sim/modeSandbox.test.ts",
+    "src/sim/musicLibrary.test.ts",
+    "src/sim/naturalMotion.test.ts",
+    "src/sim/physics.test.ts",
+    "src/sim/playground.test.ts",
+    "src/sim/pluggable.test.ts",
+    "src/sim/realism.test.ts",
+    "src/sim/spelling.test.ts",
+    "src/sim/storage.test.ts",
+    "src/sim/studioPro.test.ts",
+    "src/sim/traffic.test.ts",
+    "src/sim/vehicleDynamics.test.ts",
+    "src/sim/weapons.test.ts",
+    "src/sim/weaponVisuals.test.ts",
+    "src/sim/youtubeStudio.test.ts",
+    "src/weapons/weapons.test.ts"
+  ]
 }

@@ -90,9 +90,9 @@ export function applyDuoFase12Staging(
       boyRig.root.rotation.set(0, 0, 0);
       return true;
     case 'duo_meteor_shower':
-      girlRig.root.position.set(ax - 0.14, sy, 0.48);
-      boyRig.root.position.set(ax - 0.14, sy, -0.48);
-      girlRig.root.rotation.set(0, -Math.PI * 0.42, 0);
+      girlRig.root.position.set(ax + 0.22, sy, 0.44);
+      boyRig.root.position.set(ax + 0.22, sy, -0.44);
+      girlRig.root.rotation.set(0, -Math.PI * 0.44, 0);
       boyRig.root.rotation.set(0, -Math.PI * 0.54, 0);
       return true;
     case 'duo_claw_machine':

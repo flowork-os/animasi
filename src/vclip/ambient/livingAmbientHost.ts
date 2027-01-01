@@ -14,6 +14,7 @@ export interface VClipLivingAmbientHost {
     userCameoId?: string;
     timeSec: number;
     scrollZ: number;
+    skipGround?: boolean;
   }) => void;
   dispose: () => void;
 }
@@ -77,9 +78,9 @@ export function createVClipLivingAmbientHost(scene: THREE.Scene): VClipLivingAmb
     skyItems = []; groundItems = [];
   };
 
-  const update: VClipLivingAmbientHost['update'] = ({ visible, seed, slotIndex, mapId, userCameoId, timeSec, scrollZ }) => {
+  const update: VClipLivingAmbientHost['update'] = ({ visible, seed, slotIndex, mapId, userCameoId, timeSec, scrollZ, skipGround = false }) => {
     if (!visible) { root.visible = false; return; }
-    const key = `${seed}|${slotIndex}|${mapId ?? ''}|${userCameoId ?? ''}`;
+    const key = `${seed}|${slotIndex}|${mapId ?? ''}|${userCameoId ?? ''}|${skipGround ? 'sky' : 'all'}`;
     if (builtKey !== key) {
       builtKey = key;
       clear();
@@ -95,22 +96,44 @@ export function createVClipLivingAmbientHost(scene: THREE.Scene): VClipLivingAmb
           if (rig) { root.add(rig.root); skyItems.push({ spec: sp, obj: rig.root, propellers: rig.propellers }); }
         }
       }
-      for (const gp of plan.ground) {
-        const rig = buildEntityRig(gp.entityId, gp.kind === 'vehicle' ? 3.6 : 1.15);
-        if (rig) { root.add(rig.root); groundItems.push({ spec: gp, rig }); }
+      if (!skipGround) {
+        for (const gp of plan.ground) {
+          const rig = buildEntityRig(gp.entityId, gp.kind === 'vehicle' ? 3.6 : 1.15);
+          if (rig) { root.add(rig.root); groundItems.push({ spec: gp, rig }); }
+        }
       }
     }
 
-    for (const s of skyItems) {
-      const zTravel = (((timeSec * s.spec.speedMps + s.spec.phase * 8) % 64) + 64) % 64 - 32;
-      if (s.spec.kind === 'balloon') {
-        s.obj.position.set(s.spec.sideX + Math.sin(timeSec * 0.28 + s.spec.phase) * 2.2, s.spec.altitudeM + Math.sin(timeSec * 0.65 + s.spec.phase) * 0.6, -zTravel - 6);
-        s.obj.rotation.y = timeSec * 0.1 + s.spec.phase;
+    for (let i = 0; i < skyItems.length; i++) {
+      const s = skyItems[i];
+      const dirX = i % 2 === 0 ? 1 : -1;
+      if (skipGround) {
+        // Cross visibly left-to-right / right-to-left right inside the upper 34% wallpaper band!
+        const xSpan = 56;
+        const speedX = s.spec.kind === 'balloon' ? 1.8 : Math.max(3.6, s.spec.speedMps * 0.9);
+        const x = (((dirX * (timeSec * speedX + s.spec.phase * 14) + xSpan * 0.5) % xSpan) + xSpan) % xSpan - xSpan * 0.5;
+        const z = -28 - (i % 3) * 8;
+        const altY = s.spec.kind === 'balloon'
+          ? 7.8 + (i % 2) * 2.1 + Math.sin(timeSec * 0.7 + s.spec.phase) * 0.55
+          : 9.2 + (i % 3) * 1.4 + Math.sin(timeSec * 6.2 + s.spec.phase) * 0.22;
+        s.obj.position.set(x, altY, z);
+        if (s.spec.kind === 'balloon') {
+          s.obj.rotation.y = timeSec * 0.14 + s.spec.phase;
+        } else {
+          s.obj.rotation.set(0.03, dirX > 0 ? -Math.PI * 0.5 : Math.PI * 0.5, Math.sin(timeSec * 1.4 + s.spec.phase) * 0.08);
+          for (const p of s.propellers) p.rotation.y = timeSec * 24;
+        }
       } else {
-        const flapBob = Math.sin(timeSec * 6.5 + s.spec.phase) * 0.16;
-        s.obj.position.set(s.spec.sideX + Math.sin(timeSec * 0.4 + s.spec.phase) * 1.8, s.spec.altitudeM + flapBob, -zTravel);
-        s.obj.rotation.set(0.04, Math.PI, Math.sin(timeSec * 1.1 + s.spec.phase) * 0.1);
-        for (const p of s.propellers) p.rotation.y = timeSec * 22;
+        const zTravel = (((timeSec * s.spec.speedMps + s.spec.phase * 8) % 64) + 64) % 64 - 32;
+        if (s.spec.kind === 'balloon') {
+          s.obj.position.set(s.spec.sideX + Math.sin(timeSec * 0.28 + s.spec.phase) * 2.2, s.spec.altitudeM + Math.sin(timeSec * 0.65 + s.spec.phase) * 0.6, -zTravel - 16);
+          s.obj.rotation.y = timeSec * 0.1 + s.spec.phase;
+        } else {
+          const flapBob = Math.sin(timeSec * 6.5 + s.spec.phase) * 0.16;
+          s.obj.position.set(s.spec.sideX + Math.sin(timeSec * 0.4 + s.spec.phase) * 1.8, s.spec.altitudeM + flapBob, -zTravel - 12);
+          s.obj.rotation.set(0.04, Math.PI, Math.sin(timeSec * 1.1 + s.spec.phase) * 0.1);
+          for (const p of s.propellers) p.rotation.y = timeSec * 22;
+        }
       }
     }
 

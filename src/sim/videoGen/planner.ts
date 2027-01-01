@@ -30,9 +30,13 @@ export function resolveVideoDimensions(
   resolution: VideoGenResolution,
 ): { width: number; height: number } {
   const spec = RESOLUTION_SPECS[resolution] ?? RESOLUTION_SPECS['720p'];
-  return aspect === '9:16'
-    ? { width: spec.shortEdge, height: spec.longEdge }
-    : { width: spec.longEdge, height: spec.shortEdge };
+  if (aspect === '9:16') return { width: spec.shortEdge, height: spec.longEdge };
+  if (aspect === '21:9') {
+    const w = spec.longEdge;
+    const h = Math.max(2, Math.round((w * 9) / 21 / 2) * 2);
+    return { width: w, height: h };
+  }
+  return { width: spec.longEdge, height: spec.shortEdge };
 }
 
 export function resolveBitrateBps(resolution: VideoGenResolution, fps: VideoGenFps): number {
@@ -70,7 +74,7 @@ export function buildVideoOutputFileName(cfg: VideoGenConfig): string {
     return base.endsWith('.mp4') ? base : `${base}.mp4`;
   }
   const spec = RESOLUTION_SPECS[cfg.resolution] ?? RESOLUTION_SPECS['720p'];
-  const ratioTag = cfg.aspect === '9:16' ? 'shorts-9x16' : 'hd-16x9';
+  const ratioTag = cfg.aspect === '9:16' ? 'shorts-9x16' : cfg.aspect === '21:9' ? 'cinema-21x9' : 'hd-16x9';
   const modeTag = getVideoGenModeMeta(cfg.mode).fileSlug;
   const mapTag = sanitizeFileName(cfg.mapId === 'random' ? 'random-map' : cfg.mapId);
   const actorTag = cfg.actorId && cfg.actorId !== 'random' ? `-${sanitizeFileName(cfg.actorId)}` : '';

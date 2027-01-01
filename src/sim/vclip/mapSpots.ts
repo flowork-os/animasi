@@ -38,6 +38,7 @@ export function generateMapSpotAnchors(
   terrain: TerrainState,
   objects: readonly SceneObject[] = [],
   lanesFile?: MapLanesFile | null,
+  mapId?: string,
 ): VClipSpotAnchor[] {
   const anchors: VClipSpotAnchor[] = [];
   const half = Math.max(24, terrain.size * 0.5);
@@ -86,7 +87,7 @@ export function generateMapSpotAnchors(
   const scenicDists = [6, 12, 22, 36];
   for (const obj of objects) {
     if (propCount >= 40) break;
-    if (classifyVClipMapObject(obj) !== 'scenic') continue;
+    if (classifyVClipMapObject(obj, mapId) !== 'scenic') continue;
     const angle = Math.atan2(-obj.position.x, -obj.position.z);
     const d = scenicDists[propCount % scenicDists.length];
     const ox = obj.position.x + Math.sin(angle) * d;

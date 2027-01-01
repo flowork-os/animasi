@@ -119,7 +119,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
       }
     }
     if (!data) return null;
-    const entry: ResolvedMapCache = { ...data, anchors: generateMapSpotAnchors(data.terrain, data.objects, lanesFile) };
+    const entry: ResolvedMapCache = { ...data, anchors: generateMapSpotAnchors(data.terrain, data.objects, lanesFile, worldMapId) };
     mapCache.set(worldMapId, entry);
     return entry;
   };

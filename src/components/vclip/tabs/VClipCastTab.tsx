@@ -44,6 +44,10 @@ export function VClipCastTab({ config, activeSeg, onSelectCast, onUpdateConfig, 
               </button>
             ))}
           </div>
+          <label className="mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-white/[0.03] border border-white/10 text-[11px] text-slate-200 cursor-pointer">
+            <span>Mode Scenery (Tanpa Karakter)</span>
+            <input type="checkbox" aria-label="Mode Scenery tanpa karakter" checked={Boolean(config.sceneryOnly)} onChange={(e) => onUpdateConfig({ sceneryOnly: e.target.checked })} className="accent-amber-500" />
+          </label>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 space-y-2">

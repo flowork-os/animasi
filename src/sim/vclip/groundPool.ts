@@ -60,3 +60,38 @@ export function blendGroundHexWithHorizon(baseHex: string, horizonHex: string, w
   const b = Math.round(bb * (1 - t) + hb * t);
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
+
+/** Flat ground kinds allowed in Fase 16 Wallpaper-First mode (no snow, mountains, or sea). */
+export const FLAT_WALLPAPER_GROUND_KINDS: readonly VClipGroundKind[] = [
+  'grass',
+  'dirt_trail',
+  'sand',
+  'cobble',
+  'wet_street',
+];
+
+function hashFlatGround(seed: number, slot: number): number {
+  let h = (seed ^ Math.imul(slot + 1, 0x9e3779b1) ^ 0x517cc1b7) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x846ca68b) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** Picks a varied flat ground profile per part (excludes snow/mountain/sea). */
+export function pickFlatGroundProfileForSlot(
+  seed: number,
+  slotIndex: number,
+  grade: VClipColorGrade,
+): VClipGroundProfile {
+  const pool: readonly VClipGroundKind[] =
+    grade === 'sad_rain_blue' || grade === 'cyber_neon'
+      ? ['wet_street', 'cobble', 'grass', 'dirt_trail']
+      : ['grass', 'dirt_trail', 'sand', 'cobble'];
+  const idx = hashFlatGround(seed >>> 0, Math.max(0, slotIndex)) % pool.length;
+  const kind = pool[idx];
+  return PROFILES[kind];
+}
+

@@ -618,3 +618,50 @@ Seluruh item `[x]` dari **Fase 6 s/d Fase 14** telah selesai dibangun, disinkron
 3. [x] ***Foreground / Object Reveal Camera* (`src/vclip/cameras/`):** tambahkan gaya kamera baru `foreground_prop_reveal` yang mengambil *angle* dari sisi benda sekeliling terlebih dahulu lalu melakukan *pan / dolly* halus menuju objek/tokoh utama.
 4. [x] **Perluas Variasi *Move View* & *Framing* Saat Bergerak (`src/vclip/cameras/`):** tambahkan `low_chase_side_pan`, `through_object_peek`, `pullback_env_reveal`, `diagonal_leading_track`, dan `over_shoulder_follow` (total **22 kamera / 248 plugin**, masuk rotasi `director.ts` & `chaosDirector.ts`).
 5. [x] **Unit Test & Verifikasi Visual Fase 14:** lolos `fase14.test.ts` (3/3), suite VClip (24/24 subset terkait, 52/52 sebelumnya), `VCLIP_MAPS_TSC_OK`, `compile_applet`, *snap* deterministik kamera saat *scrub* waktu (`preview === export MP4`), serta verifikasi visual `16:9` (`0:00` → `0:08`) dan `9:16` (`0` error / `0` warning).
+
+---
+
+## 15. VClip Studio — Fase 15 (15A–15H) & Perbaikan Audit (Dipindahkan dari `roadmap.md`)
+
+Seluruh item `[x]` dari **Fase 15A–15H** serta perbaikan audit & rasio layar telah selesai diimplementasikan, lolos `65/65` tes `src/sim/vclip/*.test.ts`, `compile_applet`, nol error TypeScript non-test, dan verifikasi visual browser (`0` console error):
+
+### 15A. Filter Universal & Blacklist Aset (`src/sim/vclip/worldCatalog.ts`, `mapPool.ts`)
+- [x] Blacklist edukasi/anak & properti mainan (`letter_block`, `number_block`, `shape_block`, `counting_tower`, `domino_block`, `birthday_cake`, `color_garage`, `color_tunnel`, `foam_car_wash`, `mystery_garage`, `ad_billboard`, `branding_sign`, `physics_ball`, `ring_gate`, `trampoline`, `swing_gate`, `wobble_bridge`, `ramp`, dll.), kunci `barn` ke tema pedesaan, serta batasi `mud_puddle`/`traffic_cone` per tema.
+- [x] Pengeluaran 4 map `kind: "kids"` (`parade_warna`, `tanjakan_bola`, `kebun_traktor`, `pantai_pesawat`) serta `taman_dino`/`mega_ramp` dari pool acak VClip (tanpa menghapus map dari repo game utama).
+- [x] Pemisahan kendaraan **Universal** vs **Tema Khusus** (tank, traktor, dump truck, monster truck), blokir total karakter fantasi/non-manusia, dan aturan hewan universal vs liar/eksotis.
+
+### 15B. Wallpaper Langit Plug-and-Play (Gambar & Video Looping) (`scripts/sync-wallpapers.mjs`, `vite.config.ts`, `src/vclip/skies/skyHost.ts`)
+- [x] Auto-indexer mendukung gambar (`.png/.jpg/.jpeg/.webp`) & video looping (`.mp4/.webm/.mov`) memakai `statSync` (tanpa membaca seluruh video ke RAM), event `add/change/unlink` dengan debounce `250 ms`, dan fallback otomatis jika file yang di-lock dihapus.
+- [x] `skyHost.ts` mendukung `THREE.VideoTexture` dengan UV mirror seamless shader, sinkronisasi `currentTime` (*scrub === export MP4*), auto-tint cahaya horizon (`sampleVideoHorizonRgb`), dan LRU cache (`6` gambar + `2` video).
+- [x] **`65` wallpaper ter-index** (`52` PNG + `13` MP4 looping) di `public/vclip-wallpapers/` & UI `VClipWallpaperPanel.tsx`.
+
+### 15B.5. Ratusan Angle & Spot Nyata per Map (`src/sim/vclip/mapSpots.ts`, `angleProfiles.ts`, `src/vclip/cameras/index.ts`)
+- [x] Generator spot multi-zona dengan azimuth kontinu `0°–360°` (anti-repeat `>= 35°`), jarak scenic `6/12/22/36m`, dan multi-posisi lane `t = 0.05..0.95`.
+- [x] Matriks 7 kelas framing (`ultra_wide_vista`, `elevated_aerial`, `low_hero_wormeye`, `side_long_lens`, `medium_story`, `closeup_emotion`, `foreground_frame`) + rule-of-thirds + UI override di Storyboard.
+- [x] *(Audit fix)* Menghapus batasan keras jarak/ketinggian/azimuth pada `updateVClipCamera` dan meneruskan `mapId` ke `generateMapSpotAnchors` agar eksklusi per-map selalu aktif.
+
+### 15C. Pemisahan 3 Lapisan & Scatter Pemanis (`src/sim/vclip/groundPool.ts`, `sceneryScatter.ts`, `src/vclip/stages/sceneryScatterHost.ts`)
+- [x] Pemisahan ground/terrain acak dari karakter & setpiece, opsi lock tanah, serta fallback stage bersih.
+- [x] Scatter pemanis deterministik dengan hard cap, exclusion radius `>= 4.2m`, dan dukungan scroll `-Z`.
+
+### 15D. Jendela Rumah & Ruangan Tembus (`src/props/buildings/house/model.ts`, `src/vclip/setpieces/*.ts`)
+- [x] Lubang jendela asli + kaca transparan tipis pada `bedroomWindow`, `nightCafe`, `warmLibrary`, `trainSunset`, dan `neonKonbini` dengan `skyWallpaperHost` tetap aktif saat interior.
+
+### 15E. Objek Bernyawa & Kendaraan Langit Bergerak (`src/vclip/ambient/`)
+- [x] `Multi-Living Ambient Host` memisahkan layer langit (`hot_air_balloon`, `prop_plane`, `light_jet`, `helicopter`, `songbird`/`owl`/`crow` dengan kepak sayap) dan layer darat (hewan patrol/roam dengan animasi & kompensasi `scrollZ`, kendaraan pemanis bergerak).
+
+### 15F. Mesin Acak Independen & Random Warna per Sesi (`src/sim/vclip/randomRoll.ts`, `chaosDirector.ts`, `batchAdapter.ts`)
+- [x] Shuffle-bag independen per lapisan (`4/8/12/16/20/24` dtk), aturan anti-ulang berurutan, fingerprint pembuka `0:00`, evolusi mid-cut (`16/20/24` dtk), variasi rotasi/flip/video `startOffset`, *auto color-bridge*, serta random wajib warna baju/aksesoris/kendaraan per sesi (patuh *lock*).
+
+### 15G. Storyboard Per-Sesi (`src/components/vclip/tabs/VClipStoryboardTab.tsx`, `src/sim/vclip/storyboard.ts`)
+- [x] Skema `segment.overrides?` opsional per kartu, dropdown peta universal, chip filter kategori aksi, dan tombol cepat (`Reset`, `Acak Angle`, `Acak Spot`, `Ambient On/Off`, `Kunci`, `Terapkan Semua`).
+
+### 15H. Perbaikan 5 Bug Kritis & Audit Lanjutan
+- [x] **BUG #1** — Clearance tinggi atap vs `seatY` untuk 11 model kendaraan (`buildVehicle.ts`).
+- [x] **BUG #2** — Jendela kereta & interior tembus wallpaper; *(audit fix)* mengganti `winMat` oranye solid pada `duoBatch7Props.ts` (`duo_train_ride`) menjadi kaca transparan tipis `MeshPhysicalMaterial` (`opacity: 0.16`, `depthWrite: false`).
+- [x] **BUG #3** — Batas maksimal 2 adegan berdiri berturut-turut di `sceneSelector.ts` (teruji di 60 lagu seeded).
+- [x] **BUG #4** — Sinkronisasi `[SEKALI]` `climb_rooftop_stairs` ke `rStairs` (`soloBatch10Props.ts`); *(audit fix)* menghilangkan double-offset `rig.hips.position.z = forwardZ * 0.25` dan double-count tinggi trotoar `+ 0.08`.
+- [x] **BUG #5** — Remake `duo_horse_ride` memakai rig hewan asli `assetId: 'horse'`, pelana kulit, & tali kekang.
+- [x] *(Audit fix tambahan)* Menyembunyikan marker tanah (`walkGroup`) saat adegan diam + mengganti kerucut hijau neon dengan semak rendah halus (`realMapMotion.ts`); memperbaiki pose duduk & posisi tikar `duo_meteor_shower` (`duo_meteor_shower/index.ts`, `duoFase12Staging.ts`); memperbaiki 2 error TS non-test (`propsAndTerrain.ts` `'down' -> 'fallen'`, dan 4 ID senjata tank pada `WeaponArchetype`).
+- [x] **Rasio Presisi `16:9`, `9:16` & `21:9` Aktif Penuh:** `VClipStudioView.tsx`, `VClipStudioHeader.tsx`, `src/sim/videoGen/types.ts`, `planner.ts`, dan `vclipExporter.ts` kini merender & mengekspor rasio presisi `16:9`, `9:16`, dan **`21:9`** penuh sampai atas tepat di bawah header tanpa gepeng dan tanpa bar letterbox hitam bawaan.
+

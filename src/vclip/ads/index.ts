@@ -15,6 +15,7 @@ import {
 import { resolveAdMediaUrl } from '../../engine/adMediaStore.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 import { renderDiegeticAdTexture, type RenderedAdTexture } from './textureBuilder.ts';
+export { createGantryBillboardHost, type GantryBillboardHost } from './gantryBillboard.ts';
 
 export interface VClipAdVisibilitySample {
   instanceId: string;
@@ -39,6 +40,7 @@ export interface VClipDiegeticAdsHost {
     scrollZ?: number,
   ) => VClipAdVisibilitySample[];
   getActiveLabel: () => { label: string; subtext: string; isFallback: boolean; isExclusive: boolean };
+  setVisible?: (visible: boolean) => void;
   dispose: () => void;
 }
 
@@ -181,7 +183,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     const grade = frame.segment.colorGrade;
     lastGrade = grade;
     const tint = getVClipDiegeticAdTint(grade);
-    const adsVisible = config.sponsor?.enabled !== false && !resolved.isFallback;
+    const adsVisible = config.sponsor?.enabled !== false;
     const spMeta = getVClipSetpieceMeta(setpieceId);
     const inSetpiece = spMeta.isInterior;
 
@@ -235,6 +237,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     setAdConfig: (cfg) => { adConfig = cfg; textureVersion += 1; },
     update,
     getActiveLabel: () => activeInfo,
+    setVisible: (v: boolean) => { bannerGroup.visible = v; },
     dispose: () => {
       bannerSlot.rendered?.dispose();
       bannerSlot.mesh.geometry.dispose();

@@ -151,7 +151,8 @@ export function getBorderTreePose(tree: BorderTreeData, nowSec: number): {
   scale: number;
 } {
   if (tree.hitAt === null) return { phase: 'standing', tiltRad: 0, scale: 1 };
-  return computeTreeToppleState(nowSec - tree.hitAt, 0.75, 7.0, 1.4);
+  const st = computeTreeToppleState(nowSec - tree.hitAt, 0.75, 7.0, 1.4);
+  return { ...st, phase: st.phase === 'down' ? 'fallen' : st.phase };
 }
 
 export interface CraterResult {

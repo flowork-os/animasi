@@ -30,7 +30,7 @@ function createDefaultProjectConfig(): VClipProjectConfig {
   return {
     title: 'Senja di Ujung Malam', artist: 'VClip Studio', moodId: 'galau_hujan', cast: 'girl',
     girlStyle: { ...DEFAULT_GIRL_STYLE }, boyStyle: { ...DEFAULT_BOY_STYLE },
-    vehicleId: 'sedan', carColor: mood.carColor, letterbox: true, lyricPosition: 'bottom_center',
+    vehicleId: 'sedan', carColor: mood.carColor, letterbox: false, lyricPosition: 'bottom_center',
     showTitleCard: true, lyrics: parseVClipLyrics(DEFAULT_SAMPLE_LYRICS_ID, INITIAL_DURATION),
     segments: buildDefaultVClipStoryboard(INITIAL_DURATION, 'galau_hujan', 'girl'),
     durationSec: INITIAL_DURATION, bpm: mood.defaultBpm,
@@ -192,7 +192,8 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
     const isShort = Boolean(shortPlan) || exportClipMode === 'chorus_shorts';
     const expCfg: VClipProjectConfig = shortPlan ? { ...config, title: `${config.title} — ${shortPlan.title}`, director: { ...DEFAULT_VCLIP_DIRECTOR_SETTINGS, ...(config.director ?? {}), seed: shortPlan.uniqueSeed }, activeShortOverlay: { startSec: shortPlan.startSec, endSec: shortPlan.endSec, teaserText: shortPlan.teaserText, ctaText: shortPlan.ctaText } } : config;
     try {
-      const res = await exportVClipToMp4({ config: expCfg, audioBuffer: decodedAudio?.audioBuffer ?? null, aspect: isShort ? '9:16' : '16:9', resolution: exportResolution, fps: exportFps, clipMode: isShort ? 'chorus_shorts' : 'full', chorusStartSec: shortPlan ? shortPlan.startSec : chorusWindow.startSec, chorusEndSec: shortPlan ? shortPlan.endSec : chorusWindow.endSec, useDiskStream }, (p) => setExportProgress(p), controller.signal);
+      const expAspect: VideoGenAspect = isShort ? '9:16' : previewAspect === '21:9' ? '21:9' : '16:9';
+      const res = await exportVClipToMp4({ config: expCfg, audioBuffer: decodedAudio?.audioBuffer ?? null, aspect: expAspect, resolution: exportResolution, fps: exportFps, clipMode: isShort ? 'chorus_shorts' : 'full', chorusStartSec: shortPlan ? shortPlan.startSec : chorusWindow.startSec, chorusEndSec: shortPlan ? shortPlan.endSec : chorusWindow.endSec, useDiskStream }, (p) => setExportProgress(p), controller.signal);
       setExportResult(res); setFpHistory(recordVClipExportFingerprint(expCfg));
     } catch (err) { setExportError(err instanceof Error ? err.message : 'Export MP4 gagal.'); }
     finally { setExporting(false); abortRef.current = null; }
@@ -209,13 +210,15 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0b0d12] text-slate-100 select-none">
       <audio ref={audioElRef} src={decodedAudio?.objectUrl} onEnded={() => setPlaying(false)} className="hidden" />
-      <VClipStudioHeader segmentLabel={`${activeLocLabel} · ${activeActionLabel} · ${activeGradeLabel}`} bpm={config.bpm} moodId={config.moodId} previewAspect={previewAspect} letterbox={config.letterbox} exporting={exporting} onChangeAspect={setPreviewAspect} onToggleLetterbox={() => setConfig((prev) => ({ ...prev, letterbox: !prev.letterbox }))} onExportClick={() => { setDockOpen(true); setDockTab('lyrics'); void handleStartExport(); }} onClose={onClose} />
+      <VClipStudioHeader segmentLabel={`${activeLocLabel} · ${activeActionLabel} · ${activeGradeLabel}`} bpm={config.bpm} moodId={config.moodId} previewAspect={previewAspect} letterbox={config.letterbox} exporting={exporting} onChangeAspect={(asp) => { setPreviewAspect(asp); setConfig((prev) => ({ ...prev, letterbox: false })); }} onToggleLetterbox={() => setConfig((prev) => ({ ...prev, letterbox: !prev.letterbox }))} onExportClick={() => { setDockOpen(true); setDockTab('lyrics'); void handleStartExport(); }} onClose={onClose} />
       <VClipExportBar exporting={exporting} progress={exportProgress} lastResult={exportResult} error={exportError} onCancel={() => abortRef.current?.abort()} onDismiss={() => { setExportError(null); setExportResult(null); }} />
-      <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-3 gap-2.5 overflow-hidden">
-        <div className={`relative overflow-hidden rounded-lg border border-white/12 bg-black shadow-2xl ${previewAspect === '9:16' ? 'h-full max-h-[calc(100%-40px)] aspect-[9/16]' : 'w-full max-w-[1040px] max-h-[calc(100%-40px)] aspect-video'}`}>
-          <canvas ref={glCanvasRef} data-testid="vclip-gl-canvas" className="absolute inset-0 w-full h-full block" />
-          <canvas ref={ovCanvasRef} className="absolute inset-0 w-full h-full block pointer-events-none" />
-          {contextLost && <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-sm text-amber-300">Koneksi WebGL terputus, memuat ulang tampilan 3D…</div>}
+      <main className="flex-1 min-h-0 flex flex-col items-center justify-start p-0 gap-0 overflow-hidden bg-black">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden bg-black [container-type:size]">
+          <div className={`relative overflow-hidden bg-black ${previewAspect === '9:16' ? 'w-[min(100cqw,calc(100cqh*9/16))] h-[min(100cqh,calc(100cqw*16/9))] border-x border-white/10' : previewAspect === '21:9' ? 'w-[min(100cqw,calc(100cqh*21/9))] h-[min(100cqh,calc(100cqw*9/21))] border border-white/10' : 'w-[min(100cqw,calc(100cqh*16/9))] h-[min(100cqh,calc(100cqw*9/16))] border-x border-white/10'}`}>
+            <canvas ref={glCanvasRef} data-testid="vclip-gl-canvas" className="absolute inset-0 w-full h-full block" />
+            <canvas ref={ovCanvasRef} className="absolute inset-0 w-full h-full block pointer-events-none" />
+            {contextLost && <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-sm text-amber-300">Koneksi WebGL terputus, memuat ulang tampilan 3D…</div>}
+          </div>
         </div>
         <VClipTimelineBar config={config} playing={playing} timeSec={timeSec} chorusStartSec={chorusWindow.startSec} chorusEndSec={chorusWindow.endSec} dockOpen={dockOpen} onTogglePlay={() => setPlaying((v) => !v)} onSeek={handleSeek} onToggleDock={() => setDockOpen((o) => !o)} />
       </main>

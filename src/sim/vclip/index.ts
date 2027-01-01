@@ -25,3 +25,8 @@ export * from './angleProfiles.ts';
 export * from './groundPool.ts';
 export * from './sceneryScatter.ts';
 export * from './ambientPlan.ts';
+export * from './wallpaperFraming.ts';
+export * from './roadCurve.ts';
+export * from './shoulderScatter.ts';
+export * from './billboardShotPlanner.ts';
+export * from './visualDna.ts';
