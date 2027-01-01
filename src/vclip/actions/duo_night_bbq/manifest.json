@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_night_bbq",
+  "label": "BBQ Malam Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "grateful",
+    "happy",
+    "relieved",
+    "love"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "duo_campfire",
+    "duo_stargaze"
+  ]
+}

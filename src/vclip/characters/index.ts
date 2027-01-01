@@ -67,7 +67,7 @@ export function createVClipCharacterRig(
   const syncPropVisibility = () => {
     if (!activeProp) return;
     const hideForCar = inVehicle && (activeProp.id === 'umbrella' || activeProp.id === 'guitar');
-    const hideForAct = actionPropHidden && (activeProp.id === 'umbrella' || activeProp.id === 'guitar');
+    const hideForAct = actionPropHidden && (activeProp.id === 'umbrella' || activeProp.id === 'guitar' || activeProp.id === 'headphones');
     activeProp.mount.group.visible = !hideForCar && !hideForAct;
   };
 

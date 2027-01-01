@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "brew_pourover",
+  "label": "Seduh Kopi Pour-Over",
+  "role": "memory_solo",
+  "emotions": [
+    "relieved",
+    "grateful",
+    "nostalgic",
+    "hopeful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "followUp": [
+    "sip_coffee",
+    "open_curtain"
+  ]
+}

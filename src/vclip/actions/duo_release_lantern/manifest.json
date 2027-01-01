@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_release_lantern",
+  "label": "Melepas Lampion Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "hopeful",
+    "awe",
+    "love",
+    "grateful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_stargaze",
+    "duo_hug"
+  ]
+}

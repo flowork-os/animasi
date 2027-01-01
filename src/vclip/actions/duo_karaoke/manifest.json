@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_karaoke",
+  "label": "Karaoke Panggung Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "happy",
+    "proud",
+    "love"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_duet_music",
+    "duo_happy_wave"
+  ]
+}

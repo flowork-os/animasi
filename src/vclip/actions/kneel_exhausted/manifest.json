@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "kneel_exhausted",
+  "label": "Berlutut Kehabisan Tenaga",
+  "role": "emotion_burst",
+  "emotions": [
+    "overwhelmed",
+    "heartbroken",
+    "empty",
+    "crying"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "hug_knees",
+    "look_sky"
+  ]
+}

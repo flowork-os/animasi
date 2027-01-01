@@ -1,7 +1,9 @@
 import type { VClipExpressionId } from './expressions.ts';
 import type { VClipAction, VClipMoodPresetId, VClipSectionKind } from './types.ts';
+import { FASE12_ACTION_EXPRESSIONS } from './fase12ActionExpressions.ts';
 
 const ACTION_EXPRESSION_MAP: Partial<Record<VClipAction, VClipExpressionId>> = {
+  ...FASE12_ACTION_EXPRESSIONS,
   // Core preserved mappings (verified by existing unit tests)
   sway_sing: 'singing',
   smash_guitar: 'angry',
@@ -106,7 +108,7 @@ export function resolveActionExpression(
   emotionOverride?: VClipExpressionId,
 ): VClipExpressionId {
   if (emotionOverride) return emotionOverride;
-  if (hasLyric || action === 'sway_sing' || action === 'duo_duet_music') return 'singing';
+  if (hasLyric || action === 'sway_sing' || action === 'duo_duet_music' || action === 'duo_karaoke') return 'singing';
   const mapped = ACTION_EXPRESSION_MAP[action];
   if (mapped) return mapped;
   if (sectionKind === 'chorus') return 'happy';

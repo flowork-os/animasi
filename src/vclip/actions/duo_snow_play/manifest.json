@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_snow_play",
+  "label": "Main Salju Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "happy",
+    "shy"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_share_scarf",
+    "duo_hug"
+  ]
+}

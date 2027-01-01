@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_share_earphone",
+  "label": "Berbagi Satu Earphone",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "love",
+    "shy",
+    "nostalgic",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_quiet_bench",
+    "duo_hold_hands"
+  ]
+}

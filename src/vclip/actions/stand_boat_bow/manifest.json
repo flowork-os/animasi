@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "stand_boat_bow",
+  "label": "Berdiri di Haluan Kapal",
+  "role": "memory_solo",
+  "emotions": [
+    "proud",
+    "awe",
+    "hopeful",
+    "determined"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "smile_ahead",
+    "stretch_sunrise"
+  ]
+}

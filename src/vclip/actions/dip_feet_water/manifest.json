@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "dip_feet_water",
+  "label": "Celup Kaki di Tepi Air",
+  "role": "memory_solo",
+  "emotions": [
+    "relieved",
+    "nostalgic",
+    "longing",
+    "happy"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "sit_bench",
+    "kick_sand"
+  ]
+}

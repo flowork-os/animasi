@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_claw_machine",
+  "label": "Mesin Capit Boneka Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "happy",
+    "anxious"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_happy_wave",
+    "duo_selfie"
+  ]
+}

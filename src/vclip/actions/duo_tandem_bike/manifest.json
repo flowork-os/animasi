@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_tandem_bike",
+  "label": "Sepeda Tandem Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "happy",
+    "hopeful"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_road_trip",
+    "duo_picnic"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_meteor_shower",
+  "label": "Nonton Hujan Meteor",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "awe",
+    "love",
+    "hopeful",
+    "nostalgic"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "duo_stargaze",
+    "duo_hold_hands"
+  ]
+}

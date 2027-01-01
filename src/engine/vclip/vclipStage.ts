@@ -189,7 +189,7 @@ export function createVClipStage(
     const isDuoActive = config.cast === 'duo' || isDuoOnlyVClipAction(action);
     girlRig.root.visible = showActors && (isDuoActive || config.cast === 'girl');
     boyRig.root.visible = showActors && (isDuoActive || config.cast === 'boy');
-    const hideDupProp = action === 'smash_guitar' || action === 'play_guitar_solo' || action === 'duo_duet_music' || action === 'drop_umbrella' || action === 'duo_umbrella';
+    const hideDupProp = action === 'smash_guitar' || action === 'play_guitar_solo' || action === 'duo_duet_music' || action === 'drop_umbrella' || action === 'duo_umbrella' || action === 'duo_rain_argue' || action === 'duo_share_earphone';
     girlRig.setInVehicle(isCar); boyRig.setInVehicle(isCar);
     girlRig.setActionPropHidden(hideDupProp); boyRig.setActionPropHidden(hideDupProp);
     const arc = evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01);

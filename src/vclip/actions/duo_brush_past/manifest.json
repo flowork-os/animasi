@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_brush_past",
+  "label": "Berpapasan & Terdiam",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "regretful",
+    "confused",
+    "nostalgic",
+    "longing"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_awkward_meet",
+    "walk_sad"
+  ]
+}

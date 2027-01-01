@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "cliff_watch",
+  "label": "Menatap Laut dari Tebing",
+  "role": "memory_solo",
+  "emotions": [
+    "longing",
+    "lonely",
+    "awe",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "stand_pier",
+    "look_sky"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "play_vinyl",
+  "label": "Putar Piringan Hitam Vinyl",
+  "role": "memory_solo",
+  "emotions": [
+    "nostalgic",
+    "relieved",
+    "grateful",
+    "shy"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "maxPerSong": 1,
+  "followUp": [
+    "listen_headphones",
+    "sip_coffee"
+  ]
+}

@@ -395,7 +395,7 @@ test('Batch 7 final solo & duo plugins register cleanly and one-shot actions sta
   assert.ok(oc.spine.rotation.x < -0.04, 'stays open smiling into sunlight after pulling curtains');
 });
 
-test('Fase 6 two-stage roulette keeps 81/81 scenes active with balanced role ratios across 60 songs', () => {
+test('Fase 6 two-stage roulette keeps 148/148 scenes active with balanced role ratios across 200 songs', () => {
   const moods = ['galau_hujan', 'senja_nostalgia', 'night_drive_neon', 'ceria_musim_semi'] as const;
   const counts = new Map<string, number>();
   for (const p of VCLIP_ACTIONS_PLUGINS) counts.set(p.id, 0);
@@ -403,7 +403,7 @@ test('Fase 6 two-stage roulette keeps 81/81 scenes active with balanced role rat
 
   let totalSlots = 0;
   for (let m = 0; m < moods.length; m++) {
-    for (let s = 0; s < 15; s++) {
+    for (let s = 0; s < 50; s++) {
       const seed = 10000 + m * 1000 + s * 37;
       const slots = buildTestSlots(16, seed);
       const plan = resolveSongScenePlan({
@@ -430,7 +430,7 @@ test('Fase 6 two-stage roulette keeps 81/81 scenes active with balanced role rat
   }
 
   const dead = [...counts.entries()].filter(([, c]) => c === 0).map(([id]) => id);
-  assert.deepEqual(dead, [], `expected 0 dead scenes across 60 songs, found: ${dead.join(', ')}`);
+  assert.deepEqual(dead, [], `expected 0 dead scenes across 200 songs, found: ${dead.join(', ')}`);
 
   const pct = (k: string) => (roleTotals[k] / totalSlots) * 100;
   assert.ok(pct('anchor') >= 28 && pct('anchor') <= 38, `anchor out of range: ${pct('anchor').toFixed(1)}%`);

@@ -99,7 +99,7 @@ test('Fase 11: blink pacing accelerates when anxious/overwhelmed and slows when 
   assert.equal(emptyBlink.blink01, 0, 'Expected empty not to blink at fast anxious interval');
 });
 
-test('Fase 11: all 89 actions and all 8 moods map cleanly to valid expressions', () => {
+test('Fase 11: all 148 actions and all 8 moods map cleanly to valid expressions', () => {
   const mappedNew = new Set<VClipExpressionId>();
   for (const act of VCLIP_ACTIONS) {
     const expr = resolveActionExpression(act.id, 'verse', false, 'senja_nostalgia');

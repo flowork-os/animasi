@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_pull_train",
+  "label": "Tarik Masuk Kereta",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "anxious",
+    "determined",
+    "relieved"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_train_ride",
+    "duo_hug"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_draw_sand",
+  "label": "Menulis di Pasir Pantai",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "love",
+    "happy",
+    "nostalgic",
+    "shy"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_watch_sunset",
+    "duo_hold_hands"
+  ]
+}

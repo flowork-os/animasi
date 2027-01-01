@@ -90,10 +90,12 @@ import { applyTurnOnDeskLamp } from './turn_on_desk_lamp/index.ts';
 import { applyExitTunnelLight } from './exit_tunnel_light/index.ts';
 import { applyRollCarWindow } from './roll_car_window/index.ts';
 import { applyDuoRailLean } from './duo_rail_lean/index.ts';
+import { FASE12_DUO_ACTIONS } from './fase12DuoActions.ts';
+import { FASE12_SOLO_ACTIONS } from './fase12SoloActions.ts';
 
 type ActionFn = (rig: VClipCharacterRig, t: number, beatPulse01: number, phaseOffset: number, vocalMid01?: number, localSec?: number) => void;
 
-const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
+const ACTION_PLUGINS: Partial<Record<VClipAction, ActionFn>> = {
   walk_normal: applyWalkNormal, walk_sad: applyWalkSad, run_dramatic: applyRunDramatic,
   sit_bench: applySitBench, sit_think: applySitThink, look_sky: applyLookSky, sway_sing: applySwaySing,
   drive_cruise: applyDriveCruise, car_window_view: applyCarWindowView,
@@ -132,6 +134,8 @@ const ACTION_PLUGINS: Record<VClipAction, ActionFn> = {
   stand_rain_busstop: applyStandRainBusstop, tie_shoelaces: applyTieShoelaces,
   turn_on_desk_lamp: applyTurnOnDeskLamp, exit_tunnel_light: applyExitTunnelLight,
   roll_car_window: applyRollCarWindow, duo_rail_lean: applyDuoRailLean,
+  ...FASE12_DUO_ACTIONS,
+  ...FASE12_SOLO_ACTIONS,
 };
 
 const ACTION_META_MAP = new Map(VCLIP_ACTIONS_PLUGINS.map((p) => [p.id, p]));

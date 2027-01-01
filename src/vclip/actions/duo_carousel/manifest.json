@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_carousel",
+  "label": "Naik Komidi Putar Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "happy",
+    "love",
+    "nostalgic",
+    "awe"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_amusement_park",
+    "duo_selfie"
+  ]
+}

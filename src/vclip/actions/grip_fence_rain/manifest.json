@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "grip_fence_rain",
+  "label": "Menggenggam Pagar di Hujan",
+  "role": "emotion_burst",
+  "emotions": [
+    "heartbroken",
+    "frustrated",
+    "determined",
+    "sad"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "shout_sky",
+    "drop_umbrella"
+  ]
+}

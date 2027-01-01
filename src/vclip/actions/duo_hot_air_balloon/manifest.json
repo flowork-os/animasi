@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_hot_air_balloon",
+  "label": "Naik Balon Udara Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "awe",
+    "hopeful",
+    "love",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "duo_stargaze",
+    "duo_watch_sunset"
+  ]
+}

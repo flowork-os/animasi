@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_love_lock",
+  "label": "Pasang Gembok Cinta",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "hopeful",
+    "love",
+    "grateful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_rail_lean",
+    "duo_hug"
+  ]
+}

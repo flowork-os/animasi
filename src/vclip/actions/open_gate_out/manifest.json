@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "open_gate_out",
+  "label": "Buka Gerbang Keluar Rumah",
+  "role": "memory_solo",
+  "emotions": [
+    "hopeful",
+    "determined",
+    "proud",
+    "relieved"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "walk_normal",
+    "smile_ahead"
+  ]
+}

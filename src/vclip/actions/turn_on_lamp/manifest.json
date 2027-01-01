@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "turn_on_lamp",
+  "label": "Nyalakan Lampu Meja Baru",
+  "role": "memory_solo",
+  "emotions": [
+    "hopeful",
+    "grateful",
+    "determined",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "write_letter",
+    "open_curtain"
+  ]
+}

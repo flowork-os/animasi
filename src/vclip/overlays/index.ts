@@ -9,7 +9,6 @@ import {
 import { drawAudioVisualizer } from './audioVisualizer.ts';
 import { drawDuoInterludeVeil } from './duoInterludeVeil.ts';
 import { drawShortsHookOutro } from './shortsHookOutro.ts';
-import { drawSplitScreenMemory } from './splitScreenMemory.ts';
 import { drawSponsorEndSlate, drawSponsorLowerThird } from './sponsorOverlay.ts';
 import { drawTransitionFX } from './transitions.ts';
 import { drawEditorialLyrics, drawEditorialTitleCard } from './typography.ts';
@@ -21,7 +20,6 @@ const OVERLAY_PIPELINE: readonly ((c: VClipOverlayContext) => void)[] = [
   drawVignette,
   drawLetterbox,
   drawDuoInterludeVeil,
-  drawSplitScreenMemory,
   drawEditorialTitleCard,
   drawSponsorLowerThird,
   drawAudioVisualizer,

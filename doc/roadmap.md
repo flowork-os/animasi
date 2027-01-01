@@ -117,86 +117,86 @@
 
 ---
 
-## Fase 12 — Ekspansi Besar Katalog Adegan Baru (Semua Kategori)
-> **Seluruh adegan di bawah ini belum dibuat.** Setiap adegan WAJIB memenuhi aturan `[PAKET: ...]` (ikut `propColor`/`carColor`, sembunyikan prop duplikat) dan mematuhi **`[SEKALI]` (DILARANG LOOPING)** vs **`[LOOP]`**.
+## Fase 12 — Ekspansi Besar Katalog Adegan Baru (Semua Kategori) — **SELESAI**
+> **SELESAI:** `59` plugin baru (`34` duo + `25` solo) + `3` adegan yang sudah ada sebelumnya (`tie_shoelaces` #56, `roll_car_window` #60, `exit_tunnel_light` #62) = **`148` total aksi** (`222` total plugin VClip). Seluruh item mematuhi `[PAKET: ...]`, menyembunyikan prop duplikat, membedakan **`[SEKALI]`** vs **`[LOOP]`**, dan terhubung ke ekspresi Fase 11 + `sceneSelector`.
 
 ### A. Memori (2 Orang) — Wahana & Aktivitas Seru Baru
-1. [ ] **Naik kincir angin / bianglala raksasa bareng (`duo_ferris_ride`)** — `[PAKET: kabin gondola kaca + rangka bianglala berputar + lampu warna]` · **`[LOOP]`** *(duduk di dalam gondola naik-turun melihat pemandangan, beda dari `duo_amusement_park` yang berdiri di bawah; rangka ikut `propColor`)*
-2. [ ] **Naik *roller coaster* bareng (`duo_roller_coaster`)** — `[PAKET: rel lengkung naik-turun + gerbong kursi berdua + palang pengaman + ekspresi excited/fear]` · **`[LOOP]`** *(gerbong meluncur di jalur berliku dengan kemiringan & tangan terangkat; bodi ikut `carColor`)*
-3. [ ] **Naik komidi putar / *carousel* bareng (`duo_carousel`)** — `[PAKET: atap kanopi lampu + tiang emas + 2 kuda/kursi naik-turun berputar]` · **`[LOOP]`** *(kanopi ikut `propColor`)*
-4. [ ] **Naik balon udara bareng (`duo_hot_air_balloon`)** — `[PAKET: keranjang anyam + 4 tali + balon besar + burner api lembut]` · **`[LOOP]`** *(kain balon ikut `propColor`)*
-5. [ ] **Naik sepeda tandem bareng (`duo_tandem_bike`)** — `[PAKET: sepeda 2 sadel + roda berputar + keranjang depan]` · **`[LOOP]`** *(rangka ikut `propColor`)*
-6. [ ] **Naik kapal feri / *cruise* di dek luar (`duo_ferry_deck`)** — `[PAKET: pagar dek besi + haluan kapal + angin/buih air]` · **`[LOOP]`** *(dua karakter bersandar menatap laut)*
-7. [ ] **Main layang-layang bareng (`duo_fly_kite`)** — `[PAKET: layang-layang di udara + gulungan benang + tali terhubung]` · **`[LOOP]`** *(layang-layang ikut `propColor`)*
-8. [ ] **Main salju / seluncur es / lempar bola salju (`duo_snow_play`)** — `[PAKET: gundukan salju + manusia salju kecil]` · **`[LOOP]`** *(dua karakter tertawa saling melempar salju lembut)*
-9. [ ] **BBQ / masak mie malam bareng (`duo_night_bbq`)** — `[PAKET: panggangan portabel + bara api + asap + 2 kursi lipat]` · **`[LOOP]`**
-10. [ ] **Main *arcade* / mesin capit boneka (`duo_claw_machine`)** — `[PAKET: kabinet mesin capit bercahaya + joystick + cakar bergerak]` · **`[SEKALI]` — DILARANG LOOPING** *(tarik tuas sekali → boneka terangkat & sorak)*
-11. [ ] **Belanja / jalan di pasar malam lampion (`duo_night_market`)** — `[PAKET: gerobak/tenda kain + untaian lampu + 2 kantong belanja]` · **`[LOOP]`**
-12. [ ] **Karaoke bareng di panggung kecil (`duo_karaoke`)** — `[PAKET: 2 mikrofon + layar lirik kecil + lampu sorot]` · **`[LOOP]`**
-13. [ ] **Naik skuter listrik / *skateboard* berdua (`duo_skating_pair`)** — `[PAKET: 2 skateboard/skuter + roda berputar]` · **`[LOOP]`**
+1. [x] **Naik kincir angin / bianglala raksasa bareng (`duo_ferris_ride`)** — `[PAKET: kabin gondola kaca + rangka bianglala berputar + lampu warna]` · **`[LOOP]`** *(duduk di dalam gondola naik-turun melihat pemandangan, beda dari `duo_amusement_park` yang berdiri di bawah; rangka ikut `propColor`)*
+2. [x] **Naik *roller coaster* bareng (`duo_roller_coaster`)** — `[PAKET: rel lengkung naik-turun + gerbong kursi berdua + palang pengaman + ekspresi excited/fear]` · **`[LOOP]`** *(gerbong meluncur di jalur berliku dengan kemiringan & tangan terangkat; bodi ikut `carColor`)*
+3. [x] **Naik komidi putar / *carousel* bareng (`duo_carousel`)** — `[PAKET: atap kanopi lampu + tiang emas + 2 kuda/kursi naik-turun berputar]` · **`[LOOP]`** *(kanopi ikut `propColor`)*
+4. [x] **Naik balon udara bareng (`duo_hot_air_balloon`)** — `[PAKET: keranjang anyam + 4 tali + balon besar + burner api lembut]` · **`[LOOP]`** *(kain balon ikut `propColor`)*
+5. [x] **Naik sepeda tandem bareng (`duo_tandem_bike`)** — `[PAKET: sepeda 2 sadel + roda berputar + keranjang depan]` · **`[LOOP]`** *(rangka ikut `propColor`)*
+6. [x] **Naik kapal feri / *cruise* di dek luar (`duo_ferry_deck`)** — `[PAKET: pagar dek besi + haluan kapal + angin/buih air]` · **`[LOOP]`** *(dua karakter bersandar menatap laut)*
+7. [x] **Main layang-layang bareng (`duo_fly_kite`)** — `[PAKET: layang-layang di udara + gulungan benang + tali terhubung]` · **`[LOOP]`** *(layang-layang ikut `propColor`)*
+8. [x] **Main salju / seluncur es / lempar bola salju (`duo_snow_play`)** — `[PAKET: gundukan salju + manusia salju kecil]` · **`[LOOP]`** *(dua karakter tertawa saling melempar salju lembut)*
+9. [x] **BBQ / masak mie malam bareng (`duo_night_bbq`)** — `[PAKET: panggangan portabel + bara api + asap + 2 kursi lipat]` · **`[LOOP]`**
+10. [x] **Main *arcade* / mesin capit boneka (`duo_claw_machine`)** — `[PAKET: kabinet mesin capit bercahaya + joystick + cakar bergerak]` · **`[SEKALI]` — DILARANG LOOPING** *(tarik tuas sekali → boneka terangkat & sorak)*
+11. [x] **Belanja / jalan di pasar malam lampion (`duo_night_market`)** — `[PAKET: gerobak/tenda kain + untaian lampu + 2 kantong belanja]` · **`[LOOP]`**
+12. [x] **Karaoke bareng di panggung kecil (`duo_karaoke`)** — `[PAKET: 2 mikrofon + layar lirik kecil + lampu sorot]` · **`[LOOP]`**
+13. [x] **Naik skuter listrik / *skateboard* berdua (`duo_skating_pair`)** — `[PAKET: 2 skateboard/skuter + roda berputar]` · **`[LOOP]`**
 
 ### B. Memori (2 Orang) — Romantis & Manis Baru
-14. [ ] **Saling tukar satu sisi *earphone* (`duo_share_earphone`)** — `[PAKET: kabel + 2 earphone + sembunyikan headphone pribadi]` · **`[SEKALI]` — DILARANG LOOPING** *(dipasang sekali → mendengarkan musik berdampingan)*
-15. [ ] **Menulis / menggantung gembok cinta di pagar (`duo_love_lock`)** — `[PAKET: pagar besi + gembok emas]` · **`[SEKALI]` — DILARANG LOOPING** *(kunci dikaitkan sekali lalu tersenyum)*
-16. [ ] **Mengikat pita harapan di pohon (`duo_wish_ribbon`)** — `[PAKET: cabang pohon + 2 pita warna propColor]` · **`[SEKALI]` — DILARANG LOOPING**
-17. [ ] **Berdansa di bawah untaian lampu *string* (`duo_string_dance`)** — `[PAKET: 2 tiang kayu + lengkung lampu string hangat]` · **`[LOOP]`**
-18. [ ] **Menonton hujan meteor / bintang jatuh (`duo_meteor_shower`)** — `[PAKET: selimut tikar + garis meteor melintas langit]` · **`[LOOP]`**
-19. [ ] **Menyeka rintik hujan / rambut pasangan (`duo_wipe_rain`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(sentuh lembut sekali lalu tersenyum malu)*
-20. [ ] **Berbagi jaket saat kedinginan (`duo_share_jacket`)** — `[PAKET: jaket luar ikut accentColor]` · **`[SEKALI]` — DILARANG LOOPING** *(disampirkan sekali ke bahu pasangan)*
-21. [ ] **Menulis nama di pasir pantai bareng (`duo_draw_sand`)** — `[PAKET: bidang pasir + ranting kayu + simbol hati]` · **`[SEKALI]` — DILARANG LOOPING**
-22. [ ] **Melepas lampion berdua (`duo_release_lantern`)** — `[PAKET: 1 lampion besar hangat dipegang berdua → melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
+14. [x] **Saling tukar satu sisi *earphone* (`duo_share_earphone`)** — `[PAKET: kabel + 2 earphone + sembunyikan headphone pribadi]` · **`[SEKALI]` — DILARANG LOOPING** *(dipasang sekali → mendengarkan musik berdampingan)*
+15. [x] **Menulis / menggantung gembok cinta di pagar (`duo_love_lock`)** — `[PAKET: pagar besi + gembok emas]` · **`[SEKALI]` — DILARANG LOOPING** *(kunci dikaitkan sekali lalu tersenyum)*
+16. [x] **Mengikat pita harapan di pohon (`duo_wish_ribbon`)** — `[PAKET: cabang pohon + 2 pita warna propColor]` · **`[SEKALI]` — DILARANG LOOPING**
+17. [x] **Berdansa di bawah untaian lampu *string* (`duo_string_dance`)** — `[PAKET: 2 tiang kayu + lengkung lampu string hangat]` · **`[LOOP]`**
+18. [x] **Menonton hujan meteor / bintang jatuh (`duo_meteor_shower`)** — `[PAKET: selimut tikar + garis meteor melintas langit]` · **`[LOOP]`**
+19. [x] **Menyeka rintik hujan / rambut pasangan (`duo_wipe_rain`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(sentuh lembut sekali lalu tersenyum malu)*
+20. [x] **Berbagi jaket saat kedinginan (`duo_share_jacket`)** — `[PAKET: jaket luar ikut accentColor]` · **`[SEKALI]` — DILARANG LOOPING** *(disampirkan sekali ke bahu pasangan)*
+21. [x] **Menulis nama di pasir pantai bareng (`duo_draw_sand`)** — `[PAKET: bidang pasir + ranting kayu + simbol hati]` · **`[SEKALI]` — DILARANG LOOPING**
+22. [x] **Melepas lampion berdua (`duo_release_lantern`)** — `[PAKET: 1 lampion besar hangat dipegang berdua → melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
 
 ### C. Memori (2 Orang) — Konflik & Drama Baru
-23. [ ] **Menahan tangan sebelum salah satu pergi (`duo_grab_hand`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(satu melangkah → tangan tertahan → berhenti saling menatap)*
-24. [ ] **Melempar cincin / gelang kenangan ke meja (`duo_throw_ring`)** — `[PAKET: meja kayu + cincin emas memantul tipis]` · **`[SEKALI]` — DILARANG LOOPING** *(dilempar sekali lalu berbalik)*
-25. [ ] **Menutup pintu memisahkan dua sisi (`duo_door_apart`)** — `[PAKET: kusen pintu + daun pintu menutup pelan ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING**
-26. [ ] **Berpapasan & bahu bersenggolan lalu terdiam (`duo_brush_past`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(lewat sekali → berhenti → menoleh samar)*
-27. [ ] **Bertengkar di bawah hujan lalu membisu (`duo_rain_argue`)** — `[PAKET: payung jatuh miring di tengah hujan ikut propColor]` · **`[LOOP]`**
-28. [ ] **Mematikan lampu ruangan lalu pergi (`duo_turn_off_light`)** — `[PAKET: lampu lantai + saklar]` · **`[SEKALI]` — DILARANG LOOPING** *(cahaya redup sekali → karakter keluar frame)*
+23. [x] **Menahan tangan sebelum salah satu pergi (`duo_grab_hand`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(satu melangkah → tangan tertahan → berhenti saling menatap)*
+24. [x] **Melempar cincin / gelang kenangan ke meja (`duo_throw_ring`)** — `[PAKET: meja kayu + cincin emas memantul tipis]` · **`[SEKALI]` — DILARANG LOOPING** *(dilempar sekali lalu berbalik)*
+25. [x] **Menutup pintu memisahkan dua sisi (`duo_door_apart`)** — `[PAKET: kusen pintu + daun pintu menutup pelan ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING**
+26. [x] **Berpapasan & bahu bersenggolan lalu terdiam (`duo_brush_past`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(lewat sekali → berhenti → menoleh samar)*
+27. [x] **Bertengkar di bawah hujan lalu membisu (`duo_rain_argue`)** — `[PAKET: payung jatuh miring di tengah hujan ikut propColor]` · **`[LOOP]`**
+28. [x] **Mematikan lampu ruangan lalu pergi (`duo_turn_off_light`)** — `[PAKET: lampu lantai + saklar]` · **`[SEKALI]` — DILARANG LOOPING** *(cahaya redup sekali → karakter keluar frame)*
 
 ### D. Memori (2 Orang) — Dukungan & Perpisahan Baru
-29. [ ] **Janji kelingking (*pinky promise*) (`duo_pinky_promise`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(kait tangan sekali lalu tersenyum mantap)*
-30. [ ] **Menarik pasangan ke dalam kereta sebelum pintu tutup (`duo_pull_train`)** — `[PAKET: pintu gerbong kereta geser]` · **`[SEKALI]` — DILARANG LOOPING**
-31. [ ] **Mengantar sampai pagar rumah (`duo_walk_gate`)** — `[PAKET: pagar/gerbang rumah ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang → lambaian tenang)*
-32. [ ] **Duduk di tangga darurat saat lelah (`duo_stairs_rest`)** — `[PAKET: 3 anak tangga beton + lampu temaram]` · **`[LOOP]`**
-33. [ ] **Melepas balon / surat bersama (`duo_release_balloon`)** — `[PAKET: 2 balon warna propColor melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
-34. [ ] **Tos / bersandar punggung kompak (`duo_back_lean`)** — `[POSE]` · **`[LOOP]`**
+29. [x] **Janji kelingking (*pinky promise*) (`duo_pinky_promise`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(kait tangan sekali lalu tersenyum mantap)*
+30. [x] **Menarik pasangan ke dalam kereta sebelum pintu tutup (`duo_pull_train`)** — `[PAKET: pintu gerbong kereta geser]` · **`[SEKALI]` — DILARANG LOOPING**
+31. [x] **Mengantar sampai pagar rumah (`duo_walk_gate`)** — `[PAKET: pagar/gerbang rumah ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang → lambaian tenang)*
+32. [x] **Duduk di tangga darurat saat lelah (`duo_stairs_rest`)** — `[PAKET: 3 anak tangga beton + lampu temaram]` · **`[LOOP]`**
+33. [x] **Melepas balon / surat bersama (`duo_release_balloon`)** — `[PAKET: 2 balon warna propColor melayang ke langit]` · **`[SEKALI]` — DILARANG LOOPING**
+34. [x] **Tos / bersandar punggung kompak (`duo_back_lean`)** — `[POSE]` · **`[LOOP]`**
 
 ### E. Memori (1 Orang) — Melankolis, Rindu & Merenung Baru
-35. [ ] **Duduk di halte hujan melihat bus lewat (`wait_bus_rain`)** — `[PAKET: bangku halte + atap halte + siluet bus melintas]` · **`[LOOP]`**
-36. [ ] **Menulis nama di kaca jendela berembun (`foggy_window_write`)** — `[PAKET: jendela kaca buram + goresan jari]` · **`[SEKALI]` — DILARANG LOOPING**
-37. [ ] **Menatap laut dari ujung tebing berangin (`cliff_watch`)** — `[PAKET: batu tebing + pagar kayu tipis + ombak jauh]` · **`[LOOP]`**
-38. [ ] **Menunggu panggilan ponsel di sofa (`wait_phone_call`)** — `[PAKET: sofa + ponsel menyala di tangan]` · **`[LOOP]`**
-39. [ ] **Memegang gelas dingin di meja kosong (`cold_glass_bar`)** — `[PAKET: meja bar/kayu + gelas kaca berisi es]` · **`[LOOP]`**
-40. [ ] **Melihat kalender dengan tanggal dilingkari (`look_calendar`)** — `[PAKET: papan kalender meja + lingkaran merah]` · **`[SEKALI]` — DILARANG LOOPING**
-41. [ ] **Berdiri di tengah jembatan malam berembun (`bridge_night_stand`)** — `[PAKET: pagar jembatan besi + 2 lampu jalan]` · **`[LOOP]`**
+35. [x] **Duduk di halte hujan melihat bus lewat (`wait_bus_rain`)** — `[PAKET: bangku halte + atap halte + siluet bus melintas]` · **`[LOOP]`**
+36. [x] **Menulis nama di kaca jendela berembun (`foggy_window_write`)** — `[PAKET: jendela kaca buram + goresan jari]` · **`[SEKALI]` — DILARANG LOOPING**
+37. [x] **Menatap laut dari ujung tebing berangin (`cliff_watch`)** — `[PAKET: batu tebing + pagar kayu tipis + ombak jauh]` · **`[LOOP]`**
+38. [x] **Menunggu panggilan ponsel di sofa (`wait_phone_call`)** — `[PAKET: sofa + ponsel menyala di tangan]` · **`[LOOP]`**
+39. [x] **Memegang gelas dingin di meja kosong (`cold_glass_bar`)** — `[PAKET: meja bar/kayu + gelas kaca berisi es]` · **`[LOOP]`**
+40. [x] **Melihat kalender dengan tanggal dilingkari (`look_calendar`)** — `[PAKET: papan kalender meja + lingkaran merah]` · **`[SEKALI]` — DILARANG LOOPING**
+41. [x] **Berdiri di tengah jembatan malam berembun (`bridge_night_stand`)** — `[PAKET: pagar jembatan besi + 2 lampu jalan]` · **`[LOOP]`**
 
 ### F. Memori (1 Orang) — Emosi Meledak & Konflik Batin Baru
-42. [ ] **Melempar ponsel ke kasur / sofa (`toss_phone_bed`)** — `[PAKET: kasur/sofa + ponsel terlempar & diam]` · **`[SEKALI]` — DILARANG LOOPING**
-43. [ ] **Mendorong kursi sampai jatuh (`push_chair`)** — `[PAKET: kursi kayu yang terguling sekali lalu diam]` · **`[SEKALI]` — DILARANG LOOPING**
-44. [ ] **Meremas kertas lirik lalu membuangnya (`crumple_paper`)** — `[PAKET: lembar kertas → bola kertas jatuh ke lantai]` · **`[SEKALI]` — DILARANG LOOPING**
-45. [ ] **Menjatuhkan bingkai foto ke lantai (`drop_photo_frame`)** — `[PAKET: bingkai foto jatuh miring + 4 serpihan kaca tipis]` · **`[SEKALI]` — DILARANG LOOPING**
-46. [ ] **Berlutut kehabisan tenaga di hujan (`kneel_exhausted`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(turun berlutut sekali → menunduk bernapas berat)*
-47. [ ] **Menggenggam erat pagar besi di angin kencang (`grip_fence_rain`)** — `[PAKET: pagar kawat/besi]` · **`[LOOP]`**
+42. [x] **Melempar ponsel ke kasur / sofa (`toss_phone_bed`)** — `[PAKET: kasur/sofa + ponsel terlempar & diam]` · **`[SEKALI]` — DILARANG LOOPING**
+43. [x] **Mendorong kursi sampai jatuh (`push_chair`)** — `[PAKET: kursi kayu yang terguling sekali lalu diam]` · **`[SEKALI]` — DILARANG LOOPING**
+44. [x] **Meremas kertas lirik lalu membuangnya (`crumple_paper`)** — `[PAKET: lembar kertas → bola kertas jatuh ke lantai]` · **`[SEKALI]` — DILARANG LOOPING**
+45. [x] **Menjatuhkan bingkai foto ke lantai (`drop_photo_frame`)** — `[PAKET: bingkai foto jatuh miring + 4 serpihan kaca tipis]` · **`[SEKALI]` — DILARANG LOOPING**
+46. [x] **Berlutut kehabisan tenaga di hujan (`kneel_exhausted`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(turun berlutut sekali → menunduk bernapas berat)*
+47. [x] **Menggenggam erat pagar besi di angin kencang (`grip_fence_rain`)** — `[PAKET: pagar kawat/besi]` · **`[LOOP]`**
 
 ### G. Memori (1 Orang) — Tenang, Lembut & Nostalgia Baru
-48. [ ] **Memutar piringan hitam / *vinyl* (`play_vinyl`)** — `[PAKET: meja + turntable vinyl berputar + lengan jarum]` · **`[SEKALI]` — DILARANG LOOPING** *(turunkan jarum sekali → nikmati musik)*
-49. [ ] **Menyeduh kopi *pour-over* (`brew_pourover`)** — `[PAKET: meja + dripper + teko leher angsa + uap]` · **`[LOOP]`**
-50. [ ] **Menyalakan lilin aromaterapi (`light_candle`)** — `[PAKET: meja + lilin kaca + korek + nyala hangat]` · **`[SEKALI]` — DILARANG LOOPING**
-51. [ ] **Membaca buku di *hammock* / ayunan gantung (`read_hammock`)** — `[PAKET: 2 tiang + kain hammock ayun + buku terbuka]` · **`[LOOP]`**
-52. [ ] **Menerbangkan layang-layang sendirian (`fly_kite_solo`)** — `[PAKET: layang-layang ikut propColor + benang]` · **`[LOOP]`**
-53. [ ] **Memberi makan kucing / burung di taman (`feed_stray_cat`)** — `[PAKET: mangkuk makan + hewan cameo duduk makan]` · **`[SEKALI]` — DILARANG LOOPING**
-54. [ ] **Mencelupkan kaki di tepi sungai / pantai (`dip_feet_water`)** — `[PAKET: tepi batu/dermaga rendah + riak air meluas]` · **`[LOOP]`**
+48. [x] **Memutar piringan hitam / *vinyl* (`play_vinyl`)** — `[PAKET: meja + turntable vinyl berputar + lengan jarum]` · **`[SEKALI]` — DILARANG LOOPING** *(turunkan jarum sekali → nikmati musik)*
+49. [x] **Menyeduh kopi *pour-over* (`brew_pourover`)** — `[PAKET: meja + dripper + teko leher angsa + uap]` · **`[LOOP]`**
+50. [x] **Menyalakan lilin aromaterapi (`light_candle`)** — `[PAKET: meja + lilin kaca + korek + nyala hangat]` · **`[SEKALI]` — DILARANG LOOPING**
+51. [x] **Membaca buku di *hammock* / ayunan gantung (`read_hammock`)** — `[PAKET: 2 tiang + kain hammock ayun + buku terbuka]` · **`[LOOP]`**
+52. [x] **Menerbangkan layang-layang sendirian (`fly_kite_solo`)** — `[PAKET: layang-layang ikut propColor + benang]` · **`[LOOP]`**
+53. [x] **Memberi makan kucing / burung di taman (`feed_stray_cat`)** — `[PAKET: mangkuk makan + hewan cameo duduk makan]` · **`[SEKALI]` — DILARANG LOOPING**
+54. [x] **Mencelupkan kaki di tepi sungai / pantai (`dip_feet_water`)** — `[PAKET: tepi batu/dermaga rendah + riak air meluas]` · **`[LOOP]`**
 
 ### H. Memori (1 Orang) — Bangkit, Harapan & Perjalanan Baru
-55. [ ] **Membuka pagar / gerbang keluar rumah (`open_gate_out`)** — `[PAKET: pagar + gerbang berengsel ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang sekali → melangkah keluar)*
-56. [ ] **Mengikat tali sepatu siap berlari (`tie_shoelaces`)** — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(jongkok ikat sekali → berdiri tegap)*
-57. [ ] **Naik tangga menuju cahaya atap (`climb_rooftop_stairs`)** — `[PAKET: tangga beton 5 trap + pintu cahaya atas]` · **`[SEKALI]` — DILARANG LOOPING**
-58. [ ] **Menempel stiker tiket baru di koper (`tag_suitcase`)** — `[PAKET: koper ikut propColor + tag warna]` · **`[SEKALI]` — DILARANG LOOPING**
-59. [ ] **Berdiri di haluan kapal menghadap horizon (`stand_boat_bow`)** — `[PAKET: haluan kapal + pagar + buih ombak]` · **`[LOOP]`**
-60. [ ] **Menurunkan kaca mobil menghirup angin (`roll_car_window`)** — `[PAKET: pintu/kaca mobil ikut carColor]` · **`[SEKALI]` — DILARANG LOOPING** *(kaca turun sekali → wajah tersenyum kena angin)*
-61. [ ] **Menyalakan lampu meja kerja baru (`turn_on_lamp`)** — `[PAKET: meja + lampu belajar + cahaya hangat menyala]` · **`[SEKALI]` — DILARANG LOOPING**
-62. [ ] **Keluar dari terowongan menuju cahaya pagi (`exit_tunnel_light`)** — `[PAKET: lengkung terowongan gelap + cahaya terang depan]` · **`[SEKALI]` — DILARANG LOOPING**
+55. [x] **Membuka pagar / gerbang keluar rumah (`open_gate_out`)** — `[PAKET: pagar + gerbang berengsel ikut propColor]` · **`[SEKALI]` — DILARANG LOOPING** *(buka gerbang sekali → melangkah keluar)*
+56. [x] **Mengikat tali sepatu siap berlari (`tie_shoelaces`)** *(sudah ada)* — `[POSE]` · **`[SEKALI]` — DILARANG LOOPING** *(jongkok ikat sekali → berdiri tegap)*
+57. [x] **Naik tangga menuju cahaya atap (`climb_rooftop_stairs`)** — `[PAKET: tangga beton 5 trap + pintu cahaya atas]` · **`[SEKALI]` — DILARANG LOOPING**
+58. [x] **Menempel stiker tiket baru di koper (`tag_suitcase`)** — `[PAKET: koper ikut propColor + tag warna]` · **`[SEKALI]` — DILARANG LOOPING**
+59. [x] **Berdiri di haluan kapal menghadap horizon (`stand_boat_bow`)** — `[PAKET: haluan kapal + pagar + buih ombak]` · **`[LOOP]`**
+60. [x] **Menurunkan kaca mobil menghirup angin (`roll_car_window`)** *(sudah ada)* — `[PAKET: pintu/kaca mobil ikut carColor]` · **`[SEKALI]` — DILARANG LOOPING** *(kaca turun sekali → wajah tersenyum kena angin)*
+61. [x] **Menyalakan lampu meja kerja baru (`turn_on_lamp`)** — `[PAKET: meja + lampu belajar + cahaya hangat menyala]` · **`[SEKALI]` — DILARANG LOOPING**
+62. [x] **Keluar dari terowongan menuju cahaya pagi (`exit_tunnel_light`)** *(sudah ada)* — `[PAKET: lengkung terowongan gelap + cahaya terang depan]` · **`[SEKALI]` — DILARANG LOOPING**
 
 ---
 

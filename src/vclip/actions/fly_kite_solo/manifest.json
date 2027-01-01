@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "fly_kite_solo",
+  "label": "Terbangkan Layang Sendiri",
+  "role": "memory_solo",
+  "emotions": [
+    "happy",
+    "hopeful",
+    "relieved",
+    "excited"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "followUp": [
+    "paper_plane",
+    "stretch_sunrise"
+  ]
+}

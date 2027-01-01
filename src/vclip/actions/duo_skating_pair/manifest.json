@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_skating_pair",
+  "label": "Skuter / Skate Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "excited",
+    "happy",
+    "determined"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_road_trip",
+    "duo_play_rain"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_throw_ring",
+  "label": "Lempar Cincin ke Meja",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "heartbroken",
+    "angry",
+    "disappointed"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_apart",
+    "duo_walk_away"
+  ]
+}

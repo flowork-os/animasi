@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_grab_hand",
+  "label": "Menahan Tangan Pergi",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "anxious",
+    "heartbroken",
+    "longing",
+    "regretful"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_chase_stay",
+    "duo_hug"
+  ]
+}

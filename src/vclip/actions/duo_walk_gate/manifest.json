@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_walk_gate",
+  "label": "Antar Sampai Gerbang",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "nostalgic",
+    "shy",
+    "relieved",
+    "longing"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_wave_goodbye",
+    "open_gate_out"
+  ]
+}

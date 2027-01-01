@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_back_lean",
+  "label": "Bersandar Punggung Kompak",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "proud",
+    "determined",
+    "grateful",
+    "happy"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_happy_wave",
+    "duo_hold_hands"
+  ]
+}

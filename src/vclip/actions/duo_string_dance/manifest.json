@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_string_dance",
+  "label": "Dansa Bawah Lampu String",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "love",
+    "happy",
+    "relieved",
+    "nostalgic"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "duo_slow_dance",
+    "duo_hug"
+  ]
+}

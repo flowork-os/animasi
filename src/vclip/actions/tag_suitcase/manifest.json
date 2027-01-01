@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "tag_suitcase",
+  "label": "Tempel Stiker Tiket Koper",
+  "role": "memory_solo",
+  "emotions": [
+    "excited",
+    "hopeful",
+    "happy",
+    "determined"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "pack_suitcase",
+    "smile_ahead"
+  ]
+}

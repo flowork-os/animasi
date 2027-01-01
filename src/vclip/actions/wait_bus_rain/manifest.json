@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "wait_bus_rain",
+  "label": "Tunggu Bus di Halte Hujan",
+  "role": "memory_solo",
+  "emotions": [
+    "lonely",
+    "sad",
+    "longing",
+    "empty"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "stand_rain_busstop",
+    "walk_sad"
+  ]
+}

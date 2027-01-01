@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "toss_phone_bed",
+  "label": "Lempar Ponsel ke Sofa",
+  "role": "emotion_burst",
+  "emotions": [
+    "frustrated",
+    "angry",
+    "disappointed",
+    "overwhelmed"
+  ],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": [
+    "cover_face",
+    "hug_knees"
+  ]
+}

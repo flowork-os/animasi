@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_ferry_deck",
+  "label": "Dek Kapal Feri Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "relieved",
+    "nostalgic",
+    "longing",
+    "love"
+  ],
+  "energy": 2,
+  "idealDur": "long",
+  "followUp": [
+    "duo_rail_lean",
+    "duo_watch_sunset"
+  ]
+}

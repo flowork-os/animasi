@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "foggy_window_write",
+  "label": "Tulis Nama di Kaca Berembun",
+  "role": "memory_solo",
+  "emotions": [
+    "nostalgic",
+    "longing",
+    "sad",
+    "regretful"
+  ],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "wipe_fog_window",
+    "window_rain"
+  ]
+}

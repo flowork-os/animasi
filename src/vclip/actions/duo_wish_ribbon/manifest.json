@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_wish_ribbon",
+  "label": "Ikat Pita Harapan",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "hopeful",
+    "grateful",
+    "love",
+    "shy"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_release_lantern",
+    "duo_stargaze"
+  ]
+}

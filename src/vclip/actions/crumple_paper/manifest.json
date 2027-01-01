@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "crumple_paper",
+  "label": "Meremas Kertas Lirik",
+  "role": "emotion_burst",
+  "emotions": [
+    "frustrated",
+    "disappointed",
+    "heartbroken"
+  ],
+  "energy": 4,
+  "idealDur": "short",
+  "maxPerSong": 1,
+  "followUp": [
+    "tear_letter",
+    "cover_face"
+  ]
+}

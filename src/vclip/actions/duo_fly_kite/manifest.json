@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_fly_kite",
+  "label": "Main Layang-Layang Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "happy",
+    "excited",
+    "hopeful"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "duo_picnic",
+    "duo_happy_wave"
+  ]
+}

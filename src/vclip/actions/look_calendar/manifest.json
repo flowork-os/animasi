@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "look_calendar",
+  "label": "Melihat Kalender Bertanda",
+  "role": "memory_solo",
+  "emotions": [
+    "regretful",
+    "nostalgic",
+    "longing",
+    "sad"
+  ],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "look_photo",
+    "read_letter"
+  ]
+}

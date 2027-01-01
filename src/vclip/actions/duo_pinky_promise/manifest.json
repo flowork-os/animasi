@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_pinky_promise",
+  "label": "Janji Kelingking",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "determined",
+    "hopeful",
+    "love",
+    "grateful"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_hold_hands",
+    "duo_hug"
+  ]
+}

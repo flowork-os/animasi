@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_ferris_ride",
+  "label": "Naik Bianglala Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "awe",
+    "love",
+    "happy",
+    "nostalgic"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "duo_watch_sunset",
+    "duo_hold_hands"
+  ]
+}

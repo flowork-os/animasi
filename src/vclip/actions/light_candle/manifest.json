@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "light_candle",
+  "label": "Nyalakan Lilin Aromaterapi",
+  "role": "memory_solo",
+  "emotions": [
+    "grateful",
+    "relieved",
+    "hopeful",
+    "nostalgic"
+  ],
+  "energy": 1,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "sit_think",
+    "write_letter"
+  ]
+}

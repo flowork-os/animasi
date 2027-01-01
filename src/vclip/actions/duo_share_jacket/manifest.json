@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_share_jacket",
+  "label": "Berbagi Jaket Hangat",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "grateful",
+    "love",
+    "shy",
+    "relieved"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_comfort",
+    "duo_share_scarf"
+  ]
+}

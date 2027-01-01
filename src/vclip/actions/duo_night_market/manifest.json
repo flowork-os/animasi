@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_night_market",
+  "label": "Pasar Malam Lampion Berdua",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "happy",
+    "love",
+    "awe",
+    "nostalgic"
+  ],
+  "energy": 3,
+  "idealDur": "long",
+  "followUp": [
+    "duo_hold_hands",
+    "duo_release_lantern"
+  ]
+}

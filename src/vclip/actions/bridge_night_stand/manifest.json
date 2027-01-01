@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "bridge_night_stand",
+  "label": "Berdiri di Jembatan Malam",
+  "role": "memory_solo",
+  "emotions": [
+    "lonely",
+    "empty",
+    "longing",
+    "sad"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "stand_pier",
+    "walk_sad"
+  ]
+}

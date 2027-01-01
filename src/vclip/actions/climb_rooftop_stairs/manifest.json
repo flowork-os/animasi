@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "climb_rooftop_stairs",
+  "label": "Naik Tangga Menuju Atap",
+  "role": "memory_solo",
+  "emotions": [
+    "determined",
+    "hopeful",
+    "proud",
+    "awe"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "stretch_sunrise",
+    "look_sky"
+  ]
+}

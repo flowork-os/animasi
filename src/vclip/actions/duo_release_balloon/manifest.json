@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_release_balloon",
+  "label": "Lepas Balon Bersama",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "relieved",
+    "hopeful",
+    "grateful",
+    "happy"
+  ],
+  "energy": 2,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_watch_sunset",
+    "smile_ahead"
+  ]
+}

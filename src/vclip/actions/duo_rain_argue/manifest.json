@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_rain_argue",
+  "label": "Bertengkar di Hujan",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "angry",
+    "frustrated",
+    "heartbroken"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "followUp": [
+    "drop_umbrella",
+    "duo_walk_away"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "drop_photo_frame",
+  "label": "Menjatuhkan Bingkai Foto",
+  "role": "emotion_burst",
+  "emotions": [
+    "heartbroken",
+    "regretful",
+    "sad"
+  ],
+  "energy": 4,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "kneel_exhausted",
+    "hug_knees"
+  ]
+}

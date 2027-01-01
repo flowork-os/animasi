@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "wait_phone_call",
+  "label": "Menunggu Panggilan di Sofa",
+  "role": "memory_solo",
+  "emotions": [
+    "anxious",
+    "lonely",
+    "disappointed",
+    "longing"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "check_watch",
+    "toss_phone_bed"
+  ]
+}

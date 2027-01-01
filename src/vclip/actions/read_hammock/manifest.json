@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "read_hammock",
+  "label": "Baca Buku di Hammock",
+  "role": "memory_solo",
+  "emotions": [
+    "relieved",
+    "grateful",
+    "nostalgic",
+    "happy"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "read_letter",
+    "look_sky"
+  ]
+}

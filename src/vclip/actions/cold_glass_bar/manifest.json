@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "cold_glass_bar",
+  "label": "Gelas Dingin di Meja Kosong",
+  "role": "memory_solo",
+  "emotions": [
+    "empty",
+    "lonely",
+    "nostalgic",
+    "sad"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "sit_think",
+    "sip_coffee"
+  ]
+}

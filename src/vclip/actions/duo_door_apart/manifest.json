@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_door_apart",
+  "label": "Pintu Memisahkan Kita",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "disappointed",
+    "heartbroken",
+    "lonely",
+    "empty"
+  ],
+  "energy": 3,
+  "idealDur": "medium",
+  "maxPerSong": 1,
+  "followUp": [
+    "duo_back_to_back",
+    "window_rain"
+  ]
+}

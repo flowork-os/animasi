@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "category": "actions",
+  "id": "duo_stairs_rest",
+  "label": "Duduk di Tangga Darurat",
+  "role": "memory_duo",
+  "duoOnly": true,
+  "emotions": [
+    "empty",
+    "relieved",
+    "lonely",
+    "grateful"
+  ],
+  "energy": 1,
+  "idealDur": "long",
+  "followUp": [
+    "duo_quiet_bench",
+    "duo_comfort"
+  ]
+}

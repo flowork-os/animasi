@@ -134,7 +134,7 @@ test('VClip plugin registry exposes all 10 categories with valid unique IDs and 
   assert.equal(VCLIP_SHOES_PLUGINS.length, 8);
   assert.equal(VCLIP_VEHICLES_PLUGINS.length, 11);
   assert.equal(VCLIP_STAGES_PLUGINS.length, 10);
-  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 89);
+  assert.equal(VCLIP_ACTIONS_PLUGINS.length, 148);
   assert.ok(DEFAULT_GIRL_STYLE.outfitId && DEFAULT_GIRL_STYLE.hatId && DEFAULT_GIRL_STYLE.shoeId);
   assert.ok(DEFAULT_BOY_STYLE.outfitId && DEFAULT_BOY_STYLE.hatId && DEFAULT_BOY_STYLE.shoeId);
 });
