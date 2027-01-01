@@ -7,14 +7,27 @@
 
 ---
 
-## 7 Aturan Baku Permanen (PATEN — Dilarang Dilanggar!)
+## Aturan Lama yang TETAP Berlaku (TIDAK Dihapus!)
+
+> Seluruh aturan lama tetap tersimpan utuh di dokumen aslinya dan **tetap wajib dipatuhi bersama Fase 16**:
+> - **`doc/WASIAT.md` (8 Prioritas Tertinggi):** framing ideal YouTube Shorts `9:16`, anti-pola & wajib unik, pakai map yang sudah ada & acak saat looping, banner reklame selalu ada (jangan spam), buat serealistis mungkin, plus hook/closing untuk mode kuis.
+> - **`doc/goldenrules.md` (Arsitektur Nano-Modular):** `1 file = 1 fungsi`, soft cap `<= 150` / hard ceiling `<= 250` baris, pure sim (`src/sim/vclip/`) terpisah dari Three.js (`src/vclip/`), deny-by-default manifest & unit test `node:test`.
+> - **`doc/filtur.md` Bagian 13–15 (Fase 1–15H):**
+>   - **Rumus lama tetap utuh:** `sceneSelector.ts` (2-stage roulette `168/168`), `storyArcTemplates.ts`, durasi cut `4/8/12/16/20/24` dtk, rasio solo/duo, dan exact `1×` shot billboard reklame.
+>   - **14 Setpiece + 31 Map Asli tetap dipakai:** adegan non-mobil (rumah, kamar, perpustakaan, balkon, kereta, halte, kafe, minimarket, panggung, taman, dermaga, pantai, rooftop) **TIDAK boleh dilempar ke jalan raya** — lihat **`doc/mapping-lokasi.md`**.
+>   - **Jendela tembus & Living Ambient (15D–15E):** wallpaper image/video asli (`34%` atas) tetap tampil di balik jendela setpiece/langit (bukan langit hardcode template lama).
+>   - **Blacklist anak/edukasi (15A):** blok `ABC`, angka `123`, & 4 map `kids` tetap diblokir dari VClip; khusus bola warna, ayunan, & kursi hanya boleh di bahu tanah jalan (bukan aspal).
+
+---
+
+## 7 Aturan Baku Fase 16 — Khusus Adegan Jalan Raya / Naik Mobil (`66/34`)
 
 1. **Rasio Tanah vs Wallpaper = `66%` Tanah (Bawah) · `34%` Wallpaper (Atas):**
    - Area tanah lebih luas agar jauh lebih kaya & unik (bisa diisi hewan, mobil, bola warna, ayunan, kursi, batu, pohon, lampu, dll.).
    - Wallpaper **image & video asli (`21:9` maupun ukuran lain)** mengisi `34%` bagian atas layar sebagai latar langit/panorama hidup yang bersih (tanpa gunung, salju, atau laut 3D yang menutupi).
-2. **Jalan Beraspal = HARAM Ada Objek Penghalang:**
-   - **Dilarang keras** ada batu, pohon, bola, ayunan, kursi, hewan, semak, atau properti liar apa pun di atas jalur aspal.
-   - Di atas aspal **hanya boleh**: kendaraan utama yang sedang dikendarai **atau** karakter/objek utama yang sedang jalan, lari, berdiri, duduk di kendaraannya, dll.
+2. **Jalan Beraspal = HANYA Adegan Naik Mobil & HARAM Objek Penghalang:**
+   - **Stage jalan aspal (`none`) HANYA dipakai untuk adegan naik mobil** (`drive_cruise`, `car_window_view`, `roll_car_window`, `duo_road_trip`, `car_bass_trunk` — lihat `doc/mapping-lokasi.md`). Adegan lain (surat, paket, gitar, kopi, jalan kaki, lari, payung, sepeda, kuda, dll.) **wajib memakai setpiece/lokasi aslinya**.
+   - **Dilarang keras** ada batu, pohon, bola, ayunan, kursi, hewan, semak, atau properti liar apa pun di atas jalur aspal. Di atas aspal **hanya boleh** mobil utama yang sedang dikendarai.
 3. **Semua Objek Lain Wajib di Samping Jalan Aspal (Area Bahu/Tanah):**
    - Batu, pohon, hewan darat, bola warna, ayunan, kursi, lampu jalan, pagar rendah, dan kendaraan parkir/pemanis **hanya boleh** ditempatkan di luar lebar aspal (`|lateralOffset| > roadHalfWidth + margin`).
 4. **Setiap Part / Segmen Wajib Random & Acak (Anti-Pola YouTube):**

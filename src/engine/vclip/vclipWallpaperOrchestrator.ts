@@ -28,6 +28,7 @@ export interface WallpaperFirstStageHandle {
     frame: VClipActiveFrameState;
     slotIndex: number;
     scrollZ: number;
+    heroSpeedMps?: number;
     camera: THREE.PerspectiveCamera;
   }) => {
     curveCenterX: number;
@@ -80,10 +81,10 @@ export function createWallpaperFirstOrchestrator(scene: THREE.Scene): WallpaperF
     return cachedPlan;
   };
 
-  const updateStage: WallpaperFirstStageHandle['updateStage'] = ({ active, config, frame, slotIndex, scrollZ }) => {
+  const updateStage: WallpaperFirstStageHandle['updateStage'] = ({ active, config, frame, slotIndex, scrollZ, heroSpeedMps = 0 }) => {
     curvedRoad.group.visible = active;
     if (!active) {
-      shoulderProps.update(false, 0, 0, lastCurve, frame.timeSec, 0);
+      shoulderProps.update(false, 0, 0, lastCurve, frame.timeSec, 0, 0);
       return {
         curveCenterX: 0, curveYaw: 0, roadHalfWidth: 3.2, heroBillboardShot: false, parallaxX: 0,
         getCenterXAt: () => 0, getYawAt: () => 0,
@@ -100,7 +101,7 @@ export function createWallpaperFirstOrchestrator(scene: THREE.Scene): WallpaperF
     const ground = pickFlatGroundProfileForSlot(seed, slotIndex, frame.segment.colorGrade);
     curvedRoad.applySlot(curve, ground, gradeSpec.isNight, gradeSpec.fogHex);
     curvedRoad.updateScroll(scrollZ);
-    shoulderProps.update(true, seed, slotIndex, curve, frame.timeSec, scrollZ);
+    shoulderProps.update(true, seed, slotIndex, curve, frame.timeSec, scrollZ, heroSpeedMps);
 
     const curveCenterX = getRoadCenterX(curve, 0);
     const curveYaw = getRoadTangentAngle(curve, 0);

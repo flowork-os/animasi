@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { ModelRig } from '../../engine/models.ts';
 import {
   buildShoulderScatterPlan,
+  computeShoulderActorMotion,
   getEntityWorldYawForZDir,
   getRoadCenterX,
   getRoadHalfWidth,
@@ -21,7 +22,7 @@ import {
 } from './shoulderPropBuilders.ts';
 
 export interface ShoulderPropsHost {
-  update: (active: boolean, seed: number, slotIndex: number, curve: RoadCurveSpec, timeSec: number, scrollZ?: number) => void;
+  update: (active: boolean, seed: number, slotIndex: number, curve: RoadCurveSpec, timeSec: number, scrollZ?: number, heroSpeedMps?: number) => void;
   dispose: () => void;
 }
 
@@ -33,8 +34,7 @@ interface MountedShoulder {
   vehicleRig?: ModelRig;
   animalRig?: ModelRig;
   animalLegs?: THREE.Object3D[];
-  dir: -1 | 1;
-  speedMps: number;
+  idx: number;
 }
 
 const WRAP_MIN_Z = -62;
@@ -59,18 +59,16 @@ export function createShoulderPropsHost(scene: THREE.Scene): ShoulderPropsHost {
     mounted = [];
   };
 
-  const update = (active: boolean, seed: number, slotIndex: number, curve: RoadCurveSpec, timeSec: number, scrollZ = 0) => {
+  const update = (active: boolean, seed: number, slotIndex: number, curve: RoadCurveSpec, timeSec: number, scrollZ = 0, heroSpeedMps = 0) => {
     if (!active) { group.visible = false; return; }
     const key = `${seed}|${slotIndex}|${curve.kind}|${curve.amplitudeM.toFixed(2)}`;
     if (builtKey !== key) {
       builtKey = key;
       clear();
       const items = buildShoulderScatterPlan(seed, slotIndex, curve);
-      for (const item of items) {
+      items.forEach((item, idx) => {
         const holder = new THREE.Group();
-        const dir: -1 | 1 = item.side > 0 ? -1 : 1;
-        const speedMps = item.kind === 'parked_car' ? 11.5 + (item.phase % 5.5) : item.kind === 'animal' ? 2.4 + (item.phase % 1.4) : 0;
-        const entry: MountedShoulder = { item, root: holder, dir, speedMps };
+        const entry: MountedShoulder = { item, root: holder, idx };
         if (item.kind === 'color_ball') {
           const { root, ball } = buildColorfulBall(item.tintHex); holder.add(root); entry.ballMesh = ball;
         } else if (item.kind === 'swing') {
@@ -86,29 +84,30 @@ export function createShoulderPropsHost(scene: THREE.Scene): ShoulderPropsHost {
           } else holder.add(buildNaturalProp({ ...item, kind: 'rock' }));
         } else holder.add(buildNaturalProp(item));
         holder.scale.setScalar(item.scale); group.add(holder); mounted.push(entry);
-      }
+      });
     }
 
     for (const m of mounted) {
       const it = m.item;
       const baseScrollZ = wrapZ(it.z + scrollZ);
       if (m.vehicleRig) {
-        const z = wrapZ(it.z + m.dir * m.speedMps * timeSec + scrollZ);
+        const mot = computeShoulderActorMotion({ kind: 'vehicle', side: it.side, phase: it.phase, heroSpeedMps, index: m.idx });
+        const z = wrapZ(it.z + mot.dir * mot.speedMps * timeSec + scrollZ);
         const cx = getRoadCenterX(curve, z), hw = getRoadHalfWidth(curve, z);
         const lat = Math.max(hw + SHOULDER_SAFETY_MARGIN_M + 2.5, it.lateralOffsetM);
         m.root.position.set(cx + it.side * lat, 0, z);
-        // src/entities/* face local -Z; -getRoadRelativeYaw aligns -Z with the curved road (0 on straight!).
-        m.root.rotation.y = -getRoadRelativeYaw(curve, z) + getEntityWorldYawForZDir(m.dir);
-        const wheelSpin = -(timeSec * m.speedMps) / 0.36;
+        m.root.rotation.y = -getRoadRelativeYaw(curve, z) + getEntityWorldYawForZDir(mot.dir);
+        const wheelSpin = -(timeSec * mot.speedMps) / 0.36;
         for (const w of m.vehicleRig.wheels) w.rotation.x = wheelSpin;
       } else if (m.animalRig) {
-        const z = wrapZ(it.z + m.dir * m.speedMps * timeSec + scrollZ);
+        const mot = computeShoulderActorMotion({ kind: 'animal', side: it.side, phase: it.phase, heroSpeedMps, index: m.idx });
+        const z = wrapZ(it.z + mot.dir * mot.speedMps * timeSec + scrollZ);
         const cx = getRoadCenterX(curve, z), hw = getRoadHalfWidth(curve, z);
         const lat = Math.max(hw + SHOULDER_SAFETY_MARGIN_M + 1.35, it.lateralOffsetM + Math.sin(timeSec * 0.65 + it.phase) * 0.85);
         const dxDt = Math.cos(timeSec * 0.65 + it.phase) * 0.85 * 0.65 * it.side;
-        const steerYaw = Math.atan2(dxDt, m.dir * m.speedMps) - (m.dir > 0 ? Math.PI : 0);
+        const steerYaw = Math.atan2(dxDt, mot.dir * mot.speedMps) - (mot.dir > 0 ? Math.PI : 0);
         m.root.position.set(cx + it.side * lat, Math.abs(Math.sin(timeSec * 6.4 + it.phase)) * 0.085, z);
-        m.root.rotation.y = -getRoadRelativeYaw(curve, z) + getEntityWorldYawForZDir(m.dir) + steerYaw * 0.35;
+        m.root.rotation.y = -getRoadRelativeYaw(curve, z) + getEntityWorldYawForZDir(mot.dir) + steerYaw * 0.35;
         m.animalLegs?.forEach((leg, idx) => { leg.rotation.x = Math.sin(timeSec * 7.8 + it.phase + (idx % 2) * Math.PI) * 0.45; });
       } else {
         const cx = getRoadCenterX(curve, baseScrollZ), hw = getRoadHalfWidth(curve, baseScrollZ);

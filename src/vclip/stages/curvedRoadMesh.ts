@@ -218,7 +218,8 @@ export function createCurvedRoadStage(): CurvedRoadMeshHandle {
     const uvOff = computeUvScrollOffset(scrollZ, TILE_LEN_M);
     if (roadTex) roadTex.offset.y = uvOff;
     if (curbTex) curbTex.offset.y = uvOff * 2;
-    if (groundTex) groundTex.offset.y = computeUvScrollOffset(scrollZ, 7.8);
+    // PlaneGeometry rotated -PI/2 around X has +V facing -Z (opposite the road ribbon's +V -> +Z).
+    if (groundTex) groundTex.offset.y = -computeUvScrollOffset(scrollZ, 7.8);
     if (activeCurve && postPairs.length > 0) {
       const span = 110;
       for (const p of postPairs) {

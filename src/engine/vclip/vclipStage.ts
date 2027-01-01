@@ -143,9 +143,10 @@ export function createVClipStage(
     const isCar = action === 'drive_cruise' || action === 'car_window_view' || action === 'roll_car_window' || action === 'duo_road_trip';
     const isSit = isSittingVClipAction(action);
     const isMove = isMovingVClipAction(action);
+    const heroSpeedMps = isCar ? 14.5 : isMove ? Math.max(0.4, Math.min(6.0, getVClipActionMoveSpeed(action))) : 0;
     const scrollZ = computeForwardScrollZ(frame.timeSec, isCar, isMove, getVClipActionMoveSpeed(action));
 
-    const wpStage = wpFirst.updateStage({ active: wpFirstActive, config, frame, slotIndex: dir.slotIndex, scrollZ, camera });
+    const wpStage = wpFirst.updateStage({ active: wpFirstActive, config, frame, slotIndex: dir.slotIndex, scrollZ, heroSpeedMps, camera });
     // Real forward driving path along the curved road (hero visibly travels forward across the frame!)
     const heroZ = isCar ? (4.8 - frame.segmentProgress01 * 11.2) : isMove ? (1.8 - frame.segmentProgress01 * 3.8) : 0;
     const heroRoadX = wpStage.getCenterXAt(heroZ);

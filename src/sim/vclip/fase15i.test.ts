@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { getEntityWorldYawForZDir } from './ambientPlan.ts';
+import { computeShoulderActorMotion } from './motion.ts';
 import { buildRoadCurveForSlot, getRoadCenterX, getRoadRelativeYaw, getRoadTangentAngle } from './roadCurve.ts';
 import { isRoadSideHeroAction } from './shoulderScatter.ts';
 import { computeBackdropQuadSize, computeWallpaperBandLayout, WALLPAPER_GROUND_RATIO, WALLPAPER_SKY_RATIO } from './wallpaperFraming.ts';
@@ -51,6 +52,23 @@ describe('Fase 15I + Bug Fixes — Visual DNA, 34/66 Lock & Roadside Staging', (
         const hz = Math.cos(hYaw);
         const hDot = (hx * hTx + hz * hTz) / hLen;
         assert.ok(hDot > 0.96, `slot=${slot} z=${z} hero car faces backward (dot=${hDot.toFixed(3)})`);
+      }
+    }
+  });
+
+  it('prevents secondary vehicles and animals from matching hero speed (no sticking/gluing)', () => {
+    for (const heroSpeed of [0, 1.35, 2.15, 4.8, 5.4, 14.5]) {
+      for (const side of [-1, 1] as const) {
+        for (const index of [0, 1, 2, 3]) {
+          for (const phase of [0, 0.35, 0.72]) {
+            const v = computeShoulderActorMotion({ kind: 'vehicle', side, phase, heroSpeedMps: heroSpeed, index });
+            const vRel = Math.abs(v.dir * v.speedMps + heroSpeed);
+            assert.ok(vRel >= 5.0, `vehicle stuck next to hero! hero=${heroSpeed} side=${side} vRel=${vRel.toFixed(2)}`);
+            const a = computeShoulderActorMotion({ kind: 'animal', side, phase, heroSpeedMps: heroSpeed, index });
+            const aRel = Math.abs(a.dir * a.speedMps + heroSpeed);
+            assert.ok(aRel >= 2.2, `animal stuck next to hero! hero=${heroSpeed} side=${side} aRel=${aRel.toFixed(2)}`);
+          }
+        }
       }
     }
   });
