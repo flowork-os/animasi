@@ -51,6 +51,12 @@ export const EXTRA_VCLIP_CAMERAS: readonly { id: VClipCameraStyle; label: string
   { id: 'rack_focus_closeup', label: 'Rack Focus Close-Up' },
   { id: 'topdown_drone', label: 'Top-Down Drone Drift' },
   { id: 'low_wheel_chase', label: 'Chase Cam Roda Mobil' },
+  { id: 'foreground_prop_reveal', label: 'Reveal Objek Depan' },
+  { id: 'low_chase_side_pan', label: 'Low Chase Side-Pan' },
+  { id: 'through_object_peek', label: 'Intip Celah Objek' },
+  { id: 'pullback_env_reveal', label: 'Pull-Back Reveal Peta' },
+  { id: 'diagonal_leading_track', label: 'Diagonal Leading-Line' },
+  { id: 'over_shoulder_follow', label: 'Over-Shoulder Follow' },
 ];
 
 export const EXTRA_VCLIP_COLOR_GRADES: readonly VClipColorGradeSpec[] = [

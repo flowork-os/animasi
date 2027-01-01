@@ -131,6 +131,12 @@ const CAMERA_PLUGINS: Record<VClipCameraStyle, CameraFn> = {
   rack_focus_closeup: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.rack_focus_closeup(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.24 : 1.0, pos, target); },
   topdown_drone: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.topdown_drone(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.32 : 1.0, pos, target); },
   low_wheel_chase: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.low_wheel_chase(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.26 : 1.0, pos, target); },
+  foreground_prop_reveal: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.foreground_prop_reveal(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  low_chase_side_pan: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.low_chase_side_pan(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  through_object_peek: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.through_object_peek(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  pullback_env_reveal: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.pullback_env_reveal(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  diagonal_leading_track: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.diagonal_leading_track(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
+  over_shoulder_follow: (ctx, pos, target) => { EXTRA_CAMERA_PLUGINS.over_shoulder_follow(ctx, focusFor(ctx.action, ctx.anchors), ease(ctx.segProgress01), ctx.isPortrait ? 1.28 : 1.0, pos, target); },
 };
 
 const _camPos = new THREE.Vector3();
@@ -139,6 +145,7 @@ const _smoothPos = new THREE.Vector3();
 const _smoothTarget = new THREE.Vector3();
 let _camPrimed = false;
 let _lastShotKey = '';
+let _lastTimeSec = -999;
 
 const DEFAULT_ANCHORS: VClipStageAnchors = {
   actorOrigin: { x: 1.05, y: 0.08, z: -0.2 },
@@ -177,11 +184,12 @@ export function updateVClipCamera(
   _camPos.y += Math.cos(timeSec * 0.44) * 0.018;
   const baseFov = typeof customFov === 'number' ? customFov : 42;
   const targetFov = baseFov - bassPulse01 * 1.4 + Math.sin(timeSec * 0.45) * 0.45;
-  camera.fov += (targetFov - camera.fov) * 0.14;
+  const isTimeJump = Math.abs(timeSec - _lastTimeSec) > 0.25;
+  camera.fov = isTimeJump ? targetFov : camera.fov + (targetFov - camera.fov) * 0.14;
   camera.updateProjectionMatrix();
 
   const shotKey = `${style}|${action}|${isPortrait ? 'P' : 'L'}`;
-  const isNewShot = !_camPrimed || shotKey !== _lastShotKey || _smoothPos.distanceToSquared(_camPos) > 80;
+  const isNewShot = !_camPrimed || isTimeJump || shotKey !== _lastShotKey || _smoothPos.distanceToSquared(_camPos) > 80;
   if (isNewShot) {
     _smoothPos.copy(_camPos);
     _smoothTarget.copy(_camTarget);
@@ -191,6 +199,7 @@ export function updateVClipCamera(
     _smoothPos.lerp(_camPos, 0.22);
     _smoothTarget.lerp(_camTarget, 0.22);
   }
+  _lastTimeSec = timeSec;
   camera.position.copy(_smoothPos);
   camera.lookAt(_smoothTarget);
 }

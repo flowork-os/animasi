@@ -4,6 +4,8 @@
   "id": "duo_tandem_bike",
   "label": "Sepeda Tandem Berdua",
   "role": "memory_duo",
+  "isMoving": true,
+  "moveSpeed": 4.8,
   "duoOnly": true,
   "emotions": [
     "excited",

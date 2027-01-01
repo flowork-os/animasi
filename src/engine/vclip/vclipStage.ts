@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
-import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveActiveWallpaper, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
+import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, computeForwardScrollZ, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveActiveWallpaper, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
 import { applyVClipCharacterPose, getVClipActionMoveSpeed, isDuoOnlyVClipAction, isMovingVClipAction, isSittingVClipAction } from '../../vclip/actions/index.ts';
 import { createActionPropsHost } from '../../vclip/actions/actionPropsHost.ts';
 import { createDuoPropsHost } from '../../vclip/actions/duoPropsHost.ts';
@@ -154,19 +154,16 @@ export function createVClipStage(
     fog.density = setpieceActive ? 0.012 : gNow.isNight ? 0.022 : 0.013;
 
     backdrop.group.visible = !setpieceActive && !realMapActive;
-    if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01);
-
     const vehicle = vehicleHost.ensureVehicle((chaos ? chaos.vehicleId : (config.vehicleId ?? 'sedan')) as VClipVehicleId, chaos ? undefined : config.entityVehicleId, chaos ? chaos.carColor : config.carColor, anchors.vehicleOrigin, () => { girlRig.root.parent?.remove(girlRig.root); boyRig.root.parent?.remove(boyRig.root); });
     const pat = config.director?.wardrobePattern;
     girlRig.updateStyle({ ...config.girlStyle, pattern: config.girlStyle.pattern ?? pat });
     boyRig.updateStyle({ ...config.boyStyle, pattern: config.boyStyle.pattern ?? pat });
-
     const action = seg.action;
     const isCar = !setpieceActive && (action === 'drive_cruise' || action === 'car_window_view' || action === 'roll_car_window');
     const isSit = isSittingVClipAction(action);
     const isMove = isMovingVClipAction(action);
-    const scrollZ = isCar ? frame.timeSec * 8.2 : isMove ? frame.timeSec * getVClipActionMoveSpeed(action) : 0;
-
+    const scrollZ = computeForwardScrollZ(frame.timeSec, isCar, isMove, getVClipActionMoveSpeed(action));
+    if (realMapActive) realMapHost.update(frame.timeSec, frame.beatPulse01, scrollZ);
     if (!setpieceActive && !realMapActive) backdrop.updateScroll(scrollZ, frame.timeSec, frame.beatPulse01);
     for (const l of lamps) {
       l.group.visible = !setpieceActive && !realMapActive;
@@ -178,8 +175,11 @@ export function createVClipStage(
     bench.visible = isSit && !setpieceActive;
     busStop.visible = !isCar && !setpieceActive && !realMapActive;
     vehicle.group.visible = isCar;
-    vehicleHost.animate(frame.timeSec, isCar);
-    if (!isCar) { bench.position.z = anchors.benchPosition.z; busStop.position.z = anchors.busStopPosition.z; }
+    vehicleHost.animate(frame.timeSec, isCar, scrollZ);
+    if (!isCar) {
+      bench.position.z = anchors.benchPosition.z;
+      busStop.position.z = isMove ? (((anchors.busStopPosition.z - scrollZ + 26) % 52) + 52) % 52 - 26 : anchors.busStopPosition.z;
+    }
 
     cameoHost.update(config.cameoEntityId, frame.timeSec, !setpieceActive);
     microEventsHost.update(dir.microEvent.birdFlock01, frame.timeSec, !setpieceActive);
@@ -208,7 +208,7 @@ export function createVClipStage(
     } else {
       attach(girlRig.root, scene); attach(boyRig.root, scene);
       const sitX = setpieceActive && effSetpiece === 'train_sunset' ? 1.85 : anchors.actorSittingOrigin.x;
-      applyDuoCharacterStaging(action, isSit, isDuoActive, sitX, anchors, frame.timeSec, girlRig, boyRig, localSec);
+      applyDuoCharacterStaging(action, isSit, isDuoActive, sitX, anchors, frame.timeSec, girlRig, boyRig, localSec, isMove);
       applyVClipCharacterPose(girlRig, action, actT, frame.beatPulse01, 0, bands.mid, localSec); applyVClipCharacterPose(boyRig, action, actT, frame.beatPulse01, 1.35, bands.mid, localSec);
       const propRig = config.cast === 'boy' ? boyRig : girlRig;
       propRig.getRightHandWorldPos(handTmp);
@@ -226,7 +226,7 @@ export function createVClipStage(
     backdrop.setSkyVisible(!wpState.active);
     if (wpState.active) hemiLight.color.set(wpState.tintHex);
     else hemiLight.color.set(gNow.hemiSkyHex);
-    latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece);
+    latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece, scrollZ);
     renderer.render(scene, camera);
   };
 

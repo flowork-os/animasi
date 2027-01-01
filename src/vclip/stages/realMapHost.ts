@@ -16,6 +16,7 @@ import {
 } from '../../sim/vclip/index.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 import { buildRealMapContent, type BuiltRealMapContent } from './realMapBuilder.ts';
+import { updateRealMapMotion } from './realMapMotion.ts';
 
 export interface VClipRealMapSpotOptions {
   seed?: number;
@@ -34,7 +35,7 @@ export interface VClipRealMapHostHandle {
     spot: VClipResolvedSpot | null;
   };
   clear: () => void;
-  update: (timeSec: number, beatPulse01: number) => void;
+  update: (timeSec: number, beatPulse01: number, scrollZ?: number) => void;
   setSkyVisible: (visible: boolean) => void;
   dispose: () => void;
 }
@@ -68,6 +69,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
       group.remove(built.group);
       disposeObject3D(built.group);
       built.skyTex.dispose();
+      built.motion.laneTex?.dispose();
       built = null;
     }
     cachedAdSlots = [];
@@ -172,12 +174,13 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
     return { active: true, adSlots: cachedAdSlots, spot: resolvedSpot };
   };
 
-  const update = (timeSec: number, _beatPulse01: number) => {
+  const update = (timeSec: number, _beatPulse01: number, scrollZ = 0) => {
     if (!group.visible || !built) return;
     if (built.waterMesh) built.waterMesh.position.y = built.waterBaseY + Math.sin(timeSec * 1.4) * 0.025;
     for (const p of built.propsToBob) {
       p.obj.position.y = p.baseY + Math.sin(timeSec * 1.8 + p.phase) * 0.03;
     }
+    updateRealMapMotion(built.motion, scrollZ);
   };
 
   const setSkyVisible = (visible: boolean) => { if (built) built.skyMesh.visible = visible; };

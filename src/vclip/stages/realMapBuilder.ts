@@ -10,6 +10,8 @@ import {
 } from '../../sim/vclip/index.ts';
 import { buildSceneObjectRig } from '../../engine/models.ts';
 import { PAINT_COLORS } from '../../engine/viewport/types.ts';
+import { buildRealMapMotionMarkers, type BuiltRealMapMotion } from './realMapMotion.ts';
+import { createAsphaltRoadTexture } from './surfaceTextures.ts';
 
 export const REAL_MAP_PATCH_SIZE = 240; // radius 120m for deep midground + horizon
 const PATCH_SEGS = 48;
@@ -24,6 +26,7 @@ export interface BuiltRealMapContent {
   waterMesh: THREE.Mesh | null;
   waterBaseY: number;
   propsToBob: { obj: THREE.Object3D; baseY: number; phase: number }[];
+  motion: BuiltRealMapMotion;
 }
 
 function makeSkyGradientTex(topHex: string, midHex: string, horizonHex: string): THREE.CanvasTexture {
@@ -157,7 +160,8 @@ export function buildRealMapContent(params: {
   const farVehs = classified.filter((e) => e.role === 'distant_vehicle' && e.dist >= 22 && e.dist < 110).slice(0, MAX_FAR_VEHS);
 
   const propsToBob: { obj: THREE.Object3D; baseY: number; phase: number }[] = [];
-  const mountProp = (c: (typeof classified)[number], idx: number, allowBob: boolean) => {
+  const scrollingProps: BuiltRealMapMotion['scrollingProps'] = [];
+  const mountProp = (c: (typeof classified)[number], idx: number, allowBob: boolean, scrollMul = 0, wrapHalf = 48) => {
     try {
       const rig = buildSceneObjectRig(c.obj);
       const y = sampleTerrainHeight(terrain, c.obj.position.x, c.obj.position.z) - originGroundY;
@@ -165,6 +169,9 @@ export function buildRealMapContent(params: {
       rig.root.rotation.y = (c.obj.rotationY ?? 0) - yaw;
       rig.root.scale.setScalar(c.obj.scale ?? 1);
       group.add(rig.root);
+      if (scrollMul > 0 && Math.abs(c.lx) > (scrollMul >= 0.9 ? 3.6 : 6.0)) {
+        scrollingProps.push({ obj: rig.root, baseZ: c.lz, halfSpan: wrapHalf, speedMul: scrollMul });
+      }
       if (allowBob && (c.obj.assetId.includes('lantern') || c.obj.assetId.includes('lamp'))) {
         propsToBob.push({ obj: rig.root, baseY: y, phase: idx * 0.9 });
       }
@@ -173,9 +180,9 @@ export function buildRealMapContent(params: {
     }
   };
 
-  midProps.forEach((c, idx) => mountProp(c, idx, true));
-  farProps.forEach((c, idx) => mountProp(c, idx + 100, false));
-  farVehs.forEach((c, idx) => mountProp(c, idx + 200, false));
+  midProps.forEach((c, idx) => mountProp(c, idx, true, 1.0, 48));
+  farProps.forEach((c, idx) => mountProp(c, idx + 100, false, 0.38, 96));
+  farVehs.forEach((c, idx) => mountProp(c, idx + 200, false, 0.5, 88));
 
   // Add subtle distant silhouette mounds (85–118m) when far props are sparse so facing changes visibly alter the skyline
   if (farProps.length < 6) {
@@ -188,22 +195,29 @@ export function buildRealMapContent(params: {
       const moundR = 14 + (h % 14);
       const moundH = 6 + ((h >>> 5) % 13);
       const mound = new THREE.Mesh(new THREE.ConeGeometry(moundR, moundH, 7), silMat);
-      mound.position.set(Math.cos(ang) * rad, moundH * 0.42 - 1.2, Math.sin(ang) * rad);
+      const mx = Math.cos(ang) * rad;
+      const mz = Math.sin(ang) * rad;
+      mound.position.set(mx, moundH * 0.42 - 1.2, mz);
       mound.scale.set(1.5, 1, 0.9);
       group.add(mound);
+      if (Math.abs(mx) > 10) scrollingProps.push({ obj: mound, baseZ: mz, halfSpan: 112, speedMul: 0.22 });
     }
   }
 
   // Show asphalt road strip ONLY on car scenes or explicit lane filter (zero grey road on nature/emotional spots)
+  const laneW = Math.min(11, Math.max(6.2, resolvedSpot.spot.laneWidthM ?? 8));
+  let laneTex: THREE.CanvasTexture | null = null;
   if (resolvedSpot.showRoadStrip) {
-    const laneMat = new THREE.MeshStandardMaterial({ color: isDark ? '#181e28' : '#3a414c', roughness: 0.72, metalness: 0.08 });
-    const laneW = Math.min(11, Math.max(6.2, resolvedSpot.spot.laneWidthM ?? 8));
+    laneTex = createAsphaltRoadTexture(isDark, Math.round((REAL_MAP_PATCH_SIZE * 0.85) / 6.0));
+    const laneMat = new THREE.MeshStandardMaterial({ map: laneTex, color: '#ffffff', roughness: 0.72, metalness: 0.08 });
     const laneStrip = new THREE.Mesh(new THREE.PlaneGeometry(laneW, REAL_MAP_PATCH_SIZE * 0.85), laneMat);
     laneStrip.rotation.x = -Math.PI / 2;
     laneStrip.position.set(-0.6, 0.015, 0);
     laneStrip.receiveShadow = true;
     group.add(laneStrip);
   }
+  const markers = buildRealMapMotionMarkers(group, resolvedSpot.showRoadStrip, laneW, isDark);
+  const motion: BuiltRealMapMotion = { scrollingProps, ...markers, laneTex };
 
-  return { group, skyMesh, skyTex, waterMesh, waterBaseY, propsToBob };
+  return { group, skyMesh, skyTex, waterMesh, waterBaseY, propsToBob, motion };
 }

@@ -4,7 +4,7 @@
   "id": "duo_walk",
   "label": "Duo Jalan Bareng",
   "isMoving": true,
-  "moveSpeed": 1.55,
+  "moveSpeed": 2.05,
   "duoOnly": true,
   "role": "memory_duo",
   "emotions": [

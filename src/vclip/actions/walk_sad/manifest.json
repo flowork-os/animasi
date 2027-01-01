@@ -4,7 +4,7 @@
   "id": "walk_sad",
   "label": "Jalan Sedih",
   "isMoving": true,
-  "moveSpeed": 0.95,
+  "moveSpeed": 1.35,
   "role": "memory_solo",
   "emotions": [
     "sad",

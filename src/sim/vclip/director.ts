@@ -56,8 +56,14 @@ export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {
 };
 
 const FLASHBACK_POOL = VCLIP_FLASHBACK_POOL;
-const WALK_CAMS: readonly VClipCameraStyle[] = ['wide_establishing', 'side_track', 'dolly_push', 'low_hero', 'crane_reveal', 'over_shoulder', 'diagonal_flyby', 'orbit_chorus'];
-const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'wide_establishing', 'low_hero', 'diagonal_flyby', 'crane_reveal'];
+const WALK_CAMS: readonly VClipCameraStyle[] = [
+  'wide_establishing', 'side_track', 'dolly_push', 'low_hero', 'crane_reveal', 'over_shoulder', 'diagonal_flyby', 'orbit_chorus',
+  'foreground_prop_reveal', 'low_chase_side_pan', 'through_object_peek', 'pullback_env_reveal', 'diagonal_leading_track', 'over_shoulder_follow',
+];
+const CAR_CAMS: readonly VClipCameraStyle[] = [
+  'car_side_rig', 'cockpit_hood', 'wide_establishing', 'low_hero', 'diagonal_flyby', 'crane_reveal',
+  'foreground_prop_reveal', 'low_chase_side_pan', 'through_object_peek', 'pullback_env_reveal', 'diagonal_leading_track', 'over_shoulder_follow',
+];
 
 export function hashSongSeed(input: string): number {
   let h = 2166136261 >>> 0;

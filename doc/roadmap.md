@@ -235,14 +235,14 @@
 
 ---
 
-## Fase 14 — Gerak Nyata (Mobil/Jalan/Lari Maju) & Variasi *Angle* Benda Sekeliling
+## Fase 14 — Gerak Nyata (Mobil/Jalan/Lari Maju) & Variasi *Angle* Benda Sekeliling (**SELESAI**)
 > **Catatan Masalah Saat Ini:** Pada *real map*, pergerakan kamera terlalu terpaku di pusat objek; saat adegan **mobil**, **jalan kaki**, atau **berlari**, karakter/mobil terasa *diem di tempat* karena terrain/objek sekitar belum ikut bergeser maju (hanya garis jalan *fallback* yang scrolling), dan kamera belum punya *foreground reveal* dari benda sekitar.
 
-1. [ ] **Gerak Maju Nyata Saat Mengemudi (`drive_cruise`, `car_window_view` di `vclipStage.ts`, `realMapHost.ts`):** geser/scroll patch lingkungan, marka jalan, lampu, dan prop sekitar secara nyata berlawanan arah laju mobil (atau gerakkan mobil maju di sepanjang *lane* panjang) sementara kamera *tracking* tetap fokus mengunci mobil & penumpang utama.
-2. [ ] **Gerak Maju Nyata Saat Berjalan & Berlari (`isMovingVClipAction` di `vclipStage.ts`, `realMapHost.ts`):** karakter benar-benar melangkah/berlari maju melintasi map & prop sekeliling (kecepatan selaras stride kaki agar nol *foot-sliding*), bukan diam di tempat sambil mengayun kaki.
-3. [ ] ***Foreground / Object Reveal Camera* (`src/vclip/cameras/`):** tambahkan gaya kamera baru yang **mengambil *angle* dari benda sekeliling terlebih dahulu** (mis. gelas kopi di meja, lampu jalan, ranting/bunga, pagar, tiang, sudut mobil, atau objek di dekat karakter) lalu melakukan *pan / dolly / rack-focus* halus menuju objek/tokoh utama.
-4. [ ] **Perluas Variasi *Move View* & *Framing* Saat Bergerak (`src/vclip/cameras/`):** tambahkan *low chase side-pan*, *through-object peek*, *pull-back environment reveal*, *diagonal leading-line track*, dan *over-shoulder moving follow* agar *shot* jalan/lari/mobil terasa hidup seperti MV sinematik (bukan kamera statis nempel ke pusat objek).
-5. [ ] **Unit Test & Verifikasi Visual Fase 14:** uji deterministik pergerakan `scrollZ`/posisi objek per `localSec` (`preview === export MP4`), pastikan nol *clipping* kamera ke benda sekitar, & cek visual `16:9` / `9:16`.
+1. [x] **Gerak Maju Nyata Saat Mengemudi (`drive_cruise`, `car_window_view` di `vclipStage.ts`, `realMapHost.ts`):** geser/scroll patch lingkungan, marka jalan, lampu, dan prop sekitar secara nyata berlawanan arah laju mobil (`-Z`) dengan paralaks berlapis (`mid`, `far`, `mound` & panggung *fallback* kota/pohon/lampion) sementara kamera *tracking* tetap fokus mengunci mobil & penumpang utama.
+2. [x] **Gerak Maju Nyata Saat Berjalan & Berlari (`isMovingVClipAction` di `vclipStage.ts`, `realMapHost.ts`):** karakter benar-benar melangkah/berlari maju melintasi map & prop sekeliling (kecepatan selaras stride kaki agar nol *foot-sliding*), bukan diam di tempat sambil mengayun kaki.
+3. [x] ***Foreground / Object Reveal Camera* (`src/vclip/cameras/`):** tambahkan gaya kamera baru `foreground_prop_reveal` yang mengambil *angle* dari sisi benda sekeliling terlebih dahulu lalu melakukan *pan / dolly* halus menuju objek/tokoh utama.
+4. [x] **Perluas Variasi *Move View* & *Framing* Saat Bergerak (`src/vclip/cameras/`):** tambahkan `low_chase_side_pan`, `through_object_peek`, `pullback_env_reveal`, `diagonal_leading_track`, dan `over_shoulder_follow` (total **22 kamera / 248 plugin**, masuk rotasi `director.ts` & `chaosDirector.ts`).
+5. [x] **Unit Test & Verifikasi Visual Fase 14:** lolos `fase14.test.ts` (3/3), suite VClip (24/24 subset terkait, 52/52 sebelumnya), `VCLIP_MAPS_TSC_OK`, `compile_applet`, *snap* deterministik kamera saat *scrub* waktu (`preview === export MP4`), serta verifikasi visual `16:9` (`0:00` → `0:08`) dan `9:16` (`0` error / `0` warning).
 
 ---
 

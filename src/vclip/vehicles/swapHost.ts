@@ -12,7 +12,7 @@ export interface VClipVehicleSwapHost {
     origin: { x: number; y: number; z: number },
     detachActors?: () => void,
   ) => VClipVehicleRef;
-  animate: (timeSec: number, isCar: boolean) => void;
+  animate: (timeSec: number, isCar: boolean, scrollZ?: number) => void;
   dispose: () => void;
 }
 
@@ -67,10 +67,11 @@ export function createVClipVehicleSwapHost(
     return vehicle;
   };
 
-  const animate = (timeSec: number, isCar: boolean) => {
+  const animate = (timeSec: number, isCar: boolean, scrollZ?: number) => {
     if (!isCar) return;
+    const wheelAng = typeof scrollZ === 'number' && scrollZ > 0 ? scrollZ / 0.35 : timeSec * 12.5;
     for (const w of vehicle.wheels) {
-      w.rotation.x = timeSec * 12.5;
+      w.rotation.x = wheelAng;
     }
     if (realRef) {
       for (const p of realRef.propellers) {

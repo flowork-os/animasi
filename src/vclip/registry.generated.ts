@@ -2180,6 +2180,8 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "duo_tandem_bike",
     "label": "Sepeda Tandem Berdua",
     "role": "memory_duo",
+    "isMoving": true,
+    "moveSpeed": 4.8,
     "duoOnly": true,
     "emotions": [
       "excited",
@@ -2287,7 +2289,7 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "duo_walk",
     "label": "Duo Jalan Bareng",
     "isMoving": true,
-    "moveSpeed": 1.55,
+    "moveSpeed": 2.05,
     "duoOnly": true,
     "role": "memory_duo",
     "emotions": [
@@ -3223,7 +3225,7 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "run_dramatic",
     "label": "Lari Dramatis",
     "isMoving": true,
-    "moveSpeed": 3.8,
+    "moveSpeed": 5.4,
     "role": "emotion_burst",
     "emotions": [
       "excited",
@@ -3791,7 +3793,7 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "walk_normal",
     "label": "Jalan Santai",
     "isMoving": true,
-    "moveSpeed": 1.55,
+    "moveSpeed": 2.15,
     "role": "anchor",
     "emotions": [
       "neutral",
@@ -3813,7 +3815,7 @@ export const VCLIP_ACTIONS_PLUGINS: readonly VClipActionManifest[] = [
     "id": "walk_sad",
     "label": "Jalan Sedih",
     "isMoving": true,
-    "moveSpeed": 0.95,
+    "moveSpeed": 1.35,
     "role": "memory_solo",
     "emotions": [
       "sad",
@@ -4181,8 +4183,29 @@ export const VCLIP_CAMERAS_PLUGINS: readonly VClipCameraManifest[] = [
   {
     "schemaVersion": 1,
     "category": "cameras",
+    "id": "diagonal_leading_track",
+    "label": "Diagonal Leading-Line",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
     "id": "dolly_zoom",
     "label": "Dolly Zoom (Vertigo)",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "foreground_prop_reveal",
+    "label": "Reveal Objek Depan",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "low_chase_side_pan",
+    "label": "Low Chase Side-Pan",
     "vehicleCompatible": true
   },
   {
@@ -4216,8 +4239,22 @@ export const VCLIP_CAMERAS_PLUGINS: readonly VClipCameraManifest[] = [
   {
     "schemaVersion": 1,
     "category": "cameras",
+    "id": "over_shoulder_follow",
+    "label": "Over-Shoulder Follow",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
     "id": "pedestal_rise",
     "label": "Pedestal Rise",
+    "vehicleCompatible": true
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "pullback_env_reveal",
+    "label": "Pull-Back Reveal Peta",
     "vehicleCompatible": true
   },
   {
@@ -4240,6 +4277,13 @@ export const VCLIP_CAMERAS_PLUGINS: readonly VClipCameraManifest[] = [
     "id": "silhouette_backtrack",
     "label": "Silhouette Back-Track",
     "vehicleCompatible": false
+  },
+  {
+    "schemaVersion": 1,
+    "category": "cameras",
+    "id": "through_object_peek",
+    "label": "Intip Celah Objek",
+    "vehicleCompatible": true
   },
   {
     "schemaVersion": 1,

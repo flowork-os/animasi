@@ -36,6 +36,7 @@ export interface VClipDiegeticAdsHost {
     doorAnchorY: number,
     isCar: boolean,
     setpieceId?: VClipSetpieceId,
+    scrollZ?: number,
   ) => VClipAdVisibilitySample[];
   getActiveLabel: () => { label: string; subtext: string; isFallback: boolean; isExclusive: boolean };
   dispose: () => void;
@@ -164,6 +165,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     doorAnchorY: number,
     isCar: boolean,
     setpieceId?: VClipSetpieceId,
+    scrollZ = 0,
   ): VClipAdVisibilitySample[] => {
     const resolved = resolveVClipEligibleCampaigns(adConfig, config.sponsor);
     const sessionItem = pickVClipBannerForSession(resolved.items, frame.segment.index, config.director?.seed ?? 0);
@@ -191,16 +193,12 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
       bannerGroup.position.set(a.x, a.y - BANNER_CENTER_Y * a.scale, a.z);
       bannerGroup.rotation.y = a.rotY;
     } else if (isCar) {
-      legLeft.visible = true;
-      legRight.visible = true;
-      bannerGroup.scale.setScalar(1);
-      bannerGroup.position.set(5.4, 0.06, -5.2);
+      legLeft.visible = legRight.visible = true; bannerGroup.scale.setScalar(1);
+      bannerGroup.position.set(5.4, 0.06, scrollZ > 0 ? (((-5.2 - scrollZ + 38) % 76 + 76) % 76) - 38 : -5.2);
       bannerGroup.rotation.y = -Math.PI * 0.25;
     } else {
-      legLeft.visible = true;
-      legRight.visible = true;
-      bannerGroup.scale.setScalar(1);
-      bannerGroup.position.set(5.65, 0.06, -0.85);
+      legLeft.visible = legRight.visible = true; bannerGroup.scale.setScalar(1);
+      bannerGroup.position.set(5.65, 0.06, scrollZ > 0 ? (((-0.85 - scrollZ + 28) % 56 + 56) % 56) - 28 : -0.85);
       bannerGroup.rotation.y = -Math.PI * 0.37;
     }
 

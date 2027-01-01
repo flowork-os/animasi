@@ -48,7 +48,13 @@ export type VClipCameraStyle =
   | 'silhouette_backtrack'
   | 'rack_focus_closeup'
   | 'topdown_drone'
-  | 'low_wheel_chase';
+  | 'low_wheel_chase'
+  | 'foreground_prop_reveal'
+  | 'low_chase_side_pan'
+  | 'through_object_peek'
+  | 'pullback_env_reveal'
+  | 'diagonal_leading_track'
+  | 'over_shoulder_follow';
 
 export type VClipMoodPresetId =
   | 'galau_hujan'

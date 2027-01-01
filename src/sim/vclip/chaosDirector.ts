@@ -20,8 +20,15 @@ const GRADE_POOL: readonly VClipColorGrade[] = ['warm_sunset', 'cyber_neon', 'cl
 const WEATHER_POOL: readonly VClipWeather[] = ['sakura_petals', 'rain_soft', 'dust_golden', 'snow_drift', 'lantern_rise', 'none', 'heavy_storm', 'morning_mist', 'autumn_leaves', 'fireflies_night', 'sunshower'];
 const SETPIECE_POOL: readonly VClipSetpieceId[] = ['train_sunset', 'rooftop_rain', 'night_cafe', 'bedroom_window', 'wooden_pier', 'acoustic_stage', 'bus_stop_rain', 'night_park', 'sunset_pier', 'apartment_balcony', 'neon_konbini', 'warm_library', 'beach_campfire', 'string_light_park'];
 const BUILTIN_VEHICLES: readonly VClipVehicleId[] = ['sedan', 'coupe', 'suv', 'van', 'convertible', 'hatchback', 'pickup_retro', 'muscle_classic', 'wagon', 'campervan', 'kei_car'];
-const WALK_CAMS: readonly VClipCameraStyle[] = ['dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus', 'dolly_zoom', 'pedestal_rise', 'silhouette_backtrack', 'rack_focus_closeup', 'topdown_drone'];
-const CAR_CAMS: readonly VClipCameraStyle[] = ['car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal', 'low_wheel_chase', 'topdown_drone'];
+const WALK_CAMS: readonly VClipCameraStyle[] = [
+  'dolly_push', 'side_track', 'crane_reveal', 'low_hero', 'diagonal_flyby', 'over_shoulder', 'wide_establishing', 'orbit_chorus',
+  'dolly_zoom', 'pedestal_rise', 'silhouette_backtrack', 'rack_focus_closeup', 'topdown_drone',
+  'foreground_prop_reveal', 'low_chase_side_pan', 'through_object_peek', 'pullback_env_reveal', 'diagonal_leading_track', 'over_shoulder_follow',
+];
+const CAR_CAMS: readonly VClipCameraStyle[] = [
+  'car_side_rig', 'cockpit_hood', 'diagonal_flyby', 'low_hero', 'wide_establishing', 'crane_reveal', 'low_wheel_chase', 'topdown_drone',
+  'foreground_prop_reveal', 'low_chase_side_pan', 'through_object_peek', 'pullback_env_reveal', 'diagonal_leading_track', 'over_shoulder_follow',
+];
 const VISUAL_STYLES = ['cinematic_clean', 'film_35mm', 'vhs_90s', 'anime_soft', 'watercolor_pastel', 'noir_film'] as const;
 const TRANSITION_STYLES = ['light_leak', 'dip_black', 'whip_blur', 'shutter_flash', 'cross_dissolve', 'zoom_blur', 'film_burn', 'glitch_soft'] as const;
 

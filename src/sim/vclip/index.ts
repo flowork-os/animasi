@@ -18,3 +18,4 @@ export * from './randomRoll.ts';
 export * from './wallpapers.ts';
 export * from './introTest.ts';
 export * from './mapSpots.ts';
+export * from './motion.ts';

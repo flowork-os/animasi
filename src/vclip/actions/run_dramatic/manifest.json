@@ -4,7 +4,7 @@
   "id": "run_dramatic",
   "label": "Lari Dramatis",
   "isMoving": true,
-  "moveSpeed": 3.8,
+  "moveSpeed": 5.4,
   "role": "emotion_burst",
   "emotions": [
     "excited",

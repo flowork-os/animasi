@@ -4,6 +4,8 @@ import type { VClipStageAnchors, VClipStageManifest } from '../../sim/vclip/plug
 import { getColorGradeSpec } from '../../sim/vclip/presets.ts';
 import { VCLIP_STAGES_PLUGINS } from '../registry.generated.ts';
 import { PROMENADE_STAGE_ANCHORS } from './stageAnchors.ts';
+import { computeUvScrollOffset } from '../../sim/vclip/motion.ts';
+import { createAsphaltRoadTexture, createCurbBlockTexture, createSidewalkTileTexture } from './surfaceTextures.ts';
 
 export interface VClipStageBackdropHandle {
   group: THREE.Group;
@@ -45,17 +47,20 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true;
   group.add(ground);
 
-  const roadMat = new THREE.MeshStandardMaterial({ color: '#141820', roughness: 0.48, metalness: 0.16 });
+  const roadTex = createAsphaltRoadTexture(false, 20);
+  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, color: '#ffffff', roughness: 0.56, metalness: 0.12 });
   const road = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 120), roadMat);
   road.rotation.x = -Math.PI / 2; road.position.set(-2.9, 0.0, 0); road.receiveShadow = true;
   group.add(road);
 
-  const sidewalkMat = new THREE.MeshStandardMaterial({ color: '#454e5d', roughness: 0.85, metalness: 0.06 });
+  const sidewalkTex = createSidewalkTileTexture(false, 2, 30);
+  const sidewalkMat = new THREE.MeshStandardMaterial({ map: sidewalkTex, color: '#ffffff', roughness: 0.85, metalness: 0.04 });
   const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.12, 120), sidewalkMat);
   sidewalk.position.set(2.6, 0.02, 0); sidewalk.receiveShadow = true;
   group.add(sidewalk);
 
-  const curbMat = new THREE.MeshStandardMaterial({ color: '#6b7585', roughness: 0.72, metalness: 0.08 });
+  const curbTex = createCurbBlockTexture(false, 40);
+  const curbMat = new THREE.MeshStandardMaterial({ map: curbTex, color: '#ffffff', roughness: 0.72, metalness: 0.06 });
   const curb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 120), curbMat);
   curb.position.set(0.12, 0.03, 0);
   group.add(curb);
@@ -137,6 +142,10 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
   group.add(ridgeGroup);
 
   const stageById = new Map<string, VClipStageManifest>(VCLIP_STAGES_PLUGINS.map((m) => [m.id, m]));
+  const cityBaseZ = cityGroup.children.map((c) => c.position.z);
+  const treeBaseZ = natureGroup.children.map((c) => c.position.z);
+  const lanternBaseZ = lanternGroup.children.map((c) => c.position.z);
+  const wrapZ = (base: number, dz: number, half: number) => (((base - dz + half) % (half * 2) + half * 2) % (half * 2)) - half;
 
   const applyMap = (mapId: VClipMapId, gradeId: VClipColorGrade) => {
     const g = getColorGradeSpec(gradeId);
@@ -145,8 +154,9 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
     const mid = gradeId === 'sad_rain_blue' ? (manifest?.defaultSkyMid ?? g.fogHex) : g.fogHex;
     groundMat.color.set(manifest?.theme === 'snow' && gradeId === 'clean_daylight' ? manifest.defaultGround : g.groundTint);
     ridgeMat.color.set(g.isNight ? (gradeId === 'cyber_neon' ? '#2e1a4a' : '#1b2232') : gradeId === 'warm_sunset' ? '#6b3e3f' : '#536275');
-    roadMat.color.set(g.isNight ? '#161a23' : '#2d333d');
-    sidewalkMat.color.set(g.isNight ? '#343c4a' : gradeId === 'warm_sunset' ? '#7c625c' : '#737982');
+    roadMat.color.set(g.isNight ? '#828fa5' : '#e5e9f0');
+    sidewalkMat.color.set(g.isNight ? '#8b96a8' : gradeId === 'warm_sunset' ? '#ecd4cc' : '#edf0f5');
+    curbMat.color.set(g.isNight ? '#8894a6' : '#e8edf2');
 
     if (activeSkyTex) activeSkyTex.dispose();
     activeSkyTex = makeSkyTexture(top, mid, g.groundTint);
@@ -163,6 +173,12 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
   const updateScroll = (scrollZ: number, timeSec: number, beatPulse01: number) => {
     const wrapped = ((scrollZ % 4.6) + 4.6) % 4.6;
     for (let i = 0; i < stripes.length; i++) stripes[i].position.z = -36 + i * 4.6 - wrapped;
+    roadTex.offset.y = computeUvScrollOffset(scrollZ, 6.0);
+    sidewalkTex.offset.y = computeUvScrollOffset(scrollZ, 4.0);
+    curbTex.offset.y = computeUvScrollOffset(scrollZ, 3.0);
+    for (let i = 0; i < cityBaseZ.length; i++) cityGroup.children[i].position.z = wrapZ(cityBaseZ[i], scrollZ, 36.4);
+    for (let i = 0; i < treeBaseZ.length; i++) natureGroup.children[i].position.z = wrapZ(treeBaseZ[i], scrollZ, 37.6);
+    for (let i = 0; i < lanternBaseZ.length; i++) lanternGroup.children[i].position.z = wrapZ(lanternBaseZ[i], scrollZ * 0.9, 32);
     neonPinkMat.emissiveIntensity = 1.8 + beatPulse01 * 1.4;
     neonCyanMat.emissiveIntensity = 1.6 + beatPulse01 * 1.3;
     lanternMat.emissiveIntensity = 2.0 + Math.sin(timeSec * 2.2) * 0.35 + beatPulse01 * 0.6;
@@ -171,6 +187,7 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
 
   const dispose = () => {
     if (activeSkyTex) activeSkyTex.dispose();
+    roadTex.dispose(); sidewalkTex.dispose(); curbTex.dispose();
     skyGeo.dispose(); skyMat.dispose();
     const seenGeo = new Set<THREE.BufferGeometry>();
     const seenMat = new Set<THREE.Material>();

@@ -4,7 +4,7 @@
   "id": "walk_normal",
   "label": "Jalan Santai",
   "isMoving": true,
-  "moveSpeed": 1.55,
+  "moveSpeed": 2.15,
   "role": "anchor",
   "emotions": [
     "neutral",

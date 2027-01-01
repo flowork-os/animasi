@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { VClipCameraStyle } from '../../sim/vclip/types.ts';
 import type { VClipCameraContext } from './index.ts';
+import { FASE14_CAMERA_PLUGINS, type Fase14CameraId } from './fase14Cameras.ts';
 
 type ExtraCamFn = (
   ctx: VClipCameraContext,
@@ -11,10 +12,12 @@ type ExtraCamFn = (
   target: THREE.Vector3,
 ) => number | void;
 
-export type ExtraCameraId = Extract<
-  VClipCameraStyle,
-  'dolly_zoom' | 'pedestal_rise' | 'silhouette_backtrack' | 'rack_focus_closeup' | 'topdown_drone' | 'low_wheel_chase'
->;
+export type ExtraCameraId =
+  | Extract<
+      VClipCameraStyle,
+      'dolly_zoom' | 'pedestal_rise' | 'silhouette_backtrack' | 'rack_focus_closeup' | 'topdown_drone' | 'low_wheel_chase'
+    >
+  | Fase14CameraId;
 
 export const EXTRA_CAMERA_PLUGINS: Record<ExtraCameraId, ExtraCamFn> = {
   // Vertigo dolly-out + zoom-in (dramatic FOV compression)
@@ -50,4 +53,5 @@ export const EXTRA_CAMERA_PLUGINS: Record<ExtraCameraId, ExtraCamFn> = {
     pos.set(f.x - (f.isCar ? 2.55 : 1.75) * d, f.isCar ? 0.42 : 0.38, f.z + (3.6 - e * 1.9) * d);
     return 46;
   },
+  ...FASE14_CAMERA_PLUGINS,
 };

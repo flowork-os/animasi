@@ -17,6 +17,7 @@ export function applyDuoCharacterStaging(
   girlRig: VClipCharacterRig,
   boyRig: VClipCharacterRig,
   localSec?: number,
+  isMove = false,
 ): void {
   const ax = anchors.actorOrigin.x;
   const sy = anchors.sidewalkY;
@@ -41,8 +42,9 @@ export function applyDuoCharacterStaging(
   if (!isDuoActive) {
     girlRig.root.position.set(ax, sy, az);
     boyRig.root.position.set(ax, sy, az);
-    girlRig.root.rotation.set(0, -Math.PI * 0.32, 0);
-    boyRig.root.rotation.set(0, -Math.PI * 0.32, 0);
+    const yaw = isMove ? 0 : -Math.PI * 0.32;
+    girlRig.root.rotation.set(0, yaw, 0);
+    boyRig.root.rotation.set(0, yaw, 0);
     return;
   }
   if (action === 'duo_argue') {
@@ -67,10 +69,10 @@ export function applyDuoCharacterStaging(
     girlRig.root.rotation.set(0, Math.PI, 0);
     boyRig.root.rotation.set(0, 0, 0);
   } else if (action === 'duo_umbrella' || action === 'duo_hold_hands') {
-    girlRig.root.position.set(ax, sy, 0.26);
-    boyRig.root.position.set(ax, sy, -0.26);
-    girlRig.root.rotation.set(0, -Math.PI * 0.25, 0);
-    boyRig.root.rotation.set(0, -Math.PI * 0.25, 0);
+    girlRig.root.position.set(ax - 0.28, sy, az);
+    boyRig.root.position.set(ax + 0.28, sy, az);
+    girlRig.root.rotation.set(0, 0, 0);
+    boyRig.root.rotation.set(0, 0, 0);
   } else if (action === 'duo_horse_ride') {
     const gallop = Math.sin(timeSec * 5.2) * 0.045;
     boyRig.root.position.set(ax - 0.16, sy + 0.48 + gallop, 0.02);
@@ -186,6 +188,11 @@ export function applyDuoCharacterStaging(
     return;
   } else if (applyDuoFase13Staging(action, anchors, girlRig, boyRig)) {
     return;
+  } else if (action === 'duo_walk') {
+    girlRig.root.position.set(ax - 0.34, sy, az);
+    boyRig.root.position.set(ax + 0.34, sy, az);
+    girlRig.root.rotation.set(0, 0, 0);
+    boyRig.root.rotation.set(0, 0, 0);
   } else {
     const sep = action === 'duo_apart' ? 1.15 : 0.48;
     girlRig.root.position.set(ax, sy, sep * 0.52);
