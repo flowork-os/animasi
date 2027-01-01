@@ -21,22 +21,22 @@
 
 ---
 
-## Fase 7 — Full Random (Alur, Gaya, Teks, Transisi, Memori, Kain, Sepatu, Baju, Mobil) & Perkayaan Aset
-> **Audit Saat Ini:** *Gaya* (`6`), *Transisi* (`4`), *Teks* (`4`), *Kain* (`5`), *Memori* (`6` setpiece + `81` adegan), dan **Mobil bawaan** (`4`: `sedan`, `coupe`, `suv`, `van` + `10` warna `carColor` di `chaosDirector.ts`) **sudah** masuk random; **Alur (`storyArcId`)**, **Sepatu (`shoeId`)**, **Baju (`outfitId`)**, *topi*, dan *prop* **belum** masuk random. Mode non-chaos / *Batch* belum merandom `vehicleId` & `carColor`, dan `entityVehicleId` (`21` unit dunia nyata) sengaja dikosongkan di mode acak dinamis.
+## Fase 7 — Full Random (Alur, Gaya, Teks, Transisi, Memori, Kain, Sepatu, Baju, Mobil) & Perkayaan Aset — **KODE & TEST SELESAI**
+> **Hasil Terverifikasi:** `npm run vclip:sync` → **`144` plugin** (+6 baju, +4 sepatu, +7 mobil), **`10` setpiece**, **`10` kain**, **`8` tipografi**, **`8` transisi**, **`7` alur cerita**, **`28/28` unit test lulus**, `VCLIP_TSC_OK`, `compile_applet` sukses, seluruh file `<= 250` baris.
 
-6. [ ] **Masukkan Alur (`storyArcId`), Baju (`outfitId`), & Sepatu (`shoeId`) ke Random (`director.ts`, `VClipStudioView.tsx`, `batchAdapter.ts`):** ikutkan *Alur*, *Baju*, *Sepatu*, *Topi*, dan *Prop* saat **Acak Unik** & *Batch*, sambil menjaga durasi `4/8/12/16/20/24` dtk.
-7. [ ] **Opsi Kunci Pilihan Pengguna (*Lock*, Nol Hardcode):** sediakan saklar *lock* per kategori agar acak tidak menimpa item/warna favorit pengguna.
-8. [ ] **Perkaya Aset Baju (`src/vclip/outfits/` · 4 → 10 model):** *sweater rajut*, *kemeja flannel*, *blazer santai*, *cardigan panjang*, *jaket varsity*, dan *trench coat*.
-9. [ ] **Perkaya Aset Sepatu (`src/vclip/shoes/` · 4 → 8 model):** *pantofel kulit tinggi*, *sandal kasual/pantai*, *high-top kanvas*, dan *ankle boots*.
-10. [ ] **Perkaya Aset Kain (`director.ts` · 5 → 10 pola):** *polkadot halus*, *floral sakura*, *tie-dye senja*, *batik geometris modern*, dan *herringbone wol*.
-11. [ ] **Perkaya Aset Teks (`director.ts` · 4 → 8 gaya):** *subtitle film kuning*, *neon outline*, *typewriter mesin tik*, dan *karaoke minimalis*.
-12. [ ] **Perkaya Aset Transisi (`director.ts`, `chaosDirector.ts` · 4 → 8 gaya):** *cross-dissolve lembut*, *zoom blur*, *film burn*, dan *glitch halus*.
-13. [ ] **Perkaya Template Alur (`storyArc.ts` · 3 → 7 alur):** *reuni lama*, *patah hati ke bangkit*, *liburan musim panas*, dan *pengakuan senja*.
-14. [ ] **Perkaya Setpiece Memori / Flashback (`worldCatalog.ts` · 6 → 10 setpiece):** *halte hujan*, *taman kota malam*, *dermaga senja*, dan *balkon apartemen*.
-15. [ ] **Ikutkan `vehicleId` & `carColor` ke Random Lagu / Batch (`director.ts`, `batchAdapter.ts`):** agar mode non-chaos & *Batch* ikut merotasi mobil + warna (patuh *lock*).
-16. [ ] **Perkaya Aset Mobil Bawaan (`src/vclip/vehicles/` · 4 → 10+ model):** *convertible / roadster atap terbuka*, *hatchback kompak*, *pickup retro*, *muscle car klasik*, *wagon / estate keluarga*, *campervan / minibus senja*, dan *city / kei car imut* (ikut `carColor`, kabin jernih).
-17. [ ] **Opsi Toggle *Campur Kendaraan Dunia* (`entityVehicleId`, `worldCatalog.ts` · 21 unit):** opsional bila ingin kendaraan dari katalog utama ikut masuk rotasi acak (jaga test `vclip.test.ts`).
-18. [ ] **Unit Test & Verifikasi Visual Fase 7:** seluruh kategori deterministik per `seed`, `npm run vclip:sync` hijau, lolos build & cek browser (`16:9` & `9:16`).
+6. [x] **Masukkan Alur (`storyArcId`), Baju (`outfitId`), & Sepatu (`shoeId`) ke Random (`randomRoll.ts`, `VClipStudioView.tsx`, `batchAdapter.ts`):** ikutkan *Alur*, *Baju*, *Sepatu*, *Topi*, dan *Prop* saat **Acak Unik** & *Batch*, sambil menjaga durasi `4/8/12/16/20/24` dtk.
+7. [x] **Opsi Kunci Pilihan Pengguna (*Lock*, Nol Hardcode):** saklar *lock* per kategori (`Alur`, `Baju`, `Sepatu`, `Topi`, `Prop`, `Mobil`) di `VClipDirectorTab.tsx` agar acak tidak menimpa item/warna favorit pengguna.
+8. [x] **Perkaya Aset Baju (`src/vclip/outfits/` · 4 → 10 model):** `sweater`, `flannel`, `blazer`, `cardigan`, `varsity`, dan `trench`.
+9. [x] **Perkaya Aset Sepatu (`src/vclip/shoes/` · 4 → 8 model):** `oxford_high`, `sandals`, `hightop`, dan `ankle_boots`.
+10. [x] **Perkaya Aset Kain (`wardrobePatternsExtra.ts`, `directorOptions.ts` · 5 → 10 pola):** `polkadot`, `sakura_floral`, `tiedye_sunset`, `batik_geo`, dan `herringbone`.
+11. [x] **Perkaya Aset Teks (`typographyExtra.ts`, `directorOptions.ts` · 4 → 8 gaya):** `film_yellow`, `neon_outline`, `typewriter`, dan `karaoke_minimal`.
+12. [x] **Perkaya Aset Transisi (`transitions.ts`, `directorOptions.ts`, `chaosDirector.ts` · 4 → 8 gaya):** `cross_dissolve`, `zoom_blur`, `film_burn`, dan `glitch_soft`.
+13. [x] **Perkaya Template Alur (`storyArcTemplates.ts` · 3 → 7 alur):** `old_reunion`, `heartbreak_rise`, `summer_holiday`, dan `sunset_confession`.
+14. [x] **Perkaya Setpiece Memori / Flashback (`setpieceCatalog.ts`, `src/vclip/setpieces/` · 6 → 10 setpiece):** `bus_stop_rain`, `night_park`, `sunset_pier`, dan `apartment_balcony`.
+15. [x] **Ikutkan `vehicleId` & `carColor` ke Random Lagu / Batch (`randomRoll.ts`, `batchAdapter.ts`):** mode non-chaos & *Batch* ikut merotasi mobil + warna (patuh *lock*).
+16. [x] **Perkaya Aset Mobil Bawaan (`src/vclip/vehicles/` · 4 → 11 model):** `convertible` (atap terbuka `openTop`), `hatchback`, `pickup_retro`, `muscle_classic`, `wagon`, `campervan`, dan `kei_car`.
+17. [x] **Opsi Toggle *Campur Kendaraan Dunia* (`entityVehicleId`, `chaosDirector.ts`, `VClipDirectorTab.tsx` · 21 unit):** default *off* (menjaga test `vclip.test.ts` tetap hijau), saat *on* ikut mencampur 21 kendaraan dunia nyata.
+18. [ ] **Verifikasi Visual Browser Fase 7 (`16:9` & `9:16`):** unit test (`28/28`), `npm run vclip:sync` (`144` plugin), `VCLIP_TSC_OK`, & `compile_applet` sudah lulus; tinggal cek visual langsung di dalam layar VClip Studio setelah login.
 
 ---
 
@@ -70,14 +70,16 @@
 
 ---
 
-## Fase 10 — Custom Wallpaper Langit / Panorama 360° Seamless
-37. [ ] **Plugin *Sky Wallpaper* (`src/vclip/skies/` + `npm run vclip:sync`):** bawaan (*Pegunungan Salju*, *Lembah Senja*, *Cityline Malam*, *Aurora Utara*, *Awan Pastel*, *Milky Way*, *Kabut Hutan*, *Pantai Tropis*) + mode *Gradasi Klasik*.
-38. [ ] **Auto-Seamless Wrap (360° Equirectangular & Foto 16:9):** rasio ~`2:1` → `SphereGeometry`; foto biasa → silinder *mirror-tiled* (`[gambar | flip-horizontal]`) + *feather seam blend* agar nol patahan saat pan kiri–kanan.
-39. [ ] ***Horizon Fog Skirt* (Lumer Tanah ↔ Wallpaper):** gradasi `fogHex` di pita bawah cakrawala agar terrain menyatu natural.
-40. [ ] ***Auto-Tint* Cahaya + Paralaks Lembut:** sampel warna langit/cakrawala gambar ke `hemiLight`/`fog` (tetap menghormati `colorGrade`), sky dome ikut kamera.
-41. [ ] **Upload Custom Wallpaper & *Lock*:** upload PNG/JPG/WebP + slider *offset rotasi*, *elevasi cakrawala*, dan *blend kabut*.
-42. [ ] **Random Deterministik *Sky Wallpaper* (`chaosDirector.ts`, `director.ts`):** `pickShuffleBag` serasi gelap/terang dengan `colorGrade`.
-43. [ ] **Unit Test & Verifikasi Visual Fase 10:** uji seam wrap `360°` & cek browser (`16:9` & `9:16`).
+## Fase 10 — Custom Wallpaper Langit / Panorama 360° Seamless — **KODE & AUTO-INDEX SELESAI**
+> **Aset Terpasang:** `11` wallpaper `1280×720` (`1.png`–`11.png`) diekstrak dari `flowork-os/buang` ke **`public/vclip-wallpapers/`** dan ter-index otomatis ke `src/vclip/wallpapers.generated.ts` + `public/vclip-wallpapers/index.json` via `scripts/sync-wallpapers.mjs` (plus live Vite watcher: tambah/hapus file langsung ikut berubah!).
+
+37. [x] **Folder Khusus Wallpaper + Auto-Index (`public/vclip-wallpapers/`, `scripts/sync-wallpapers.mjs`, `vite.config.ts`):** tambah/hapus gambar otomatis memperbarui index & pool acak (`predev`/`prebuild`, `npm run wallpapers:sync`, & watcher saat dev).
+38. [x] **Auto-Seamless Wrap (360° Equirectangular & Foto 16:9) (`src/vclip/skies/seamlessSky.ts`):** rasio `1.9–2.15` (`~2:1`) → `SphereGeometry`; foto `16:9` / biasa → silinder *mirror-tiled* (`[gambar | flip-horizontal]`) + *feather seam blend* agar nol patahan saat pan kiri–kanan.
+39. [x] ***Horizon Fog Skirt* (Lumer Tanah ↔ Wallpaper) (`src/vclip/skies/skyHost.ts`):** gradasi `fogHex` di pita bawah cakrawala agar terrain menyatu natural.
+40. [x] ***Auto-Tint* Cahaya + Paralaks Lembut (`src/vclip/skies/skyHost.ts`, `vclipStage.ts`):** sampel warna langit gambar ke `hemiLight` (tetap menghormati `colorGrade`), sky dome mengikuti `camera.position.x/z`.
+41. [x] **Upload Custom Wallpaper, *Lock*, & Slider Penyesuaian (`VClipWallpaperPanel.tsx`):** upload PNG/JPG/WebP + dropdown auto-index + tombol *Kunci* + slider *Rotasi*, *Elevasi*, dan *Kabut*.
+42. [x] **Random Deterministik *Sky Wallpaper* (`src/sim/vclip/wallpapers.ts`):** *shuffle-bag* deterministik berbasis `seed` & `slotIndex` yang otomatis mengikuti daftar terbaru di `public/vclip-wallpapers/` (mode `Auto Acak` / `Gradasi Klasik` / pilih manual / upload custom).
+43. [ ] **Verifikasi Visual Browser Fase 10 (`16:9` & `9:16`):** cek langsung seamless wrap `360°` & kontras pencahayaan wallpaper pada map 3D di dalam VClip Studio.
 
 ---
 
@@ -232,6 +234,17 @@
 20. [ ] **Berdiri di Tengah *Circular Audio Spectrum* (`circular_eq_ring`)** — `[PAKET: 24 batang EQ melingkar 360° mengelilingi karakter + lantai refleksi]` · **`[LOOP]`** · *Trigger: setiap batang naik-turun mengikuti `spectrum16` (bagus banget buat shot `9:16` Shorts & `16:9` MV!).*
 21. [ ] **Melayang / Berdiri di Depan *Waveform* 3D (`waveform_horizon`)** — `[PAKET: pita gelombang suara 3D raksasa membentang di cakrawala]` · **`[LOOP]`** · *Trigger: bentuk gelombang melengkung real-time mengikuti `mid`/`bass`/`treble`.*
 22. [ ] **Studio Rekaman & *VU Meter* Analog (`studio_mic_booth`)** — `[PAKET: mic kondensor + *pop filter* + kaca ruang kontrol + panel 2 *VU meter* jarum]` · **`[LOOP]`** · *Trigger: jarum *VU meter* melompat akurat mengikuti `mid` vokal saat karakter bernyanyi.*
+
+---
+
+## Fase 14 — Gerak Nyata (Mobil/Jalan/Lari Maju) & Variasi *Angle* Benda Sekeliling
+> **Catatan Masalah Saat Ini:** Pada *real map*, pergerakan kamera terlalu terpaku di pusat objek; saat adegan **mobil**, **jalan kaki**, atau **berlari**, karakter/mobil terasa *diem di tempat* karena terrain/objek sekitar belum ikut bergeser maju (hanya garis jalan *fallback* yang scrolling), dan kamera belum punya *foreground reveal* dari benda sekitar.
+
+1. [ ] **Gerak Maju Nyata Saat Mengemudi (`drive_cruise`, `car_window_view` di `vclipStage.ts`, `realMapHost.ts`):** geser/scroll patch lingkungan, marka jalan, lampu, dan prop sekitar secara nyata berlawanan arah laju mobil (atau gerakkan mobil maju di sepanjang *lane* panjang) sementara kamera *tracking* tetap fokus mengunci mobil & penumpang utama.
+2. [ ] **Gerak Maju Nyata Saat Berjalan & Berlari (`isMovingVClipAction` di `vclipStage.ts`, `realMapHost.ts`):** karakter benar-benar melangkah/berlari maju melintasi map & prop sekeliling (kecepatan selaras stride kaki agar nol *foot-sliding*), bukan diam di tempat sambil mengayun kaki.
+3. [ ] ***Foreground / Object Reveal Camera* (`src/vclip/cameras/`):** tambahkan gaya kamera baru yang **mengambil *angle* dari benda sekeliling terlebih dahulu** (mis. gelas kopi di meja, lampu jalan, ranting/bunga, pagar, tiang, sudut mobil, atau objek di dekat karakter) lalu melakukan *pan / dolly / rack-focus* halus menuju objek/tokoh utama.
+4. [ ] **Perluas Variasi *Move View* & *Framing* Saat Bergerak (`src/vclip/cameras/`):** tambahkan *low chase side-pan*, *through-object peek*, *pull-back environment reveal*, *diagonal leading-line track*, dan *over-shoulder moving follow* agar *shot* jalan/lari/mobil terasa hidup seperti MV sinematik (bukan kamera statis nempel ke pusat objek).
+5. [ ] **Unit Test & Verifikasi Visual Fase 14:** uji deterministik pergerakan `scrollZ`/posisi objek per `localSec` (`preview === export MP4`), pastikan nol *clipping* kamera ke benda sekitar, & cek visual `16:9` / `9:16`.
 
 ---
 

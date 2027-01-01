@@ -21,6 +21,7 @@ import {
   type VClipTypographyStyleId,
   type VClipVisualStyleId,
 } from '../../../sim/vclip/index.ts';
+import { VClipWallpaperPanel } from './VClipWallpaperPanel.tsx';
 
 const LOCK_ITEMS: readonly { key: keyof VClipRandomLocks; label: string }[] = [
   { key: 'storyArc', label: 'Alur' },
@@ -208,6 +209,11 @@ export function VClipDirectorTab({ config, qcReport, onUpdateDirector, onApplySt
           );
         })}
       </div>
+
+      <VClipWallpaperPanel
+        value={dir.wallpaper}
+        onChange={(wallpaper) => onUpdateDirector({ wallpaper })}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ export interface VClipStageBackdropHandle {
   anchors: VClipStageAnchors;
   applyMap: (mapId: VClipMapId, gradeId: VClipColorGrade) => void;
   updateScroll: (scrollZ: number, timeSec: number, beatPulse01: number) => void;
+  setSkyVisible: (visible: boolean) => void;
   dispose: () => void;
 }
 
@@ -182,5 +183,9 @@ export function createVClipBackdrop(): VClipStageBackdropHandle {
     });
   };
 
-  return { group, anchors: PROMENADE_STAGE_ANCHORS, applyMap, updateScroll, dispose };
+  const setSkyVisible = (visible: boolean) => {
+    skyMesh.visible = visible;
+  };
+
+  return { group, anchors: PROMENADE_STAGE_ANCHORS, applyMap, updateScroll, setSkyVisible, dispose };
 }

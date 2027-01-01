@@ -769,4 +769,58 @@ test('Fase 7 enriched pools, deterministic random roll, lock preservation, and o
   assert.ok(mixedCount > 0, 'mixWorldVehicles=true should emit at least one real world vehicle');
 });
 
+import {
+  blendHexWithRgb,
+  classifyWallpaperProjection,
+  resolveActiveWallpaper,
+} from './wallpapers.ts';
+import { VCLIP_WALLPAPERS } from '../../vclip/wallpapers.generated.ts';
+
+test('Fase 10 sky wallpaper auto-index, seamless projection, shuffle-bag, lock, and tint blend', () => {
+  assert.ok(VCLIP_WALLPAPERS.length >= 11, `expected >= 11 indexed wallpapers, got ${VCLIP_WALLPAPERS.length}`);
+  assert.equal(classifyWallpaperProjection(2048, 1024), 'equirectangular');
+  assert.equal(classifyWallpaperProjection(1280, 720), 'mirror_cylinder');
+
+  // Auto mode picks deterministically & rotates across all indexed wallpapers
+  const seen = new Set<string>();
+  for (let slot = 0; slot < VCLIP_WALLPAPERS.length * 2; slot++) {
+    const a = resolveActiveWallpaper({ mode: 'auto' }, 202601, slot);
+    const b = resolveActiveWallpaper({ mode: 'auto' }, 202601, slot);
+    assert.ok(a && b);
+    assert.equal(a.url, b.url);
+    assert.equal(a.projection, 'mirror_cylinder');
+    seen.add(a.id);
+  }
+  assert.equal(seen.size, VCLIP_WALLPAPERS.length);
+
+  // Gradient mode disables wallpaper cleanly
+  assert.equal(resolveActiveWallpaper({ mode: 'gradient' }, 202601, 0), null);
+
+  // Locked mode keeps the chosen wallpaper across slots
+  const firstId = VCLIP_WALLPAPERS[0].id;
+  for (let slot = 0; slot < 6; slot++) {
+    const locked = resolveActiveWallpaper({ mode: 'auto', locked: true, wallpaperId: firstId }, 999, slot);
+    assert.equal(locked?.id, firstId);
+  }
+
+  // Custom upload mode returns uploaded URL & honors rotation/horizon/fog clamps
+  const custom = resolveActiveWallpaper({
+    mode: 'custom',
+    customUrl: 'data:image/png;base64,abc',
+    customLabel: 'Gunung Senja.png',
+    rotationOffsetDeg: 90,
+    horizonOffset: 0.9,
+    fogBlend01: 1.5,
+  }, 1, 0);
+  assert.equal(custom?.url, 'data:image/png;base64,abc');
+  assert.equal(custom?.horizonOffset, 0.5);
+  assert.equal(custom?.fogBlend01, 1);
+  assert.ok(Math.abs((custom?.rotationOffsetRad ?? 0) - Math.PI / 2) < 0.001);
+
+  // Auto-tint blend stays valid hex
+  const tinted = blendHexWithRgb('#203050', { r: 240, g: 160, b: 100 }, 0.3);
+  assert.match(tinted, /^#[0-9a-f]{6}$/i);
+});
+
+
 

@@ -16,6 +16,7 @@ export interface VClipRealMapHostHandle {
   };
   clear: () => void;
   update: (timeSec: number, beatPulse01: number) => void;
+  setSkyVisible: (visible: boolean) => void;
   dispose: () => void;
 }
 
@@ -51,6 +52,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
   let activeKey = '';
   let contentGroup: THREE.Group | null = null;
   let skyTex: THREE.CanvasTexture | null = null;
+  let skyMesh: THREE.Mesh | null = null;
   let cachedAdSlots: RelativeAdSlot[] = [];
   let waterMesh: THREE.Mesh | null = null;
   let waterBaseY = 0;
@@ -63,6 +65,7 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
       contentGroup = null;
     }
     if (skyTex) { skyTex.dispose(); skyTex = null; }
+    skyMesh = null;
     waterMesh = null;
     propsToBob.length = 0;
     cachedAdSlots = [];
@@ -131,11 +134,11 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
       grade.fogHex,
       gradeId === 'warm_sunset' ? '#f59e6c' : gradeId === 'cyber_neon' ? '#a855f7' : data.skyHorizon,
     );
-    const sky = new THREE.Mesh(
+    skyMesh = new THREE.Mesh(
       new THREE.SphereGeometry(96, 20, 12),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }),
     );
-    contentGroup.add(sky);
+    contentGroup.add(skyMesh);
 
     // Focused 40x40 terrain patch centered at the lane origin with gentle center flattening
     const geo = new THREE.PlaneGeometry(PATCH_SIZE, PATCH_SIZE, PATCH_SEGS, PATCH_SEGS);
@@ -241,5 +244,6 @@ export function createVClipRealMapHost(scene: THREE.Scene): VClipRealMapHostHand
     }
   };
 
-  return { group, mount, clear, update, dispose: () => { clear(); scene.remove(group); } };
+  const setSkyVisible = (visible: boolean) => { if (skyMesh) skyMesh.visible = visible; };
+  return { group, mount, clear, update, setSkyVisible, dispose: () => { clear(); scene.remove(group); } };
 }

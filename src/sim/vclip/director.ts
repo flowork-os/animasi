@@ -4,6 +4,7 @@ import type { VClipActiveFrameState, VClipCameraStyle, VClipProjectConfig } from
 import type { VClipSetpieceId } from './worldCatalog.ts';
 
 import type { VClipRandomLocks } from './randomRoll.ts';
+import type { VClipWallpaperSettings } from './wallpapers.ts';
 import {
   VCLIP_FABRIC_PATTERNS,
   VCLIP_FLASHBACK_POOL,
@@ -42,6 +43,7 @@ export interface VClipDirectorSettings {
   chaosIntervalSec?: number;
   locks?: VClipRandomLocks;
   mixWorldVehicles?: boolean;
+  wallpaper?: VClipWallpaperSettings;
 }
 
 export const DEFAULT_VCLIP_DIRECTOR_SETTINGS: VClipDirectorSettings = {

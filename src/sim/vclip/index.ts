@@ -15,3 +15,4 @@ export * from './storyArc.ts';
 export * from './multiShorts.ts';
 export * from './sceneSelector.ts';
 export * from './randomRoll.ts';
+export * from './wallpapers.ts';

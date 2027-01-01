@@ -93,7 +93,8 @@ export function VClipStudioView({ onClose }: VClipStudioViewProps) {
       const seedBase = (((prev.director?.seed ?? 202601) * 1664525 + 1013904223 + Date.now()) >>> 0) || 202607;
       const locks = prev.director?.locks ?? {};
       const mixWorldVehicles = prev.director?.mixWorldVehicles ?? false;
-      const nextDir = { ...rollUniqueDirectorForQc(prev, fpHistory, seedBase), chaosMode4s: true, chaosIntervalSec: 4, locks, mixWorldVehicles };
+      const wallpaper = prev.director?.wallpaper;
+      const nextDir = { ...rollUniqueDirectorForQc(prev, fpHistory, seedBase), chaosMode4s: true, chaosIntervalSec: 4, locks, mixWorldVehicles, wallpaper };
       return applyRandomStyleRoll({ ...prev, director: nextDir }, nextDir.seed, locks);
     });
   const handleClearFpHistory = () => { clearVClipFingerprintHistory(); setFpHistory([]); };

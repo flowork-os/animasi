@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { VClipActiveFrameState, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId } from '../../sim/vclip/index.ts';
-import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
+import { DEFAULT_BOY_STYLE, DEFAULT_GIRL_STYLE, evaluateCharacterActing, evaluateDirectorFrame, evaluateStoryArcFrame, getColorGradeSpec, getVClipSetpieceMeta, resolveActiveWallpaper, resolveVClipChaosSlot } from '../../sim/vclip/index.ts';
 import { applyVClipCharacterPose, getVClipActionMoveSpeed, isDuoOnlyVClipAction, isMovingVClipAction, isSittingVClipAction } from '../../vclip/actions/index.ts';
 import { createActionPropsHost } from '../../vclip/actions/actionPropsHost.ts';
 import { createDuoPropsHost } from '../../vclip/actions/duoPropsHost.ts';
@@ -12,6 +12,7 @@ import { disposeObject3D } from '../../vclip/disposeObject.ts';
 import { createVClipBackdrop } from '../../vclip/stages/index.ts';
 import { createVClipRealMapHost } from '../../vclip/stages/realMapHost.ts';
 import { createVClipSetpiecesHost } from '../../vclip/setpieces/index.ts';
+import { createVClipSkyWallpaperHost } from '../../vclip/skies/index.ts';
 import { createVClipCameoHost } from '../../vclip/vehicles/cameoHost.ts';
 import { createVClipMicroEventsHost } from '../../vclip/vehicles/microEventsHost.ts';
 import { createVClipVehicleSwapHost } from '../../vclip/vehicles/swapHost.ts';
@@ -87,6 +88,7 @@ export function createVClipStage(
 
   const realMapHost = createVClipRealMapHost(scene);
   const setpiecesHost = createVClipSetpiecesHost(scene);
+  const skyWallpaperHost = createVClipSkyWallpaperHost(scene);
   const cameoHost = createVClipCameoHost(scene);
   const microEventsHost = createVClipMicroEventsHost(scene);
 
@@ -218,13 +220,19 @@ export function createVClipStage(
     const showWeather = !setpieceActive || setpieceMeta.allowOutdoorWeather; weatherSys.group.visible = showWeather;
     if (showWeather) weatherSys.update(seg.weather, frame.timeSec * evaluateStoryArcFrame(config.storyArcId, seg, frame.segmentProgress01).speedRampMul, bands.treble);
     updateVClipCamera(camera, dir.activeCamera, action, frame.segmentProgress01, frame.timeSec, frame.beatPulse01, canvas.height > canvas.width, anchors, bands.bass);
+    const resolvedWp = !setpieceActive ? resolveActiveWallpaper(config.director?.wallpaper, config.director?.seed ?? 202601, dir.slotIndex) : null;
+    const wpState = skyWallpaperHost.update(resolvedWp, camera.position, gNow.fogHex, gNow.hemiSkyHex);
+    realMapHost.setSkyVisible(!wpState.active);
+    backdrop.setSkyVisible(!wpState.active);
+    if (wpState.active) hemiLight.color.set(wpState.tintHex);
+    else hemiLight.color.set(gNow.hemiSkyHex);
     latestAdSamples = adsHost.update(config, frame, camera, busStop, vehicle.group, vehicle.doorAnchorX, vehicle.doorAnchorY, isCar, effSetpiece);
     renderer.render(scene, camera);
   };
 
   const dispose = () => {
     adsHost.dispose(); actionPropsHost.dispose(); duoPropsHost.dispose(); girlRig.dispose(); boyRig.dispose(); vehicleHost.dispose();
-    cameoHost.dispose(); microEventsHost.dispose(); setpiecesHost.dispose(); realMapHost.dispose();
+    cameoHost.dispose(); microEventsHost.dispose(); setpiecesHost.dispose(); realMapHost.dispose(); skyWallpaperHost.dispose();
     disposeObject3D(bench); disposeObject3D(busStop); lamps.forEach((l) => disposeObject3D(l.group));
     weatherSys.dispose(); backdrop.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();
     if (!preserveDrawingBuffer) renderer.forceContextLoss();
