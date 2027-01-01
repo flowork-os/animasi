@@ -1,11 +1,11 @@
-import { MAP_IDS } from '../../maps/registry.generated.ts';
 import { VCLIP_ACTIONS_PLUGINS } from '../../vclip/registry.generated.ts';
 import type { VClipEmotionTag, VClipSceneRole } from './pluginTypes.ts';
 import { isKnownVClipAction, resolveSongScenePlan } from './sceneSelector.ts';
 import type {
   VClipAction, VClipCameraStyle, VClipColorGrade, VClipMapId, VClipProjectConfig, VClipVehicleId, VClipWeather,
 } from './types.ts';
-import { VCLIP_REAL_VEHICLE_IDS, type VClipSetpieceId } from './worldCatalog.ts';
+import { getVClipUniversalMapIds } from './mapPool.ts';
+import { getAllowedVehiclesForMap, type VClipSetpieceId } from './worldCatalog.ts';
 
 export const CHAOS_CUT_INTERVAL_SEC = 4;
 export const CHAOS_CUT_CHOICES: readonly number[] = [4, 8, 12, 16, 20, 24];
@@ -191,8 +191,9 @@ export function resolveVClipChaosSlot(
   const setpieceId: VClipSetpieceId | undefined = useSetpiece
     ? pickShuffleBag(SETPIECE_POOL, seed, slotIndex, 29)
     : undefined;
-  const worldMapId = !useSetpiece && MAP_IDS.length > 0
-    ? pickShuffleBag(MAP_IDS, seed, slotIndex, 37)
+  const universalMaps = getVClipUniversalMapIds();
+  const worldMapId = !useSetpiece && universalMaps.length > 0
+    ? pickShuffleBag(universalMaps, seed, slotIndex, 37)
     : undefined;
   const mapId = pickShuffleBag(MAP_POOL, seed, slotIndex, 41);
 
@@ -212,8 +213,9 @@ export function resolveVClipChaosSlot(
     }
   }
 
-  const entityVehicleId = dir.mixWorldVehicles === true && VCLIP_REAL_VEHICLE_IDS.length > 0 && (hashSlot(seed, slotIndex, 89) % 100) < 42
-    ? pickDistinct(VCLIP_REAL_VEHICLE_IDS, seed, slotIndex, 97)
+  const allowedVehs = getAllowedVehiclesForMap(worldMapId, false);
+  const entityVehicleId = dir.mixWorldVehicles === true && allowedVehs.length > 0 && (hashSlot(seed, slotIndex, 89) % 100) < 42
+    ? pickDistinct(allowedVehs, seed, slotIndex, 97)
     : undefined;
 
   return {

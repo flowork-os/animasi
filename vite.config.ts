@@ -13,15 +13,18 @@ function wallpaperAutoIndexPlugin(): Plugin {
     },
     configureServer(server) {
       server.watcher.add(wpDir);
+      let timer: ReturnType<typeof setTimeout> | null = null;
       const onChange = (filePath: string) => {
         if (!filePath.startsWith(wpDir)) return;
         if (filePath.endsWith('index.json') || filePath.toLowerCase().endsWith('readme.md')) return;
-        const res = syncWallpapers();
-        if (res.changed) {
-          server.ws.send({ type: 'full-reload' });
-        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          const res = syncWallpapers();
+          if (res.changed) server.ws.send({ type: 'full-reload' });
+        }, 250);
       };
       server.watcher.on('add', onChange);
+      server.watcher.on('change', onChange);
       server.watcher.on('unlink', onChange);
     },
   };

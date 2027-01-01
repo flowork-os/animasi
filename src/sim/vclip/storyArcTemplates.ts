@@ -56,7 +56,7 @@ export const ARC_TEMPLATES: Record<Exclude<VClipStoryArcId, 'none'>, readonly Ar
   cinematic_climax: [
     { label: 'Intro Sunyi', sectionKind: 'intro', ratio: 0.12, energy01: 0.25, worldMapId: 'gunung', action: 'look_sky', weather: 'snow_drift', colorGrade: 'sad_rain_blue', camera: 'wide_establishing' },
     { label: 'Verse Awal', sectionKind: 'verse', ratio: 0.18, energy01: 0.5, worldMapId: 'padang', action: 'walk_normal', duoAction: 'duo_walk', weather: 'dust_golden', colorGrade: 'clean_daylight', camera: 'side_track' },
-    { label: 'Chorus 1', sectionKind: 'chorus', ratio: 0.22, energy01: 0.88, worldMapId: 'mega_ramp', action: 'sway_sing', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'low_hero' },
+    { label: 'Chorus 1', sectionKind: 'chorus', ratio: 0.22, energy01: 0.88, worldMapId: 'jembatan_senja', action: 'sway_sing', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'low_hero' },
     { label: 'Bridge Panggung', sectionKind: 'bridge', ratio: 0.16, energy01: 0.62, worldMapId: 'hutan_kunang', setpieceId: 'acoustic_stage', action: 'sway_sing', weather: 'lantern_rise', colorGrade: 'monochrome_film', camera: 'over_shoulder' },
     { label: 'Klimaks', sectionKind: 'chorus', ratio: 0.2, energy01: 0.98, worldMapId: 'teluk_aurora', action: 'run_dramatic', weather: 'lantern_rise', colorGrade: 'cyber_neon', camera: 'orbit_chorus' },
     { label: 'Outro Damai', sectionKind: 'outro', ratio: 0.12, energy01: 0.3, worldMapId: 'lembah_sakura', action: 'sit_bench', weather: 'sakura_petals', colorGrade: 'warm_sunset', camera: 'wide_establishing' },

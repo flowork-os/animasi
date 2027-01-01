@@ -74,9 +74,9 @@ export function applyDuoCharacterStaging(
     girlRig.root.rotation.set(0, 0, 0);
     boyRig.root.rotation.set(0, 0, 0);
   } else if (action === 'duo_horse_ride') {
-    const gallop = Math.sin(timeSec * 5.2) * 0.045;
-    boyRig.root.position.set(ax - 0.16, sy + 0.48 + gallop, 0.02);
-    girlRig.root.position.set(ax + 0.24, sy + 0.50 + gallop, 0.02);
+    const gallop = Math.sin(timeSec * 5.2) * 0.04;
+    boyRig.root.position.set(ax - 0.14, sy + 0.68 + gallop, 0.02);
+    girlRig.root.position.set(ax + 0.24, sy + 0.66 + gallop, 0.02);
     boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
     girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
   } else if (action === 'duo_motor_ride') {

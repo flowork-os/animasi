@@ -50,6 +50,8 @@ export function buildVehicleFromSpec(initialColor: string, s: VehicleShellSpec):
     m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = cast; group.add(m); return m;
   };
 
+  const effSeatY = s.openTop ? s.seatY : Math.max(0.42, s.seatY - 0.1);
+  const effRoofY = s.openTop ? s.roofY : Math.max(s.roofY, effSeatY + 1.24);
   const beltY = s.lowerY + s.lowerH * 0.5;
   const floorTopY = Math.max(0.28, s.wheelR * 0.82);
   const cabinFrontZ = s.roofZ + s.roofL * 0.52;
@@ -101,7 +103,7 @@ export function buildVehicleFromSpec(initialColor: string, s: VehicleShellSpec):
   }
 
   // 6) Roof panel with subtle recessed sunroof + slim A/B/C pillars + clear windshield & rear glass
-  const pillarH = Math.max(0.58, s.roofY - beltY);
+  const pillarH = Math.max(0.64, effRoofY - beltY);
   const px = s.roofW * 0.48;
   for (const side of [-1, 1] as const) {
     // Slim A-pillars (windshield); skip B/C pillars when openTop (convertible)
@@ -113,12 +115,12 @@ export function buildVehicleFromSpec(initialColor: string, s: VehicleShellSpec):
   }
   if (!s.openTop) {
     // Solid crowned body-colored roof shell with dark edge trim, tinted sunroof, & shark-fin antenna
-    addBox(s.roofW + 0.04, 0.065, s.roofL, 0, s.roofY, s.roofZ, bodyMat, 0, true);
-    addBox(s.roofW - 0.14, 0.04, s.roofL - 0.22, 0, s.roofY + 0.042, s.roofZ, bodyMat, 0, true);
-    addBox(s.roofW + 0.06, 0.025, s.roofL + 0.02, 0, s.roofY - 0.032, s.roofZ, trimMat);
+    addBox(s.roofW + 0.04, 0.065, s.roofL, 0, effRoofY, s.roofZ, bodyMat, 0, true);
+    addBox(s.roofW - 0.14, 0.04, s.roofL - 0.22, 0, effRoofY + 0.042, s.roofZ, bodyMat, 0, true);
+    addBox(s.roofW + 0.06, 0.025, s.roofL + 0.02, 0, effRoofY - 0.032, s.roofZ, trimMat);
     const sunroof = new THREE.Mesh(tg(new THREE.BoxGeometry(s.roofW * 0.62, 0.018, Math.max(0.42, s.roofL * 0.46))), glassMat);
-    sunroof.position.set(0, s.roofY + 0.066, s.roofZ + 0.04); group.add(sunroof);
-    addBox(0.05, 0.08, 0.16, 0, s.roofY + 0.09, cabinRearZ + 0.24, bodyMat, 0.28);
+    sunroof.position.set(0, effRoofY + 0.066, s.roofZ + 0.04); group.add(sunroof);
+    addBox(0.05, 0.08, 0.16, 0, effRoofY + 0.09, cabinRearZ + 0.24, bodyMat, 0.28);
   } else {
     // Open-top windshield header bar & twin slim chrome roll hoops
     addBox(s.roofW + 0.02, 0.05, 0.06, 0, beltY + pillarH * 0.94, cabinFrontZ - 0.12, chromeMat);
@@ -180,9 +182,9 @@ export function buildVehicleFromSpec(initialColor: string, s: VehicleShellSpec):
   }
 
   const seatAnchor = new THREE.Group();
-  seatAnchor.position.set(-0.36, s.seatY, s.seatZ);
+  seatAnchor.position.set(-0.36, effSeatY, s.seatZ);
   const passengerAnchor = new THREE.Group();
-  passengerAnchor.position.set(0.36, s.seatY, s.seatZ);
+  passengerAnchor.position.set(0.36, effSeatY, s.seatZ);
   group.add(seatAnchor, passengerAnchor);
 
   const dispose = () => {

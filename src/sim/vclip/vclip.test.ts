@@ -581,7 +581,7 @@ test('VClip scenic filter excludes ABC/123/edu blocks, foreign characters, anima
   assert.equal(classifyVClipMapObject({ assetId: 'street_lamp', kind: 'prop' }), 'scenic');
   assert.equal(classifyVClipMapObject({ assetId: 'house', kind: 'prop' }), 'scenic');
   assert.equal(classifyVClipMapObject({ assetId: 'crate', kind: 'prop' }), 'scenic');
-  assert.equal(classifyVClipMapObject({ assetId: 'ramp', kind: 'prop' }), 'scenic');
+  assert.equal(classifyVClipMapObject({ assetId: 'ramp', kind: 'prop' }), 'exclude');
 
   const cfg: VClipProjectConfig = {
     title: 'Clean', artist: 'Studio', moodId: 'galau_hujan', cast: 'girl',

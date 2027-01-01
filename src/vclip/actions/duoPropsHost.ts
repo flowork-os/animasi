@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { VClipAction } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
+import type { SceneObject } from '../../sim/types.ts';
+import { buildSceneObjectRig } from '../../engine/models.ts';
 import { disposeObject3D } from '../disposeObject.ts';
 import { createDuoBatch3Props } from './duoBatch3Props.ts';
 import { createDuoBatch4Props } from './duoBatch4Props.ts';
@@ -65,31 +67,34 @@ function buildCinemaKit(): { group: THREE.Group; screenMat: THREE.MeshStandardMa
   return { group, screenMat };
 }
 
-function buildHorseKit(): { group: THREE.Group; legs: THREE.Mesh[] } {
+function buildHorseKit(): { group: THREE.Group; legs: THREE.Object3D[] } {
   const group = new THREE.Group();
-  const coat = new THREE.MeshStandardMaterial({ color: '#6d3b1d', roughness: 0.72 });
-  const mane = new THREE.MeshStandardMaterial({ color: '#1c120d', roughness: 0.85 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.54, 1.52), coat);
-  body.position.set(0, 0.92, 0.04);
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.68, 0.34), coat);
-  neck.position.set(0, 1.28, -0.68);
-  neck.rotation.x = 0.42;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.54), coat);
-  head.position.set(0, 1.56, -0.94);
-  head.rotation.x = 0.18;
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.14), mane);
-  tail.position.set(0, 0.88, 0.86);
-  tail.rotation.x = 0.32;
-  const legGeo = new THREE.BoxGeometry(0.12, 0.78, 0.12);
-  const coords: [number, number][] = [[-0.18, -0.52], [0.18, -0.52], [-0.18, 0.56], [0.18, 0.56]];
-  const legs = coords.map(([lx, lz]) => {
-    const leg = new THREE.Mesh(legGeo, coat);
-    leg.position.set(lx, 0.39, lz);
-    group.add(leg);
-    return leg;
-  });
-  group.add(body, neck, head, tail);
-  group.rotation.y = Math.PI * 0.5;
+  const legs: THREE.Object3D[] = [];
+  const obj: SceneObject = {
+    id: 'vclip_duo_horse', assetId: 'horse', name: 'Kuda', category: 'hewan', kind: 'animal',
+    position: { x: 0, y: 0, z: 0 }, rotationY: 0, scale: 1, color: '#6d3b1d',
+    halfExtents: { x: 0.45, y: 0.9, z: 1.1 }, isSolid: false, physicsMode: 'static',
+    interaction: 'decor', mass: 380, maxSpeed: 0, motionPreset: 'idle', waypointIds: [], tags: ['vclip_horse'],
+  };
+  try {
+    const built = buildSceneObjectRig(obj);
+    built.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(built.root);
+    const size = new THREE.Vector3(); box.getSize(size);
+    const s = Math.min(1.35, 2.05 / Math.max(size.z, size.x, 0.5));
+    built.root.scale.setScalar(s); built.root.position.y = -box.min.y * s;
+    built.root.traverse((ch) => { if (/leg|hoof|kaki/i.test(ch.name)) legs.push(ch); });
+    group.add(built.root);
+  } catch {
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.95, 8, 12), new THREE.MeshStandardMaterial({ color: '#6d3b1d', roughness: 0.72 }));
+    body.rotation.x = Math.PI * 0.5; body.position.set(0, 0.96, 0); group.add(body);
+  }
+  const leather = new THREE.MeshStandardMaterial({ color: '#3b1e0f', roughness: 0.65, metalness: 0.08 });
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.78), leather); saddle.position.set(0, 1.24, 0.05);
+  const reinL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 6), leather);
+  reinL.position.set(-0.2, 1.38, -0.45); reinL.rotation.x = Math.PI * 0.42;
+  const reinR = reinL.clone(); reinR.position.x = 0.2;
+  group.add(saddle, reinL, reinR); group.rotation.y = Math.PI * 0.5;
   return { group, legs };
 }
 

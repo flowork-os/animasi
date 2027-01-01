@@ -29,10 +29,17 @@ const objectPlugin: ObjectPlugin = {
     const doorMat = mat('#451a03', 0.72, 0.08);
     const brassMat = mat('#fbbf24', 0.25, 0.85);
     const winTex = getWarmWindowTexture();
+    const clearGlassMat = new THREE.MeshPhysicalMaterial({
+      color: '#d8eefc', roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.26, depthWrite: false,
+    });
+    const recessMat = mat('#1e2430', 0.9, 0.05);
     const glowWinMat = mat('#fde68a', 0.22, 0.08, {
       map: winTex,
+      transparent: true,
+      opacity: 0.24,
       emissive: new THREE.Color('#f59e0b'),
-      emissiveIntensity: 0.22,
+      emissiveIntensity: 0.18,
+      depthWrite: false,
     });
 
     // Raised concrete plinth foundation
@@ -91,7 +98,7 @@ const objectPlugin: ObjectPlugin = {
     const door = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.08, 0.14), doorMat);
     door.position.set(0, 1.38, 2.35);
     bodyGroup.add(door);
-    const doorPane = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.16), glowWinMat.clone());
+    const doorPane = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.16), clearGlassMat);
     doorPane.position.set(0, 1.85, 2.36);
     bodyGroup.add(doorPane);
     rig.lampBulbMeshes.push(doorPane);
@@ -108,18 +115,22 @@ const objectPlugin: ObjectPlugin = {
     bodyGroup.add(sconce);
     rig.lampBulbMeshes.push(sconce);
 
-    // Framed multi-pane windows (front, sides, rear) that glow warmly at dusk/night
+    // Framed multi-pane transparent glass windows with real mullions & recessed depth
     const addWindow = (x: number, y: number, z: number, rotY: number, w = 1.24, h = 1.06) => {
       const grp = new THREE.Group();
       grp.position.set(x, y, z);
       grp.rotation.y = rotY;
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.16, 0.1), trimWhite);
-      grp.add(frame);
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.28, 0.1, 0.22), concreteMat);
-      sill.position.set(0, -(h / 2) - 0.08, 0.06);
-      grp.add(sill);
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.13), glowWinMat.clone());
-      grp.add(glass);
+      const t = 0.08;
+      const fTop = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.12), trimWhite); fTop.position.set(0, h / 2 + t / 2, 0.02);
+      const fBot = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.12), trimWhite); fBot.position.set(0, -h / 2 - t / 2, 0.02);
+      const fL = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.12), trimWhite); fL.position.set(-w / 2 - t / 2, 0, 0.02);
+      const fR = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.12), trimWhite); fR.position.set(w / 2 + t / 2, 0, 0.02);
+      const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, 0.08), trimWhite); mullV.position.set(0, 0, 0.03);
+      const mullH = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, 0.08), trimWhite); mullH.position.set(0, 0, 0.03);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.28, 0.1, 0.22), concreteMat); sill.position.set(0, -h / 2 - 0.08, 0.06);
+      const interiorBack = new THREE.Mesh(new THREE.PlaneGeometry(w, h), recessMat); interiorBack.position.set(0, 0, -0.02);
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glowWinMat.clone()); glass.position.set(0, 0, 0.04);
+      grp.add(fTop, fBot, fL, fR, mullV, mullH, sill, interiorBack, glass);
       rig.lampBulbMeshes.push(glass);
       bodyGroup.add(grp);
     };

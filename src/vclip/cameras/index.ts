@@ -3,6 +3,7 @@ import type { VClipAction, VClipCameraStyle } from '../../sim/vclip/types.ts';
 import type { VClipStageAnchors } from '../../sim/vclip/pluginTypes.ts';
 import { isSittingVClipAction } from '../actions/index.ts';
 import { EXTRA_CAMERA_PLUGINS, type ExtraCameraId } from './extraCameras.ts';
+import type { VClipAngleProfile } from '../../sim/vclip/angleProfiles.ts';
 
 export interface VClipCameraContext {
   camera: THREE.PerspectiveCamera;
@@ -169,26 +170,44 @@ export function updateVClipCamera(
   isPortrait: boolean,
   anchors: VClipStageAnchors = DEFAULT_ANCHORS,
   bassPulse01 = beatPulse01,
+  angleProfile?: VClipAngleProfile,
 ): void {
   const extraFn = (EXTRA_CAMERA_PLUGINS as Record<string, typeof EXTRA_CAMERA_PLUGINS[ExtraCameraId]>)[style];
   const ctx: VClipCameraContext = { camera, action, segProgress01, timeSec, beatPulse01, isPortrait, anchors };
+  const focus = focusFor(action, anchors);
   const customFov = extraFn
-    ? extraFn(ctx, focusFor(action, anchors), ease(segProgress01), isPortrait ? 1.28 : 1.0, _camPos, _camTarget)
+    ? extraFn(ctx, focus, ease(segProgress01), isPortrait ? 1.28 : 1.0, _camPos, _camTarget)
     : undefined;
   if (!extraFn) {
     const fn = CAMERA_PLUGINS[style] ?? CAMERA_PLUGINS.wide_establishing;
     fn(ctx, _camPos, _camTarget);
   }
-  // Subtle organic handheld breathe (zero jitter or stepped threshold)
+  if (angleProfile && !focus.isCar) {
+    const dx = _camPos.x - _camTarget.x;
+    const dz = _camPos.z - _camTarget.z;
+    const baseDist = Math.max(2.1, Math.hypot(dx, dz));
+    const newDist = Math.max(2.1, Math.min(9.5, baseDist * angleProfile.spec.distMul));
+    const rotRad = (angleProfile.azimuthDeg % 120 - 60) * (Math.PI / 180) * 0.55 * angleProfile.sideSign;
+    const c = Math.cos(rotRad), s = Math.sin(rotRad);
+    const rx = (dx * c - dz * s) / baseDist * newDist;
+    const rz = (dx * s + dz * c) / baseDist * newDist;
+    _camPos.x = _camTarget.x + rx;
+    _camPos.z = _camTarget.z + rz;
+    const maxCamY = angleProfile.angleClass === 'elevated_aerial' ? 3.2 : 2.35;
+    _camPos.y = Math.max(0.46, Math.min(maxCamY, _camPos.y + angleProfile.spec.heightOffsetM));
+    // Gentle horizon balance & rule-of-thirds horizontal lead
+    _camTarget.y += angleProfile.angleClass === 'elevated_aerial' ? 0.05 : 0.24;
+    _camTarget.x += angleProfile.spec.ruleOfThirdsX * (isPortrait ? 0.35 : 0.65);
+  }
   _camPos.x += Math.sin(timeSec * 0.52) * 0.028;
   _camPos.y += Math.cos(timeSec * 0.44) * 0.018;
-  const baseFov = typeof customFov === 'number' ? customFov : 42;
+  const baseFov = angleProfile ? angleProfile.fov : (typeof customFov === 'number' ? customFov : 42);
   const targetFov = baseFov - bassPulse01 * 1.4 + Math.sin(timeSec * 0.45) * 0.45;
   const isTimeJump = Math.abs(timeSec - _lastTimeSec) > 0.25;
   camera.fov = isTimeJump ? targetFov : camera.fov + (targetFov - camera.fov) * 0.14;
   camera.updateProjectionMatrix();
 
-  const shotKey = `${style}|${action}|${isPortrait ? 'P' : 'L'}`;
+  const shotKey = `${style}|${action}|${isPortrait ? 'P' : 'L'}|${angleProfile?.angleClass ?? 'std'}`;
   const isNewShot = !_camPrimed || isTimeJump || shotKey !== _lastShotKey || _smoothPos.distanceToSquared(_camPos) > 80;
   if (isNewShot) {
     _smoothPos.copy(_camPos);

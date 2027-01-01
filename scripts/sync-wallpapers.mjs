@@ -5,7 +5,19 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-export const WALLPAPER_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+export const IMAGE_WALLPAPER_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+export const VIDEO_WALLPAPER_EXTS = new Set(['.mp4', '.webm', '.mov']);
+export const WALLPAPER_EXTS = new Set([...IMAGE_WALLPAPER_EXTS, ...VIDEO_WALLPAPER_EXTS]);
+
+const MIME_BY_EXT = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 function writeIfChanged(filePath, content) {
   if (fs.existsSync(filePath) && fs.readFileSync(filePath, 'utf8') === content) return false;
@@ -17,7 +29,7 @@ function writeIfChanged(filePath, content) {
 function toSafeId(filename) {
   const stem = path.basename(filename, path.extname(filename)).toLowerCase();
   const slug = stem.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-  return slug ? `wp_${slug}` : 'wp_image';
+  return slug ? `wp_${slug}` : 'wp_media';
 }
 
 function formatLabel(filename) {
@@ -31,16 +43,21 @@ function formatLabel(filename) {
 }
 
 /**
- * Lightweight zero-dependency header probe for PNG / JPEG / WebP dimensions
- * so equirectangular (2:1) vs mirror-tiled cylinder (16:9) can be known statically.
+ * Lightweight zero-dependency header probe reading only up to 64 KB.
  */
+function readImageHeader(filePath, fileSize) {
+  const len = Math.min(fileSize, 65536);
+  const buf = Buffer.alloc(len);
+  const fd = fs.openSync(filePath, 'r');
+  try { fs.readSync(fd, buf, 0, len, 0); } finally { fs.closeSync(fd); }
+  return readImageSize(buf);
+}
+
 function readImageSize(buf) {
   try {
-    // PNG
     if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47) {
       return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
     }
-    // JPEG
     if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
       let off = 2;
       while (off + 9 < buf.length) {
@@ -54,14 +71,9 @@ function readImageSize(buf) {
         off += 2 + len;
       }
     }
-    // WebP (VP8X / VP8L / VP8)
     if (buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
       const chunk = buf.toString('ascii', 12, 16);
-      if (chunk === 'VP8X') {
-        const w = 1 + buf.readUIntLE(24, 3);
-        const h = 1 + buf.readUIntLE(27, 3);
-        return { width: w, height: h };
-      }
+      if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
       if (chunk === 'VP8L' && buf.length >= 25) {
         const bits = buf.readUInt32LE(21);
         return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
@@ -71,7 +83,7 @@ function readImageSize(buf) {
       }
     }
   } catch {
-    // Ignore malformed headers; runtime image loader falls back cleanly
+    // Ignore malformed headers; runtime loader falls back cleanly
   }
   return { width: 1280, height: 720 };
 }
@@ -83,9 +95,7 @@ export function syncWallpapers(targetRootDir = rootDir) {
   const files = fs
     .readdirSync(wpDir)
     .filter((f) => {
-      if (f.startsWith('.') || f.toLowerCase() === 'index.json' || f.toLowerCase() === 'readme.md') {
-        return false;
-      }
+      if (f.startsWith('.') || f.toLowerCase() === 'index.json' || f.toLowerCase() === 'readme.md') return false;
       const fullPath = path.join(wpDir, f);
       if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return false;
       return WALLPAPER_EXTS.has(path.extname(f).toLowerCase());
@@ -95,8 +105,10 @@ export function syncWallpapers(targetRootDir = rootDir) {
   const seenIds = new Set();
   const wallpapers = files.map((f) => {
     const fullPath = path.join(wpDir, f);
-    const buf = fs.readFileSync(fullPath);
-    const { width, height } = readImageSize(buf);
+    const ext = path.extname(f).toLowerCase();
+    const isVideo = VIDEO_WALLPAPER_EXTS.has(ext);
+    const sizeBytes = fs.statSync(fullPath).size;
+    const { width, height } = isVideo ? { width: 1280, height: 720 } : readImageHeader(fullPath, sizeBytes);
     const aspectRatio = Number((width / Math.max(1, height)).toFixed(3));
     const isEquirectangular = aspectRatio >= 1.9 && aspectRatio <= 2.15;
     let id = toSafeId(f);
@@ -108,11 +120,13 @@ export function syncWallpapers(targetRootDir = rootDir) {
       file: f,
       label: formatLabel(f),
       url: `/vclip-wallpapers/${encodeURIComponent(f)}`,
+      kind: isVideo ? 'video' : 'image',
+      mimeType: MIME_BY_EXT[ext] ?? (isVideo ? 'video/mp4' : 'image/png'),
       width,
       height,
       aspectRatio,
       isEquirectangular,
-      sizeBytes: buf.length,
+      sizeBytes,
     };
   });
 
@@ -122,26 +136,29 @@ export function syncWallpapers(targetRootDir = rootDir) {
     try {
       const prev = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
       if (JSON.stringify(prev.wallpapers ?? []) === JSON.stringify(wallpapers)) jsonChanged = false;
-    } catch {
-      jsonChanged = true;
-    }
+    } catch { jsonChanged = true; }
   }
   if (jsonChanged) {
     writeIfChanged(
       indexPath,
-      JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), wallpapers }, null, 2) + '\n',
+      JSON.stringify({ version: 2, generatedAt: new Date().toISOString(), wallpapers }, null, 2) + '\n',
     );
   }
 
   const tsContent = [
     '// AUTO-GENERATED by scripts/sync-wallpapers.mjs — DO NOT EDIT MANUALLY.',
-    '// Drop or delete .png/.jpg/.jpeg/.webp files in public/vclip-wallpapers/ to auto-index.',
+    '// Drop or delete .png/.jpg/.jpeg/.webp/.mp4/.webm/.mov files in public/vclip-wallpapers/ to auto-index.',
+    '',
+    "export type VClipWallpaperKind = 'image' | 'video';",
     '',
     'export interface VClipWallpaperEntry {',
     '  id: string;',
     '  file: string;',
     '  label: string;',
     '  url: string;',
+    '  kind: VClipWallpaperKind;',
+    '  mimeType?: string;',
+    '  durationSec?: number;',
     '  width: number;',
     '  height: number;',
     '  aspectRatio: number;',

@@ -85,6 +85,11 @@ function inferRole(plugin: VClipActionManifest): VClipSceneRole {
   return 'anchor';
 }
 
+export function isStandingPostureAction(id: string): boolean {
+  return /^(stand_|look_|stare_|wait_|watch_|hold_|sway_|smile_|check_|sing_|shout_)/.test(id) &&
+    !/(walk|run|sit|drive|car|ride|climb|dance|rowboat|picnic|campfire|bed)/.test(id);
+}
+
 function scorePlugin(
   plugin: VClipActionManifest,
   slot: VClipSceneSlotInput,
@@ -181,12 +186,20 @@ export function resolveSongScenePlan(opts: VClipSceneSelectionOptions): VClipSel
     });
 
     const chosenRole = pickWeighted(roleWeights, seed, slot.slotIndex, 1103) ?? eligibleRoles[0];
+    const standingStreak =
+      (i >= 1 && isStandingPostureAction(results[i - 1].actionId) ? 1 : 0) +
+      (i >= 2 && isStandingPostureAction(results[i - 1].actionId) && isStandingPostureAction(results[i - 2].actionId) ? 1 : 0);
+
     const roleCandidates: { value: VClipActionManifest; weight: number }[] = chosenRole
       ? byRole[chosenRole]
-          .map((p) => ({
-            value: p,
-            weight: Math.pow(scorePlugin(p, slot, moodEmotions, prev?.actionId ?? null, usage.get(p.id) ?? 0, followUpSet), ROULETTE_SHARPNESS),
-          }))
+          .map((p) => {
+            const isStand = isStandingPostureAction(p.id);
+            const postureMul = isStand && standingStreak >= 2 ? 0 : isStand && standingStreak === 1 ? 0.35 : 1.0;
+            return {
+              value: p,
+              weight: Math.pow(scorePlugin(p, slot, moodEmotions, prev?.actionId ?? null, usage.get(p.id) ?? 0, followUpSet), ROULETTE_SHARPNESS) * postureMul,
+            };
+          })
           .filter((x) => x.weight > 0)
       : [];
 

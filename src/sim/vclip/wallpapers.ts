@@ -1,17 +1,23 @@
 import { VCLIP_WALLPAPERS, type VClipWallpaperEntry } from '../../vclip/wallpapers.generated.ts';
 
 export type VClipWallpaperMode = 'auto' | 'gradient' | 'file' | 'custom';
+export type VClipWallpaperMediaFilter = 'all' | 'image' | 'video' | 'gradient';
 export type VClipWallpaperProjection = 'equirectangular' | 'mirror_cylinder';
+export type VClipWallpaperKind = 'image' | 'video';
 
 export interface VClipWallpaperSettings {
   mode: VClipWallpaperMode;
+  mediaFilter?: VClipWallpaperMediaFilter;
   wallpaperId?: string;
   locked?: boolean;
   rotationOffsetDeg?: number;
   horizonOffset?: number;
   fogBlend01?: number;
+  flipX?: boolean;
+  videoStartOffsetSec?: number;
   customUrl?: string;
   customLabel?: string;
+  customKind?: VClipWallpaperKind;
 }
 
 export interface ResolvedWallpaperState {
@@ -19,14 +25,19 @@ export interface ResolvedWallpaperState {
   id: string;
   label: string;
   url: string;
+  kind: VClipWallpaperKind;
+  mimeType?: string;
   projection: VClipWallpaperProjection;
   rotationOffsetRad: number;
   horizonOffset: number;
   fogBlend01: number;
+  flipX: boolean;
+  videoStartOffsetSec: number;
 }
 
 export const DEFAULT_VCLIP_WALLPAPER_SETTINGS: VClipWallpaperSettings = {
   mode: 'auto',
+  mediaFilter: 'all',
   locked: false,
   rotationOffsetDeg: 0,
   horizonOffset: 0,
@@ -77,9 +88,18 @@ function pickWallpaperShuffleBag(
   return list[deck[pos]];
 }
 
+export function filterWallpaperPool(
+  pool: readonly VClipWallpaperEntry[],
+  filter: VClipWallpaperMediaFilter | undefined,
+): readonly VClipWallpaperEntry[] {
+  if (!filter || filter === 'all') return pool;
+  if (filter === 'gradient') return [];
+  return pool.filter((w) => (w.kind ?? 'image') === filter);
+}
+
 /**
- * Resolves which sky wallpaper (if any) renders for the current slot.
- * Automatically tracks whatever files are indexed in `public/vclip-wallpapers/`.
+ * Resolves which sky wallpaper (image or looping video) renders for the current slot.
+ * Automatically falls back if a locked wallpaperId was deleted from disk.
  */
 export function resolveActiveWallpaper(
   settings: VClipWallpaperSettings | undefined,
@@ -88,11 +108,15 @@ export function resolveActiveWallpaper(
   pool: readonly VClipWallpaperEntry[] = VCLIP_WALLPAPERS,
 ): ResolvedWallpaperState | null {
   const s = settings ?? DEFAULT_VCLIP_WALLPAPER_SETTINGS;
-  const rotationOffsetRad = ((s.rotationOffsetDeg ?? 0) * Math.PI) / 180;
+  const slotHash = hashSlot(seed >>> 0, Math.max(0, slotIndex));
+  const autoRotRad = s.mode === 'auto' && !s.locked ? ((slotHash % 360) * Math.PI) / 180 : 0;
+  const rotationOffsetRad = (((s.rotationOffsetDeg ?? 0) * Math.PI) / 180) + autoRotRad;
   const horizonOffset = Math.max(-0.5, Math.min(0.5, s.horizonOffset ?? 0));
   const fogBlend01 = Math.max(0, Math.min(1, s.fogBlend01 ?? 0.45));
+  const flipX = s.flipX ?? (s.mode === 'auto' && !s.locked ? ((slotHash >>> 8) & 1) === 1 : false);
+  const videoStartOffsetSec = s.videoStartOffsetSec ?? ((slotHash % 120) * 0.25);
 
-  if (s.mode === 'gradient') return null;
+  if (s.mode === 'gradient' || s.mediaFilter === 'gradient') return null;
 
   if (s.mode === 'custom' && s.customUrl) {
     return {
@@ -100,12 +124,18 @@ export function resolveActiveWallpaper(
       id: 'custom_upload',
       label: s.customLabel || 'Custom Wallpaper',
       url: s.customUrl,
+      kind: s.customKind ?? 'image',
       projection: 'mirror_cylinder',
       rotationOffsetRad,
       horizonOffset,
       fogBlend01,
+      flipX,
+      videoStartOffsetSec,
     };
   }
+
+  const filteredPool = filterWallpaperPool(pool, s.mediaFilter);
+  const effectivePool = filteredPool.length > 0 ? filteredPool : pool;
 
   if ((s.mode === 'file' || s.locked) && s.wallpaperId) {
     const exact = pool.find((w) => w.id === s.wallpaperId);
@@ -115,25 +145,34 @@ export function resolveActiveWallpaper(
         id: exact.id,
         label: exact.label,
         url: exact.url,
+        kind: exact.kind ?? 'image',
+        mimeType: exact.mimeType,
         projection: exact.isEquirectangular ? 'equirectangular' : 'mirror_cylinder',
         rotationOffsetRad,
         horizonOffset,
         fogBlend01,
+        flipX,
+        videoStartOffsetSec,
       };
     }
+    // Locked file deleted — fall back gracefully to auto pool
   }
 
-  const picked = pickWallpaperShuffleBag(pool, seed >>> 0, Math.max(0, slotIndex));
+  const picked = pickWallpaperShuffleBag(effectivePool, seed >>> 0, Math.max(0, slotIndex));
   if (!picked) return null;
   return {
     active: true,
     id: picked.id,
     label: picked.label,
     url: picked.url,
+    kind: picked.kind ?? 'image',
+    mimeType: picked.mimeType,
     projection: picked.isEquirectangular ? 'equirectangular' : 'mirror_cylinder',
     rotationOffsetRad,
     horizonOffset,
     fogBlend01,
+    flipX,
+    videoStartOffsetSec,
   };
 }
 

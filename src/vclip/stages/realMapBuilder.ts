@@ -147,7 +147,7 @@ export function buildRealMapContent(params: {
       const dz = obj.position.z - oz;
       return {
         obj,
-        role: classifyVClipMapObject(obj),
+        role: classifyVClipMapObject(obj, params.worldMapId),
         lx: dx * cosY - dz * sinY,
         lz: dx * sinY + dz * cosY,
         dist: Math.hypot(dx, dz),

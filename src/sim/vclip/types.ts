@@ -116,6 +116,14 @@ export interface VClipLyricLine {
   text: string;
 }
 
+export interface VClipSegmentOverrides {
+  angleClass?: string;
+  wallpaperId?: string;
+  ambientEnabled?: boolean;
+  locked?: boolean;
+  actionCategory?: string;
+}
+
 export interface VClipSegment {
   id: string;
   index: number;
@@ -134,6 +142,7 @@ export interface VClipSegment {
   spotZone?: 'auto' | 'waterfront' | 'center' | 'corner' | 'edge' | 'scenic_prop' | 'lane';
   spotId?: string;
   spotOffset?: number;
+  overrides?: VClipSegmentOverrides;
 }
 
 export type VClipVisualizerStyleId = 'none' | 'bars' | 'ring';

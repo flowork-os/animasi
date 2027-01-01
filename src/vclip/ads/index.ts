@@ -181,7 +181,7 @@ export function createVClipDiegeticAdsHost(scene: THREE.Scene, _busStop: THREE.G
     const grade = frame.segment.colorGrade;
     lastGrade = grade;
     const tint = getVClipDiegeticAdTint(grade);
-    const adsVisible = config.sponsor?.enabled !== false;
+    const adsVisible = config.sponsor?.enabled !== false && !resolved.isFallback;
     const spMeta = getVClipSetpieceMeta(setpieceId);
     const inSetpiece = spMeta.isInterior;
 

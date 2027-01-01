@@ -87,13 +87,43 @@ function buildTandemKit() {
   const g = new THREE.Group();
   const frameMat = new THREE.MeshStandardMaterial({ color: '#14b8a6', metalness: 0.45, roughness: 0.35 });
   const tireMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.9 });
-  const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 18), tireMat); w1.position.set(0, 0.34, -0.78); w1.rotation.y = Math.PI * 0.5;
-  const w2 = w1.clone(); w2.position.z = 0.78;
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 1.65), frameMat); bar.position.set(0, 0.62, 0);
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.26), new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.85 }));
-  basket.position.set(0, 0.88, -0.92);
-  g.add(w1, w2, bar, basket);
-  return { group: g, w1, w2, frameMat };
+  const chromeMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.78, roughness: 0.22 });
+  const seatMat = new THREE.MeshStandardMaterial({ color: '#3b2416', roughness: 0.75 });
+  const makeWheel = (wz: number) => {
+    const wg = new THREE.Group();
+    wg.position.set(0, 0.34, wz);
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.048, 8, 22), tireMat);
+    tire.rotation.y = Math.PI * 0.5;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.016, 6, 20), chromeMat);
+    rim.rotation.y = Math.PI * 0.5;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 8), chromeMat);
+    hub.rotation.z = Math.PI * 0.5;
+    wg.add(tire, rim, hub);
+    for (let i = 0; i < 4; i++) {
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.54, 4), chromeMat);
+      sp.rotation.x = (i * Math.PI) / 4;
+      wg.add(sp);
+    }
+    return wg;
+  };
+  const w1 = makeWheel(-0.92); // front wheel (-Z)
+  const w2 = makeWheel(0.88);  // rear wheel (+Z)
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.065, 1.56), frameMat); bar.position.set(0, 0.64, -0.02);
+  const boom = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.065, 1.48), frameMat); boom.position.set(0, 0.34, 0.12);
+  const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.68, 8), chromeMat); fork.position.set(0, 0.64, -0.82); fork.rotation.x = 0.28;
+  const frontPost = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.48, 8), chromeMat); frontPost.position.set(0, 0.62, -0.28);
+  const rearPost = frontPost.clone(); rearPost.position.set(0, 0.62, 0.48);
+  const frontSaddle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 0.3), seatMat); frontSaddle.position.set(0, 0.86, -0.28);
+  const rearSaddle = frontSaddle.clone(); rearSaddle.position.set(0, 0.86, 0.48);
+  const stemF = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 8), chromeMat); stemF.position.set(0, 0.94, -0.74);
+  const hbarF = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 8), chromeMat); hbarF.rotation.z = Math.PI * 0.5; hbarF.position.set(0, 1.08, -0.72);
+  const stemR = stemF.clone(); stemR.position.set(0, 0.96, 0.02);
+  const hbarR = hbarF.clone(); hbarR.position.set(0, 1.06, 0.04);
+  const crank = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 12), chromeMat); crank.rotation.y = Math.PI * 0.5; crank.position.set(0.06, 0.32, -0.24);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.24), new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.85 })); basket.position.set(0, 0.96, -0.96);
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.42), chromeMat); rack.position.set(0, 0.72, 0.92);
+  g.add(w1, w2, bar, boom, fork, frontPost, rearPost, frontSaddle, rearSaddle, stemF, hbarF, stemR, hbarR, crank, basket, rack);
+  return { group: g, w1, w2, crank, frameMat };
 }
 
 function buildFerryDeckKit() {
@@ -164,8 +194,10 @@ export function createDuoBatch9AProps(root: THREE.Group): DuoBatch9APropsHost {
         balloon.group.visible = true;
       } else if (action === 'duo_tandem_bike') {
         tandem.frameMat.color.set(propColor || '#14b8a6');
-        tandem.w1.rotation.x = t * 8; tandem.w2.rotation.x = t * 8;
+        // Local front wheel & basket sit at -Z; rotY=PI aims the bike toward world +Z matching -Z road scroll
+        tandem.w1.rotation.x = -t * 8; tandem.w2.rotation.x = -t * 8; tandem.crank.rotation.x = -t * 5.2;
         tandem.group.position.set(ax, sy, 0);
+        tandem.group.rotation.y = Math.PI;
         tandem.group.visible = true;
       } else if (action === 'duo_ferry_deck') {
         ferry.water.position.y = -0.15 + Math.sin(t * 1.2) * 0.05;

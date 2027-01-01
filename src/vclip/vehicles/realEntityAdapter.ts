@@ -28,7 +28,7 @@ export function createRealEntityVehicleRef(entityId: string, initialColor: strin
     category: cat,
     kind: manifest.category === 'aircraft' ? 'aircraft' : manifest.category === 'animal' ? 'animal' : manifest.category === 'character' ? 'character' : 'vehicle',
     position: { x: 0, y: 0, z: 0 },
-    rotationY: 0,
+    rotationY: Math.PI,
     scale: 1,
     color: initialColor || manifest.defaultColor,
     halfExtents: manifest.halfExtents ?? { x: 1, y: 0.8, z: 2 },

@@ -61,30 +61,36 @@ export function generateMapSpotAnchors(
     for (let i = 0; i < pts.length; i++) {
       const p0 = pts[i], p1 = pts[(i + 1) % pts.length] ?? p0;
       const dx = p1.x - p0.x, dz = p1.z - p0.z;
-      const hasDir = Math.hypot(dx, dz) > 0.05;
+      const len = Math.hypot(dx, dz);
+      const hasDir = len > 0.05;
       const heading = hasDir ? Math.atan2(dx, dz) : 0;
-      for (const t of hasDir ? [0.18, 0.5, 0.8] : [0]) {
-        pushAnchor('lane', p0.x + dx * t, p0.z + dz * t, heading, lane.widthM ?? 8, 0);
+      const nx = hasDir ? -dz / len : 0, nz = hasDir ? dx / len : 0;
+      const laneOff = Math.min(2.4, (lane.widthM ?? 8) * 0.22);
+      for (const t of hasDir ? [0.05, 0.22, 0.4, 0.58, 0.76, 0.95] : [0]) {
+        const side = (Math.round(t * 10) % 2 === 0 ? 1 : -1) * laneOff * 0.5;
+        pushAnchor('lane', p0.x + dx * t + nx * side, p0.z + dz * t + nz * side, heading, lane.widthM ?? 8, 0);
       }
     }
   }
 
-  const steps = 7;
+  const steps = 9;
   for (let iz = 0; iz < steps; iz++) {
-    const z = (-1 + (2 * iz) / (steps - 1)) * safeHalf * 0.92;
+    const z = (-1 + (2 * iz) / (steps - 1)) * safeHalf * 0.94;
     for (let ix = 0; ix < steps; ix++) {
-      const x = (-1 + (2 * ix) / (steps - 1)) * safeHalf * 0.92;
+      const x = (-1 + (2 * ix) / (steps - 1)) * safeHalf * 0.94;
       pushAnchor(classifySpotZone(x, z, safeHalf, isNearWater(terrain, x, z)), x, z, Math.atan2(-x, -z));
     }
   }
 
   let propCount = 0;
+  const scenicDists = [6, 12, 22, 36];
   for (const obj of objects) {
-    if (propCount >= 20) break;
+    if (propCount >= 40) break;
     if (classifyVClipMapObject(obj) !== 'scenic') continue;
     const angle = Math.atan2(-obj.position.x, -obj.position.z);
-    const ox = obj.position.x + Math.sin(angle) * 13;
-    const oz = obj.position.z + Math.cos(angle) * 13;
+    const d = scenicDists[propCount % scenicDists.length];
+    const ox = obj.position.x + Math.sin(angle) * d;
+    const oz = obj.position.z + Math.cos(angle) * d;
     if (Math.abs(ox) <= safeHalf && Math.abs(oz) <= safeHalf) {
       pushAnchor('scenic_prop', ox, oz, angle + Math.PI);
       propCount++;
@@ -92,11 +98,11 @@ export function generateMapSpotAnchors(
   }
 
   if (anchors.length === 0) {
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
       anchors.push({
         id: `center_fb_${k + 1}`, zone: k % 2 === 0 ? 'center' : 'corner',
-        x: Math.cos(a) * 10, z: Math.sin(a) * 10, yawIndex: k, baseHeadingRotY: a, slope: 0,
+        x: Math.cos(a) * 12, z: Math.sin(a) * 12, yawIndex: yawIndexFromRad(a), baseHeadingRotY: a, slope: 0,
       });
     }
   }
@@ -142,12 +148,17 @@ export function resolveMapSpotSelection(params: {
   const pinned = params.spotId ? params.anchors.find((a) => a.id === params.spotId) : undefined;
   const spot = pinned ?? pool[pickSpotShuffleIndex(pool.length, params.seed, effSlot, params.mapId, 307)];
 
-  const yawIndex = spot.zone === 'lane' && carAction
-    ? yawIndexFromRad(spot.baseHeadingRotY)
-    : pickSpotShuffleIndex(8, params.seed, effSlot, params.mapId, 311);
-  const headingRotY = spot.zone === 'lane' && carAction ? spot.baseHeadingRotY : yawIndex * (Math.PI / 4);
+  // Continuous 0–360° azimuth guaranteeing >= 35° delta vs previous slot
+  let deg = hashMapSpotKey(params.seed, effSlot, params.mapId, 311) % 360;
+  if (effSlot > 0) {
+    const prevDeg = hashMapSpotKey(params.seed, effSlot - 1, params.mapId, 311) % 360;
+    const diff = Math.abs((((deg - prevDeg) % 360) + 540) % 360 - 180);
+    if (diff < 35) deg = (prevDeg + 45 + (hashMapSpotKey(params.seed, effSlot, params.mapId, 323) % 180)) % 360;
+  }
+  const headingRotY = spot.zone === 'lane' && carAction ? spot.baseHeadingRotY : (deg * Math.PI) / 180;
+  const yawIndex = yawIndexFromRad(headingRotY);
 
-  const spread = carAction ? 0 : 3.2;
+  const spread = carAction ? 0 : 4.2;
   const offXHash = (hashMapSpotKey(params.seed, effSlot, params.mapId, 313) % 1000) / 1000;
   const offZHash = (hashMapSpotKey(params.seed, effSlot, params.mapId, 317) % 1000) / 1000;
 

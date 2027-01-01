@@ -57,11 +57,12 @@ export function applyDuoFase12Staging(
       return true;
     }
     case 'duo_tandem_bike': {
-      const vib = Math.sin(timeSec * 12) * 0.012;
-      boyRig.root.position.set(ax - 0.12, sy + 0.28 + vib, -0.44);
-      girlRig.root.position.set(ax - 0.12, sy + 0.28 + vib, 0.36);
-      boyRig.root.rotation.set(0, -Math.PI * 0.5, 0);
-      girlRig.root.rotation.set(0, -Math.PI * 0.5, 0);
+      const vib = Math.sin(timeSec * 10.4) * 0.012;
+      // Bike group rotates PI so local -Z front faces world +Z (matching -Z road scroll); rotY=0 faces +Z
+      boyRig.root.position.set(ax, sy + 0.14 + vib, 0.28);
+      girlRig.root.position.set(ax, sy + 0.14 + vib, -0.48);
+      boyRig.root.rotation.set(0, 0, 0);
+      girlRig.root.rotation.set(0, 0, 0);
       return true;
     }
     case 'duo_ferry_deck': {
@@ -88,14 +89,19 @@ export function applyDuoFase12Staging(
       girlRig.root.rotation.set(0, Math.PI, 0);
       boyRig.root.rotation.set(0, 0, 0);
       return true;
+    case 'duo_meteor_shower':
+      girlRig.root.position.set(ax - 0.14, sy, 0.48);
+      boyRig.root.position.set(ax - 0.14, sy, -0.48);
+      girlRig.root.rotation.set(0, -Math.PI * 0.42, 0);
+      boyRig.root.rotation.set(0, -Math.PI * 0.54, 0);
+      return true;
     case 'duo_claw_machine':
     case 'duo_love_lock':
     case 'duo_wish_ribbon':
-    case 'duo_meteor_shower':
     case 'duo_release_lantern':
     case 'duo_release_balloon':
-      girlRig.root.position.set(ax - 0.12, sy, 0.32);
-      boyRig.root.position.set(ax - 0.12, sy, -0.32);
+      girlRig.root.position.set(ax - 0.12, sy, 0.36);
+      boyRig.root.position.set(ax - 0.12, sy, -0.36);
       girlRig.root.rotation.set(0, -Math.PI * 0.48, 0);
       boyRig.root.rotation.set(0, -Math.PI * 0.48, 0);
       return true;
